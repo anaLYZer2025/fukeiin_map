@@ -1293,8 +1293,9 @@ function calm(){return matchMedia('(prefers-reduced-motion: reduce)').matches}
 function glide(ll,z,cb){const done=()=>{if(cb)cb()};if(calm()){map.setView(ll,z);return done()}
  const px=map.latLngToContainerPoint(ll).distanceTo(map.getSize().divideBy(2));if(px<2&&Math.abs(map.getZoom()-z)<.01)return done();
  map.once('moveend',done);map.flyTo(ll,z,{duration:.8,easeLinearity:.3})}
+function upBack(h,label){document.getElementById('mapback')?.remove();const bk=document.createElement('button');bk.type='button';bk.className='mapback';bk.id='mapback';bk.textContent='‹ '+label+'に戻る';map.getContainer().appendChild(bk);L.DomEvent.disableClickPropagation(bk);bk.addEventListener('click',()=>{location.hash=h})}
 function route(){const h=location.hash.slice(1)||'japan';document.getElementById('mapback')?.remove();if(!keepView||h==='mylist')placeClear();
- updMlCnt();if(h==='mylist')viewMylist();else if(h.startsWith('region-'))viewRegion(h.slice(7));else if(h.startsWith('pref-'))viewPref(h.slice(5));else viewJapan()}
+ updMlCnt();if(h==='mylist')viewMylist();else if(h.startsWith('region-')){viewRegion(h.slice(7));upBack('japan','日本全国')}else if(h.startsWith('pref-')){viewPref(h.slice(5));const r=regionOf[+h.slice(5)];if(r)upBack('region-'+r.k,r.n)}else viewJapan()}
 addEventListener('hashchange',()=>{route();keepView=false});
 route();
 }
