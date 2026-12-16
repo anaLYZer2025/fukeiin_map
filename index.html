@@ -1120,7 +1120,8 @@ function _render(fit){
  const others=query?ghosts.filter(g=>match(g.o)):[];
  ul.innerHTML=(shown.slice().sort((a,b)=>(FAMOUS.has(b.o.id)-FAMOUS.has(a.o.id))||a.o.a.localeCompare(b.o.a,'ja')).map(m=>rowHtml(m.o)).join('')||'<li class="note">この県には該当する郵便局はありません。</li>')+(others.length?`<li class="ohd">ほかの県（${others.length}件）</li>`+others.map(g=>rowHtml(g.o,g.pref)).join(''):'');
  if(place){const near=shown.concat(gOn).map(m=>({m,d:distKm(place,m.o)})).sort((a,b)=>a.d-b.d);const lim=near.filter((x,i)=>x.d<=3||i<5);
-  ul.innerHTML=`<li class="ohd">📍 ${esc(place.n)}から近い順</li>`+lim.map(x=>rowHtml(x.m.o,x.m.pref).replace('</b>',`<span class="dist">${fmtKm(x.d)}</span></b>`)).join('');return}
+  if(hit){const g=lim.filter(x=>x.m.pref).length,a=lim.length-g;hit.textContent=`${place.n}の近く ${lim.length}件`+(g?`（${a?`この県 ${a}件・`:''}ほかの県 ${g}件）`:'')}
+  ul.innerHTML=`<li class="ohd">📍 ${esc(place.n)}から近い順${(f=>f.length?`（${f.join('・')}のみ）`:'')([favFilter==='want'&&'行きたい',favFilter==='been'&&'行った',famousOnly&&'定番局',shapeOnly&&'変形印'].filter(Boolean))}</li>`+lim.map(x=>rowHtml(x.m.o,x.m.pref).replace('</b>',`<span class="dist">${fmtKm(x.d)}</span></b>`)).join('');return}
  if(placeHit&&query)ul.insertAdjacentHTML('afterbegin',`<li class="place"><button type="button" data-place="1">${PIN_SVG}<span class="pt"><b>${esc(placeHit.n)}</b><small>${esc(placeHit.a)}</small></span><span class="pgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg><span>地図で見る</span></span></button></li>`);
  if(fit&&(query||famousOnly||favFilter||shapeOnly)){const fs=shown.length?shown:(query?ghosts.filter(g=>match(g.o)):[]);if(fs.length){const bb=L.featureGroup(fs).getBounds();if(calm())map.fitBounds(bb,{padding:[40,40],maxZoom:14});else map.flyToBounds(bb,{padding:[40,40],maxZoom:14,duration:.7,easeLinearity:.3})}}
 }
@@ -1129,7 +1130,7 @@ function bindPref(){
  const qc=document.getElementById('qclr');qc.addEventListener('click',()=>{q.value='';q.dispatchEvent(new Event('input'));qc.hidden=true});
  q.addEventListener('input',()=>{qc.hidden=!q.value;clearTimeout(t);t=setTimeout(()=>{query=q.value.trim();chipQuery=false;syncChips();placeClear();placeLookup(query);render(false)},200)});
  /* 入力中は地図を動かさない。キーボードの「検索／改行」で結果の場所へゆっくり移動 */
- const go=()=>{clearTimeout(t);query=q.value.trim();q.blur();render(true)};
+ const go=()=>{clearTimeout(t);const v=q.value.trim();if(v!==query){query=v;chipQuery=false;syncChips();placeClear();placeLookup(query)}q.blur();render(true)};
  q.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();go()});document.getElementById('qgo').addEventListener('click',go);
  document.getElementById('henkei').addEventListener('click',e=>{shapeOnly=!shapeOnly;e.currentTarget.setAttribute('aria-pressed',shapeOnly);render(true)});
 
