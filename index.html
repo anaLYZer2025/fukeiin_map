@@ -1127,7 +1127,9 @@ function _render(fit){
 function bindPref(){
  const q=document.getElementById('q');let t;
  const qc=document.getElementById('qclr');qc.addEventListener('click',()=>{q.value='';q.dispatchEvent(new Event('input'));qc.hidden=true});
- q.addEventListener('input',()=>{qc.hidden=!q.value;clearTimeout(t);t=setTimeout(()=>{query=q.value.trim();chipQuery=false;syncChips();placeClear();placeLookup(query);render(true)},200)});
+ q.addEventListener('input',()=>{qc.hidden=!q.value;clearTimeout(t);t=setTimeout(()=>{query=q.value.trim();chipQuery=false;syncChips();placeClear();placeLookup(query);render(false)},200)});
+ /* 入力中は地図を動かさない。キーボードの「検索／改行」で結果の場所へゆっくり移動 */
+ q.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();clearTimeout(t);query=q.value.trim();q.blur();render(true)});
  document.getElementById('henkei').addEventListener('click',e=>{shapeOnly=!shapeOnly;e.currentTarget.setAttribute('aria-pressed',shapeOnly);render(true)});
 
  document.getElementById('fam').addEventListener('click',e=>{famousOnly=!famousOnly;e.currentTarget.setAttribute('aria-pressed',famousOnly);render(true)});
