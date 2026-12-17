@@ -716,7 +716,7 @@ body .pop a.go{min-height:36px;padding:7px;font-size:13.5px}body .pop a.gm{paddi
 li.ohd small{white-space:normal;font-weight:400;font-size:12px;margin:2px 0 0 1.4em}li.ohd{display:block!important;padding:8px 16px;font-size:13px;font-weight:700;color:var(--mute);background:var(--ai2);border-bottom:1px solid var(--line)}
 em.fb.opk{color:#5a6472;background:var(--ai2);border-radius:4px;padding:0 5px}
 .ftot{margin-inline-start:auto;font-size:12px;color:var(--mute);white-space:nowrap}
-.fsum{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:14px}.fsum b{width:100%;font-size:13px;color:var(--mute);font-weight:700}.fsum b a{color:var(--shu)}.fsum small{width:100%;color:var(--mute);font-size:12px}.fsum i{font-style:normal;margin-inline-end:3px}
+.fsum{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:14px}.fsum.pane{display:block}.fsh{font-size:12px;color:var(--mute);margin-bottom:6px}.fst{display:flex;gap:18px;border-bottom:1px solid var(--line)}.fst button{font:inherit;font-size:14px;font-weight:700;border:0;background:none;padding:6px 0;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--mute);cursor:pointer}.fst button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}.fst i{font-style:normal;margin-inline-end:4px}.fsl ul{list-style:none;margin:0;padding:0}.fsl li{border-bottom:1px solid var(--line)}.fsl li a{display:block;padding:9px 2px;color:var(--ink);text-decoration:none;font-size:14px}.fsl li b{display:inline;font-weight:700;color:var(--ink);font-size:14px;width:auto}.fsl li small{display:inline!important;width:auto!important;color:var(--mute);font-size:12px;margin-inline-start:8px}.fsl .all{display:block;text-align:right;margin-top:8px;font-size:13px;font-weight:700;color:var(--acc);text-decoration:none}.fsum b{width:100%;font-size:13px;color:var(--mute);font-weight:700}.fsum b a{color:var(--shu)}.fsum small{width:100%;color:var(--mute);font-size:12px}.fsum i{font-style:normal;margin-inline-end:3px}
 .grid button small.fv{color:#b88600;font-weight:700}.grid button.on small.fv{color:#ffd65c}
 .mlback{display:block;width:100%;text-align:start;font:inherit;font-size:14px;font-weight:700;color:var(--shu);background:var(--ai2);border:0;border-bottom:1px solid var(--line);padding:10px 16px;cursor:pointer}.mlback:hover{text-decoration:underline}
 .prow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.prow button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer}.prow button[aria-pressed=true]{background:var(--ai);border-color:var(--ai);color:#fff}
@@ -970,8 +970,13 @@ function prefStyle(id,active){const r=regionOf[id];const has=!!DATA[id];return{c
 const ALL_IDS=()=>new Set(Object.values(DATA).flat().map(o=>o.id));
 function favTotal(k){const ids=ALL_IDS();return [...favs[k]].filter(i=>ids.has(i)).length}
 function favIn(k,pid){return DATA[pid]?DATA[pid].filter(o=>favs[k].has(o.id)).length:0}
-function favSummary(){const w=favTotal('want'),b=favTotal('been');if(!w&&!b)return '';
- return `<div class="pane fsum"><b><a href="#mylist">マイリスト（全体）を見る ›</a></b><span><i class="sw want">★</i>行きたい ${w}</span><span><i class="sw been">✓</i>行った ${b}</span></div>`}
+let fsOpen=null;
+function favSummary(){const w=favTotal('want'),b=favTotal('been');if(!w&&!b)return '';if(fsOpen&&!favTotal(fsOpen))fsOpen=null;
+ return `<div class="pane fsum"><div class="fsh">マイリスト</div><div class="fst" role="tablist"><button type="button" role="tab" data-fs="want" aria-selected="${fsOpen==='want'}"><i class="sw want">★</i>行きたい ${w}</button><button type="button" role="tab" data-fs="been" aria-selected="${fsOpen==='been'}"><i class="sw been">✓</i>行った ${b}</button></div><div class="fsl">${fsList()}</div></div>`}
+function fsList(){if(!fsOpen)return '';const it=[];Object.keys(DATA).forEach(k=>DATA[k].forEach(o=>{if(favs[fsOpen].has(o.id))it.push([o,+k])}));
+ return `<ul>${it.slice(0,3).map(([o,k])=>`<li><a href="#pref-${k}"><b>${esc(o.n)}郵便局</b><small>${esc(prefName[k])}</small></a></li>`).join('')}</ul><a class="all" href="#mylist" data-ml="${fsOpen}">すべて見る（${it.length}件）›</a>`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fs]');if(t){const f=t.closest('.fsum');fsOpen=fsOpen===t.dataset.fs?null:t.dataset.fs;f.querySelectorAll('[data-fs]').forEach(x=>x.setAttribute('aria-selected',x.dataset.fs===fsOpen));f.querySelector('.fsl').innerHTML=fsList();return}
+ const a=e.target.closest('a[data-ml]');if(a)mlTab=a.dataset.ml});
 function prefFavTag(id){if(!DATA[id])return '';const w=favIn('want',id),b=favIn('been',id);return (w||b)?`<small class="fv">${w?'★'+w:''}${w&&b?' ':''}${b?'✓'+b:''}</small>`:''}
 function viewJapan(){
  cur='japan';layers.clearLayers();markers=[];
