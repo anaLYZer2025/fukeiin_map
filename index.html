@@ -1009,7 +1009,7 @@ function viewRegion(k){
  const g=L.geoJSON({type:'FeatureCollection',features:fs});
  fs.forEach(f=>L.tooltip({permanent:true,direction:'center',className:'rg'}).setLatLng(PREF_LBL[f.properties.id]||mainCenter(f)).setContent(f.properties.nam_ja).addTo(layers));
  if(!keepView)map.fitBounds(g.getBounds(),{padding:[20,20]});
- side.innerHTML=`<div class="pane"><h2>${esc(r.n)}地方</h2><p>都道府県を選んでください。いまデータがあるのは ${Object.keys(DATA).map(k=>prefName[k]).join('・')} です。地図を拡大すると、その県の郵便局が自動で表示されます。</p></div>${favSummary()}
+ side.innerHTML=`<div class="pane"><h2>${esc(r.n)}地方</h2><p><span style="display:inline-block">都道府県を選んでください。</span><span style="display:inline-block">地図を拡大して探すこともできます。</span></p></div>${favSummary()}
  <div class="grid">${r.p.map(id=>`<button data-h="pref-${id}" class="${DATA[id]?'on':''}">${esc(prefName[id])}${DATA[id]?'':'<small>準備中</small>'}${prefFavTag(id)}</button>`).join('')}</div>${notes()}`;
 }
 
