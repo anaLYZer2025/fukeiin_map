@@ -1186,7 +1186,7 @@ function areaInit(){areaLayer=L.layerGroup().addTo(layers);const q=document.getE
  areaRender()}
 
 function popup(o,pk){
- return `<div class="pop">${pk?`<p class="opf"><a href="#pref-${pk}">${esc(prefName[pk])}の地図へ</a></p>`:''}<h3>${esc(fullName(o))}${FAMOUS.has(o.id)?' <small class="ptag tg-tb">定番局</small>':''}${CENTRAL.has(o.id)?' <small class="ptag tg-cen">本局</small>':''}${HENKEI.has(o.id)?' <small class="ptag tg-hk">変形印</small>':''}</h3>
+ return `<div class="pop">${pk?`<p class="opf"><a href="#pref-${pk}" data-pgo="${pk}" data-oid="${o.id}">${esc(prefName[pk])}の地図へ</a></p>`:''}<h3>${esc(fullName(o))}${FAMOUS.has(o.id)?' <small class="ptag tg-tb">定番局</small>':''}${CENTRAL.has(o.id)?' <small class="ptag tg-cen">本局</small>':''}${HENKEI.has(o.id)?' <small class="ptag tg-hk">変形印</small>':''}</h3>
  ${NEAR[o.id]||WHY[o.id]?`<div class="near">${NEAR[o.id]?`<b>最寄駅</b><div>${nearList(o.id).map(([n,m])=>`<span class="ns">${esc(n)}駅　徒歩約${m}分</span>`).join('')}</div>`:''}${WHY[o.id]?`<b>見どころ</b><div class="why">${esc(WHY[o.id])}</div>`:''}</div>`:''}
  ${o.im?`<a class="im" href="${imgUrl(o,true)}" target="_blank" rel="noopener"><img src="${imgUrl(o)}" alt="${esc(fullName(o))}の風景印" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('off')"><span>図案は公式ページでご覧ください</span></a>`:''}
  ${o.d?`<p class="ds">${hl(o.d)}</p>`:OWN_DESC[o.id]?`<p class="ds">${hl(OWN_DESC[o.id])}<span class="ai">AI</span></p>`:'<p class="ds none">図案説明の登録なし</p>'}
@@ -1638,6 +1638,15 @@ function listGo(m,z){const t=++_lg;window._noBack=1;map.closePopup();window._noB
  if(dz<.01&&d<3*Math.max(sz.x,sz.y)){const du=d<Math.max(sz.x,sz.y)?PAN.duration:PAN_FAR;autoMove(du);smoothPan(c,du,map)}
  else{autoMove();map.flyTo(c,z,FLY)}
  map.once('moveend',open)}
+/* カードの「〇〇県の地図へ」：いったんその局へゆっくり寄ってから県の地図に切り替え、同じ局のカードを開き直す（全体表示に飛ばない） */
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-pgo]');if(!a)return;e.preventDefault();
+ const pk=+a.dataset.pgo,id=+a.dataset.oid,src=map._popup&&map._popup._source;if(!src||!src.getLatLng){location.hash='pref-'+pk;return}
+ const t=++_lg,ll=src.getLatLng(),z=listZ(),sz=map.getSize(),ph=_popH||520,off=Math.max(0,Math.min(sz.y/2-16,66+ph-sz.y/2));
+ const c=map.unproject(map.project(ll,z).subtract([0,off]),z);
+ window._noBack=1;map.closePopup();window._noBack=0;
+ const fin=()=>{if(t!==_lg)return;keepView=true;location.hash='pref-'+pk;setTimeout(()=>{const m=markers.find(x=>x.o.id===id);if(m&&t===_lg){autoMove(PAN.duration);m.openPopup()}},0)};
+ if(calm()){autoMove(1);map.setView(c,z,{animate:false});return fin()}
+ autoMove();map.once('moveend',fin);map.flyTo(c,z,FLY)});
 function glide(ll,z,cb){const done=()=>{if(cb)cb()};if(calm()){map.setView(ll,z);return done()}
  const px=map.latLngToContainerPoint(ll).distanceTo(map.getSize().divideBy(2));if(px<2&&Math.abs(map.getZoom()-z)<.01)return done();
  autoMove();map.once('moveend',done);map.flyTo(ll,z,FLY)}
