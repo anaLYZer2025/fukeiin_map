@@ -1183,7 +1183,7 @@ function bindPref(){
  document.getElementById('cen').addEventListener('click',e=>{centralOnly=!centralOnly;e.currentTarget.setAttribute('aria-pressed',centralOnly);render(true)});
  ['want','been'].forEach(k=>document.getElementById('f'+k)?.addEventListener('click',()=>{if(query||place){stopSearch();favFilter=null}favFilter=favFilter===k?null:k;document.getElementById('fwant').setAttribute('aria-pressed',favFilter==='want');document.getElementById('fbeen').setAttribute('aria-pressed',favFilter==='been');render(true)}));
  document.querySelectorAll('.qtabs [data-mode]').forEach(tb=>tb.addEventListener('click',e=>{const v=tb.dataset.mode==='place';if(v===searchAll)return;searchAll=v;document.querySelectorAll('.qtabs [data-mode]').forEach(x=>x.setAttribute('aria-selected',(x.dataset.mode==='place')===searchAll));placeClear();if(searchAll)placeLookup(q.value.trim());if(searchAll&&chipQuery){query='';chipQuery=false;q.value='';qc.hidden=true;syncChips()}if(!searchAll)q.focus();q.placeholder=searchAll?'例：京都中央郵便局、金閣寺':'例：桜、犬、紫陽花';render(false)}));
- document.getElementById('list').addEventListener('click',e=>{if(e.target.closest('button[data-place]')){placeShow();return}const b=e.target.closest('button[data-id]');if(!b)return;const m=markers.find(x=>x.o.id===+b.dataset.id)||ghosts.find(x=>x.o.id===+b.dataset.id);if(!layers.hasLayer(m))layers.addLayer(m);if(matchMedia('(max-width:820px)').matches)document.getElementById('map').scrollIntoView({behavior:'smooth',block:'start'});glide(m.getLatLng(),Math.max(map.getZoom(),14),()=>m.openPopup())});
+ document.getElementById('list').addEventListener('click',e=>{if(e.target.closest('button[data-place]')){placeShow();return}const b=e.target.closest('button[data-id]');if(!b)return;const m=markers.find(x=>x.o.id===+b.dataset.id)||ghosts.find(x=>x.o.id===+b.dataset.id);if(!layers.hasLayer(m))layers.addLayer(m);if(matchMedia('(max-width:820px)').matches)document.getElementById('map').scrollIntoView({behavior:'smooth',block:'start'});listGo(m,Math.max(map.getZoom(),14))});
 }
 /* マイリストを1枚の縦長画像（カード形式）にする。図案画像は日本郵便のサーバーが画像化を許可しないため wsrv.nl 経由で読む */
 function loadStamp(o){return new Promise(res=>{if(!o.im)return res(null);const i=new Image();i.crossOrigin='anonymous';
@@ -1317,7 +1317,7 @@ function viewMylist(keep){
   cf.querySelector('.no').addEventListener('click',()=>cf.remove());cf.querySelector('.del').addEventListener('click',()=>{favs[mlTab].delete(o.id);saveFavs();map.closePopup();viewMylist(true)});e.stopPropagation()}},true);
  side.querySelectorAll('[data-mp]').forEach(bt=>bt.addEventListener('click',()=>{mlPref=bt.dataset.mp?+bt.dataset.mp:null;viewMylist()}));
  side.querySelectorAll('[data-tab]').forEach(bt=>bt.addEventListener('click',()=>{mlTab=bt.dataset.tab;viewMylist()}));
- document.getElementById('list').addEventListener('click',e=>{const bt=e.target.closest('button[data-id]');if(!bt)return;const m=markers.find(x=>x.o.id===+bt.dataset.id);if(!m)return;if(matchMedia('(max-width:820px)').matches)document.getElementById('map').scrollIntoView({behavior:'smooth',block:'start'});glide(m.getLatLng(),Math.max(map.getZoom(),13),()=>m.openPopup())});
+ document.getElementById('list').addEventListener('click',e=>{const bt=e.target.closest('button[data-id]');if(!bt)return;const m=markers.find(x=>x.o.id===+bt.dataset.id);if(!m)return;if(matchMedia('(max-width:820px)').matches)document.getElementById('map').scrollIntoView({behavior:'smooth',block:'start'});listGo(m,Math.max(map.getZoom(),13))});
  updMlCnt();
 }
 /* 地図上の点をタップして開いたカードは、閉じたら元の位置へ戻す（カードを見せるための自動移動を取り消す）。開いている間に地図を動かしたら戻さない */
@@ -1356,6 +1356,19 @@ function muniGo(name,b){if(Date.now()-_popT<400)return;const q=document.getEleme
  q.value=name;const qc=document.getElementById('qclr');if(qc)qc.hidden=false;query=name;chipQuery=false;syncChips();placeClear();render(false);
  if(calm())map.fitBounds(b,{padding:[24,24]});else map.flyToBounds(b,{padding:[24,24],duration:.8,easeLinearity:.3})}
 let _popT=0;
+/* 一覧から局を選んだとき：古いカードを閉じてから、カードの分だけ下に寄せた位置へゆっくり移動し、着いてから新しいカードを開く。
+   近い局は縮尺を変えずに横へ滑らせるだけ、遠い局だけ少し引いて飛ぶ */
+let _lg=0,_popH=0;map.on('popupopen',e=>{const c=e.popup.getElement();if(c&&c.offsetHeight)_popH=c.offsetHeight});
+function listGo(m,z){const t=++_lg;map.closePopup();const ll=m.getLatLng(),sz=map.getSize();
+ const ph=_popH||520;const off=Math.max(0,Math.min(sz.y/2-16,66+ph-sz.y/2));
+ const c=map.unproject(map.project(ll,z).subtract([0,off]),z);
+ const open=()=>{if(t===_lg)m.openPopup()};
+ if(calm()){map.setView(c,z,{animate:false});return open()}
+ const d=map.latLngToContainerPoint(c).distanceTo(sz.divideBy(2)),dz=Math.abs(map.getZoom()-z);
+ if(d<2&&dz<.01)return open();
+ if(dz<.01&&d<1.5*Math.max(sz.x,sz.y))map.panTo(c,{animate:true,duration:Math.min(.9,.5+d/1600),easeLinearity:.2});
+ else map.flyTo(c,z,{duration:Math.min(1.5,1+d/5000),easeLinearity:.2});
+ map.once('moveend',open)}
 function glide(ll,z,cb){const done=()=>{if(cb)cb()};if(calm()){map.setView(ll,z);return done()}
  const px=map.latLngToContainerPoint(ll).distanceTo(map.getSize().divideBy(2));if(px<2&&Math.abs(map.getZoom()-z)<.01)return done();
  map.once('moveend',done);map.flyTo(ll,z,{duration:.8,easeLinearity:.3})}
