@@ -907,12 +907,14 @@ const CENTRAL=new Set(),STATION=new Set();const FAMOUS=new Set([539,11917,11966,
 /* 各市の総局と駅前の局も自動で注目に：「○○中央」局、市の名前そのままの局（例：福知山郵便局）、「○○駅前・駅南」局 */
 /* 本局の手動調整（局ID）。旧地名・旧国名つきの局名など、自動判定で拾えない／拾うべきでない局をここで指定 */
 const HONKYOKU_ADD=new Set([]),HONKYOKU_DEL=new Set([]);
+/* 旧国名（「近江守山」「山城八幡」のように旧国名＋市町村名の局も本局） */
+const KUNI='山城 大和 河内 和泉 摂津 伊賀 伊勢 志摩 尾張 三河 遠江 駿河 伊豆 甲斐 相模 武蔵 安房 上総 下総 常陸 近江 美濃 飛騨 信濃 上野 下野 陸奥 陸前 陸中 磐城 岩代 出羽 羽前 羽後 若狭 越前 加賀 能登 越中 越後 佐渡 丹波 丹後 但馬 因幡 伯耆 出雲 石見 隠岐 播磨 美作 備前 備中 備後 安芸 周防 長門 紀伊 淡路 阿波 讃岐 伊予 土佐 筑前 筑後 豊前 豊後 肥前 肥後 日向 大隅 薩摩 壱岐 対馬'.split(' ');
 const WARD_RE=/^(.+?市)(.+区)$/;
 function addCityMainOffices(){Object.keys(DATA).forEach(pid=>{const fc=MUNI[pid];if(!fc)return;
  /* 市区町村名（郡名を除く。東京23区も）・政令市の区名（「大阪市北区」なら「北」「大阪北」も）。住所がその市町村・区にある局だけ */
  const keys=[];fc.features.forEach(f=>{const n=f.properties.name.replace(/^.+?郡/,''),m=n.match(WARD_RE);
   if(m){const c=m[1].replace(/市$/,''),w=m[2].replace(/区$/,'');keys.push([n,[c,w,c+w]])}else keys.push([n,[n.replace(/[市区町村]$/,'')]])});
- DATA[pid].forEach(o=>{if(/中央$/.test(o.n)||keys.some(([n,ks])=>ks.includes(o.n)&&o.a.includes(n)))CENTRAL.add(o.id);if(/駅(前|南|北|東|西)?$/.test(o.n))STATION.add(o.id)})});
+ DATA[pid].forEach(o=>{if(/中央$/.test(o.n)||keys.some(([n,ks])=>(ks.includes(o.n)||ks.length===1&&KUNI.some(k=>o.n===k+ks[0]))&&o.a.includes(n)))CENTRAL.add(o.id);if(/駅(前|南|北|東|西)?$/.test(o.n))STATION.add(o.id)})});
  HONKYOKU_ADD.forEach(id=>CENTRAL.add(id));HONKYOKU_DEL.forEach(id=>CENTRAL.delete(id))}
 const DETAIL='https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=';
 const IMG='https://www.post.japanpost.jp/kitte_hagaki/stamp/preview/img/fuke/';
