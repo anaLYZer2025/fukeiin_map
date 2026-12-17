@@ -1349,13 +1349,13 @@ const b36=a=>a.map(i=>(+i).toString(36)).join('-');
 function ck36(t){let h=2166136261;for(const c of t){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
 function backupLink(){const body=b36([...favs.want])+'~'+b36([...favs.been]);return location.origin+location.pathname+'#r1='+body+'~'+ck36(body)}
 function mergeFavs(want,been){let n=0;want.forEach(i=>{if(!favs.been.has(i)&&!favs.want.has(i)){favs.want.add(i);n++}});been.forEach(i=>{if(!favs.been.has(i)){favs.been.add(i);favs.want.delete(i);n++}});return{n,saved:saveFavs()}}
-function restoreFromHash(h){const parts=h.slice(3).split('~');history.replaceState(null,'',location.pathname+location.search+'#mylist');
+function restoreFromHash(h){const parts=h.slice(3).split('~');const clr=()=>{if(location.hash.startsWith('#r1='))history.replaceState(null,'',location.pathname+location.search+'#mylist')};
  const ok=parts.length===3&&ck36(parts[0]+'~'+parts[1])===parts[2]&&/^[0-9a-z~-]*$/.test(parts[0]+parts[1]);
  const dec=s=>(s||'').split('-').filter(Boolean).map(x=>parseInt(x,36)).filter(Number.isFinite);const w=ok?dec(parts[0]):[],b=ok?dec(parts[1]):[];
  setTimeout(()=>{document.querySelector('.bsheet')?.remove();const d=document.createElement('div');d.className='bsheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
   d.innerHTML=ok?`<div class="bcard rst"><h3>マイリストを復元しますか？</h3><dl><dt>行きたい</dt><dd>${w.length}局</dd><dt>行った</dt><dd>${b.length}局</dd></dl><p>現在のマイリストに追加されます。</p><p class="rnote">普段お使いのブラウザでリンクを開いてください。</p><div class="rbt"><button type="button" class="toggle" data-a="close">キャンセル</button><button type="button" class="toggle pri" data-a="ok">復元する</button></div></div>`
    :`<div class="bcard rst"><h3>復元できませんでした</h3><p>リンクが途中で切れているか、壊れている可能性があります。リンク全体をコピーして、もう一度開いてください。</p><div class="rbt"><button type="button" class="toggle" data-a="close">閉じる</button></div></div>`;
-  d.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='close'||e.target===d)d.remove();if(a==='ok'){const{n,saved}=mergeFavs(w,b);d.remove();if(cur==='mylist')viewMylist();updMlCnt();if(!saved)toastStick('<b>保存できませんでした。</b><br>このブラウザでは記録を保存できないため、ページを閉じると消えます。普段お使いのブラウザでリンクを開いてください。');else toast(n?`マイリストに${n}件を追加しました。`:'追加する記録はありませんでした。',4000)}});document.body.appendChild(d)},300)}
+  d.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='close'||e.target===d){d.remove();clr()}if(a==='ok'){const{n,saved}=mergeFavs(w,b);d.remove();if(saved)clr();if(cur==='mylist')viewMylist();updMlCnt();if(!saved)toastStick('<b>保存できませんでした。</b><br>このブラウザでは記録を保存できないため、ページを閉じると消えます。普段お使いのブラウザでリンクを開いてください。');else toast(n?`マイリストに${n}件を追加しました。`:'追加する記録はありませんでした。',4000)}});document.body.appendChild(d)},300)}
 async function copyText(text){try{await navigator.clipboard.writeText(text);return true}catch(e){}
  try{const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,text.length);const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}}
 function backup(){return `<details class="note" id="bkd"><summary>マイリストの使い方</summary><b class="nh">マイリストに登録する</b>郵便局の「行きたい」「行った」をタップして登録できます。<b class="nh">画像で保存する</b>選んだ郵便局を1枚の画像にまとめて保存できます。<b class="nh">Google MapsのURLをコピーする</b>選んだ郵便局のURLをまとめてコピーできます。${BK_SAVE.replace('<b class="nh">','<b class="nh" id="bkbk">')}${BK_BACK}</details>`}
@@ -1531,7 +1531,7 @@ function glide(ll,z,cb){const done=()=>{if(cb)cb()};if(calm()){map.setView(ll,z)
  const px=map.latLngToContainerPoint(ll).distanceTo(map.getSize().divideBy(2));if(px<2&&Math.abs(map.getZoom()-z)<.01)return done();
  map.once('moveend',done);map.flyTo(ll,z,{duration:.8,easeLinearity:.3})}
 function upBack(h,label){document.getElementById('mapback')?.remove();const bk=document.createElement('button');bk.type='button';bk.className='mapback';bk.id='mapback';bk.textContent='‹ '+label+'に戻る';map.getContainer().appendChild(bk);L.DomEvent.disableClickPropagation(bk);bk.addEventListener('click',()=>{location.hash=h})}
-function route(){if(location.hash.startsWith('#r1=')){restoreFromHash(location.hash.slice(1))}const h=location.hash.slice(1)||'japan';document.getElementById('mapback')?.remove();if(!keepView||h==='mylist')placeClear();
+function route(){let h=location.hash.slice(1)||'japan';if(h.startsWith('r1=')){restoreFromHash(h);h='mylist'}document.getElementById('mapback')?.remove();if(!keepView||h==='mylist')placeClear();
  updMlCnt();if(h==='mylist')viewMylist();else if(h.startsWith('region-')){viewRegion(h.slice(7));upBack('japan','日本全国')}else if(h.startsWith('pref-')){viewPref(h.slice(5));const r=regionOf[+h.slice(5)];if(r)upBack('region-'+r.k,r.n)}else viewJapan()}
 addEventListener('hashchange',()=>{route();keepView=false});
 route();
