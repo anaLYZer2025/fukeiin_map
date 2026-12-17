@@ -973,6 +973,8 @@ function prefStyle(id,active){const r=regionOf[id];const has=!!DATA[id];return{c
 const ALL_IDS=()=>new Set(Object.values(DATA).flat().map(o=>o.id));
 function favTotal(k){const ids=ALL_IDS();return [...favs[k]].filter(i=>ids.has(i)).length}
 function favIn(k,pid){return DATA[pid]?DATA[pid].filter(o=>favs[k].has(o.id)).length:0}
+/* 県名は OpenStreetMap 地図の県名と同じ位置に置く（OSM 地図の表示位置から取得、2026-12-17。大阪府・沖縄県は地図に出ない、東京都は地図だと海の上なので、県の中心） */
+const PREF_LBL={"1":[43.4489,142.9486],"20":[36.0879,138.1277],"2":[40.9107,140.6332],"5":[39.6882,140.0876],"3":[39.6501,141.5625],"6":[38.6619,139.9832],"7":[37.3512,140.2625],"17":[37.0814,136.8677],"32":[35.4204,132.8274],"28":[34.9355,134.8242],"35":[34.3049,131.1355],"16":[36.7565,137.3071],"9":[36.6706,139.7805],"10":[36.514,138.9207],"8":[36.3372,140.4012],"11":[36.0091,139.2792],"18":[35.8891,136.236],"21":[35.7911,137.0599],"19":[35.5623,138.6873],"26":[35.4249,135.2747],"31":[35.4204,133.8904],"12":[35.3599,140.1937],"25":[35.2366,136.1096],"23":[34.8409,137.1478],"33":[34.7958,133.8409],"34":[34.5473,132.7753],"24":[34.4341,136.6205],"29":[34.3071,135.8954],"37":[34.3026,134.0442],"36":[33.843,134.3353],"30":[33.8065,135.401],"40":[33.7791,130.5835],"38":[33.546,132.5226],"41":[33.303,130.1221],"44":[33.1053,131.6876],"43":[32.5931,130.7098],"45":[32.036,131.2427],"14":[35.314,139.3574],"46":[31.424,130.2155],"4":[38.379,141.2375],"15":[37.8156,138.7125],"22":[34.9985,138.5614],"39":[33.1191,133.5388],"42":[33.0777,129.2184]};
 let fsOpen=null,fsAll=false;
 function favSummary(){const w=favTotal('want'),b=favTotal('been');if(!w&&!b)return '';if(fsOpen&&!favTotal(fsOpen))fsOpen=null;
  return `<div class="pane fsum"><div class="fsh">マイリスト</div><div class="fst" role="tablist"><button type="button" role="tab" data-fs="want" aria-selected="${fsOpen==='want'}"><i class="sw want">★</i>行きたい ${w}</button><button type="button" role="tab" data-fs="been" aria-selected="${fsOpen==='been'}"><i class="sw been">✓</i>行った ${b}</button></div><div class="fsl">${fsList()}</div></div>`}
@@ -1005,7 +1007,7 @@ function viewRegion(k){
   onEachFeature:(f,l)=>{const id=f.properties.id;if(r.p.includes(id)){l.on('click',()=>location.hash='pref-'+id);l.bindTooltip(f.properties.nam_ja+(DATA[id]?`（${DATA[id].length}局）`:'（準備中）'),{sticky:true})}
    else l.on('click',()=>location.hash='region-'+regionOf[id].k)}}).addTo(layers);
  const g=L.geoJSON({type:'FeatureCollection',features:fs});
- fs.forEach(f=>L.tooltip({permanent:true,direction:'center',className:'rg'}).setLatLng(mainCenter(f)).setContent(f.properties.nam_ja).addTo(layers));
+ fs.forEach(f=>L.tooltip({permanent:true,direction:'center',className:'rg'}).setLatLng(PREF_LBL[f.properties.id]||mainCenter(f)).setContent(f.properties.nam_ja).addTo(layers));
  if(!keepView)map.fitBounds(g.getBounds(),{padding:[20,20]});
  side.innerHTML=`<div class="pane"><h2>${esc(r.n)}地方</h2><p>都道府県を選んでください。いまデータがあるのは ${Object.keys(DATA).map(k=>prefName[k]).join('・')} です。地図を拡大すると、その県の郵便局が自動で表示されます。</p></div>${favSummary()}
  <div class="grid">${r.p.map(id=>`<button data-h="pref-${id}" class="${DATA[id]?'on':''}">${esc(prefName[id])}${DATA[id]?'':'<small>準備中</small>'}${prefFavTag(id)}</button>`).join('')}</div>${notes()}`;
@@ -1042,7 +1044,7 @@ function shortName(n){return n.replace(/^.+?郡/,'').replace(/^京都市(.+区)$
 function addMuni(fc){
  muniLabels=[];
  L.geoJSON(fc,{style:{color:'#4a5d78',weight:1.2,opacity:.8,fillColor:'#fffdf6',fillOpacity:.12},
-  onEachFeature:(f,l)=>{if(!matchMedia('(hover:none)').matches)l.bindTooltip(f.properties.name,{sticky:true,opacity:.9});
+  onEachFeature:(f,l)=>{if(!matchMedia('(hover:none)').matches)l.bindTooltip(f.properties.name,{sticky:true,opacity:.9});l.on('click',()=>muniGo(f.properties.name,l.getBounds()));
    const ward=/^京都市.+区$/.test(f.properties.name);const b=l.getBounds();
    const mk=L.marker(LABEL_POS[f.properties.name]||labelPoint(f.geometry),{pane:'muniLbl',interactive:false,keyboard:false,
     icon:L.divIcon({className:'muni-lbl'+(ward?' ward':''),html:`<span>${esc(shortName(f.properties.name))}</span>`,iconSize:null})});
@@ -1248,7 +1250,10 @@ function autoSwitch(){if(cur==='pref'&&!curPref)return;const z=map.getZoom(),c=m
  if(cur==='region'&&id&&DATA[id]&&z>=prefFitZoom(id)-.3)goKeep('pref-'+id);
  else if(cur==='pref'&&id&&DATA[id]&&id!==curPref&&z>=prefFitZoom(id)-1)goKeep('pref-'+id);
  else if(cur==='japan'&&id&&DATA[id]&&z>=prefFitZoom(id)-.3)goKeep('pref-'+id);
- else if(cur==='japan'&&id&&z>=regionFitZoom(regionOf[id].k)-.3)goKeep('region-'+regionOf[id].k)}
+ else if(cur==='japan'&&id&&z>=regionFitZoom(regionOf[id].k)-.3)goKeep('region-'+regionOf[id].k)
+ /* 地図を別の地方へ動かしたら、その地方に切り替える */
+ else if(cur==='region'&&id&&regionOf[id].k!==location.hash.slice(8))goKeep('region-'+regionOf[id].k);
+ else if(cur==='pref'&&id&&!DATA[id]&&regionOf[id].k!==regionOf[curPref].k)goKeep('region-'+regionOf[id].k)}
 
 /* マイリスト（全体）：全県の行きたい・行ったを1つの画面で */
 let mlPref=null,mlTab='want',mlBack=null;
@@ -1284,7 +1289,7 @@ function viewMylist(keep){
  document.getElementById('list').addEventListener('click',e=>{const bt=e.target.closest('button[data-id]');if(!bt)return;const m=markers.find(x=>x.o.id===+bt.dataset.id);if(!m)return;if(matchMedia('(max-width:820px)').matches)document.getElementById('map').scrollIntoView({behavior:'smooth',block:'start'});glide(m.getLatLng(),Math.max(map.getZoom(),13),()=>m.openPopup())});
  updMlCnt();
 }
-map.on('popupclose',()=>{if(cur==='mylist')setTimeout(()=>{if(cur==='mylist'&&!map._popup?.isOpen?.())viewMylist(true)},0)});
+map.on('popupclose',()=>{_popT=Date.now();if(cur==='mylist')setTimeout(()=>{if(cur==='mylist'&&!map._popup?.isOpen?.())viewMylist(true)},0)});
 /* 地名検索（OpenStreetMap の Nominatim）。地名が見つかったら一覧の一番上に1行（名前＋住所）。押すと📍と半径1kmの円、一覧は近い順 */
 const PIN_SVG='<svg width="26" height="34" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 43C17 43 3 26 3 16a14 14 0 0 1 28 0c0 10-14 27-14 27z" fill="#c8402f" stroke="#fff" stroke-width="2.5"/><circle cx="17" cy="16" r="5.5" fill="#fff"/></svg>';
 let place=null,placeHit=null,_pq=0,_pt=0;const placeLayer=L.layerGroup().addTo(map);
@@ -1305,6 +1310,11 @@ function placeShow(){if(!placeHit)return;place=placeHit;placeLayer.clearLayers()
  render(false);glide(L.latLng(place.la,place.lo),Math.max(map.getZoom(),14.3))}
 /* 地図の移動はゆっくり加速・減速するアニメーションで（動きを減らす設定の人には即移動） */
 function calm(){return matchMedia('(prefers-reduced-motion: reduce)').matches}
+function muniGo(name,b){if(Date.now()-_popT<400)return;const q=document.getElementById('q');if(!q)return;
+ if(!searchAll)document.querySelector('.qtabs [data-mode=place]')?.click();
+ q.value=name;const qc=document.getElementById('qclr');if(qc)qc.hidden=false;query=name;chipQuery=false;syncChips();placeClear();render(false);
+ if(calm())map.fitBounds(b,{padding:[24,24]});else map.flyToBounds(b,{padding:[24,24],duration:.8,easeLinearity:.3})}
+let _popT=0;
 function glide(ll,z,cb){const done=()=>{if(cb)cb()};if(calm()){map.setView(ll,z);return done()}
  const px=map.latLngToContainerPoint(ll).distanceTo(map.getSize().divideBy(2));if(px<2&&Math.abs(map.getZoom()-z)<.01)return done();
  map.once('moveend',done);map.flyTo(ll,z,{duration:.8,easeLinearity:.3})}
