@@ -1086,6 +1086,21 @@ function importFavs(file){const r=new FileReader();r.onload=()=>{try{const j=JSO
 function alertBox(t){const e=document.getElementById('bkmsg');if(e)e.textContent=t}
 side.addEventListener('click',e=>{if(e.target.id==='bkexp')exportFavs();if(e.target.id==='bkimp')document.getElementById('bkfile').click()});
 side.addEventListener('change',e=>{if(e.target.id==='bkfile'&&e.target.files[0]){importFavs(e.target.files[0]);e.target.value=''}});
+/* 県ページで、まわりの県（灰色の部分）をクリック・タップするとその県へ */
+function neighborAt(ll,cp){let id=prefAt(ll);if(id&&id!==cp)return id;
+ /* 県境付近は粗い県の形とずれるので、少し周りも見る */
+ for(let a=0;a<8;a++){const t=a*Math.PI/4,q=L.latLng(ll.lat+.02*Math.sin(t),ll.lng+.025*Math.cos(t));id=prefAt(q);if(id&&id!==cp)return id}return null}
+function goNeighbor(id){map.closePopup();const b=_pb[id]||(prefFitZoom(id),_pb[id]);
+ if(calm()){location.hash='pref-'+id;return}
+ map.once('moveend',()=>{keepView=true;location.hash='pref-'+id});map.flyToBounds(b,{padding:[10,10],duration:.8,easeLinearity:.3})}
+function neighborLayer(l,cp){const hov=!matchMedia('(hover:none)').matches;let tip=null;
+ const at=e=>neighborAt(e.latlng,cp);
+ if(hov){tip=L.tooltip({sticky:true,direction:'top',offset:[0,-8],opacity:.92,className:'nbtip'});
+  l.on('mousemove',e=>{const id=at(e);if(l._path)l._path.style.cursor=id?'pointer':'grab';
+   if(id){tip.setContent(prefName[id]+'へ').setLatLng(e.latlng);if(!map.hasLayer(tip))tip.addTo(map)}else if(map.hasLayer(tip))map.removeLayer(tip)});
+  l.on('mouseout',()=>{if(tip&&map.hasLayer(tip))map.removeLayer(tip)});
+  l.on('remove',()=>{if(tip&&map.hasLayer(tip))map.removeLayer(tip)})}
+ l.on('click',e=>{const id=at(e);if(id){if(tip&&map.hasLayer(tip))map.removeLayer(tip);goNeighbor(id)}});return l}
 function viewPref(id){
  id=+id;const r=regionOf[id];if(!r)return viewJapan();
  cur='pref';curPref=id;layers.clearLayers();markers=[];ghosts=[];
@@ -1094,10 +1109,11 @@ function viewPref(id){
  if(MUNI[id]){
   /* 表示中の県の外側を薄く覆う（境界は市町村データの正確な形） */
   const holes=[];MUNI[id].features.forEach(f=>{const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;polys.forEach(p=>holes.push(p[0].map(c=>[c[1],c[0]])))});
-  L.polygon([[[-89,-179],[-89,179],[89,179],[89,-179]],...holes],{stroke:false,fillColor:'#5b6472',fillOpacity:.28,fillRule:'evenodd',interactive:false}).addTo(layers);
+  neighborLayer(L.polygon([[[-89,-179],[-89,179],[89,179],[89,-179]],...holes],{stroke:false,fillColor:'#5b6472',fillOpacity:.28,fillRule:'evenodd'}),id).addTo(layers);
   if(!keepView)map.fitBounds(L.geoJSON(MUNI[id]).getBounds(),{padding:[10,10]});
  }else{
-  L.geoJSON(JAPAN,{style:f=>f.properties.id===id?{color:'#1f3a5f',weight:2,fill:false}:{color:'#fff',weight:.5,fillColor:'#b8c0cc',fillOpacity:.35},interactive:false}).addTo(layers);
+  L.geoJSON(JAPAN,{style:f=>f.properties.id===id?{color:'#1f3a5f',weight:2,fill:false}:{color:'#fff',weight:.5,fillColor:'#b8c0cc',fillOpacity:.35},filter:f=>f.properties.id!==id}).eachLayer(l=>neighborLayer(l,id).addTo(layers));
+  L.geoJSON(pf,{style:{color:'#1f3a5f',weight:2,fill:false},interactive:false}).addTo(layers);
   if(!keepView)map.fitBounds(L.geoJSON(pf).getBounds(),{padding:[10,10]});
  }
  if(MUNI[id])addMuni(MUNI[id]);
