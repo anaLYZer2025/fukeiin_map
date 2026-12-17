@@ -1280,7 +1280,7 @@ async function makeListImage(ids){
  const m=document.createElement('canvas').getContext('2d');
  // 高さを先に計算
  const cards=[];let H=P+96;
- sec.forEach(x=>{H+=58;x.items.forEach(o=>{m.font='15px '+F;const ad=wrapText(m,o.a,TX);m.font='16px '+F;const ds=wrapText(m,desc(o)||'図案説明の登録なし',TX-24);
+ sec.forEach(x=>{H+=58;x.items.forEach(o=>{m.font='15px '+F;const ad=wrapText(m,o.a,TX);m.font='16px '+F;const ds=wrapText(m,desc(o)||'図案説明の登録なし',TX-24);if(!o.d&&OWN_DESC[o.id]&&m.measureText(ds[ds.length-1]).width>TX-24-34)ds.push('');
   const th=36+ad.length*21+10+ds.length*25+24+28;const h=Math.max(IM+28,th)+0;cards.push({o,ad,ds,h});H+=h+14})});
  H+=60;
  const sc=Math.min(1.5,Math.sqrt(16e6/(W*H)));
@@ -1308,7 +1308,7 @@ async function makeListImage(ids){
    if(!o.d&&OWN_DESC[o.id]){c.font='11px '+F;const aw=c.measureText('AI').width+8;c.strokeStyle='#c9d1dc';c.lineWidth=1;c.beginPath();c.roundRect(tx+TX-aw-8,ty-21,aw,15,3);c.stroke();c.fillStyle='#8a94a3';c.fillText('AI',tx+TX-aw-4,ty-19)}ty+=14;
    const sd=startDate(o);if(sd){c.fillStyle='#5a6472';c.font='13px '+F;c.fillText('使用開始 '+sd,tx,ty)}
    y+=h+14})});
- c.fillStyle='#8a94a3';c.font='12px '+F;c.fillText('風景印の図案・説明：日本郵便 ・ 風景印マップ analyzer2025.github.io/fukeiin_map',P,H-40);
+ c.fillStyle='#8a94a3';c.font='12px '+F;c.fillText('風景印の図案・説明：日本郵便（AI印の説明は当サイト） ・ 風景印マップ analyzer2025.github.io/fukeiin_map',P,H-40);
  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));showShot(blob)}
 function showShot(blob){const url=URL.createObjectURL(blob),name='fukeiin-mylist-'+new Date().toISOString().slice(0,10)+'.png';
  const file=new File([blob],name,{type:'image/png'});const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
