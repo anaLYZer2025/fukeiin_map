@@ -1639,7 +1639,9 @@ function upBack(h,label){document.getElementById('mapback')?.remove();const bk=d
 function route(){let h=location.hash.slice(1)||'japan';if(h.startsWith('r1=')){restoreFromHash(h);h='mylist'}document.getElementById('mapback')?.remove();if(!keepView||h==='mylist')placeClear();
  updMlCnt();if(h==='mylist')viewMylist();else if(h.startsWith('region-')){viewRegion(h.slice(7));upBack('japan','日本全国')}else if(h.startsWith('pref-')){viewPref(h.slice(5));const r=regionOf[+h.slice(5)];if(r)upBack('region-'+r.k,r.n)}else viewJapan()}
 addEventListener('hashchange',()=>{route();keepView=false});
-route();
+/* 県境は市区町村データから作った精密版を別ファイルで読む（失敗・4秒超は内蔵の粗い版で表示） */
+let _jpDone=false;const _jpGo=()=>{if(_jpDone)return;_jpDone=true;route()};
+fetch('data/japan_pref.json?v=1').then(r=>r.ok?r.json():null).then(d=>{if(!_jpDone&&d&&d.features&&d.features.length===47)JAPAN.features=d.features}).catch(()=>{}).finally(_jpGo);setTimeout(_jpGo,4000);
 }
 
 /* スマホ：長押し（カードのタグはタップ）で説明を表示 */
