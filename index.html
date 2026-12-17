@@ -759,6 +759,15 @@ aside details.note>summary{min-height:36px;box-sizing:border-box;padding:8px 16p
 @media (max-width:820px){.slbar{position:fixed;left:0;right:0;bottom:0;box-shadow:0 -2px 10px rgba(0,0,0,.06)}#list.sel{padding-bottom:72px}}
 .slbar #slall{all:unset;cursor:pointer;font-size:14px;color:var(--ink);padding:8px 4px;white-space:nowrap}
 .slbar .pri{all:unset;box-sizing:border-box;cursor:pointer;flex:1;text-align:center;height:44px;line-height:44px;border-radius:8px;background:var(--acc);color:var(--bg);font-size:15px;font-weight:700}.slbar .pri:disabled{opacity:.35;cursor:default}
+.bsheet{position:fixed;inset:0;z-index:5000;background:rgba(10,14,22,.35);display:flex;align-items:flex-end;justify-content:center}
+.bcard{background:var(--bg);color:var(--ink);width:100%;max-width:440px;box-sizing:border-box;border-radius:16px 16px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px rgba(0,0,0,.15)}
+@media (min-width:821px){.bsheet{align-items:center}.bcard{border-radius:14px}}
+.bcard .bhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.bcard h3{margin:0;font-size:16px}
+.bcard .bx{all:unset;cursor:pointer;width:32px;height:32px;text-align:center;line-height:32px;color:var(--mute);font-size:16px;margin-inline-end:-6px}
+.bcard p{margin:0;font-size:14px;line-height:1.7;color:var(--mute)}.bcard .brow{display:flex;gap:8px;margin-top:14px}
+.bcard .brow button{font:inherit;font-size:14px;flex:1;border:1px solid var(--line);background:var(--ai2);color:var(--ink);border-radius:999px;padding:9px 8px;cursor:pointer}
+.bcard .bmsg{margin-top:8px;font-size:13px;color:var(--ink)}.bcard .bmsg:empty{display:none}
+@media (prefers-color-scheme:dark){.bsheet{background:rgba(0,0,0,.55)}}
 .toast.act{pointer-events:auto}.toast .tlk{all:unset;cursor:pointer;margin-inline-start:12px;color:#8fb8ff;text-decoration:underline;text-underline-offset:3px}
 .toast{position:fixed;left:16px;right:16px;margin:0 auto;bottom:calc(28px + env(safe-area-inset-bottom));white-space:pre-line;z-index:3000;background:#18202b;color:#fff;font-size:13px;padding:10px 16px;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none}
 .mlt .menu .mbox{padding:4px 6px 0;box-shadow:0 4px 14px rgba(0,0,0,.09)}.mlt .menu .mbox>button{display:flex;align-items:center;min-height:38px;padding:0 10px}.mlt .menu .mbox hr{margin:4px 4px 0}.mlt .menu .mbox .mmv{margin:0;padding:10px 10px}
@@ -1164,7 +1173,7 @@ function exportFavs(){const blob=new Blob([JSON.stringify({app:'fukeiin-map',wan
 function importFavs(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);let n=0;
  (j.want||[]).forEach(i=>{i=+i;if(!favs.been.has(i)&&!favs.want.has(i)){favs.want.add(i);n++}});(j.been||[]).forEach(i=>{i=+i;if(!favs.been.has(i)){favs.been.add(i);favs.want.delete(i);n++}});
  saveFavs();render(false);alertBox(`${n}件を読み込みました。`)}catch(e){alertBox('ファイルを読み込めませんでした。')}};r.readAsText(file)}
-function alertBox(t){const e=document.getElementById('bkmsg');if(e)e.textContent=t}
+function alertBox(t){const e=document.querySelector('.bsheet .bmsg')||document.getElementById('bkmsg');if(e)e.textContent=t}
 side.addEventListener('click',e=>{if(e.target.closest('#tomv'))openBackup();if(e.target.closest('#bkexp'))exportFavs();if(e.target.closest('#bkimp'))document.getElementById('bkfile').click()});
 side.addEventListener('change',e=>{if(e.target.id==='bkfile'&&e.target.files[0]){importFavs(e.target.files[0]);e.target.value=''}});
 /* 県ページで、まわりの県（灰色の部分）をクリック・タップするとその県へ */
@@ -1317,7 +1326,7 @@ function gmUrl(o){return 'https://www.google.com/maps/search/?api=1&query='+enco
 function gmNav(o){return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(fullName(o)+' '+o.a)}
 side.addEventListener('click',e=>{if(e.target.closest('.mbox'))e.target.closest('details').open=false});
 document.addEventListener('click',e=>{document.querySelectorAll('details.menu[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
-function backup(){return `<details class="note" id="bkd"><summary>マイリストの使い方</summary><b class="nh">マイリストに登録する</b>郵便局の「行きたい」「行った」をタップして登録できます。<b class="nh">画像で保存する</b>選んだ郵便局を1枚の画像にまとめて保存できます。<b class="nh">Google MapsのURLをコピーする</b>選んだ郵便局のURLをまとめてコピーできます。<b class="nh" id="bkbk">保存とバックアップ</b>記録はこのブラウザに保存され、閉じても残ります。ただし、データの削除、プライベートブラウズ、長く使わなかった場合（Safariなど）は消えることがあります。大切な記録はファイルに書き出しておきましょう。別の端末へもこのファイルで移せます。
+function backup(){return `<details class="note" id="bkd"><summary>マイリストの使い方</summary><b class="nh">マイリストに登録する</b>郵便局の「行きたい」「行った」をタップして登録できます。<b class="nh">画像で保存する</b>選んだ郵便局を1枚の画像にまとめて保存できます。<b class="nh">Google MapsのURLをコピーする</b>選んだ郵便局のURLをまとめてコピーできます。<b class="nh" id="bkbk">保存とバックアップ</b>${BK_TXT}
  <div class="row" style="justify-content:flex-start"><button type="button" class="toggle" id="bkexp">ファイルに書き出す</button><button type="button" class="toggle" id="bkimp">ファイルから読み込む</button><input type="file" id="bkfile" accept="application/json,.json" hidden></div><p id="bkmsg" role="status"></p></details>`}
 function syncChips(){document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===query))}
 function notes(){return `<details class="note"><summary>このデータについて（試作版）</summary>郵便局と図案説明は<a href="https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/" target="_blank" rel="noopener">日本郵便「風景印」</a>（2026年12月15日取得、大阪府は12月17日）、位置は日本郵便の郵便局検索の座標によります。風景印の図案の著作権は日本郵便株式会社に帰属します。図案の画像は日本郵便のサイトから直接表示しており、このページには保存していません（Claude上のプレビューでは外部画像が読めないため表示されません）。図案説明は一部要約。<b class="nh">定番局について</b>観光名所とのゆかりや地域の特色、風景印の魅力などをもとに、AIを活用して独自に選定しています。日本郵便の公式な分類ではありません。<b class="nh">見どころについて</b>各地の歴史や文化にまつわる小話を、公開情報をもとにAIを活用して作成しています。伝承や諸説ある内容も含まれます。<b class="nh">本局について</b>中央郵便局と、所在地の市町村（郡の町村・政令市の区を含む）と同じ名前の局です。当サイト独自の分類です。<b class="nh">変形印について</b>図案画像の外枠の形から自動で判定した目安です（外枠のない図案などは判定できない場合があります）。<b class="nh">最寄駅の徒歩時間について</b>駅までの直線距離から計算した目安です（実際の道のりより短めに出ることがあります）。「駅近」は徒歩5分以内の局です。</details>`}
@@ -1384,7 +1393,13 @@ function selView(groups,w,b,one){
   else if(await copyLinks(new Set(S.ids))){toast('コピーしました');exit()}});
 }
 function toastSave(){toast('マイリストに登録しました。\nこのブラウザに保存されます。',6000);const d=document.querySelector('.toast');d.classList.add('act');const a=document.createElement('button');a.type='button';a.className='tlk';a.textContent='詳しくはこちら';a.addEventListener('click',()=>{d.remove();openBackup()});d.appendChild(a)}
-function openBackup(){const d=document.getElementById('bkd');if(!d)return;d.open=true;(document.getElementById('bkbk')||d).scrollIntoView({behavior:'smooth',block:'start'})}
+const BK_TXT='記録はこのブラウザに保存され、閉じても残ります。ただし、データの削除、プライベートブラウズ、長く使わなかった場合（Safariなど）は消えることがあります。大切な記録はファイルに書き出しておきましょう。別の端末へもこのファイルで移せます。';
+/* 保存とバックアップの説明は、その場に小さな画面で出す（閉じれば元の場所のまま） */
+function openBackup(){document.querySelector('.bsheet')?.remove();const d=document.createElement('div');d.className='bsheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+ d.innerHTML=`<div class="bcard"><div class="bhd"><h3>保存とバックアップ</h3><button type="button" class="bx" data-a="close" aria-label="閉じる">✕</button></div><p>${BK_TXT}</p><div class="brow"><button type="button" data-a="exp">ファイルに書き出す</button><button type="button" data-a="imp">ファイルから読み込む</button><input type="file" accept="application/json,.json" hidden></div><p class="bmsg" role="status"></p></div>`;
+ const fi=d.querySelector('input');fi.addEventListener('change',()=>{if(fi.files[0]){importFavs(fi.files[0]);fi.value=''}});
+ d.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='close'||e.target===d)d.remove();if(a==='exp')exportFavs();if(a==='imp')fi.click()});
+ document.body.appendChild(d)}
 function toast(t,ms){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms||2200)}
 /* 選んだ局を「局名＋Google MapsのURL」の一覧にしてコピー。コピーできないブラウザでは文字を表示して長押しでコピー */
 async function copyLinks(ids){const all=Object.values(DATA).flat(),byId=new Map(all.map(o=>[o.id,o]));
