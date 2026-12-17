@@ -1087,7 +1087,7 @@ function viewRegion(k){
  fs.forEach(f=>L.tooltip({permanent:true,direction:'center',className:'rg'}).setLatLng(PREF_LBL[f.properties.id]||mainCenter(f)).setContent(f.properties.nam_ja).addTo(layers));
  if(!keepView)map.fitBounds(g.getBounds(),{padding:[20,20]});
  side.innerHTML=`<div class="pane"><h2>${esc(r.n)}地方</h2><p><span style="display:inline-block">都道府県を選んでください。</span><span style="display:inline-block">地図を拡大して探すこともできます。</span></p></div>
- <div class="grid">${r.p.map(id=>`<button data-h="pref-${id}" class="${DATA[id]?'on':''}">${esc(prefName[id])}${DATA[id]?'':'<small>準備中</small>'}${prefFavTag(id)}</button>`).join('')}</div>${notes()}`;
+ <div class="grid">${r.p.map(id=>`<button data-h="pref-${id}" class="${DATA[id]?'on':''}">${esc(prefName[id])}${DATA[id]?'':'<small>準備中</small>'}${prefFavTag(id)}</button>`).join('')}</div>${backup()}${notes()}`;
 }
 
 function popup(o,pk){
@@ -1198,7 +1198,7 @@ function viewPref(id){
  }
  if(MUNI[id])addMuni(MUNI[id]);
  const list=DATA[id];
- if(!list){side.innerHTML=`<div class="pane"><h2>${esc(prefName[id])}</h2><p>この県のデータはまだ準備中です。</p><p style="margin-top:8px"><a href="${PREF_LIST}${id}" target="_blank" rel="noopener">日本郵便の${esc(prefName[id])}の風景印一覧</a></p></div>${notes()}`;return}
+ if(!list){side.innerHTML=`<div class="pane"><h2>${esc(prefName[id])}</h2><p>この県のデータはまだ準備中です。</p><p style="margin-top:8px"><a href="${PREF_LIST}${id}" target="_blank" rel="noopener">日本郵便の${esc(prefName[id])}の風景印一覧</a></p></div>${backup()}${notes()}`;return}
  list.forEach(o=>{const m=L.circleMarker([o.la,o.lo],{pane:'pts',radius:6,...markerStyle(o.id)});
  /* ほかの県（データのある県）の局も薄い点で出す。検索・絞り込みにも含める */
  curPref=id;ghosts=[];Object.keys(DATA).forEach(k=>{k=+k;if(k===id)return;DATA[k].forEach(o=>{const g=L.circleMarker([o.la,o.lo],{pane:'pts',radius:5,color:'#fff',weight:1,opacity:.9,fillColor:'#8a93a3',fillOpacity:.8});
@@ -1316,8 +1316,8 @@ function gmUrl(o){return 'https://www.google.com/maps/search/?api=1&query='+enco
 function gmNav(o){return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(fullName(o)+' '+o.a)}
 side.addEventListener('click',e=>{if(e.target.closest('.mbox'))e.target.closest('details').open=false});
 document.addEventListener('click',e=>{document.querySelectorAll('details.menu[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
-function backup(){return `<details class="note" id="bkd"><summary>マイリストの使い方</summary><b class="nh">追加する</b>地図の点や一覧から局を開き、「行きたい」「行った」を押します。<b class="nh">画像で保存</b>マイリストの「保存」から、選んだ局を1枚の画像にできます。<b class="nh">Google MapsのURL</b>選んだ局のURLをまとめてコピーし、メモやLINEに貼れます。<b class="nh">別の端末へ移す</b>マイリストはこのブラウザの中だけに保存されます（スマホとパソコンでは共有されず、ブラウザのデータを消すと消えます）。書き出したファイルを別の端末で読み込んでください。
- <div class="row" style="justify-content:flex-start"><button type="button" class="toggle" id="bkexp">書き出す</button><button type="button" class="toggle" id="bkimp">読み込む</button><input type="file" id="bkfile" accept="application/json,.json" hidden></div><p id="bkmsg" role="status"></p></details>`}
+function backup(){return `<details class="note" id="bkd"><summary>マイリストの使い方</summary><b class="nh">マイリストに登録する</b>郵便局の「行きたい」「行った」をタップして登録できます。<b class="nh">画像で保存する</b>選んだ郵便局を1枚の画像にまとめて保存できます。<b class="nh">Google MapsのURLをコピーする</b>選んだ郵便局のURLをまとめてコピーできます。<b class="nh">別の端末へ移す</b>マイリストはお使いのブラウザに保存されます。
+ <div class="row" style="justify-content:flex-start"><button type="button" class="toggle" id="bkexp">ファイルに書き出す</button><button type="button" class="toggle" id="bkimp">ファイルから読み込む</button><input type="file" id="bkfile" accept="application/json,.json" hidden></div><p id="bkmsg" role="status"></p></details>`}
 function syncChips(){document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===query))}
 function notes(){return `<details class="note"><summary>このデータについて（試作版）</summary>郵便局と図案説明は<a href="https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/" target="_blank" rel="noopener">日本郵便「風景印」</a>（2026年12月15日取得、大阪府は12月17日）、位置は日本郵便の郵便局検索の座標によります。風景印の図案の著作権は日本郵便株式会社に帰属します。図案の画像は日本郵便のサイトから直接表示しており、このページには保存していません（Claude上のプレビューでは外部画像が読めないため表示されません）。図案説明は一部要約。<b class="nh">定番局について</b>観光名所とのゆかりや地域の特色、風景印の魅力などをもとに、AIを活用して独自に選定しています。日本郵便の公式な分類ではありません。<b class="nh">見どころについて</b>各地の歴史や文化にまつわる小話を、公開情報をもとにAIを活用して作成しています。伝承や諸説ある内容も含まれます。<b class="nh">本局について</b>中央郵便局と、所在地の市町村（郡の町村・政令市の区を含む）と同じ名前の局です。当サイト独自の分類です。<b class="nh">変形印について</b>図案画像の外枠の形から自動で判定した目安です（外枠のない図案などは判定できない場合があります）。<b class="nh">最寄駅の徒歩時間について</b>駅までの直線距離から計算した目安です（実際の道のりより短めに出ることがあります）。「駅近」は徒歩5分以内の局です。</details>`}
 
