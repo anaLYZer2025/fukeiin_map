@@ -1320,6 +1320,15 @@ function viewMylist(keep){
  document.getElementById('list').addEventListener('click',e=>{const bt=e.target.closest('button[data-id]');if(!bt)return;const m=markers.find(x=>x.o.id===+bt.dataset.id);if(!m)return;if(matchMedia('(max-width:820px)').matches)document.getElementById('map').scrollIntoView({behavior:'smooth',block:'start'});glide(m.getLatLng(),Math.max(map.getZoom(),13),()=>m.openPopup())});
  updMlCnt();
 }
+/* 地図上の点をタップして開いたカードは、閉じたら元の位置へ戻す（カードを見せるための自動移動を取り消す）。開いている間に地図を動かしたら戻さない */
+{let pre=null,back=null;
+ map.on('preclick',()=>{pre={c:map.getCenter(),z:map.getZoom(),t:Date.now()}});
+ map.on('popupopen',()=>{back=pre&&Date.now()-pre.t<500?{c:pre.c,z:pre.z,h:location.hash}:null;pre=null});
+ map.on('dragstart zoomstart',()=>{back=null});
+ map.on('popupclose',()=>{const b=back;back=null;if(!b)return;setTimeout(()=>{
+  if(map._popup&&map.hasLayer(map._popup))return;
+  if(location.hash!==b.h||Math.abs(map.getZoom()-b.z)>.01)return;
+  if(calm())map.panTo(b.c,{animate:false});else map.panTo(b.c,{animate:true,duration:.35,easeLinearity:.5})},0)})}
 map.on('popupclose',()=>{_popT=Date.now();if(cur==='mylist')setTimeout(()=>{if(cur==='mylist'&&!map._popup?.isOpen?.())viewMylist(true)},0)});
 /* 地名検索（OpenStreetMap の Nominatim）。地名が見つかったら一覧の一番上に1行（名前＋住所）。押すと📍と半径1kmの円、一覧は近い順 */
 const PIN_SVG='<svg width="26" height="34" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 43C17 43 3 26 3 16a14 14 0 0 1 28 0c0 10-14 27-14 27z" fill="#c8402f" stroke="#fff" stroke-width="2.5"/><circle cx="17" cy="16" r="5.5" fill="#fff"/></svg>';
