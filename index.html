@@ -1101,7 +1101,7 @@ side.addEventListener('change',e=>{if(e.target.id==='bkfile'&&e.target.files[0])
 function neighborAt(ll,cp){let id=prefAt(ll);if(id&&id!==cp)return id;
  /* 県境付近は粗い県の形とずれるので、少し周りも見る */
  for(let a=0;a<8;a++){const t=a*Math.PI/4,q=L.latLng(ll.lat+.02*Math.sin(t),ll.lng+.025*Math.cos(t));id=prefAt(q);if(id&&id!==cp)return id}return null}
-function goNeighbor(id){map.closePopup();const b=_pb[id]||(prefFitZoom(id),_pb[id]);
+function goNeighbor(id){window._noBack=1;map.closePopup();window._noBack=0;const b=_pb[id]||(prefFitZoom(id),_pb[id]);
  if(calm()){location.hash='pref-'+id;return}
  map.once('moveend',()=>{keepView=true;location.hash='pref-'+id});map.flyToBounds(b,{padding:[10,10],duration:.8,easeLinearity:.3})}
 function neighborLayer(l,cp){const hov=!matchMedia('(hover:none)').matches;let tip=null;
@@ -1275,7 +1275,7 @@ map.on('moveend',()=>{clearTimeout(_swT);_swT=setTimeout(autoSwitch,350)});
 function autoSwitch(){if(cur==='pref'&&!curPref)return;const z=map.getZoom(),c=map.getCenter(),id=prefAt(c);
  const pop=map._popup&&map.hasLayer(map._popup)&&map.getBounds().contains(map._popup.getLatLng());
  /* 縮小したら上の階層へ（ポップアップが開いていても戻る） */
- if(cur==='pref'&&z<prefFitZoom(curPref)-1.2){map.closePopup();const r=regionOf[curPref];if(r){keepView=true;location.hash='region-'+r.k}return}
+ if(cur==='pref'&&z<prefFitZoom(curPref)-1.2){window._noBack=1;map.closePopup();window._noBack=0;const r=regionOf[curPref];if(r){keepView=true;location.hash='region-'+r.k}return}
  if(cur==='region'){const k=location.hash.slice(8);if(z<regionFitZoom(k)-1.2){keepView=true;location.hash='japan';return}}
  if(pop)return;
  if(cur==='region'&&id&&DATA[id]&&z>=prefFitZoom(id)-.3)goKeep('pref-'+id);
@@ -1323,11 +1323,13 @@ function viewMylist(keep){
 /* 地図上の点をタップして開いたカードは、閉じたら元の位置へ戻す（カードを見せるための自動移動を取り消す）。開いている間に地図を動かしたら戻さない */
 {let pre=null,back=null;
  map.on('preclick',()=>{pre={c:map.getCenter(),z:map.getZoom(),t:Date.now()}});
- map.on('popupopen',()=>{back=pre&&Date.now()-pre.t<500?{c:pre.c,z:pre.z,h:location.hash}:null;pre=null});
+ map.on('popupopen',e=>{const ll=e.popup.getLatLng();back={c:pre&&Date.now()-pre.t<500?pre.c:ll,ll,z:map.getZoom(),h:location.hash};pre=null});
  map.on('dragstart zoomstart',()=>{back=null});
- map.on('popupclose',()=>{const b=back;back=null;if(!b)return;setTimeout(()=>{
+ map.on('popupclose',()=>{const b=back;back=null;if(!b||window._noBack)return;setTimeout(()=>{
   if(map._popup&&map.hasLayer(map._popup))return;
   if(location.hash!==b.h||Math.abs(map.getZoom()-b.z)>.01)return;
+  /* 戻した位置で点が端に寄るなら、点を真ん中に */
+  {const sz=map.getSize(),p=map.project(b.ll).subtract(map.project(b.c)).add(sz.divideBy(2));if(p.y>sz.y*.78||p.y<sz.y*.15||p.x<sz.x*.1||p.x>sz.x*.9)b.c=b.ll}
   if(calm())map.panTo(b.c,{animate:false});else map.panTo(b.c,{animate:true,duration:.35,easeLinearity:.5})},0)})}
 map.on('popupclose',()=>{_popT=Date.now();if(cur==='mylist')setTimeout(()=>{if(cur==='mylist'&&!map._popup?.isOpen?.())viewMylist(true)},0)});
 /* 地名検索（OpenStreetMap の Nominatim）。地名が見つかったら一覧の一番上に1行（名前＋住所）。押すと📍と半径1kmの円、一覧は近い順 */
@@ -1359,7 +1361,7 @@ let _popT=0;
 /* 一覧から局を選んだとき：古いカードを閉じてから、カードの分だけ下に寄せた位置へゆっくり移動し、着いてから新しいカードを開く。
    近い局は縮尺を変えずに横へ滑らせるだけ、遠い局だけ少し引いて飛ぶ */
 let _lg=0,_popH=0;map.on('popupopen',e=>{const c=e.popup.getElement();if(c&&c.offsetHeight)_popH=c.offsetHeight});
-function listGo(m,z){const t=++_lg;map.closePopup();const ll=m.getLatLng(),sz=map.getSize();
+function listGo(m,z){const t=++_lg;window._noBack=1;map.closePopup();window._noBack=0;const ll=m.getLatLng(),sz=map.getSize();
  const ph=_popH||520;const off=Math.max(0,Math.min(sz.y/2-16,66+ph-sz.y/2));
  const c=map.unproject(map.project(ll,z).subtract([0,off]),z);
  const open=()=>{if(t===_lg)m.openPopup()};
