@@ -1142,13 +1142,17 @@ function popup(o,pk){
  <div class="favs"><button type="button" class="fv want" data-fav="want" data-id="${o.id}" aria-pressed="${favs.want.has(o.id)}">${favs.want.has(o.id)?'★':'☆'} 行きたい</button><button type="button" class="fv been" data-fav="been" data-id="${o.id}" aria-pressed="${favs.been.has(o.id)}">${favs.been.has(o.id)?'✓':'○'} 行った</button></div>
  <a class="go" href="${DETAIL+o.id}" target="_blank" rel="noopener">公式ページで風景印を見る</a><a class="gm" href="${gmUrl(o)}" target="_blank" rel="noopener">Google Mapsで開く</a></div>`;
 }
-function hl(t){const s=esc(t);if(!query)return s;const q=synTerms(query).map(w=>esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');return s.replace(new RegExp(q,'g'),m=>`<mark>${m}</mark>`)}
+function hl(t){const s=esc(t);if(!query)return s;const ps=protFor(query),q=ps.concat(synTerms(query)).map(w=>esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');return s.replace(new RegExp(q,'g'),m=>ps.includes(m)?m:`<mark>${m}</mark>`)}
 const SYN=[['サクラ','桜','櫻','ザクラ'],['ウメ','梅'],['モミジ','紅葉','椛'],['ブドウ','葡萄'],['キク','菊'],['フジ','藤'],['アジサイ','紫陽花'],['ツバキ','椿'],['ハス','蓮'],['スイセン','水仙'],['ツツジ','躑躅'],['ショウブ','菖蒲'],['ヒマワリ','向日葵'],['ナノハナ','菜の花','菜花'],['マツ','松'],['タケ','竹'],['ユリ','百合'],['ボタン','牡丹'],['タヌキ','狸'],['キツネ','狐'],['シカ','鹿'],['ウマ','馬'],['ウシ','牛'],['イヌ','犬'],['ネコ','猫'],['ツル','鶴'],['サギ','鷺'],['カモ','鴨'],['ホタル','蛍'],['アユ','鮎'],['トンボ','蜻蛉'],['カエル','蛙'],['金閣','鹿苑寺','金閣寺'],['銀閣','慈照寺','銀閣寺'],['SL','蒸気機関車'],['富士山','富士'],['サクラソウ'],['桜草'],['桜島'],['桜井'],['桜宮'],['桜塚'],['桜門'],['梅田'],['梅岩'],['楊梅'],['梅鉢'],['藤森'],['藤井寺'],['藤樹'],['鈴鹿'],['鞍馬'],['競馬'],['絵馬'],['馬場'],['牛若丸'],['牛松山'],['舞鶴'],['鶴見'],['鴨川'],['下鴨'],['鴨谷'],['竹生島'],['松花堂'],['松島'],['久松'],['近江富士']];
 const SYN_RE=(()=>{const m={},v=[];SYN.forEach(g=>g.forEach(w=>{const k=w.normalize('NFKC').replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));m[k]=g[0];v.push(k)}));v.sort((a,b)=>b.length-a.length);return [new RegExp(v.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g'),m]})();
 const _synC=new Map();function synN(t){let r=_synC.get(t);if(r!==undefined)return r;r=t.normalize('NFKC').toUpperCase().replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)).replace(SYN_RE[0],w=>SYN_RE[1][w]);if(_synC.size>5000)_synC.clear();_synC.set(t,r);return r}
 function synTerms(q){const n=synN(q),out=new Set([q]);SYN.forEach(g=>{if(synN(g[0])===n||g.some(w=>synN(w)===n))g.forEach(w=>out.add(w))});const k=q.replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)),h=q.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));out.add(k);out.add(h);return [...out].filter(Boolean).sort((a,b)=>b.length-a.length)}
 function match(o){if(shapeOnly&&!HENKEI.has(o.id))return false;if(famousOnly&&!FAMOUS.has(o.id))return false;if(centralOnly&&!CENTRAL.has(o.id))return false;if(stationOnly&&!(NEAR[o.id]&&NEAR[o.id][0][1]<=5))return false;if(favFilter&&!favs[favFilter].has(o.id))return false;return matchQ(o)}
-function matchQ(o){if(!query)return true;const t=searchAll&&!chipQuery?o.n+'郵便局\n'+desc(o)+'\n'+o.a:desc(o);return t.includes(query)||synN(t).includes(synN(query))}
+/* 地名などの保護語（SYN の1語だけのグループ：舞鶴・梅田・鴨川など）は、検索語そのものを含まない限り図案説明の中で一致させない。漢字・かな・同義語すべての検索に適用 */
+const PROT=SYN.filter(g=>g.length===1).map(g=>g[0]).sort((a,b)=>b.length-a.length);
+const _protC=new Map();function protFor(q){let r=_protC.get(q);if(r)return r;const nq=synN(q);r=PROT.filter(w=>!nq.includes(synN(w)));_protC.set(q,r);return r}
+function protMask(t,q){const ps=protFor(q);if(!ps.length)return t;for(const w of ps)if(t.includes(w))t=t.split(w).join('〓'.repeat(w.length));return t}
+function matchQ(o){if(!query)return true;const d=protMask(desc(o),query),t=searchAll&&!chipQuery?o.n+'郵便局\n'+d+'\n'+o.a:d;return t.includes(query)||synN(t).includes(synN(query))}
 
 
 /* 市町村の境界と名前 */
