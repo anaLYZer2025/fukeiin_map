@@ -766,6 +766,9 @@ details.note ul.bul,.bcard ul.bul{margin:2px 0 4px;padding-inline-start:1.3em}ul
 .bkb{display:flex;flex-direction:column;align-items:flex-start;margin-top:8px}.bkb button{margin:0}.bkb small{display:block;font-size:12px;color:var(--mute);margin:3px 0 10px 2px;line-height:1.5}.bkb small:last-child{margin-bottom:0}
 .bkmsg{margin:6px 0 0;font-size:13px;color:var(--ink)}.bkmsg:empty{display:none}
 .bsheet .bcard{position:relative;color:var(--mute);font-size:13.5px;line-height:1.7;padding-top:8px}.bsheet .bcard .bx{position:absolute;top:8px;right:10px;margin:0}.bcard b.nh{display:block;margin:12px 0 2px;font-size:13px;color:var(--ink)}.bcard b.nh:first-of-type{margin-top:6px}
+.bkb .bkf{font-size:12px;color:var(--mute);margin-top:2px}.bkb .bkf button{all:unset;cursor:pointer;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:2px}
+.bcard.rst h3{margin:4px 0 10px;font-size:16px;color:var(--ink)}.bcard.rst dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 10px;font-size:15px;color:var(--ink)}.bcard.rst dt,.bcard.rst dd{margin:0}.bcard.rst dd{font-weight:700}.bcard.rst p{margin:0}
+.bcard.rst .rbt{display:flex;gap:10px;margin-top:16px}.bcard.rst .rbt button{flex:1;justify-content:center;text-align:center}.bcard.rst .rbt .pri{background:var(--acc);color:var(--bg);border-color:var(--acc)}
 .bsheet{position:fixed;inset:0;z-index:5000;background:rgba(10,14,22,.35);display:flex;align-items:flex-end;justify-content:center}
 .bcard{background:var(--bg);color:var(--ink);width:100%;max-width:440px;box-sizing:border-box;border-radius:16px 16px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px rgba(0,0,0,.15)}
 @media (min-width:821px){.bsheet{align-items:center}.bcard{border-radius:14px}}
@@ -1182,9 +1185,7 @@ map.getContainer().addEventListener('click',e=>{const b=e.target.closest('.pop b
  updMlCnt();if(m&&cur==='mylist'){m.getPopup().setContent(popup(m.o));syncBadge(m);return}if(m){syncBadge(m);m.bringToFront();m.getPopup().setContent(popup(m.o));if(favFilter)render(false);else{const keep=document.getElementById('list').scrollTop;render(false);document.getElementById('list').scrollTop=keep}}});
 function exportFavs(){const blob=new Blob([JSON.stringify({app:'fukeiin-map',want:[...favs.want],been:[...favs.been],exported:new Date().toISOString()},null,1)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fukeiin-mylist-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function importFavs(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);let n=0;
- (j.want||[]).forEach(i=>{i=+i;if(!favs.been.has(i)&&!favs.want.has(i)){favs.want.add(i);n++}});(j.been||[]).forEach(i=>{i=+i;if(!favs.been.has(i)){favs.been.add(i);favs.want.delete(i);n++}});
- saveFavs();render(false);alertBox(`${n}件を読み込みました。`)}catch(e){alertBox('ファイルを読み込めませんでした。')}};r.readAsText(file)}
+function importFavs(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);const n=mergeFavs((j.want||[]).map(Number),(j.been||[]).map(Number));try{cur==='mylist'?viewMylist(true):render(false)}catch(e){}alertBox(`${n}件を読み込みました。`)}catch(e){alertBox('ファイルを読み込めませんでした。')}};r.readAsText(file)}
 function alertBox(t){document.querySelectorAll('.bkmsg').forEach(e=>e.textContent=t)}
 side.addEventListener('click',e=>{if(e.target.closest('#tomv'))openBackup()});
 /* 県ページで、まわりの県（灰色の部分）をクリック・タップするとその県へ */
@@ -1338,6 +1339,20 @@ function gmUrl(o){return 'https://www.google.com/maps/search/?api=1&query='+enco
 function gmNav(o){return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(fullName(o)+' '+o.a)}
 side.addEventListener('click',e=>{if(e.target.closest('.mbox'))e.target.closest('details').open=false});
 document.addEventListener('click',e=>{document.querySelectorAll('details.menu[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
+/* バックアップ用リンク：収藏の番号を # の後ろに入れた本サイトのURL。開くと今のマイリストに追加（同じ局が両方なら「行った」） */
+const b36=a=>a.map(i=>(+i).toString(36)).join('-');
+function ck36(t){let h=2166136261;for(const c of t){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
+function backupLink(){const body=b36([...favs.want])+'~'+b36([...favs.been]);return location.origin+location.pathname+'#r1='+body+'~'+ck36(body)}
+function mergeFavs(want,been){let n=0;want.forEach(i=>{if(!favs.been.has(i)&&!favs.want.has(i)){favs.want.add(i);n++}});been.forEach(i=>{if(!favs.been.has(i)){favs.been.add(i);favs.want.delete(i);n++}});saveFavs();return n}
+function restoreFromHash(h){const parts=h.slice(3).split('~');history.replaceState(null,'',location.pathname+location.search+'#mylist');
+ const ok=parts.length===3&&ck36(parts[0]+'~'+parts[1])===parts[2]&&/^[0-9a-z~-]*$/.test(parts[0]+parts[1]);
+ const dec=s=>(s||'').split('-').filter(Boolean).map(x=>parseInt(x,36)).filter(Number.isFinite);const w=ok?dec(parts[0]):[],b=ok?dec(parts[1]):[];
+ setTimeout(()=>{document.querySelector('.bsheet')?.remove();const d=document.createElement('div');d.className='bsheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+  d.innerHTML=ok?`<div class="bcard rst"><h3>マイリストを復元しますか？</h3><dl><dt>行きたい</dt><dd>${w.length}局</dd><dt>行った</dt><dd>${b.length}局</dd></dl><p>現在のマイリストに追加されます。</p><div class="rbt"><button type="button" class="toggle" data-a="close">キャンセル</button><button type="button" class="toggle pri" data-a="ok">復元する</button></div></div>`
+   :`<div class="bcard rst"><h3>復元できませんでした</h3><p>リンクが途中で切れているか、壊れている可能性があります。リンク全体をコピーして、もう一度開いてください。</p><div class="rbt"><button type="button" class="toggle" data-a="close">閉じる</button></div></div>`;
+  d.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='close'||e.target===d)d.remove();if(a==='ok'){const n=mergeFavs(w,b);d.remove();if(cur==='mylist')viewMylist();updMlCnt();toast(n?`マイリストに${n}件を追加しました。`:'追加する記録はありませんでした。',4000)}});document.body.appendChild(d)},300)}
+async function copyText(text){try{await navigator.clipboard.writeText(text);return true}catch(e){}
+ try{const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,text.length);const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}}
 function backup(){return `<details class="note" id="bkd"><summary>マイリストの使い方</summary><b class="nh">マイリストに登録する</b>郵便局の「行きたい」「行った」をタップして登録できます。<b class="nh">画像で保存する</b>選んだ郵便局を1枚の画像にまとめて保存できます。<b class="nh">Google MapsのURLをコピーする</b>選んだ郵便局のURLをまとめてコピーできます。${BK_SAVE.replace('<b class="nh">','<b class="nh" id="bkbk">')}${BK_BACK}</details>`}
 function syncChips(){document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===query))}
 function notes(){return `<details class="note"><summary>このデータについて（試作版）</summary>郵便局と図案説明は<a href="https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/" target="_blank" rel="noopener">日本郵便「風景印」</a>（2026年12月15日取得、大阪府は12月17日）、位置は日本郵便の郵便局検索の座標によります。風景印の図案の著作権は日本郵便株式会社に帰属します。図案の画像は日本郵便のサイトから直接表示しており、このページには保存していません（Claude上のプレビューでは外部画像が読めないため表示されません）。図案説明は一部要約。<b class="nh">定番局について</b>観光名所とのゆかりや地域の特色、風景印の魅力などをもとに、AIを活用して独自に選定しています。日本郵便の公式な分類ではありません。<b class="nh">見どころについて</b>各地の歴史や文化にまつわる小話を、公開情報をもとにAIを活用して作成しています。伝承や諸説ある内容も含まれます。<b class="nh">図案説明の「AI」について</b>日本郵便の図案説明がない風景印は、公式の図案画像をもとに、風景印の収集資料などで描かれたものを確かめたうえで、AIを活用して説明を作成しています。図案から確かめられないものは書いていません。<b class="nh">使用開始日について</b>日本郵便のサイトで使用開始日が不明とされている風景印は、日付を表示していません。局名の変更だけで図案が変わっていない場合は、その日付に「（局名変更）」と付けています。<b class="nh">本局について</b>中央郵便局と、所在地の市町村（郡の町村・政令市の区を含む）と同じ名前の局です。当サイト独自の分類です。<b class="nh">変形印について</b>図案画像の外枠の形から自動で判定した目安です（外枠のない図案などは判定できない場合があります）。<b class="nh">最寄駅の徒歩時間について</b>駅までの直線距離から計算した目安です（実際の道のりより短めに出ることがあります）。「駅近」は徒歩5分以内の局です。</details>`}
@@ -1407,22 +1422,21 @@ function toastSave(){toastStick('<b>マイリストに登録しました。</b><
 /* 閉じるまで出ている案内（×で閉じる・暗くしない） */
 function toastStick(html){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast stk';d.setAttribute('role','status');d.innerHTML=html+'<button type="button" class="tx" aria-label="閉じる">✕</button>';d.querySelector('.tx').addEventListener('click',()=>d.remove());document.body.appendChild(d)}
 const BK_SAVE='<b class="nh">保存について</b>マイリストはこのブラウザに保存され、閉じても通常は記録が残ります。ただし、以下の場合は記録が消えることがあります。<ul class="bul"><li>ブラウザやアプリのデータを削除した場合</li><li>プライベートブラウズを利用した場合</li><li>長期間サイトを利用しなかった場合（Safariなど）</li></ul>';
-const BK_BACK='<b class="nh">バックアップとデータ移行</b>大切な記録は定期的にバックアップしておくことをおすすめします。<div class="bkb"><button type="button" class="toggle" data-bk="exp">ファイルに書き出す</button><small>現在のマイリストをファイルとして端末に保存します。</small><button type="button" class="toggle" data-bk="imp">ファイルから読み込む</button><small>現在のマイリストにファイルの記録を追加します。同じ郵便局が「行きたい」と「行った」の両方に登録されている場合は、「行った」のみ残します。別の端末への移行にも使えます。</small></div><p class="bkmsg" role="status"></p>';
+const BK_BACK='<b class="nh">バックアップとデータ移行</b>大切な記録は定期的にバックアップしておくことをおすすめします。<div class="bkb"><button type="button" class="toggle" data-bk="link">復元用リンクをコピー</button><small>LINEやメモなどに保存しておき、記録が消えたときや別の端末で開くと復元できます。リンクには作成した時点の記録だけが入るため、登録を増やしたら作り直してください。記録が含まれるので、他の人には送らないでください。</small><span class="bkf">ファイルで保存：<button type="button" data-bk="exp">書き出す</button> ／ <button type="button" data-bk="imp">読み込む</button></span></div><p class="bkmsg" role="status"></p>';
 /* 保存とバックアップの説明は、その場に小さな画面で出す（閉じれば元の場所のまま） */
 function openBackup(){document.querySelector('.bsheet')?.remove();const d=document.createElement('div');d.className='bsheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
  d.innerHTML=`<div class="bcard"><button type="button" class="bx" data-a="close" aria-label="閉じる">✕</button>${BK_SAVE}${BK_BACK}</div>`;
  d.addEventListener('click',e=>{if(e.target.closest('[data-a="close"]')||e.target===d)d.remove()});
  document.body.appendChild(d)}
 /* 書き出し・読み込み（使い方の欄と小画面の両方で使う） */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;if(b.dataset.bk==='exp')exportFavs();else{let fi=document.getElementById('bkfile');if(!fi){fi=document.createElement('input');fi.type='file';fi.id='bkfile';fi.accept='application/json,.json';fi.hidden=true;fi.addEventListener('change',()=>{if(fi.files[0]){importFavs(fi.files[0]);fi.value=''}});document.body.appendChild(fi)}fi.click()}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-bk]');if(!b)return;if(b.dataset.bk==='imp'){let fi=document.getElementById('bkfile');if(!fi){fi=document.createElement('input');fi.type='file';fi.id='bkfile';fi.accept='application/json,.json';fi.hidden=true;fi.addEventListener('change',()=>{if(fi.files[0]){importFavs(fi.files[0]);fi.value=''}});document.body.appendChild(fi)}fi.click();return}if(!favs.want.size&&!favs.been.size){alertBox('マイリストがまだ空です。');return}if(b.dataset.bk==='exp'){exportFavs();return}const u=backupLink();if(await copyText(u))alertBox('コピーしました。LINEやメモに貼り付けて保存してください。');else{const d=document.createElement('div');d.className='shot';d.innerHTML=`<div class="bar"><button type="button" data-a="close">閉じる</button></div><div class="sc help"><h3>バックアップ用リンク</h3><p>自動でコピーできませんでした。下の文字を長押ししてコピーしてください。</p><textarea readonly>${esc(u)}</textarea></div>`;d.addEventListener('click',ev=>{if(ev.target.dataset.a==='close'||ev.target===d)d.remove()});document.body.appendChild(d)}});
 function toast(t,ms){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms||2200)}
 /* 選んだ局を「局名＋Google MapsのURL」の一覧にしてコピー。コピーできないブラウザでは文字を表示して長押しでコピー */
 async function copyLinks(ids){const all=Object.values(DATA).flat(),byId=new Map(all.map(o=>[o.id,o]));
  const order=[...new Set([...favs.want,...favs.been])].filter(i=>ids.has(i)).map(i=>byId.get(i)).filter(Boolean);
  const ws=order.every(o=>favs.want.has(o.id)),bs=order.every(o=>favs.been.has(o.id));
  const text='風景印 '+(ws?'行きたい':bs?'行った':'マイリスト')+'（'+order.length+'局）\n\n'+order.map(o=>fullName(o)+'\n'+'https://www.google.com/maps/search/?api=1&query='+(fullName(o)+' '+o.a).replace(/[%&#?+=]/g,c=>encodeURIComponent(c)).replace(/\s+/g,'+')).join('\n\n');
- try{await navigator.clipboard.writeText(text);return true}catch(e){}
- try{const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,text.length);const ok=document.execCommand('copy');ta.remove();if(ok)return true}catch(e){}
+ if(await copyText(text))return true;
  const d=document.createElement('div');d.className='shot';d.innerHTML=`<div class="bar"><button type="button" data-a="close">閉じる</button></div><div class="sc help"><h3>${order.length}局のURL</h3><p>自動でコピーできませんでした。下の文字を長押ししてコピーしてください。</p><textarea readonly>${esc(text)}</textarea></div>`;
  d.addEventListener('click',e=>{if(e.target.dataset.a==='close'||e.target===d)d.remove()});document.body.appendChild(d);return false}
 addEventListener('hashchange',()=>{mlSel=null});
@@ -1512,7 +1526,7 @@ function glide(ll,z,cb){const done=()=>{if(cb)cb()};if(calm()){map.setView(ll,z)
  const px=map.latLngToContainerPoint(ll).distanceTo(map.getSize().divideBy(2));if(px<2&&Math.abs(map.getZoom()-z)<.01)return done();
  map.once('moveend',done);map.flyTo(ll,z,{duration:.8,easeLinearity:.3})}
 function upBack(h,label){document.getElementById('mapback')?.remove();const bk=document.createElement('button');bk.type='button';bk.className='mapback';bk.id='mapback';bk.textContent='‹ '+label+'に戻る';map.getContainer().appendChild(bk);L.DomEvent.disableClickPropagation(bk);bk.addEventListener('click',()=>{location.hash=h})}
-function route(){const h=location.hash.slice(1)||'japan';document.getElementById('mapback')?.remove();if(!keepView||h==='mylist')placeClear();
+function route(){if(location.hash.startsWith('#r1=')){restoreFromHash(location.hash.slice(1))}const h=location.hash.slice(1)||'japan';document.getElementById('mapback')?.remove();if(!keepView||h==='mylist')placeClear();
  updMlCnt();if(h==='mylist')viewMylist();else if(h.startsWith('region-')){viewRegion(h.slice(7));upBack('japan','日本全国')}else if(h.startsWith('pref-')){viewPref(h.slice(5));const r=regionOf[+h.slice(5)];if(r)upBack('region-'+r.k,r.n)}else viewJapan()}
 addEventListener('hashchange',()=>{route();keepView=false});
 route();
