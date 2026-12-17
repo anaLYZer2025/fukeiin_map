@@ -1,1484 +1,1533 @@
 {
-"_note": "AI-written 図案説明 for offices whose Japan Post 意匠図案説明 is empty. Written from the official stamp image (src) and cross-checked against refs. Blank (not listed): 611 大阪国際, 11562 美原, 11569 藤井寺北条, 11570 藤井寺, 11574 藤井寺小山, 11575 松原 (no reliable source).",
-"399": {
-"n": "京都中央",
-"od": "東寺の五重塔、大文字山、舞妓を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=399",
-"refs": [
-"https://yu-runki.hatenablog.jp/entry/202006232000"
-]
-},
-"539": {
-"n": "金閣寺",
-"od": "鏡湖池と鹿苑寺金閣を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=539",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
-]
-},
-"817": {
-"n": "大阪中央",
-"od": "バラの花をかたどり、大阪城、通天閣、水晶橋を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=817",
-"refs": [
-"https://postmark-col.com/pictorial/osaka-central/"
-]
-},
-"11658": {
-"n": "大阪四天王寺",
-"od": "四天王寺の石舞台と舞楽を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11658",
-"refs": [
-"https://ameblo.jp/a-late-bloomer/entry-12713578981.html",
-"https://fukei-stampgallery2.blog.jp/archives/23369690.html"
-]
-},
-"11659": {
-"n": "大阪南",
-"od": "ウメの花をかたどり、国立文楽劇場と道頓堀川を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11659",
-"refs": [
-"https://yu-runki.hatenablog.jp/entry/13986446"
-]
-},
-"11956": {
-"n": "京都七条米浜",
-"od": "高瀬川と高瀬舟、柳を描き、大文字山を配す",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11956",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-central-west-south/"
-]
-},
-"275": {
-"n": "京都中珠数屋町",
-"od": "東本願寺の御影堂を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=275",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-central-west-south/"
-]
-},
-"11821": {
-"n": "美山中",
-"od": "茅葺き民家の集落と川、杉山を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11821",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
-]
-},
-"11820": {
-"n": "鶴ケ岡",
-"od": "棚野川と「大山椒魚の住む町」の文字を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11820",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
-]
-},
-"11992": {
-"n": "鞍馬",
-"od": "鞍馬寺の仁王門と天狗の面、桜を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11992",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
-]
-},
-"11998": {
-"n": "京都室町上立売",
-"od": "相国寺法堂を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11998",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
-]
-},
-"12008": {
-"n": "京都府立医大病院内",
-"od": "廬山寺の紫式部邸宅址顕彰碑と鴨川を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12008",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
-]
-},
-"12001": {
-"n": "京都寺ノ内",
-"od": "西陣碑と人形塚、西陣の町並みを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12001",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
-]
-},
-"12014": {
-"n": "京都出雲路",
-"od": "大文字山と出雲路橋、葵祭の御所車を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12014",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
-]
-},
-"12017": {
-"n": "京都小山初音",
-"od": "賀茂川と北大路橋、北山を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12017",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
-]
-},
-"12015": {
-"n": "京都北",
-"od": "鹿苑寺金閣と鏡湖池を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12015",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
-]
-},
-"307": {
-"n": "中京",
-"od": "中京郵便局の局舎を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=307",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-central-west-south/"
-]
-},
-"11967": {
-"n": "京都大和大路",
-"od": "建仁寺方丈と風神図を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11967",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
-]
-},
-"11996": {
-"n": "京都岩倉幡枝",
-"od": "国立京都国際会館と宝ヶ池、比叡山を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11996",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
-]
-},
-"64": {
-"n": "京都洛北高校前",
-"od": "シダレザクラを描き、五山送り火の「妙」を配す",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=64",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
-]
-},
-"11988": {
-"n": "京都北山",
-"od": "京都府立植物園の観覧温室を描き、五山送り火の「妙」を配す",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11988",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
-]
-},
-"11990": {
-"n": "京都下鴨高木",
-"od": "疏水沿いの桜並木と五山送り火の「妙」を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11990",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
-]
-},
-"11978": {
-"n": "京都高野東開",
-"od": "高野川と五山送り火の「法」を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11978",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
-]
-},
-"11997": {
-"n": "京都一乗寺",
-"od": "詩仙堂と宮本武蔵像を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11997",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
-]
-},
-"11977": {
-"n": "京都田中高原",
-"od": "疏水沿いの桜並木を描き、大文字を配す",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11977",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
-]
-},
-"11984": {
-"n": "京都北白川",
-"od": "白川女の花売り姿と銀閣寺を描き、大文字を配す",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11984",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
-]
-},
-"11973": {
-"n": "京都吉田牛ノ宮",
-"od": "京都大学の時計台と鴨川を描き、大文字を配す",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11973",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
-]
-},
-"11975": {
-"n": "京都丸太町川端",
-"od": "丸太町橋と電気通信技術史料館を描き、大文字を配す",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11975",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
-]
-},
-"11989": {
-"n": "左京",
-"od": "平安神宮と銀閣寺を描き、大文字を配す",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11989",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
-]
-},
-"11858": {
-"n": "城陽",
-"od": "ハナショウブをかたどり、水度神社本殿と青谷梅林のウメを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11858",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
-]
-},
-"1958": {
-"n": "京田辺駅前",
-"od": "酬恩庵（一休寺）の本堂と庭園を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=1958",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
-]
-},
-"11934": {
-"n": "京都大枝北福西",
-"od": "竹の資料館と亀甲竹、タケノコを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11934",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-central-west-south/"
-]
-},
-"11928": {
-"n": "洛西",
-"od": "薬師瑠璃光如来と善峯寺の遊龍の松、竹林を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11928",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-central-west-south/"
-]
-},
-"11872": {
-"n": "宇治御蔵山",
-"od": "伏見六地蔵と宇治川、茶の花を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11872",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
-]
-},
-"11918": {
-"n": "京都藤森",
-"od": "藤森神社本殿と駈馬神事を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11918",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-central-west-south/"
-]
-},
-"11891": {
-"n": "八幡男山竹園",
-"od": "石清水八幡宮と五輪塔、竹林を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11891",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
-]
-},
-"11887": {
-"n": "山城八幡",
-"od": "石清水八幡宮の楼門を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11887",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
-]
-},
-"11929": {
-"n": "京都桂",
-"od": "桂離宮の書院を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11929",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-central-west-south/"
-]
-},
-"11926": {
-"n": "京都松尾",
-"od": "西芳寺（苔寺）の庭園を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11926",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-central-west-south/"
-]
-},
-"11949": {
-"n": "京都太秦一ノ井",
-"od": "広隆寺桂宮院本堂（八角堂）と弥勒菩薩像を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11949",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-central-west-south/"
-]
-},
-"11946": {
-"n": "京都桂ケ原",
-"od": "広隆寺の弥勒菩薩像を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11946",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/kyoto-central-west-south/"
-]
-},
-"11904": {
-"n": "向日物集女",
-"od": "物集女車塚古墳と出土品を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11904",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
-]
-},
-"11905": {
-"n": "向日森本",
-"od": "森本遺跡の記念碑と懸崖菊、ポインセチアを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11905",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
-]
-},
-"11910": {
-"n": "向日上植野",
-"od": "一文橋と竹林を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11910",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
-]
-},
-"11896": {
-"n": "長岡京神足",
-"od": "勝竜寺城公園を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11896",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
-]
-},
-"11908": {
-"n": "向日町",
-"od": "向日神社本殿と長岡宮大極殿遺跡碑、タケノコを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11908",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
-]
-},
-"11840": {
-"n": "山城木津",
-"od": "木津川と泉大橋、キクを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11840",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
-]
-},
-"11830": {
-"n": "京都高山",
-"od": "田山花踊りを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11830",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
-]
-},
-"11768": {
-"n": "大江",
-"od": "大江山の雲海と鬼の面を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11768",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
-]
-},
-"11794": {
-"n": "佐伯",
-"od": "湯の花温泉街と佐伯灯籠祭の人形浄瑠璃を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11794",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
-]
-},
-"11797": {
-"n": "亀岡千代川",
-"od": "旧亀山城の新御殿門を校門とする千代川小学校を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11797",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
-]
-},
-"11792": {
-"n": "本梅",
-"od": "法常寺の仏殿と後水尾天皇の宸翰を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11792",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
-]
-},
-"11800": {
-"n": "亀岡東つつじケ丘",
-"od": "新旧の眼鏡橋を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11800",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
-]
-},
-"11790": {
-"n": "亀岡南つつじケ丘",
-"od": "京都縦貫自動車道と明神ヶ岳、ツツジを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11790",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
-]
-},
-"11807": {
-"n": "丹波",
-"od": "丹波自然運動公園の記念モニュメントと天文館を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11807",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
-]
-},
-"11818": {
-"n": "園部",
-"od": "園部城巽櫓とマツタケ、クリを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11818",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
-]
-},
-"11788": {
-"n": "綾部大島",
-"od": "綾部市天文館パオと平和塔、新綾部大橋を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11788",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
-]
-},
-"11778": {
-"n": "物部",
-"od": "犀川と神浪山、アユ、クリを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11778",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
-]
-},
-"11746": {
-"n": "岡田",
-"od": "地頭大俣太鼓と由良川、大江山を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11746",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
-]
-},
-"11748": {
-"n": "舞鶴魚屋",
-"od": "オオミズナギドリと漁港を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11748",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
-]
-},
-"11742": {
-"n": "西舞鶴",
-"od": "五老ヶ岳から望む舞鶴湾と田辺城跡を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11742",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
-]
-},
-"11734": {
-"n": "舞鶴行永",
-"od": "舞鶴引揚記念館と記念碑を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11734",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
-]
-},
-"11743": {
-"n": "舞鶴常",
-"od": "舞鶴引揚記念館と記念碑を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11743",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
-]
-},
-"11739": {
-"n": "舞鶴田井",
-"od": "舞鶴引揚記念館と記念碑を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11739",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
-]
-},
-"10180": {
-"n": "丹後成願寺",
-"od": "成願寺の薬師如来像と三宅橋を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=10180",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
-]
-},
-"11716": {
-"n": "丹後",
-"od": "立岩を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11716",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
-]
-},
-"11724": {
-"n": "加悦",
-"od": "加悦大橋とSL広場の蒸気機関車を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11724",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
-]
-},
-"10170": {
-"n": "新大阪",
-"od": "此花大橋とヨット、六甲山系、サクラソウを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=10170",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"1916": {
-"n": "阿倍野文の里駅前",
-"od": "あべのハルカスを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=1916",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"1600": {
-"n": "岸和田駅前",
-"od": "だんじりをかたどり、岸和田城とバラを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=1600",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
-]
-},
-"576": {
-"n": "阿倍野美章園",
-"od": "あべのハルカスを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=576",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"578": {
-"n": "阿倍野阪南東",
-"od": "あべのハルカスを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=578",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"575": {
-"n": "阿倍野松崎",
-"od": "あべのハルカスを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=575",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"574": {
-"n": "阿倍野高松",
-"od": "あべのハルカスを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=574",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"573": {
-"n": "あべのベルタ内",
-"od": "あべのハルカスを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=573",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"572": {
-"n": "大阪阿倍野筋",
-"od": "あべのハルカスを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=572",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"571": {
-"n": "阿倍野旭町",
-"od": "あべのハルカスを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=571",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"570": {
-"n": "阿倍野保名",
-"od": "あべのハルカスを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=570",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"569": {
-"n": "阿倍野相生",
-"od": "あべのハルカスを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=569",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"568": {
-"n": "阿倍野王子",
-"od": "あべのハルカスを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=568",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"567": {
-"n": "阿倍野長池",
-"od": "あべのハルカスを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=567",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"566": {
-"n": "阿倍野阪南",
-"od": "あべのハルカスを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=566",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"564": {
-"n": "阿倍野",
-"od": "あべのハルカスを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=564",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"532": {
-"n": "豊中郵便局大阪国際空港内分室",
-"od": "バラをかたどり、ジャンボ機と大阪国際空港ターミナルビルを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=532",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
-]
-},
-"162": {
-"n": "北浜東",
-"od": "ウメの花をかたどり、郵政局庁舎と中之島を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=162",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11526": {
-"n": "阪南",
-"od": "和泉石の石灯籠と山中渓の町並みを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11526",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
-]
-},
-"11527": {
-"n": "岬",
-"od": "船守神社と大阪府立青少年海洋センターを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11527",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
-]
-},
-"11534": {
-"n": "貝塚森",
-"od": "善兵衛ランドと和泉葛城山、コスモスを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11534",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
-]
-},
-"11542": {
-"n": "岸和田本町",
-"od": "岸和田城とだんじりを曳く町並みを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11542",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
-]
-},
-"11547": {
-"n": "浜寺",
-"od": "浜寺公園の松林と臨海工業地帯を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11547",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
-]
-},
-"11550": {
-"n": "泉北",
-"od": "桜井神社拝殿と泉北ニュータウン、こおどりの面を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11550",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
-]
-},
-"11553": {
-"n": "堺七道",
-"od": "旧堺燈台と鉄砲鍛冶屋敷を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11553",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
-]
-},
-"11557": {
-"n": "南海堺駅内",
-"od": "旧堺燈台と旧堺港を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11557",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
-]
-},
-"11558": {
-"n": "堺金岡",
-"od": "クスノキと高林家住宅、金岡団地を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11558",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
-]
-},
-"11559": {
-"n": "堺赤畑町",
-"od": "仁徳天皇陵古墳と衝角付冑形埴輪を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11559",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
-]
-},
-"11564": {
-"n": "三日市",
-"od": "旧高野街道の道標と山本家住宅を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11564",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
-]
-},
-"11565": {
-"n": "河内長野高向",
-"od": "花の文化園の大温室とウメ、サクラソウを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11565",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
-]
-},
-"11578": {
-"n": "柏原",
-"od": "三田家住宅と大和川、ブドウを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11578",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
-]
-},
-"11580": {
-"n": "枚岡",
-"od": "枚岡梅林と生駒山を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11580",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
-]
-},
-"11582": {
-"n": "河内",
-"od": "ラグビーボールをかたどり、鴻池新田会所とラグビー選手を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11582",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
-]
-},
-"11584": {
-"n": "四條畷",
-"od": "小楠公の墓とクスノキを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11584",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
-]
-},
-"11588": {
-"n": "枚方東",
-"od": "旧田中家鋳物民俗資料館と山田池公園のハナショウブを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11588",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
-]
-},
-"11589": {
-"n": "枚方津田駅前",
-"od": "関西文化学術研究都市の町並みを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11589",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
-]
-},
-"11591": {
-"n": "枚方",
-"od": "百済寺跡とキクを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11591",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
-]
-},
-"11593": {
-"n": "枚方三栗",
-"od": "牧野車塚古墳とキクを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11593",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
-]
-},
-"11597": {
-"n": "枚方渚",
-"od": "渚院跡の石碑と淀川、天王山を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11597",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
-]
-},
-"11598": {
-"n": "枚方西禁野",
-"od": "天野川とあまつ橋、カササギを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11598",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
-]
-},
-"11600": {
-"n": "枚方招提団地内",
-"od": "日置天神社とキクを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11600",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
-]
-},
-"11605": {
-"n": "枚方甲斐田",
-"od": "牧野車塚古墳とキクを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11605",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
-]
-},
-"11606": {
-"n": "寝屋川萱島",
-"od": "萱島駅の高架ホームを突き抜ける大クスノキを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11606",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
-]
-},
-"11608": {
-"n": "守口",
-"od": "サツキをかたどり、光明寺の十一面観世音菩薩と妙楽寺の大ツツジを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11608",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
-]
-},
-"11628": {
-"n": "箕面如意谷",
-"od": "如意谷の山並みと銅鐸、モミジを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11628",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
-]
-},
-"11629": {
-"n": "箕面",
-"od": "箕面大滝と赤橋を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11629",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
-]
-},
-"11637": {
-"n": "見山",
-"od": "竜王山と龍仙の滝、忍頂寺スポーツ公園のテニスコートを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11637",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
-]
-},
-"11641": {
-"n": "摂津",
-"od": "新幹線鳥飼車両基地と新幹線車両を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11641",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
-]
-},
-"11644": {
-"n": "平野",
-"od": "ワタをかたどり、杭全神社本殿とクスノキの老木を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11644",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11646": {
-"n": "東住吉",
-"od": "長居公園と長居陸上競技場を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11646",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11647": {
-"n": "生野",
-"od": "アジサイをかたどり、舎利寺とつるのはし跡を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11647",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11664": {
-"n": "大阪東",
-"od": "ウメの花をかたどり、大阪城天守閣と千成瓢箪を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11664",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11669": {
-"n": "大阪日吉",
-"od": "大阪市立図書館を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11669",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11670": {
-"n": "大阪天神橋三",
-"od": "夫婦橋と「天神天満ほっとなかよし」を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11670",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11672": {
-"n": "大阪西",
-"od": "大阪ドームと靱テニスセンターのセンターコートを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11672",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11676": {
-"n": "港市岡",
-"od": "大阪環状線をかたどり、義経号と瓦、桜を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11676",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11689": {
-"n": "大阪城東",
-"od": "鶴見緑地の風車と城北運河、コスモスを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11689",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11693": {
-"n": "旭高殿",
-"od": "城北公園の菖蒲園と京街道の顕彰碑を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11693",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11695": {
-"n": "旭今市太子橋",
-"od": "城北公園の菖蒲園と豊里大橋、平太の渡し記念碑を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11695",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11696": {
-"n": "旭新森六",
-"od": "咲くやこの花館といのちの塔を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11696",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11699": {
-"n": "旭清水",
-"od": "城北公園の菖蒲園と豊里大橋を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11699",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11704": {
-"n": "淀川",
-"od": "パンジーをかたどり、十三大橋と東海道新幹線を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11704",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11708": {
-"n": "東淀川崇禅寺",
-"od": "コブシの花をかたどり、崇禅寺と遠城兄弟の墓、刀と槍を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11708",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11548": {
-"n": "鳳",
-"od": "日部神社本殿と行基菩薩行状絵伝を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11548",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
-]
-},
-"11632": {
-"n": "高槻北",
-"od": "今城塚古墳の埴輪と摂津峡を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11632",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
-]
-},
-"11648": {
-"n": "東成",
-"od": "パンジーをかたどり、深江稲荷神社の大イチョウと深江菅笠ゆかりの地碑、菅笠を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11648",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11655": {
-"n": "大正",
-"od": "ツツジをかたどり、千本松大橋と昭和山を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11655",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11663": {
-"n": "大阪ツイン２１内",
-"od": "ウメの花をかたどり、ツイン21を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11663",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11666": {
-"n": "ＫＤＤＩ大阪ビル内",
-"od": "大阪城とKDDI大阪ビル、大阪ビジネスパークの高層ビルを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11666",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11683": {
-"n": "大阪安治川口駅前",
-"od": "サクラの花をかたどり、天保山渡しの渡船とチューリップを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11683",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11686": {
-"n": "西淀川",
-"od": "サザンカをかたどり、佃漁民ゆかりの地碑と淀川大橋、釣り舟を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11686",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11700": {
-"n": "旭大宮",
-"od": "旭区民センターと花菖蒲噴水モニュメントを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11700",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"11701": {
-"n": "大阪旭",
-"od": "ハナショウブをかたどり、城北公園の菖蒲園と豊里大橋を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11701",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
-]
-},
-"898": {
-"n": "湖東東",
-"od": "西堀榮三郎記念探検の殿堂と樺太犬タロ・ジロ、ピッケルを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=898",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"398": {
-"n": "大津中央",
-"od": "大津絵と瀬田の唐橋を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=398",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"160": {
-"n": "大津瀬田",
-"od": "瀬田の唐橋と建部大社の石灯籠を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=160",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"161": {
-"n": "比叡辻",
-"od": "延暦寺根本中堂を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=161",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12027": {
-"n": "高島",
-"od": "萩の浜とヨット、八淵の滝を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12027",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12029": {
-"n": "安曇川古賀",
-"od": "安曇川の広瀬橋と釣り人、扇骨、フジの花を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12029",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12035": {
-"n": "志賀小松",
-"od": "楊梅の滝とえり、アユを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12035",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12041": {
-"n": "大津伊香立",
-"od": "比良連山と鯖街道の町並みを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12041",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12046": {
-"n": "甲賀",
-"od": "鈴鹿山脈とベニドウダン、売薬の袋を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12046",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12047": {
-"n": "甲西三雲",
-"od": "天保義民の碑とウツクシマツ、サツキを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12047",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12048": {
-"n": "甲賀大久保",
-"od": "櫟野寺の十一面観音菩薩坐像とクヌギを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12048",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12056": {
-"n": "土山",
-"od": "旧東海道の松並木と鈴鹿峠の万人講常夜燈を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12056",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12059": {
-"n": "野洲",
-"od": "御上神社本殿と三上山（近江富士）を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12059",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12061": {
-"n": "栗東",
-"od": "安養寺の薬師如来像と栗東トレーニング・センターの競走馬を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12061",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12063": {
-"n": "安土",
-"od": "浄厳院本堂と摠見寺三重塔、琵琶湖を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12063",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12064": {
-"n": "竜王",
-"od": "希望が丘文化公園の青年の城と義経元服の碑を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12064",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12065": {
-"n": "竜王川守",
-"od": "苗村神社楼門と龍王寺の梵鐘を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12065",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12069": {
-"n": "近江八幡出町",
-"od": "水郷の舟と安南渡海船額の絵馬を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12069",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12072": {
-"n": "近江八幡島",
-"od": "長命寺本堂と三重塔、沖島を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12072",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12078": {
-"n": "蒲生",
-"od": "石塔寺の三重石塔と宮川ケンケト祭を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12078",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12079": {
-"n": "永源寺",
-"od": "永源寺とモミジを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12079",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12081": {
-"n": "能登川福堂",
-"od": "承水溝のヨシ地を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12081",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12083": {
-"n": "湖東",
-"od": "天然記念物のハナノキと鈴鹿連峰を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12083",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12088": {
-"n": "五個荘",
-"od": "蔵屋敷と近江商人を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12088",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12091": {
-"n": "八日市中野",
-"od": "八日市大凧と御代参街道の道標を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12091",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12094": {
-"n": "横関",
-"od": "西明寺の本堂と三重塔、モミジを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12094",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12095": {
-"n": "豊郷",
-"od": "阿自岐神社の庭園と参道の灯籠を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12095",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12096": {
-"n": "愛知川",
-"od": "豊満神社四脚門と常夜燈を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12096",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12101": {
-"n": "彦根鳥居本",
-"od": "中山道鳥居本宿の町並みと磨針峠望湖堂の碑を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12101",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12102": {
-"n": "彦根",
-"od": "彦根城と琵琶湖の多景島を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12102",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12103": {
-"n": "彦根城町",
-"od": "玄宮園と彦根城天守を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12103",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12105": {
-"n": "彦根駅前",
-"od": "彦根城天守と多聞櫓を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12105",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12106": {
-"n": "彦根河原",
-"od": "彦根城と菖蒲を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12106",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12107": {
-"n": "近江宇賀野",
-"od": "近江母の郷文化センターと山内一豊の母の墓を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12107",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12111": {
-"n": "米原",
-"od": "中山道と北陸道の分岐点の道標と伊吹山を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12111",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12113": {
-"n": "醒井",
-"od": "醒井渓谷と醒井養鱒場のニジマス、霊仙山を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12113",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12114": {
-"n": "山東柏原",
-"od": "中山道柏原宿の町並みを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12114",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12116": {
-"n": "市場",
-"od": "三島池と伊吹山を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12116",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12117": {
-"n": "長浜元浜",
-"od": "長浜曳山祭の曳山と町並みを描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12117",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12121": {
-"n": "長浜国友",
-"od": "火縄銃と国友一貫斎邸、国友鉄砲の里資料館を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12121",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12123": {
-"n": "長浜地福寺",
-"od": "長浜盆梅展の盆梅を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12123",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12130": {
-"n": "高月",
-"od": "国宝の十一面観音像と西野水道を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12130",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12131": {
-"n": "木之本",
-"od": "琵琶湖と賤ヶ岳の七本槍、木之本地蔵を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12131",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12133": {
-"n": "虎姫",
-"od": "正五角形をかたどり、東本願寺五村別院本堂を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12133",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-},
-"12023": {
-"n": "マキノ小荒路",
-"od": "マキノスキー場と観音像を描く",
-"src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12023",
-"refs": [
-"https://inkatsu.fun/fukeiin-list/shiga/"
-]
-}
+ "_note": "2026-12-18: 残っていた6局も出典を確認して追加（藤井寺は図案が千手観音坐像のため寺名は書かない）",
+ "399": {
+  "n": "京都中央",
+  "od": "東寺の五重塔、大文字山、舞妓を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=399",
+  "refs": [
+   "https://yu-runki.hatenablog.jp/entry/202006232000"
+  ]
+ },
+ "539": {
+  "n": "金閣寺",
+  "od": "鏡湖池と鹿苑寺金閣を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=539",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
+  ]
+ },
+ "817": {
+  "n": "大阪中央",
+  "od": "バラの花をかたどり、大阪城、通天閣、水晶橋を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=817",
+  "refs": [
+   "https://postmark-col.com/pictorial/osaka-central/"
+  ]
+ },
+ "11658": {
+  "n": "大阪四天王寺",
+  "od": "四天王寺の石舞台と舞楽を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11658",
+  "refs": [
+   "https://ameblo.jp/a-late-bloomer/entry-12713578981.html",
+   "https://fukei-stampgallery2.blog.jp/archives/23369690.html"
+  ]
+ },
+ "11659": {
+  "n": "大阪南",
+  "od": "ウメの花をかたどり、国立文楽劇場と道頓堀川を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11659",
+  "refs": [
+   "https://yu-runki.hatenablog.jp/entry/13986446"
+  ]
+ },
+ "11956": {
+  "n": "京都七条米浜",
+  "od": "高瀬川と高瀬舟、柳を描き、大文字山を配す",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11956",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-central-west-south/"
+  ]
+ },
+ "275": {
+  "n": "京都中珠数屋町",
+  "od": "東本願寺の御影堂を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=275",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-central-west-south/"
+  ]
+ },
+ "11821": {
+  "n": "美山中",
+  "od": "茅葺き民家の集落と川、杉山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11821",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
+  ]
+ },
+ "11820": {
+  "n": "鶴ケ岡",
+  "od": "棚野川と「大山椒魚の住む町」の文字を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11820",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
+  ]
+ },
+ "11992": {
+  "n": "鞍馬",
+  "od": "鞍馬寺の仁王門と天狗の面、桜を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11992",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
+  ]
+ },
+ "11998": {
+  "n": "京都室町上立売",
+  "od": "相国寺法堂を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11998",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
+  ]
+ },
+ "12008": {
+  "n": "京都府立医大病院内",
+  "od": "廬山寺の紫式部邸宅址顕彰碑と鴨川を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12008",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
+  ]
+ },
+ "12001": {
+  "n": "京都寺ノ内",
+  "od": "西陣碑と人形塚、西陣の町並みを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12001",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
+  ]
+ },
+ "12014": {
+  "n": "京都出雲路",
+  "od": "大文字山と出雲路橋、葵祭の御所車を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12014",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
+  ]
+ },
+ "12017": {
+  "n": "京都小山初音",
+  "od": "賀茂川と北大路橋、北山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12017",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
+  ]
+ },
+ "12015": {
+  "n": "京都北",
+  "od": "鹿苑寺金閣と鏡湖池を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12015",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
+  ]
+ },
+ "307": {
+  "n": "中京",
+  "od": "中京郵便局の局舎を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=307",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-central-west-south/"
+  ]
+ },
+ "11967": {
+  "n": "京都大和大路",
+  "od": "建仁寺方丈と風神図を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11967",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
+  ]
+ },
+ "11996": {
+  "n": "京都岩倉幡枝",
+  "od": "国立京都国際会館と宝ヶ池、比叡山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11996",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
+  ]
+ },
+ "64": {
+  "n": "京都洛北高校前",
+  "od": "シダレザクラを描き、五山送り火の「妙」を配す",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=64",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
+  ]
+ },
+ "11988": {
+  "n": "京都北山",
+  "od": "京都府立植物園の観覧温室を描き、五山送り火の「妙」を配す",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11988",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
+  ]
+ },
+ "11990": {
+  "n": "京都下鴨高木",
+  "od": "疏水沿いの桜並木と五山送り火の「妙」を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11990",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
+  ]
+ },
+ "11978": {
+  "n": "京都高野東開",
+  "od": "高野川と五山送り火の「法」を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11978",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
+  ]
+ },
+ "11997": {
+  "n": "京都一乗寺",
+  "od": "詩仙堂と宮本武蔵像を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11997",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
+  ]
+ },
+ "11977": {
+  "n": "京都田中高原",
+  "od": "疏水沿いの桜並木を描き、大文字を配す",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11977",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
+  ]
+ },
+ "11984": {
+  "n": "京都北白川",
+  "od": "白川女の花売り姿と銀閣寺を描き、大文字を配す",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11984",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
+  ]
+ },
+ "11973": {
+  "n": "京都吉田牛ノ宮",
+  "od": "京都大学の時計台と鴨川を描き、大文字を配す",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11973",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
+  ]
+ },
+ "11975": {
+  "n": "京都丸太町川端",
+  "od": "丸太町橋と電気通信技術史料館を描き、大文字を配す",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11975",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
+  ]
+ },
+ "11989": {
+  "n": "左京",
+  "od": "平安神宮と銀閣寺を描き、大文字を配す",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11989",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-north-east/"
+  ]
+ },
+ "11858": {
+  "n": "城陽",
+  "od": "ハナショウブをかたどり、水度神社本殿と青谷梅林のウメを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11858",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
+  ]
+ },
+ "1958": {
+  "n": "京田辺駅前",
+  "od": "酬恩庵（一休寺）の本堂と庭園を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=1958",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
+  ]
+ },
+ "11934": {
+  "n": "京都大枝北福西",
+  "od": "竹の資料館と亀甲竹、タケノコを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11934",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-central-west-south/"
+  ]
+ },
+ "11928": {
+  "n": "洛西",
+  "od": "薬師瑠璃光如来と善峯寺の遊龍の松、竹林を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11928",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-central-west-south/"
+  ]
+ },
+ "11872": {
+  "n": "宇治御蔵山",
+  "od": "伏見六地蔵と宇治川、茶の花を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11872",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
+  ]
+ },
+ "11918": {
+  "n": "京都藤森",
+  "od": "藤森神社本殿と駈馬神事を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11918",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-central-west-south/"
+  ]
+ },
+ "11891": {
+  "n": "八幡男山竹園",
+  "od": "石清水八幡宮と五輪塔、竹林を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11891",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
+  ]
+ },
+ "11887": {
+  "n": "山城八幡",
+  "od": "石清水八幡宮の楼門を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11887",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
+  ]
+ },
+ "11929": {
+  "n": "京都桂",
+  "od": "桂離宮の書院を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11929",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-central-west-south/"
+  ]
+ },
+ "11926": {
+  "n": "京都松尾",
+  "od": "西芳寺（苔寺）の庭園を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11926",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-central-west-south/"
+  ]
+ },
+ "11949": {
+  "n": "京都太秦一ノ井",
+  "od": "広隆寺桂宮院本堂（八角堂）と弥勒菩薩像を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11949",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-central-west-south/"
+  ]
+ },
+ "11946": {
+  "n": "京都桂ケ原",
+  "od": "広隆寺の弥勒菩薩像を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11946",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/kyoto-central-west-south/"
+  ]
+ },
+ "11904": {
+  "n": "向日物集女",
+  "od": "物集女車塚古墳と出土品を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11904",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
+  ]
+ },
+ "11905": {
+  "n": "向日森本",
+  "od": "森本遺跡の記念碑と懸崖菊、ポインセチアを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11905",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
+  ]
+ },
+ "11910": {
+  "n": "向日上植野",
+  "od": "一文橋と竹林を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11910",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
+  ]
+ },
+ "11896": {
+  "n": "長岡京神足",
+  "od": "勝竜寺城公園を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11896",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
+  ]
+ },
+ "11908": {
+  "n": "向日町",
+  "od": "向日神社本殿と長岡宮大極殿遺跡碑、タケノコを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11908",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
+  ]
+ },
+ "11840": {
+  "n": "山城木津",
+  "od": "木津川と泉大橋、キクを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11840",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
+  ]
+ },
+ "11830": {
+  "n": "京都高山",
+  "od": "田山花踊りを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11830",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/yamashiro/"
+  ]
+ },
+ "11768": {
+  "n": "大江",
+  "od": "大江山の雲海と鬼の面を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11768",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
+  ]
+ },
+ "11794": {
+  "n": "佐伯",
+  "od": "湯の花温泉街と佐伯灯籠祭の人形浄瑠璃を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11794",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
+  ]
+ },
+ "11797": {
+  "n": "亀岡千代川",
+  "od": "旧亀山城の新御殿門を校門とする千代川小学校を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11797",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
+  ]
+ },
+ "11792": {
+  "n": "本梅",
+  "od": "法常寺の仏殿と後水尾天皇の宸翰を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11792",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
+  ]
+ },
+ "11800": {
+  "n": "亀岡東つつじケ丘",
+  "od": "新旧の眼鏡橋を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11800",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
+  ]
+ },
+ "11790": {
+  "n": "亀岡南つつじケ丘",
+  "od": "京都縦貫自動車道と明神ヶ岳、ツツジを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11790",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
+  ]
+ },
+ "11807": {
+  "n": "丹波",
+  "od": "丹波自然運動公園の記念モニュメントと天文館を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11807",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
+  ]
+ },
+ "11818": {
+  "n": "園部",
+  "od": "園部城巽櫓とマツタケ、クリを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11818",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
+  ]
+ },
+ "11788": {
+  "n": "綾部大島",
+  "od": "綾部市天文館パオと平和塔、新綾部大橋を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11788",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
+  ]
+ },
+ "11778": {
+  "n": "物部",
+  "od": "犀川と神浪山、アユ、クリを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11778",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
+  ]
+ },
+ "11746": {
+  "n": "岡田",
+  "od": "地頭大俣太鼓と由良川、大江山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11746",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
+  ]
+ },
+ "11748": {
+  "n": "舞鶴魚屋",
+  "od": "オオミズナギドリと漁港を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11748",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
+  ]
+ },
+ "11742": {
+  "n": "西舞鶴",
+  "od": "五老ヶ岳から望む舞鶴湾と田辺城跡を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11742",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
+  ]
+ },
+ "11734": {
+  "n": "舞鶴行永",
+  "od": "舞鶴引揚記念館と記念碑を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11734",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
+  ]
+ },
+ "11743": {
+  "n": "舞鶴常",
+  "od": "舞鶴引揚記念館と記念碑を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11743",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
+  ]
+ },
+ "11739": {
+  "n": "舞鶴田井",
+  "od": "舞鶴引揚記念館と記念碑を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11739",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
+  ]
+ },
+ "10180": {
+  "n": "丹後成願寺",
+  "od": "成願寺の薬師如来像と三宅橋を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=10180",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
+  ]
+ },
+ "11716": {
+  "n": "丹後",
+  "od": "立岩を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11716",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
+  ]
+ },
+ "11724": {
+  "n": "加悦",
+  "od": "加悦大橋とSL広場の蒸気機関車を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11724",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/kyoto/tanba-tango/"
+  ]
+ },
+ "10170": {
+  "n": "新大阪",
+  "od": "此花大橋とヨット、六甲山系、サクラソウを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=10170",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "1916": {
+  "n": "阿倍野文の里駅前",
+  "od": "あべのハルカスを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=1916",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "1600": {
+  "n": "岸和田駅前",
+  "od": "だんじりをかたどり、岸和田城とバラを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=1600",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
+  ]
+ },
+ "576": {
+  "n": "阿倍野美章園",
+  "od": "あべのハルカスを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=576",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "578": {
+  "n": "阿倍野阪南東",
+  "od": "あべのハルカスを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=578",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "575": {
+  "n": "阿倍野松崎",
+  "od": "あべのハルカスを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=575",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "574": {
+  "n": "阿倍野高松",
+  "od": "あべのハルカスを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=574",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "573": {
+  "n": "あべのベルタ内",
+  "od": "あべのハルカスを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=573",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "572": {
+  "n": "大阪阿倍野筋",
+  "od": "あべのハルカスを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=572",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "571": {
+  "n": "阿倍野旭町",
+  "od": "あべのハルカスを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=571",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "570": {
+  "n": "阿倍野保名",
+  "od": "あべのハルカスを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=570",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "569": {
+  "n": "阿倍野相生",
+  "od": "あべのハルカスを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=569",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "568": {
+  "n": "阿倍野王子",
+  "od": "あべのハルカスを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=568",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "567": {
+  "n": "阿倍野長池",
+  "od": "あべのハルカスを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=567",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "566": {
+  "n": "阿倍野阪南",
+  "od": "あべのハルカスを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=566",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "564": {
+  "n": "阿倍野",
+  "od": "あべのハルカスを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=564",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "532": {
+  "n": "豊中郵便局大阪国際空港内分室",
+  "od": "バラをかたどり、ジャンボ機と大阪国際空港ターミナルビルを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=532",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
+  ]
+ },
+ "162": {
+  "n": "北浜東",
+  "od": "ウメの花をかたどり、郵政局庁舎と中之島を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=162",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "11526": {
+  "n": "阪南",
+  "od": "和泉石の石灯籠と山中渓の町並みを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11526",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
+  ]
+ },
+ "11527": {
+  "n": "岬",
+  "od": "船守神社と大阪府立青少年海洋センターを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11527",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
+  ]
+ },
+ "11534": {
+  "n": "貝塚森",
+  "od": "善兵衛ランドと和泉葛城山、コスモスを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11534",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
+  ]
+ },
+ "11542": {
+  "n": "岸和田本町",
+  "od": "岸和田城とだんじりを曳く町並みを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11542",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
+  ]
+ },
+ "11547": {
+  "n": "浜寺",
+  "od": "浜寺公園の松林と臨海工業地帯を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11547",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
+  ]
+ },
+ "11550": {
+  "n": "泉北",
+  "od": "桜井神社拝殿と泉北ニュータウン、こおどりの面を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11550",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
+  ]
+ },
+ "11553": {
+  "n": "堺七道",
+  "od": "旧堺燈台と鉄砲鍛冶屋敷を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11553",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
+  ]
+ },
+ "11557": {
+  "n": "南海堺駅内",
+  "od": "旧堺燈台と旧堺港を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11557",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
+  ]
+ },
+ "11558": {
+  "n": "堺金岡",
+  "od": "クスノキと高林家住宅、金岡団地を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11558",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
+  ]
+ },
+ "11559": {
+  "n": "堺赤畑町",
+  "od": "仁徳天皇陵古墳と衝角付冑形埴輪を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11559",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
+  ]
+ },
+ "11564": {
+  "n": "三日市",
+  "od": "旧高野街道の道標と山本家住宅を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11564",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
+  ]
+ },
+ "11565": {
+  "n": "河内長野高向",
+  "od": "花の文化園の大温室とウメ、サクラソウを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11565",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
+  ]
+ },
+ "11578": {
+  "n": "柏原",
+  "od": "三田家住宅と大和川、ブドウを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11578",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
+  ]
+ },
+ "11580": {
+  "n": "枚岡",
+  "od": "枚岡梅林と生駒山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11580",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
+  ]
+ },
+ "11582": {
+  "n": "河内",
+  "od": "ラグビーボールをかたどり、鴻池新田会所とラグビー選手を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11582",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
+  ]
+ },
+ "11584": {
+  "n": "四條畷",
+  "od": "小楠公の墓とクスノキを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11584",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
+  ]
+ },
+ "11588": {
+  "n": "枚方東",
+  "od": "旧田中家鋳物民俗資料館と山田池公園のハナショウブを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11588",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
+  ]
+ },
+ "11589": {
+  "n": "枚方津田駅前",
+  "od": "関西文化学術研究都市の町並みを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11589",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
+  ]
+ },
+ "11591": {
+  "n": "枚方",
+  "od": "百済寺跡とキクを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11591",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
+  ]
+ },
+ "11593": {
+  "n": "枚方三栗",
+  "od": "牧野車塚古墳とキクを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11593",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
+  ]
+ },
+ "11597": {
+  "n": "枚方渚",
+  "od": "渚院跡の石碑と淀川、天王山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11597",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
+  ]
+ },
+ "11598": {
+  "n": "枚方西禁野",
+  "od": "天野川とあまつ橋、カササギを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11598",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
+  ]
+ },
+ "11600": {
+  "n": "枚方招提団地内",
+  "od": "日置天神社とキクを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11600",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
+  ]
+ },
+ "11605": {
+  "n": "枚方甲斐田",
+  "od": "牧野車塚古墳とキクを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11605",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
+  ]
+ },
+ "11606": {
+  "n": "寝屋川萱島",
+  "od": "萱島駅の高架ホームを突き抜ける大クスノキを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11606",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
+  ]
+ },
+ "11608": {
+  "n": "守口",
+  "od": "サツキをかたどり、光明寺の十一面観世音菩薩と妙楽寺の大ツツジを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11608",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
+  ]
+ },
+ "11628": {
+  "n": "箕面如意谷",
+  "od": "如意谷の山並みと銅鐸、モミジを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11628",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
+  ]
+ },
+ "11629": {
+  "n": "箕面",
+  "od": "箕面大滝と赤橋を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11629",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
+  ]
+ },
+ "11637": {
+  "n": "見山",
+  "od": "竜王山と龍仙の滝、忍頂寺スポーツ公園のテニスコートを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11637",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
+  ]
+ },
+ "11641": {
+  "n": "摂津",
+  "od": "新幹線鳥飼車両基地と新幹線車両を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11641",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
+  ]
+ },
+ "11644": {
+  "n": "平野",
+  "od": "ワタをかたどり、杭全神社本殿とクスノキの老木を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11644",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "11646": {
+  "n": "東住吉",
+  "od": "長居公園と長居陸上競技場を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11646",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "11647": {
+  "n": "生野",
+  "od": "アジサイをかたどり、舎利寺とつるのはし跡を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11647",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "11664": {
+  "n": "大阪東",
+  "od": "ウメの花をかたどり、大阪城天守閣と千成瓢箪を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11664",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "11669": {
+  "n": "大阪日吉",
+  "od": "大阪市立図書館を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11669",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "11670": {
+  "n": "大阪天神橋三",
+  "od": "夫婦橋と「天神天満ほっとなかよし」を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11670",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "11672": {
+  "n": "大阪西",
+  "od": "大阪ドームと靱テニスセンターのセンターコートを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11672",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "11676": {
+  "n": "港市岡",
+  "od": "大阪環状線をかたどり、義経号と尻無川水門、瓦、桜を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11676",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/",
+   "https://yu-runki.hatenablog.jp/entry/13068836"
+  ]
+ },
+ "11689": {
+  "n": "大阪城東",
+  "od": "鶴見緑地の風車と城北運河、コスモスを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11689",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "11693": {
+  "n": "旭高殿",
+  "od": "城北公園の菖蒲園と京街道の顕彰碑を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11693",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "11695": {
+  "n": "旭今市太子橋",
+  "od": "城北公園の菖蒲園と豊里大橋、平太の渡し記念碑を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11695",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "11696": {
+  "n": "旭新森六",
+  "od": "咲くやこの花館といのちの塔を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11696",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "11699": {
+  "n": "旭清水",
+  "od": "城北公園の菖蒲園と豊里大橋を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11699",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "11704": {
+  "n": "淀川",
+  "od": "パンジーをかたどり、十三大橋と東海道新幹線を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11704",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "11708": {
+  "n": "東淀川崇禅寺",
+  "od": "コブシの花をかたどり、崇禅寺と遠城兄弟の墓、刀と槍を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11708",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "11548": {
+  "n": "鳳",
+  "od": "日部神社本殿と行基菩薩行状絵伝を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11548",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/senshu-minamikawachi/"
+  ]
+ },
+ "11632": {
+  "n": "高槻北",
+  "od": "今城塚古墳の埴輪と摂津峡を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11632",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/hokusetsu-kawachi/"
+  ]
+ },
+ "11648": {
+  "n": "東成",
+  "od": "パンジーをかたどり、深江稲荷神社の大イチョウと深江菅笠ゆかりの地碑、菅笠を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11648",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "11655": {
+  "n": "大正",
+  "od": "ツツジをかたどり、千本松大橋と昭和山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11655",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "11663": {
+  "n": "大阪ツイン２１内",
+  "od": "ウメの花をかたどり、ツイン21を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11663",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "11666": {
+  "n": "ＫＤＤＩ大阪ビル内",
+  "od": "大阪城とKDDI大阪ビル、大阪ビジネスパークの高層ビルを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11666",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "11683": {
+  "n": "大阪安治川口駅前",
+  "od": "サクラの花をかたどり、天保山渡しの渡船とチューリップを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11683",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "11686": {
+  "n": "西淀川",
+  "od": "サザンカをかたどり、佃漁民ゆかりの地碑と淀川大橋、釣り舟を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11686",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "11700": {
+  "n": "旭大宮",
+  "od": "旭区民センターと花菖蒲噴水モニュメントを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11700",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "11701": {
+  "n": "大阪旭",
+  "od": "ハナショウブをかたどり、城北公園の菖蒲園と豊里大橋を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11701",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/osaka/osaka-city/"
+  ]
+ },
+ "898": {
+  "n": "湖東東",
+  "od": "西堀榮三郎記念探検の殿堂と樺太犬タロ・ジロ、ピッケルを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=898",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "398": {
+  "n": "大津中央",
+  "od": "大津絵と瀬田の唐橋を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=398",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "160": {
+  "n": "大津瀬田",
+  "od": "瀬田の唐橋と建部大社の石灯籠を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=160",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "161": {
+  "n": "比叡辻",
+  "od": "延暦寺根本中堂を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=161",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12027": {
+  "n": "高島",
+  "od": "萩の浜とヨット、八淵の滝を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12027",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12029": {
+  "n": "安曇川古賀",
+  "od": "安曇川の広瀬橋と釣り人、扇骨、フジの花を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12029",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12035": {
+  "n": "志賀小松",
+  "od": "楊梅の滝とえり、アユを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12035",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12041": {
+  "n": "大津伊香立",
+  "od": "比良連山と鯖街道の町並みを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12041",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12046": {
+  "n": "甲賀",
+  "od": "鈴鹿山脈とベニドウダン、売薬の袋を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12046",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12047": {
+  "n": "甲西三雲",
+  "od": "天保義民の碑とウツクシマツ、サツキを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12047",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12048": {
+  "n": "甲賀大久保",
+  "od": "櫟野寺の十一面観音菩薩坐像とクヌギを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12048",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12056": {
+  "n": "土山",
+  "od": "旧東海道の松並木と鈴鹿峠の万人講常夜燈を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12056",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12059": {
+  "n": "野洲",
+  "od": "御上神社本殿と三上山（近江富士）を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12059",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12061": {
+  "n": "栗東",
+  "od": "安養寺の薬師如来像と栗東トレーニング・センターの競走馬を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12061",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12063": {
+  "n": "安土",
+  "od": "浄厳院本堂と摠見寺三重塔、琵琶湖を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12063",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12064": {
+  "n": "竜王",
+  "od": "希望が丘文化公園の青年の城と義経元服の碑を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12064",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12065": {
+  "n": "竜王川守",
+  "od": "苗村神社楼門と龍王寺の梵鐘を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12065",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12069": {
+  "n": "近江八幡出町",
+  "od": "水郷の舟と安南渡海船額の絵馬を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12069",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12072": {
+  "n": "近江八幡島",
+  "od": "長命寺本堂と三重塔、沖島を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12072",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12078": {
+  "n": "蒲生",
+  "od": "石塔寺の三重石塔と宮川ケンケト祭を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12078",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12079": {
+  "n": "永源寺",
+  "od": "永源寺とモミジを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12079",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12081": {
+  "n": "能登川福堂",
+  "od": "承水溝のヨシ地を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12081",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12083": {
+  "n": "湖東",
+  "od": "天然記念物のハナノキと鈴鹿連峰を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12083",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12088": {
+  "n": "五個荘",
+  "od": "蔵屋敷と近江商人を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12088",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12091": {
+  "n": "八日市中野",
+  "od": "八日市大凧と御代参街道の道標を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12091",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12094": {
+  "n": "横関",
+  "od": "西明寺の本堂と三重塔、モミジを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12094",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12095": {
+  "n": "豊郷",
+  "od": "阿自岐神社の庭園と参道の灯籠を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12095",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12096": {
+  "n": "愛知川",
+  "od": "豊満神社四脚門と常夜燈を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12096",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12101": {
+  "n": "彦根鳥居本",
+  "od": "中山道鳥居本宿の町並みと磨針峠望湖堂の碑を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12101",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12102": {
+  "n": "彦根",
+  "od": "彦根城と琵琶湖の多景島を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12102",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12103": {
+  "n": "彦根城町",
+  "od": "玄宮園と彦根城天守を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12103",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12105": {
+  "n": "彦根駅前",
+  "od": "彦根城天守と多聞櫓を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12105",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12106": {
+  "n": "彦根河原",
+  "od": "彦根城と菖蒲を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12106",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12107": {
+  "n": "近江宇賀野",
+  "od": "近江母の郷文化センターと山内一豊の母の墓を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12107",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12111": {
+  "n": "米原",
+  "od": "中山道と北陸道の分岐点の道標と伊吹山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12111",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12113": {
+  "n": "醒井",
+  "od": "醒井渓谷と醒井養鱒場のニジマス、霊仙山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12113",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12114": {
+  "n": "山東柏原",
+  "od": "中山道柏原宿の町並みを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12114",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12116": {
+  "n": "市場",
+  "od": "三島池と伊吹山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12116",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12117": {
+  "n": "長浜元浜",
+  "od": "長浜曳山祭の曳山と町並みを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12117",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12121": {
+  "n": "長浜国友",
+  "od": "火縄銃と国友一貫斎邸、国友鉄砲の里資料館を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12121",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12123": {
+  "n": "長浜地福寺",
+  "od": "長浜盆梅展の盆梅を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12123",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12130": {
+  "n": "高月",
+  "od": "国宝の十一面観音像と西野水道を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12130",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12131": {
+  "n": "木之本",
+  "od": "琵琶湖と賤ヶ岳の七本槍、木之本地蔵を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12131",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12133": {
+  "n": "虎姫",
+  "od": "正五角形をかたどり、東本願寺五村別院本堂を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12133",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "12023": {
+  "n": "マキノ小荒路",
+  "od": "マキノスキー場と観音像を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12023",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/shiga/"
+  ]
+ },
+ "611": {
+  "n": "大阪国際",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=611",
+  "refs": [
+   "https://moveblue.sakura.ne.jp/【風景印】20141001大阪国際郵便局/"
+  ],
+  "od": "飛行機と関西国際空港の滑走路、管制塔を描く"
+ },
+ "11562": {
+  "n": "美原",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11562",
+  "refs": [
+   "https://yu-runki.hatenablog.jp/entry/14926815"
+  ],
+  "od": "黒姫山古墳と日本鋳物師発祥地碑を描く"
+ },
+ "11569": {
+  "n": "藤井寺北条",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11569",
+  "refs": [
+   "https://yoei1555.blog.fc2.com/blog-entry-13.html"
+  ],
+  "od": "国府遺跡の碑と大和川、ウメ、キクを描く"
+ },
+ "11570": {
+  "n": "藤井寺",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11570",
+  "refs": [
+   "https://fukeiin.doorblog.jp/archives/51406858.html"
+  ],
+  "od": "千手観音坐像とブドウを描く"
+ },
+ "11574": {
+  "n": "藤井寺小山",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11574",
+  "refs": [
+   "https://yoei1555.blog.fc2.com/blog-entry-13.html"
+  ],
+  "od": "城山古墳の碑とウメ、キクを描く"
+ },
+ "11575": {
+  "n": "松原",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11575",
+  "refs": [
+   "https://yu-runki.hatenablog.jp/entry/14927049"
+  ],
+  "od": "大塚山古墳と来迎寺のイブキ、丹比柴籬宮址碑を描く"
+ }
 }
