@@ -676,7 +676,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .mylist{justify-content:flex-start!important}.mylist>span{font-size:13px}
 .toggle.fw i{font-style:normal;margin-inline-end:4px}.sw.want{color:#e0a400}.sw.been{color:#2f855a}.toggle.fw[aria-pressed=true] i{color:#fff}
 .fbw{overflow:visible}
-.fbadge{position:absolute;--s:calc(var(--r,6px)*2);width:var(--s);height:var(--s);left:calc(var(--r,6px)*-1);top:calc(var(--r,6px)*-1);display:flex;align-items:center;justify-content:center;font-size:calc(var(--r,6px)*1.35);font-weight:900;line-height:1;pointer-events:none;width:fit-content;box-sizing:border-box;line-height:1.5;text-align:center}
+.fbadge{position:absolute;--r:7px;--s:calc(var(--r)*2);width:var(--s);height:var(--s);left:calc(var(--r)*-1);top:calc(var(--r)*-1);display:flex;align-items:center;justify-content:center;font-size:calc(var(--r)*1.35);font-weight:900;line-height:1;pointer-events:none;width:fit-content;box-sizing:border-box;line-height:1.5;text-align:center}
 .fbadge.want{color:#fff}.fbadge.been{color:#fff}
 em.fb{font-style:normal;font-size:12px;margin-inline-start:6px}em.fb.been{color:#2f855a}em.fb.want{color:#b07d00}
 .chips button.shape{border-color:#6b4fa0;color:#5a3f8f;font-weight:700}.chips button.shape[aria-pressed=true]{background:#6b4fa0;border-color:#6b4fa0;color:#fff}
@@ -1086,7 +1086,9 @@ function favOf(id){return favs.been.has(id)?'been':favs.want.has(id)?'want':null
 const COL={been:'#2f855a',want:'#d69e2e',famous:'#d23b24',base:'#1f3a5f'};
 function markerStyle(id){const fam=FAMOUS.has(id),f=favOf(id);return f?{color:f==='want'?'#f5b800':'#2f9e5f',weight:2.2,opacity:1,fillColor:fam?COL.famous:COL.base,fillOpacity:1}:{color:'#fff',weight:1.5,opacity:1,fillColor:fam?COL.famous:COL.base,fillOpacity:.9}}
 /* 行きたい=黄色い星、行った=緑のチェック を点の右上に小さく付ける */
-function syncBadge(m){const f=favOf(m.o.id),on=layers.hasLayer(m);m.setStyle(markerStyle(m.o.id));
+/* マイリストの局（★／✓）は縮尺によらず同じ大きさ。普通の点は縮尺で変わる（m.r0） */
+const FAVR=7;
+function syncBadge(m){const f=favOf(m.o.id),on=layers.hasLayer(m);m.setStyle(markerStyle(m.o.id));if(m.r0==null)m.r0=m.getRadius();m.setRadius(f?FAVR:m.r0);
  if(m.badge&&(m.badge.f!==f||!on)){layers.removeLayer(m.badge);if(m.badge.f!==f)m.badge=null}
  if(!f||!on)return;
  if(!m.badge){m.badge=L.marker(m.getLatLng(),{pane:'badge',keyboard:false,icon:L.divIcon({className:'fbw',html:`<span class="fbadge ${f}${FAMOUS.has(m.o.id)?' fam':''}">${f==='been'?'✓':'★'}</span>`,iconSize:[0,0],iconAnchor:[0,0]})});m.badge.f=f;}
@@ -1275,8 +1277,7 @@ function updateMuniLabels(){
   if(on&&!layers.hasLayer(mk))layers.addLayer(mk);
   if(!on&&layers.hasLayer(mk))layers.removeLayer(mk)});
  const r=dotR();
- markers.forEach(m=>m.setRadius(r));ghosts.forEach(g=>g.setRadius(Math.max(2.5,r-1)));
- map.getPane('badge').style.setProperty('--r',r+'px');map.getPane('badge').style.setProperty('--rr',r+'px');
+ markers.forEach(m=>{m.r0=r;m.setRadius(favOf(m.o.id)?FAVR:r)});ghosts.forEach(g=>g.setRadius(Math.max(2.5,r-1)));
 }
 map.on('zoomend',()=>{if(cur==='pref')updateMuniLabels()});
 map.getContainer().addEventListener('click',e=>{const b=e.target.closest('.pop button[data-fav]');if(!b)return;
