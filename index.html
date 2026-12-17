@@ -906,7 +906,7 @@ const CENTRAL=new Set();const FAMOUS=new Set([539,11917,11966,11936,11732,11878,
 /* 各市の総局と駅前の局も自動で注目に：「○○中央」局、市の名前そのままの局（例：福知山郵便局）、「○○駅前・駅南」局 */
 function addCityMainOffices(){Object.keys(DATA).forEach(pid=>{const fc=MUNI[pid];if(!fc)return;
  const cities=new Set(fc.features.map(f=>f.properties.name.replace(/(市).*$/,'')).filter((n,i,arr)=>fc.features[i].properties.name.includes('市')));
- DATA[pid].forEach(o=>{if(!FAMOUS.has(o.id)&&(cities.has(o.n)||/中央$/.test(o.n)))CENTRAL.add(o.id)})})}
+ DATA[pid].forEach(o=>{if(cities.has(o.n)||/中央$/.test(o.n))CENTRAL.add(o.id)})})}
 const DETAIL='https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=';
 const IMG='https://www.post.japanpost.jp/kitte_hagaki/stamp/preview/img/fuke/';
 const imgUrl=(o,big)=>{const m=o.im.match(/^(.*)(\.[A-Za-z]+)$/);return IMG+'9_'+m[1]+(big?'':'_thum')+m[2]};
@@ -1009,7 +1009,7 @@ function viewRegion(k){
 }
 
 function popup(o,pk){
- return `<div class="pop">${pk?`<p class="opf">${esc(prefName[pk])}の郵便局 ・ <a href="#pref-${pk}">${esc(prefName[pk])}の地図へ</a></p>`:''}<h3>${esc(o.n)}郵便局${FAMOUS.has(o.id)?' <small class="ptag tg-tb">定番局</small>':CENTRAL.has(o.id)?' <small class="ptag tg-cen">中央局</small>':''}</h3>
+ return `<div class="pop">${pk?`<p class="opf">${esc(prefName[pk])}の郵便局 ・ <a href="#pref-${pk}">${esc(prefName[pk])}の地図へ</a></p>`:''}<h3>${esc(o.n)}郵便局${FAMOUS.has(o.id)?' <small class="ptag tg-tb">定番局</small>':''}${CENTRAL.has(o.id)?' <small class="ptag tg-cen">中央局</small>':''}</h3>
  <p class="ad">${esc(o.a)}</p>${HENKEI.has(o.id)?'<p class="hk">変形風景印</p>':''}
  ${o.im?`<a class="im" href="${imgUrl(o,true)}" target="_blank" rel="noopener"><img src="${imgUrl(o)}" alt="${esc(o.n)}郵便局の風景印" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('off')"><span>図案は公式ページでご覧ください</span></a>`:''}
  ${o.d?`<p class="ds">${hl(o.d)}</p>`:'<p class="ds none">図案説明の登録なし</p>'}
@@ -1110,7 +1110,7 @@ function viewPref(id){
  /* 地図を動かして県が切り替わったとき（keepView）は位置・縮尺をそのまま。検索中でも結果に合わせて寄せない */
  bindPref();render(!keepView);updateMuniLabels();
 }
-function rowHtml(o,pk,noTag){return `<li><button type="button" data-id="${o.id}"${pk?` data-pref="${pk}"`:''}><b>${esc(o.n)}郵便局${pk&&!noTag?`<em class="fb opk">${esc(prefName[pk])}</em>`:''}${FAMOUS.has(o.id)?'<em class="fb tg-tb">定番</em>':CENTRAL.has(o.id)?'<em class="fb tg-cen">中央</em>':''}${HENKEI.has(o.id)?'<em class="fb hk">変形</em>':''}${favOf(o.id)==='been'?'<em class="fb been">✓行った</em>':favOf(o.id)==='want'?'<em class="fb want">★行きたい</em>':''}</b><small>${query&&searchAll&&!chipQuery&&!o.d.includes(query)&&o.a.includes(query)?'住所：'+hl(o.a):o.d?hl(o.d):esc(o.a)}</small></button><a class="nav" href="${gmNav(o)}" target="_blank" rel="noopener" title="Google マップでナビ" aria-label="${esc(o.n)}郵便局へ Google マップでナビ"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M21.7 11.3l-9-9a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4l9 9a1 1 0 0 0 1.4 0l9-9a1 1 0 0 0 0-1.4zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5L14 14.5z"/></svg><span>ナビ</span></a></li>`}
+function rowHtml(o,pk,noTag){return `<li><button type="button" data-id="${o.id}"${pk?` data-pref="${pk}"`:''}><b>${esc(o.n)}郵便局${pk&&!noTag?`<em class="fb opk">${esc(prefName[pk])}</em>`:''}${FAMOUS.has(o.id)?'<em class="fb tg-tb">定番</em>':''}${CENTRAL.has(o.id)?'<em class="fb tg-cen">中央</em>':''}${HENKEI.has(o.id)?'<em class="fb hk">変形</em>':''}${favOf(o.id)==='been'?'<em class="fb been">✓行った</em>':favOf(o.id)==='want'?'<em class="fb want">★行きたい</em>':''}</b><small>${query&&searchAll&&!chipQuery&&!o.d.includes(query)&&o.a.includes(query)?'住所：'+hl(o.a):o.d?hl(o.d):esc(o.a)}</small></button><a class="nav" href="${gmNav(o)}" target="_blank" rel="noopener" title="Google マップでナビ" aria-label="${esc(o.n)}郵便局へ Google マップでナビ"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M21.7 11.3l-9-9a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4l9 9a1 1 0 0 0 1.4 0l9-9a1 1 0 0 0 0-1.4zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5L14 14.5z"/></svg><span>ナビ</span></a></li>`}
 function render(fit){const _q=query;if(place)query='';try{_render(fit)}finally{query=_q}}
 function _render(fit){
  {const sr=!!(query||place);{const b=document.getElementById('qstop');if(b)b.hidden=!sr}if(sr&&favFilter)favFilter=null;['want','been'].forEach(k=>{const e=document.getElementById('f'+k);if(e)e.setAttribute('aria-pressed',favFilter===k)})}
