@@ -1745,6 +1745,7 @@ let lists=[];
  if(!ok){lists=[{id:'ex-kyoto10',name:'【例】京都旅行10選',memo:'リストの例。不要なら削除可',ids:[399,11917,11966,11964,783,11980,539,11935,11936,11878],v:1}];saveLists()}}
 function saveLists(){try{const v=JSON.stringify({lists,saved:new Date().toISOString()});localStorage.setItem(LS_KEY,v);return localStorage.getItem(LS_KEY)===v}catch(e){return false}}
 function newListId(){return 'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function nextDefName(){let i=1;while(lists.some(l=>l.name==='リスト'+i))i++;return 'リスト'+i}
 function uniqName(n){n=n.trim()||'リスト';if(!lists.some(l=>l.name===n))return n;let i=2;while(lists.some(l=>l.name===n+i))i++;return n+i}
 let _oby=null,_opf=null;
 function offById(id){if(!_oby){_oby=new Map();_opf=new Map();Object.keys(DATA).forEach(k=>DATA[k].forEach(o=>{_oby.set(o.id,o);_opf.set(o.id,+k)}))}return _oby.get(id)}
@@ -1759,7 +1760,7 @@ const LSI_SVG='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true
 const X_SVG='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
 function sheet(html){document.querySelector('.bsheet')?.remove();const d=document.createElement('div');d.className='bsheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML=`<div class="bcard rst">${html}</div>`;d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-a="close"]'))d.remove()});document.body.appendChild(d);return d}
 /* 新しいリストの名前を聞く。作ったリストを返す */
-function askNewList(after){const d=sheet(`<h3>リストを作る</h3><input class="lin" id="nlname" maxlength="40" value="${esc(uniqName('リスト'+(lists.length+1)))}"><div class="rbt"><button type="button" class="toggle" data-a="close">キャンセル</button><button type="button" class="toggle pri" id="nlok">作成</button></div>`);
+function askNewList(after){const d=sheet(`<h3>リストを作る</h3><input class="lin" id="nlname" maxlength="40" value="${esc(nextDefName())}"><div class="rbt"><button type="button" class="toggle" data-a="close">キャンセル</button><button type="button" class="toggle pri" id="nlok">作成</button></div>`);
  const inp=d.querySelector('#nlname');setTimeout(()=>{inp.focus();inp.select()},50);
  const ok=()=>{const l={id:newListId(),name:uniqName(inp.value),memo:'',ids:[],v:1};lists.push(l);saveLists();d.remove();after&&after(l)};
  d.querySelector('#nlok').addEventListener('click',ok);inp.addEventListener('keydown',e=>{if(e.key==='Enter')ok()})}
