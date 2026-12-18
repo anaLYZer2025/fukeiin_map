@@ -1,5 +1,5 @@
 {
- "_note": "2026-12-18: 残っていた6局も出典を確認して追加（藤井寺は図案が千手観音坐像のため寺名は書かない） Hyogo blank: 11344 市島 (image unclear, no source).",
+ "_note": "2026-12-18: 残っていた6局も出典を確認して追加（藤井寺は図案が千手観音坐像のため寺名は書かない） Hyogo blank: 11344 市島 (image unclear, no source). Nara 2026-12-18: 27 offices (官方说明为空、只写「デザイン変更」或局名変更通知的局).",
  "399": {
   "n": "京都中央",
   "od": "東寺の五重塔、大文字山、舞妓を描く",
@@ -2481,6 +2481,222 @@
   "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11311",
   "refs": [
    "https://inkatsu.fun/hyogo/harima-east/"
+  ]
+ },
+ "400": {
+  "n": "奈良中央",
+  "od": "猿沢池と興福寺五重塔、柳、鹿を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=400",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "203": {
+  "n": "畝傍",
+  "od": "橿原神宮の神楽殿と埴輪、畝傍山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=203",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "273": {
+  "n": "忍海",
+  "od": "葛城市マスコットキャラクター「蓮花ちゃん」と屋敷山公園、歴史民俗資料館を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=273",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "270": {
+  "n": "長尾",
+  "od": "當麻寺の東塔・西塔と二上山、ボタン、葛城市マスコットキャラクター「蓮花ちゃん」を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=270",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "271": {
+  "n": "新庄疋田",
+  "od": "二輪菊と葛城山、葛城市マスコットキャラクター「蓮花ちゃん」を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=271",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "272": {
+  "n": "新庄",
+  "od": "置恩寺の十一面観音像と屋敷山公園、葛城市マスコットキャラクター「蓮花ちゃん」を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=272",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11046": {
+  "n": "立川渡",
+  "od": "滝とカキの実を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11046",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11047": {
+  "n": "宗桧",
+  "od": "フクジュソウとカキの実を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11047",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11049": {
+  "n": "大阿太",
+  "od": "吉野川の奇岩と金剛山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11049",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11052": {
+  "n": "洞川",
+  "od": "鍾乳洞と大峰山の岩峰を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11052",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11062": {
+  "n": "小原",
+  "od": "十津川の渓谷と温泉街を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11062",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11075": {
+  "n": "高見",
+  "od": "高見山と投石の滝、吉野杉を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11075",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11076": {
+  "n": "迫",
+  "od": "白屋橋と白屋岳、ヤマブキを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11076",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11079": {
+  "n": "上北山",
+  "od": "大峰山と塩辛谷の渓流を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11079",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11080": {
+  "n": "下北山",
+  "od": "明神池を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11080",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11091": {
+  "n": "西大和高塚台",
+  "od": "家屋文鏡と近畿郵政研修センターを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11091",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11092": {
+  "n": "香芝",
+  "od": "當麻寺の東塔・西塔と二上山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11092",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11110": {
+  "n": "三本松",
+  "od": "三本松とスズランを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11110",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11121": {
+  "n": "大和郡山矢田",
+  "od": "地蔵菩薩立像とアジサイ、矢田丘陵を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11121",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11123": {
+  "n": "大和郡山",
+  "od": "郡山城跡と桜、赤膚焼、金魚を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11123",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11125": {
+  "n": "生駒",
+  "od": "生駒山上の飛行塔とテレビ塔、桜を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11125",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11132": {
+  "n": "天理",
+  "od": "天理教の神殿とプール、布留山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11132",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11135": {
+  "n": "豊原",
+  "od": "神野山と鍋倉渓の黒岩、ヤマツツジを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11135",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11141": {
+  "n": "奈良西",
+  "od": "秋篠寺本堂と伎芸天立像を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11141",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11103": {
+  "n": "橿原",
+  "od": "大和三山と藤原宮跡を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11103",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11114": {
+  "n": "田原本",
+  "od": "牛形埴輪と唐古・鍵遺跡を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11114",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11150": {
+  "n": "奈良小川町",
+  "od": "春日大社の中門と鹿を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11150",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
   ]
  }
 }
