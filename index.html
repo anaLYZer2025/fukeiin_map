@@ -708,7 +708,11 @@ body .pop a.go{min-height:36px;padding:7px;font-size:13.5px}body .pop a.gm{paddi
 #list li{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}#list li button{flex:1;border-bottom:0;min-width:0}
 #list li button.rm{flex:none;width:44px;border-inline-start:1px solid var(--line);background:none;color:var(--mute);font-size:18px;text-align:center;padding:0}
 #list li.cf{align-items:center;gap:8px;padding:10px 16px;background:var(--mark)}#list li.cf span{flex:1;font-size:13px;font-weight:700}#list li.cf button{flex:none;width:auto;font:inherit;font-weight:700;border-radius:999px;padding:6px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}#list li.cf button.del{background:#c92a2a;border-color:#c92a2a;color:#fff}
+.isl{display:flex;align-items:center;gap:6px;background:#fff;color:#1f3a5f;border:1px solid #c9ced6;border-radius:999px;padding:7px 12px 7px 9px;font:inherit;font-size:13px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:pointer;white-space:nowrap}.isl svg{width:14px;height:14px;flex:none}
+.islrow{position:absolute;z-index:1000;display:flex;gap:8px;justify-content:center;left:56px;right:56px;pointer-events:none}.islrow .isl{pointer-events:auto}.islrow.down{bottom:34px}.islrow.up{top:62px}.islrow.left,.islrow.right{flex-direction:column;top:50%;transform:translateY(-50%)}.islrow.left{left:10px;right:auto}.islrow.right{right:10px;left:auto}
+#list li.ihd .gn{margin-left:auto;font-weight:400;font-size:13px;color:var(--mute)}
 .mapback{position:absolute;top:10px;right:10px;z-index:1000;background:#fff;color:#1f3a5f;border:1px solid #c9ced6;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:pointer}
+@media(prefers-color-scheme:dark){.mapback,.isl{background:#1e2836;color:#dfe7f1;border-color:#3b4757;box-shadow:0 1px 4px rgba(0,0,0,.5)}}
 #list li.place button{display:flex;gap:10px;align-items:center;background:#fff8e1;color:#18202b}#list li.place svg{flex:none}#list li.place small{display:block}#list li.place .pt{flex:1;min-width:0}#list li.place .pgo{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;width:68px;margin:-12px -16px -12px 0;align-self:stretch;justify-content:center;color:#c8402f;font-size:11px;font-weight:700;border-inline-start:1px solid #efe3bf}#list li.place button:hover .pgo,#list li.place button:active .pgo{background:#ffefc4}
 .dist{display:inline-block;margin-inline-start:6px;font-size:12px;font-weight:700;color:#fff;background:#c8402f;border-radius:999px;padding:1px 8px;vertical-align:1px}
 #list li a.nav{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:52px;color:#1a73e8;text-decoration:none;font-size:11px;font-weight:700}#list li a.nav:hover{background:var(--ai2)}
@@ -1044,6 +1048,29 @@ const REGIONS=[
 const mainCenter=f=>{const g=f.geometry;const polys=g.type==='MultiPolygon'?g.coordinates:[g.coordinates];let best=null,ba=-1;polys.forEach(p=>{const b=L.latLngBounds(p[0].map(c=>[c[1],c[0]]));const a=(b.getNorth()-b.getSouth())*(b.getEast()-b.getWest());if(a>ba){ba=a;best=b}});return best.getCenter()};
 /* 地図を合わせる範囲：遠い離島をもつ都県は本土だけ（東京都は伊豆・小笠原、鹿児島県は奄美・トカラ、沖縄県は先島・大東を除く。島へは地図を動かして行ける） */
 const FIT_BOX={13:[[35.49,138.94],[35.9,139.92]],46:[[31.0,129.65],[32.35,131.25]],47:[[26.05,127.6],[26.9,128.35]]};
+/* 遠い離島：県の地図は本土だけを映し、地図の端に「↓ 伊豆諸島へ」のようなボタンを出す。
+   ボタンは今いる地域から見た方向（上下左右の4つだけ）で決まった位置に置き、地図を動かしても動かない。
+   押すとその島々へ直接移り、リストもその島々の局だけになる（検索・絞り込みとは両方に合う局）。普通に地図を動かしてもリストは変えない */
+const ISLANDS={13:[{k:'izu',n:'伊豆諸島',b:[[32,138.9],[34.9,140.6]]},{k:'oga',n:'小笠原諸島',b:[[24,141],[28,143]]}]};
+let islArea=null,islSaved=null;
+function islAreas(id){const a=ISLANDS[id];return a?[{k:null,n:prefName[id]+'本土',b:FIT_BOX[id]},...a]:[]}
+const inIsl=o=>{if(!islArea)return true;const a=(ISLANDS[curPref]||[]).find(x=>x.k===islArea);return !a||L.latLngBounds(a.b).contains([o.la,o.lo])};
+function islPlace(){document.getElementById('islb')?.remove();if(cur!=='pref'||!ISLANDS[curPref])return;
+ const as=islAreas(curPref),me=as.find(a=>a.k===islArea),mc=L.latLngBounds(me.b).getCenter(),slots={down:[],up:[],left:[],right:[]};
+ as.forEach(a=>{if(a===me)return;const c=L.latLngBounds(a.b).getCenter(),dy=mc.lat-c.lat,dx=c.lng-mc.lng;slots[Math.abs(dy)>=Math.abs(dx)*.8?(dy>0?'down':'up'):(dx>0?'right':'left')].push({a,d:mc.distanceTo(c)})});
+ const box=document.createElement('div');box.id='islb';const rot={down:0,up:180,left:90,right:-90};
+ Object.entries(slots).forEach(([dir,xs])=>{if(!xs.length)return;const row=document.createElement('div');row.className='islrow '+dir;
+  xs.sort((p,q)=>p.d-q.d).forEach(({a})=>{const b=document.createElement('button');b.type='button';b.className='isl';
+   b.innerHTML=`<svg viewBox="0 0 14 14" aria-hidden="true" style="transform:rotate(${rot[dir]}deg)"><path d="M7 1v12M2 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(a.n)}へ`;
+   b.addEventListener('click',()=>islGo(a.k));row.appendChild(b)});box.appendChild(row)});
+ map.getContainer().appendChild(box);L.DomEvent.disableClickPropagation(box)}
+function islGo(k){window._noBack=1;map.closePopup();window._noBack=0;
+ if(!islArea)islSaved={c:map.getCenter(),z:map.getZoom()};islArea=k;autoMove();
+ if(!k&&islSaved)map.setView(islSaved.c,islSaved.z,{animate:false});
+ else map.fitBounds(L.featureGroup(markers.filter(m=>inIsl(m.o))).getBounds(),{paddingTopLeft:[40,k?120:20],paddingBottomRight:[40,k?50:80],maxZoom:k?10:null,animate:false});
+ /* 島の表示では市町村名を出さない（小笠原村の文字が父島の局の点を隠すため。地域名はリストの見出しに出る） */
+ const lp=map.getPane('muniLbl');if(lp)lp.style.display=k?'none':'';
+ islPlace();render(false)}
 function prefB(id){return FIT_BOX[id]?L.latLngBounds(FIT_BOX[id]):(MUNI[id]?L.geoJSON(MUNI[id]):L.geoJSON(JAPAN.features.find(f=>f.properties.id===id))).getBounds()}
 function fBounds(fs){let b=null;fs.forEach(f=>{const x=FIT_BOX[f.properties.id]?L.latLngBounds(FIT_BOX[f.properties.id]):L.geoJSON(f).getBounds();b=b?b.extend(x):L.latLngBounds(x.getSouthWest(),x.getNorthEast())});return b}
 const regionOf={};REGIONS.forEach(r=>r.p.forEach(p=>regionOf[p]=r));
@@ -1369,6 +1396,7 @@ function neighborLayer(l,cp){const hov=!matchMedia('(hover:none)').matches;let t
  l.on('click',e=>{const id=at(e);if(id){if(tip&&map.hasLayer(tip))map.removeLayer(tip);goNeighbor(id)}});return l}
 function viewPref(id){
  id=+id;const r=regionOf[id];if(!r)return viewJapan();
+ islArea=null;islSaved=null;{const lp=map.getPane('muniLbl');if(lp)lp.style.display=''}
  cur='pref';curPref=id;layers.clearLayers();markers=[];ghosts=[];
  setCrumbs([['日本全国','japan'],[r.n,'region-'+r.k],[prefName[id],'pref-'+id]]);
  const pf=JAPAN.features.find(f=>f.properties.id===id);
@@ -1407,7 +1435,7 @@ function fitNst(){fitProw();document.querySelectorAll('#list em.fb.nst').forEach
 function render(fit){const _q=query;if(place)query='';try{_render(fit)}finally{query=_q}fitNst()}
 function _render(fit){
  {const sr=!!(query||place);{const b=document.getElementById('qstop'),fl=famousOnly||centralOnly||stationOnly||shapeOnly;if(b){b.hidden=!(sr||fl);b.textContent='✕ 条件をクリア'}}if(sr&&favFilter)favFilter=null;['want','been'].forEach(k=>{const e=document.getElementById('f'+k);if(e)e.setAttribute('aria-pressed',favFilter===k)})}
- const shown=markers.filter(m=>match(m.o));
+ const shown=markers.filter(m=>match(m.o)&&inIsl(m.o));
  markers.forEach(m=>{const on=shown.includes(m);if(on&&!layers.hasLayer(m))layers.addLayer(m);if(!on&&layers.hasLayer(m))layers.removeLayer(m)});
  shown.filter(m=>FAMOUS.has(m.o.id)).forEach(m=>m.bringToFront());
  markers.forEach(syncBadge);
@@ -1419,6 +1447,7 @@ function _render(fit){
  const ul=document.getElementById('list');
  const others=query?ghosts.filter(g=>match(g.o)):[];
  ul.innerHTML=(shown.slice().sort(stationOnly?(a,b)=>((NEAR[a.o.id]||[[0,99]])[0][1]-(NEAR[b.o.id]||[[0,99]])[0][1])||(FAMOUS.has(b.o.id)-FAMOUS.has(a.o.id)):(a,b)=>(FAMOUS.has(b.o.id)-FAMOUS.has(a.o.id))||a.o.a.localeCompare(b.o.a,'ja')).map(m=>rowHtml(m.o)).join('')||(query&&others.length?`<li class="note">${esc(prefName[curPref])}では見つかりませんでした。</li>`:'<li class="note">この県には該当する郵便局はありません。</li>'))+(others.length?`<li class="ohd">ほかの都道府県（${others.length}件）</li>`+others.map(g=>rowHtml(g.o,g.pref)).join(''):'');
+ if(islArea&&!place){const a=ISLANDS[curPref].find(x=>x.k===islArea);ul.insertAdjacentHTML('afterbegin',`<li class="gh av ihd">${esc(a.n)}<span class="gn">${shown.length}局</span></li>`)}
  if(place){const near=shown.concat(gOn).map(m=>({m,d:distKm(place,m.o)})).sort((a,b)=>a.d-b.d);const lim=near.filter((x,i)=>x.d<=3||i<5);
   if(hit){const g=lim.filter(x=>x.m.pref).length,a=lim.length-g;hit.textContent=`${lim.length}件ヒット`+(g?`（ほかの県 ${g}件）`:'')}
   ul.innerHTML=`<li class="ohd phd"><span class="pt"><b>${esc(place.n)}</b>${(a=>a&&!place.n.includes(a)?`<small>（${esc(a)}）</small>`:'')(placeShort(place.a))}</span><span class="pk">から近い順${(f=>f.length?`（${f.join('・')}のみ）`:'')([favFilter==='want'&&'行きたい',favFilter==='been'&&'行った',famousOnly&&'定番局',centralOnly&&'本局',shapeOnly&&'変形印',stationOnly&&'駅近'].filter(Boolean))}</span></li>`+lim.map(x=>rowHtml(x.m.o,x.m.pref).replace('</b>',`<span class="dist">${fmtKm(x.d)}</span></b>`)).join('');return}
@@ -1722,7 +1751,7 @@ function glide(ll,z,cb){const done=()=>{if(cb)cb()};if(calm()){map.setView(ll,z)
  autoMove();map.once('moveend',done);map.flyTo(ll,z,FLY)}
 function upBack(h,label){document.getElementById('mapback')?.remove();const bk=document.createElement('button');bk.type='button';bk.className='mapback';bk.id='mapback';bk.textContent='‹ '+label+'に戻る';map.getContainer().appendChild(bk);L.DomEvent.disableClickPropagation(bk);bk.addEventListener('click',()=>{location.hash=h})}
 function route(){let h=location.hash.slice(1)||'japan';if(/^r[12]=/.test(h)){restoreFromHash(h);h='mylist'}document.getElementById('mapback')?.remove();if(!keepView||h==='mylist')placeClear();
- updMlCnt();if(h==='mylist')viewMylist();else if(h.startsWith('region-')){viewRegion(h.slice(7));upBack('japan','日本全国')}else if(h.startsWith('pref-')){viewPref(h.slice(5));const r=regionOf[+h.slice(5)];if(r)upBack('region-'+r.k,r.n)}else viewJapan()}
+ updMlCnt();if(h==='mylist')viewMylist();else if(h.startsWith('region-')){viewRegion(h.slice(7));upBack('japan','日本全国')}else if(h.startsWith('pref-')){viewPref(h.slice(5));const r=regionOf[+h.slice(5)];if(r)upBack('region-'+r.k,r.n)}else viewJapan();islPlace()}
 addEventListener('hashchange',()=>{route();keepView=false});
 /* 県境は市区町村データから作った精密版を別ファイルで読む（失敗・4秒超は内蔵の粗い版で表示） */
 let _jpDone=false;const _jpGo=()=>{if(_jpDone)return;_jpDone=true;route()};
