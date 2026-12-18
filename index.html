@@ -1042,8 +1042,8 @@ const REGIONS=[
  {k:'shikoku',n:'四国',p:[36,37,38,39],c:'#8fd0cf'},
  {k:'kyushu',n:'九州・沖縄',p:[40,41,42,43,44,45,46,47],c:'#e3c46e'}];
 const mainCenter=f=>{const g=f.geometry;const polys=g.type==='MultiPolygon'?g.coordinates:[g.coordinates];let best=null,ba=-1;polys.forEach(p=>{const b=L.latLngBounds(p[0].map(c=>[c[1],c[0]]));const a=(b.getNorth()-b.getSouth())*(b.getEast()-b.getWest());if(a>ba){ba=a;best=b}});return best.getCenter()};
-/* 地図を合わせる範囲：離島の多い都県は本土だけ（東京都は伊豆・小笠原を除く。島へは地図を動かして行ける） */
-const FIT_BOX={13:[[35.49,138.94],[35.9,139.92]]};
+/* 地図を合わせる範囲：遠い離島をもつ都県は本土だけ（東京都は伊豆・小笠原、鹿児島県は奄美・トカラ、沖縄県は先島・大東を除く。島へは地図を動かして行ける） */
+const FIT_BOX={13:[[35.49,138.94],[35.9,139.92]],46:[[31.0,129.65],[32.35,131.25]],47:[[26.05,127.6],[26.9,128.35]]};
 function prefB(id){return FIT_BOX[id]?L.latLngBounds(FIT_BOX[id]):(MUNI[id]?L.geoJSON(MUNI[id]):L.geoJSON(JAPAN.features.find(f=>f.properties.id===id))).getBounds()}
 function fBounds(fs){let b=null;fs.forEach(f=>{const x=FIT_BOX[f.properties.id]?L.latLngBounds(FIT_BOX[f.properties.id]):L.geoJSON(f).getBounds();b=b?b.extend(x):L.latLngBounds(x.getSouthWest(),x.getNorthEast())});return b}
 const regionOf={};REGIONS.forEach(r=>r.p.forEach(p=>regionOf[p]=r));
