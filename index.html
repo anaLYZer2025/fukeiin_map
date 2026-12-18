@@ -860,6 +860,9 @@ aside details.note>summary{min-height:32px;box-sizing:border-box;padding:7px 16p
 .bcard ul.lpick li.nw button{color:#2a6fd6;border-bottom:0}
 @media(prefers-color-scheme:dark){.bcard ul.lpick li.nw button{color:#7fb0ff}}
 .pop .fv.lsi{flex:0 0 44px;display:flex;align-items:center;justify-content:center;border-color:var(--line);color:var(--ink);padding:0}
+.pop .favs .fv{white-space:nowrap;padding:0 4px;letter-spacing:-.02em}
+.pop .favs .fv.want{flex:1.25 1 0}.pop .favs .fv.been{flex:1 1 0}
+.pop .favs .fv.lsi{flex:0 0 40px}
 </style>
 <style>
 :root{color-scheme:light dark;--acc:#1f3a5f;--bg:#ffffff;--ink:#18202b;--mute:#5a6472;--ai:#1f3a5f;--ai2:#e9eef5;--line:#d6dde6;--sea:#dfe9f3;--land:#f7f4ec;--land2:#efe9da;--shu:#d23b24;--mark:#ffe1a8}
@@ -921,6 +924,7 @@ aside{overflow-y:auto}aside ul{overflow:visible;flex:none}
 .pop a.im{display:block;text-align:center;margin:0 0 8px;color:var(--mute);font-size:13px;text-decoration:none}.pop a.im img{width:180px;height:180px;object-fit:contain;display:block;margin:0 auto;background:#fff;border-radius:8px}.pop a.im span{display:none}.pop a.im.off img{display:none}.pop a.im.off span{display:block;padding:8px;border:1px dashed var(--line);border-radius:8px}
 .pop .ds{margin:0 0 6px;padding:8px 10px;background:var(--ai2);border-radius:8px;font-size:14px}
 .pop .ds.none{color:var(--mute)}
+.flyz .leaflet-pts-pane,.flyz .leaflet-badge-pane{visibility:hidden}
 /* 長い図案説明は枠の中でスクロール（カード下のボタンに届くように） */
 .pop .ds{max-height:10.5em;overflow-y:auto;overscroll-behavior:contain}
 .pop .ds.hasai{max-height:calc(10.5em + 12px)}
@@ -1284,7 +1288,7 @@ function popup(o,pk){
  ${NEAR[o.id]||WHY[o.id]?`<div class="near">${NEAR[o.id]?`<b>最寄駅</b><div>${nearList(o.id).map(([n,m])=>`<span class="ns">${esc(n)}駅　徒歩約${m}分</span>`).join('')}</div>`:''}${WHY[o.id]?`<b>見どころ</b><div class="why">${esc(WHY[o.id])}</div>`:''}</div>`:''}
  <div class="fig">${o.im?`<a class="im" href="${imgUrl(o,true)}" target="_blank" rel="noopener"><img src="${imgUrl(o)}" alt="${esc(fullName(o))}の風景印" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('off')"><span>図案は公式ページでご覧ください</span></a>`:''}
  ${o.d?`<p class="ds">${hl(o.d)}</p>`:OWN_DESC[o.id]?`<p class="ds hasai">${hl(OWN_DESC[o.id])}<span class="ai">AI</span></p>`:'<p class="ds none">図案説明の登録なし</p>'}</div>
- <p class="ad ad2">${YURAI.has(o.id)?'郵頼先　':''}${esc(o.a)}</p>${(d=>`<p class="mt mtl"><span>${[d&&'使用開始 '+esc(d),o.au&&'図案 '+esc(o.au)].filter(Boolean).join(' ・ ')}</span><a class="ofl" href="${DETAIL+o.id}" target="_blank" rel="noopener">公式ページ</a></p>`)(startDate(o))}
+ <p class="ad ad2">${YURAI.has(o.id)?'郵頼先　':''}${esc(o.a)}</p>${(d=>`<p class="mt mtl"><span>${d?'使用開始 '+esc(d):''}</span><a class="ofl" href="${DETAIL+o.id}" target="_blank" rel="noopener">公式ページ</a></p>`)(startDate(o))}
  <div class="favs"><button type="button" class="fv want" data-fav="want" data-id="${o.id}" aria-pressed="${favs.want.has(o.id)}">${favs.want.has(o.id)?'★':'☆'} お気に入り</button><button type="button" class="fv been" data-fav="been" data-id="${o.id}" aria-pressed="${favs.been.has(o.id)}">${favs.been.has(o.id)?'✓':'○'} 行った</button><button type="button" class="fv lsi" data-lsadd="${o.id}" aria-label="リストに追加" title="リストに追加">${LSI_SVG}</button></div>
  ${YURAI.has(o.id)?'':`<a class="gm" href="${gmUrl(o)}" target="_blank" rel="noopener">Google Mapsで開く</a>`}</div>`;
 }
@@ -1630,6 +1634,11 @@ function regionFitZoom(k){const r=REGIONS.find(x=>x.k===k);const fs=JAPAN.featur
 /* 動きが止まって少し待ってから判定（スマホで境界付近の小さな揺れで行き来しないように） */
 let _swT=0;map.on('movestart zoomstart',()=>clearTimeout(_swT));
 /* 県の自動切り替えは手で動かしたときだけ。カードを開く・閉じる、一覧や検索からの移動など、プログラムで動かしたときは切り替えない */
+/* 地図が自動で大きくズームする間（一覧から局へ飛ぶ時など）は点を隠す。SVG の点がズームと一緒に拡大されて巨大に見えるため。手で拡大縮小する時は隠さない */
+{let _ui=0;['mousedown','touchstart','wheel','keydown','gesturestart'].forEach(t=>map.getContainer().addEventListener(t,()=>{_ui=Date.now()},{capture:true,passive:true}));
+ let _z0=null;const C=map.getContainer();map.on('zoomstart',()=>{_z0=Date.now()-_ui>400?map.getZoom():null});
+ map.on('zoom',()=>{if(_z0!==null&&Math.abs(map.getZoom()-_z0)>.3)C.classList.add('flyz')});
+ map.on('zoomend',()=>{_z0=null;C.classList.remove('flyz')})}
 let _autoUntil=0;function autoMove(sec){_autoUntil=Date.now()+(sec||FLY.duration)*1000+700}
 ['mousedown','touchstart','wheel','keydown'].forEach(t=>map.getContainer().addEventListener(t,e=>{_autoUntil=0;if(map._spEnd&&!e.target.closest('.leaflet-popup'))map._spEnd()},{capture:true,passive:true}));
 map.on('moveend',()=>{clearTimeout(_swT);if(Date.now()<_autoUntil)return;_swT=setTimeout(autoSwitch,350)});
