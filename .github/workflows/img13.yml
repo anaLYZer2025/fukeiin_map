@@ -9,6 +9,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install pillow
       - run: python tools/img13.py
+      - run: timeout 900 python tools/osm.py || true
       - run: |
           git config user.name anaLYZer2025; git config user.email 207042597+anaLYZer2025@users.noreply.github.com
-          git add tools/pref13.json; git commit -m "東京都 画像"; git pull --rebase; git push
+          git add tools/pref13.json tools/osm_places_13.json || git add tools/pref13.json; git commit -m "東京都 画像・OSM"; git pull --rebase; git push

@@ -12,14 +12,13 @@ offs=json.load(open('tools/pref13.json'))
 dbg=0
 for o in offs:
     h=get(f'{BASE}detail.php?id={o["id"]}')
-    if dbg<2: print('IMGS',re.findall(r'<img[^>]+>',h)[:12]);dbg+=1
-    m=re.search(r'img/fuke/(?:\./)?9_([^"\']+?)_thum\.(\w+)',h) or re.search(r'img/fuke/(?:\./)?9_([^"\']+?)\.(\w+)',h)
+    m=re.search(r'img/fuke/(?:\./)?(\d+_[^"\']+?)_thum\.(\w+)',h)
     o['im']=(m.group(1)+'.'+m.group(2)) if m else ''
     time.sleep(.3)
     if not o['im']: print('noimg',o['id']);continue
     stem,ext=o['im'].rsplit('.',1)
     try:
-        im=Image.open(io.BytesIO(get(f'https://www.post.japanpost.jp/kitte_hagaki/stamp/preview/img/fuke/9_{stem}.{ext}',raw=True))).convert('L')
+        im=Image.open(io.BytesIO(get(f'https://www.post.japanpost.jp/kitte_hagaki/stamp/preview/img/fuke/{stem}.{ext}',raw=True))).convert('L')
         im.thumbnail((300,300));w,hh=im.size;px=im.load()
         ink=[(x,y) for y in range(hh) for x in range(w) if px[x,y]<110]
         xs=sorted(p[0] for p in ink);ys=sorted(p[1] for p in ink);n=len(xs)
