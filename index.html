@@ -1833,8 +1833,8 @@ function viewMylist(keep,asSel){
   /* 戻した位置で点が端に寄るなら、点を真ん中に */
   {const sz=map.getSize(),p=map.project(b.ll).subtract(map.project(b.c)).add(sz.divideBy(2));if(p.y>sz.y*.78||p.y<sz.y*.15||p.x<sz.x*.1||p.x>sz.x*.9)b.c=b.ll}
   autoMove(PAN.duration);smoothPan(b.c,PAN.duration,map)},0)})}
-/* パソコン：カードを閉じた時、その局の点を地図の真ん中へ動かす（カードで下に寄った点を見失わないように） */
-{let _cl=null;map.on('popupopen',e=>{const s=e.popup&&e.popup._source;_cl=s&&s.getLatLng?{ll:s.getLatLng(),z:map.getZoom(),h:location.hash}:null});
+/* パソコン：一覧・検索から開いたカードを閉じた時、その局の点を地図の真ん中へ動かす（カードのために下に寄せた点を見失わないように）。地図の点を押して開いたカードは閉じても動かさない */
+{let _cl=null;map.on('popupopen',e=>{const s=e.popup&&e.popup._source;_cl=s&&s.getLatLng&&window._fromList?{ll:s.getLatLng(),z:map.getZoom(),h:location.hash}:null});
  map.on('popupclose',()=>{const c=_cl;_cl=null;if(!c||window._noBack||matchMedia('(max-width:820px)').matches)return;setTimeout(()=>{
   if(map._popup&&map.hasLayer(map._popup))return;if(location.hash!==c.h||Math.abs(map.getZoom()-c.z)>.01)return;
   const sz=map.getSize(),p=map.latLngToContainerPoint(c.ll);if(p.distanceTo(sz.divideBy(2))>Math.min(sz.x,sz.y)*.12){autoMove(PAN.duration);smoothPan(c.ll,PAN.duration,map)}},0)})}
@@ -1878,7 +1878,7 @@ function listZ(){const z=map.getZoom();return z>=11?z:12}
 function listGo(m,z){const t=++_lg;window._noBack=1;map.closePopup();window._noBack=0;const ll=m.getLatLng(),sz=map.getSize();
  const ph=_popH||520;const off=Math.max(0,Math.min(sz.y/2-16,66+ph-sz.y/2));
  const c=map.unproject(map.project(ll,z).subtract([0,off]),z);
- const open=()=>{if(t!==_lg)return;const mm=map.hasLayer(m)?m:(markers.find(x=>x.o.id===m.o.id)||m);mm.openPopup()};
+ const open=()=>{if(t!==_lg)return;const mm=map.hasLayer(m)?m:(markers.find(x=>x.o.id===m.o.id)||m);window._fromList=1;mm.openPopup();window._fromList=0};
  if(calm()){map.setView(c,z,{animate:false});return open()}
  const d=map.latLngToContainerPoint(c).distanceTo(sz.divideBy(2)),dz=Math.abs(map.getZoom()-z);
  if(d<2&&dz<.01)return open();
