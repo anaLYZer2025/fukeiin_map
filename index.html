@@ -926,8 +926,10 @@ aside{overflow-y:auto}aside ul{overflow:visible;flex:none}
 .pop .ds.none{color:var(--mute)}
 .flyz .leaflet-pts-pane,.flyz .leaflet-badge-pane{visibility:hidden}
 /* 長い図案説明は枠の中でスクロール（カード下のボタンに届くように） */
-.pop .ds{max-height:10.5em;overflow-y:auto;overscroll-behavior:contain}
-.pop .ds.hasai{max-height:calc(10.5em + 12px)}
+.pop .ds{max-height:calc(10.2em + 16px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--mute) transparent}
+.pop .ds.hasai{max-height:calc(10.2em + 30px);padding-bottom:6px}
+.pop .ds .ai{position:static;display:block;text-align:right;margin-top:2px}
+.pop .ds::-webkit-scrollbar{width:4px}.pop .ds::-webkit-scrollbar-thumb{background:var(--mute);border-radius:2px}.pop .ds::-webkit-scrollbar-track{background:transparent}
 .pop .mt{font-size:13px;color:var(--mute);margin:0 0 10px}
 .pop a.go{display:block;text-align:center;background:var(--shu);color:#fff;text-decoration:none;border-radius:8px;padding:10px;font-weight:700;min-height:44px}
 .pop a.go:hover{filter:brightness(1.08)}
@@ -1634,10 +1636,11 @@ function regionFitZoom(k){const r=REGIONS.find(x=>x.k===k);const fs=JAPAN.featur
 /* 動きが止まって少し待ってから判定（スマホで境界付近の小さな揺れで行き来しないように） */
 let _swT=0;map.on('movestart zoomstart',()=>clearTimeout(_swT));
 /* 県の自動切り替えは手で動かしたときだけ。カードを開く・閉じる、一覧や検索からの移動など、プログラムで動かしたときは切り替えない */
-/* 地図が自動で大きくズームする間（一覧から局へ飛ぶ時など）は点を隠す。SVG の点がズームと一緒に拡大されて巨大に見えるため。手で拡大縮小する時は隠さない */
-{let _ui=0;['mousedown','touchstart','wheel','keydown','gesturestart'].forEach(t=>map.getContainer().addEventListener(t,()=>{_ui=Date.now()},{capture:true,passive:true}));
- let _z0=null;const C=map.getContainer();map.on('zoomstart',()=>{_z0=Date.now()-_ui>400?map.getZoom():null});
- map.on('zoom',()=>{if(_z0!==null&&Math.abs(map.getZoom()-_z0)>.3)C.classList.add('flyz')});
+/* 地図が大きくズームする移動（一覧から局へ、市区町村名、ほかの県、戻るボタンなど）の間は点を隠し、着いてから表示。SVG の点がズームと一緒に拡大されて巨大に見えるため。ホイールやピンチで拡大縮小する時は隠さない */
+{let _g=0;const C=map.getContainer();const G=()=>{_g=Date.now()};C.addEventListener('wheel',G,{capture:true,passive:true});C.addEventListener('gesturestart',G,{capture:true,passive:true});C.addEventListener('touchstart',e=>{if(e.touches.length>1)G()},{capture:true,passive:true});C.addEventListener('touchmove',e=>{if(e.touches.length>1)G()},{capture:true,passive:true});
+ let _z0=null;const gest=()=>Date.now()-_g<500;map.on('zoomstart',()=>{_z0=gest()?null:map.getZoom()});
+ map.on('zoom',()=>{if(_z0!==null&&!gest()&&Math.abs(map.getZoom()-_z0)>.3)C.classList.add('flyz')});
+ map.on('zoomanim',e=>{if(!gest()&&Math.abs(e.zoom-map.getZoom())>.3)C.classList.add('flyz')});
  map.on('zoomend',()=>{_z0=null;C.classList.remove('flyz')})}
 let _autoUntil=0;function autoMove(sec){_autoUntil=Date.now()+(sec||FLY.duration)*1000+700}
 ['mousedown','touchstart','wheel','keydown'].forEach(t=>map.getContainer().addEventListener(t,e=>{_autoUntil=0;if(map._spEnd&&!e.target.closest('.leaflet-popup'))map._spEnd()},{capture:true,passive:true}));
