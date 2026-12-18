@@ -916,6 +916,7 @@ aside{overflow-y:auto}aside ul{overflow:visible;flex:none}
 .pop a.im{display:block;text-align:center;margin:0 0 8px;color:var(--mute);font-size:13px;text-decoration:none}.pop a.im img{width:180px;height:180px;object-fit:contain;display:block;margin:0 auto;background:#fff;border-radius:8px}.pop a.im span{display:none}.pop a.im.off img{display:none}.pop a.im.off span{display:block;padding:8px;border:1px dashed var(--line);border-radius:8px}
 .pop .ds{margin:0 0 6px;padding:8px 10px;background:var(--ai2);border-radius:8px;font-size:14px}
 .pop .ds.none{color:var(--mute)}
+.flyz .leaflet-pts-pane,.flyz .leaflet-badge-pane{visibility:hidden}
 /* 長い図案説明は枠の中でスクロール（カード下のボタンに届くように） */
 .pop .ds{max-height:10.5em;overflow-y:auto;overscroll-behavior:contain}
 .pop .ds.hasai{max-height:calc(10.5em + 12px)}
@@ -1583,6 +1584,11 @@ function regionFitZoom(k){const r=REGIONS.find(x=>x.k===k);const fs=JAPAN.featur
 /* 動きが止まって少し待ってから判定（スマホで境界付近の小さな揺れで行き来しないように） */
 let _swT=0;map.on('movestart zoomstart',()=>clearTimeout(_swT));
 /* 県の自動切り替えは手で動かしたときだけ。カードを開く・閉じる、一覧や検索からの移動など、プログラムで動かしたときは切り替えない */
+/* 地図が自動で大きくズームする間（一覧から局へ飛ぶ時など）は点を隠す。SVG の点がズームと一緒に拡大されて巨大に見えるため。手で拡大縮小する時は隠さない */
+{let _ui=0;['mousedown','touchstart','wheel','keydown','gesturestart'].forEach(t=>map.getContainer().addEventListener(t,()=>{_ui=Date.now()},{capture:true,passive:true}));
+ let _z0=null;const C=map.getContainer();map.on('zoomstart',()=>{_z0=Date.now()-_ui>400?map.getZoom():null});
+ map.on('zoom',()=>{if(_z0!==null&&Math.abs(map.getZoom()-_z0)>.3)C.classList.add('flyz')});
+ map.on('zoomend',()=>{_z0=null;C.classList.remove('flyz')})}
 let _autoUntil=0;function autoMove(sec){_autoUntil=Date.now()+(sec||FLY.duration)*1000+700}
 ['mousedown','touchstart','wheel','keydown'].forEach(t=>map.getContainer().addEventListener(t,e=>{_autoUntil=0;if(map._spEnd&&!e.target.closest('.leaflet-popup'))map._spEnd()},{capture:true,passive:true}));
 map.on('moveend',()=>{clearTimeout(_swT);if(Date.now()<_autoUntil)return;_swT=setTimeout(autoSwitch,350)});
