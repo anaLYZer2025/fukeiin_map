@@ -1,5 +1,5 @@
 {
- "_note": "2026-12-18: 残っていた6局も出典を確認して追加（藤井寺は図案が千手観音坐像のため寺名は書かない）",
+ "_note": "2026-12-18: 残っていた6局も出典を確認して追加（藤井寺は図案が千手観音坐像のため寺名は書かない） Hyogo blank: 11344 市島 (image unclear, no source). Nara 2026-12-18: 27 offices (官方说明为空、只写「デザイン変更」或局名変更通知的局).",
  "399": {
   "n": "京都中央",
   "od": "東寺の五重塔、大文字山、舞妓を描く",
@@ -1530,5 +1530,1173 @@
    "https://yu-runki.hatenablog.jp/entry/14927049"
   ],
   "od": "大塚山古墳と来迎寺のイブキ、丹比柴籬宮址碑を描く"
+ },
+ "12498": {
+  "n": "神戸北野",
+  "od": "風見鶏の館を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=12498",
+  "refs": [
+   "https://inkatsu.fun/hyogo/kobe-city/"
+  ]
+ },
+ "11528": {
+  "n": "神戸魚崎",
+  "od": "菰樽をかたどり、住吉川と酒蔵、魚崎村の碑を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11528",
+  "refs": [
+   "https://inkatsu.fun/hyogo/kobe-city/"
+  ]
+ },
+ "11418": {
+  "n": "伊丹大野",
+  "od": "旧岡田家住宅と南京桃を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11418",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "884": {
+  "n": "舞子駅前",
+  "od": "明石海峡大橋と五色塚古墳を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=884",
+  "refs": [
+   "https://inkatsu.fun/hyogo/kobe-city/"
+  ]
+ },
+ "396": {
+  "n": "神戸中央",
+  "od": "神戸ポートタワー、異人館、船を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=396",
+  "refs": [
+   "https://inkatsu.fun/hyogo/kobe-city/"
+  ]
+ },
+ "562": {
+  "n": "竹田",
+  "od": "雲海に浮かぶ竹田城跡を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=562",
+  "refs": [
+   "https://inkatsu.fun/hyogo/tajima-tanba/"
+  ]
+ },
+ "526": {
+  "n": "赤穂忠臣蔵",
+  "od": "赤穂城と大石内蔵助、浅野家・大石家の家紋を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=526",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-west/"
+  ]
+ },
+ "10173": {
+  "n": "神戸長田神社通",
+  "od": "長田神社とマスコットキャラクターを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=10173",
+  "refs": [
+   "https://inkatsu.fun/hyogo/kobe-city/"
+  ]
+ },
+ "10176": {
+  "n": "淡路志知",
+  "od": "淡路人形と志知城跡を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=10176",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11158": {
+  "n": "照来",
+  "od": "但馬牛と山並みを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11158",
+  "refs": [
+   "https://inkatsu.fun/hyogo/tajima-tanba/"
+  ]
+ },
+ "11162": {
+  "n": "村岡",
+  "od": "但馬牛とカキツバタ、瀞川平を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11162",
+  "refs": [
+   "https://inkatsu.fun/hyogo/tajima-tanba/"
+  ]
+ },
+ "11163": {
+  "n": "原",
+  "od": "杉林と鮎を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11163",
+  "refs": [
+   "https://inkatsu.fun/hyogo/tajima-tanba/"
+  ]
+ },
+ "11169": {
+  "n": "小代",
+  "od": "吉滝とスキーヤーを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11169",
+  "refs": [
+   "https://inkatsu.fun/hyogo/tajima-tanba/"
+  ]
+ },
+ "11171": {
+  "n": "城崎",
+  "od": "温泉寺本堂と志賀直哉文学碑を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11171",
+  "refs": [
+   "https://inkatsu.fun/hyogo/tajima-tanba/"
+  ]
+ },
+ "11175": {
+  "n": "豊岡千代田",
+  "od": "コウノトリと円山川、来日岳を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11175",
+  "refs": [
+   "https://inkatsu.fun/hyogo/tajima-tanba/"
+  ]
+ },
+ "11176": {
+  "n": "豊岡高屋",
+  "od": "コウノトリと但馬文教府、コスモスを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11176",
+  "refs": [
+   "https://inkatsu.fun/hyogo/tajima-tanba/"
+  ]
+ },
+ "11181": {
+  "n": "豊岡塩津",
+  "od": "但馬空港とコウノトリ、コスモスを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11181",
+  "refs": [
+   "https://inkatsu.fun/hyogo/tajima-tanba/"
+  ]
+ },
+ "11183": {
+  "n": "清滝",
+  "od": "十戸の滝とスキーヤーを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11183",
+  "refs": [
+   "https://inkatsu.fun/hyogo/tajima-tanba/"
+  ]
+ },
+ "11187": {
+  "n": "但東",
+  "od": "清流の滝と但馬ちりめんの機織りを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11187",
+  "refs": [
+   "https://inkatsu.fun/hyogo/tajima-tanba/"
+  ]
+ },
+ "11193": {
+  "n": "出石鍛冶屋",
+  "od": "斎藤隆夫記念館「静思堂」と愛宕火祭りを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11193",
+  "refs": [
+   "https://inkatsu.fun/hyogo/tajima-tanba/"
+  ]
+ },
+ "11206": {
+  "n": "和田山大蔵",
+  "od": "寺内郷土資料館と森はなの句碑を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11206",
+  "refs": [
+   "https://inkatsu.fun/hyogo/tajima-tanba/"
+  ]
+ },
+ "11211": {
+  "n": "中川",
+  "od": "ササユリと多々良木ダム、青倉山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11211",
+  "refs": [
+   "https://inkatsu.fun/hyogo/tajima-tanba/"
+  ]
+ },
+ "11212": {
+  "n": "梁瀬",
+  "od": "粟鹿山とキク、ハナバチを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11212",
+  "refs": [
+   "https://inkatsu.fun/hyogo/tajima-tanba/"
+  ]
+ },
+ "11213": {
+  "n": "生野新町",
+  "od": "生野義挙趾碑と銀山湖、リンドウを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11213",
+  "refs": [
+   "https://inkatsu.fun/hyogo/tajima-tanba/"
+  ]
+ },
+ "11214": {
+  "n": "生野",
+  "od": "生野義挙趾碑と銀山湖を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11214",
+  "refs": [
+   "https://inkatsu.fun/hyogo/tajima-tanba/"
+  ]
+ },
+ "11222": {
+  "n": "上郡",
+  "od": "赤松円心像と巨木を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11222",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-west/"
+  ]
+ },
+ "11232": {
+  "n": "幕山",
+  "od": "大撫山と杉坂史跡の碑、ハナショウブを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11232",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-west/"
+  ]
+ },
+ "11233": {
+  "n": "三日月",
+  "od": "北条時頼坐像と三方里山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11233",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-west/"
+  ]
+ },
+ "11237": {
+  "n": "平福",
+  "od": "平福の川座敷と土蔵の町並みを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11237",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-west/"
+  ]
+ },
+ "11238": {
+  "n": "久崎",
+  "od": "笹ヶ丘公園のロングスライダーを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11238",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-west/"
+  ]
+ },
+ "11247": {
+  "n": "揖保川",
+  "od": "永富家住宅と揖保川を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11247",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-west/"
+  ]
+ },
+ "11251": {
+  "n": "大塩",
+  "od": "獅子舞と祭り屋台、ノジギクを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11251",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-west/"
+  ]
+ },
+ "11256": {
+  "n": "安富",
+  "od": "千年家と安富ダムを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11256",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-west/"
+  ]
+ },
+ "11261": {
+  "n": "御着",
+  "od": "黒田家廟所と天川橋、御着城跡碑を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11261",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-west/"
+  ]
+ },
+ "11263": {
+  "n": "南淡",
+  "od": "大鳴門橋と鳴門の渦潮を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11263",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11269": {
+  "n": "淡路三原",
+  "od": "淡路人形と淡路人形浄瑠璃発祥地の碑を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11269",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11270": {
+  "n": "榎列",
+  "od": "タマネギをかたどり、淡路人形と天の浮橋の碑を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11270",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11278": {
+  "n": "志筑",
+  "od": "静御前の舞姿とカーネーションを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11278",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11279": {
+  "n": "洲本",
+  "od": "洲本城と洲本港、カモメを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11279",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11280": {
+  "n": "塩田",
+  "od": "春祭りの大名行列を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11280",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11296": {
+  "n": "播磨本荘",
+  "od": "大中遺跡の竪穴住居と「新聞の父」浜田彦蔵（ジョセフ・ヒコ）を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11296",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-east/"
+  ]
+ },
+ "11297": {
+  "n": "土山駅前",
+  "od": "大中遺跡の復元竪穴住居を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11297",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-east/"
+  ]
+ },
+ "11301": {
+  "n": "明石",
+  "od": "明石海峡大橋と明石市立天文科学館、船を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11301",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-east/"
+  ]
+ },
+ "11303": {
+  "n": "神崎",
+  "od": "杉木立とアジサイを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11303",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-west/"
+  ]
+ },
+ "11306": {
+  "n": "八千代",
+  "od": "敬老の日発祥の地の碑とササユリを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11306",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-east/"
+  ]
+ },
+ "11308": {
+  "n": "杉原谷",
+  "od": "杉原紙の紙漉きと大杉を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11308",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-east/"
+  ]
+ },
+ "11310": {
+  "n": "黒田庄",
+  "od": "兵主神社拝殿と黒田庄和牛を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11310",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-east/"
+  ]
+ },
+ "11316": {
+  "n": "下里",
+  "od": "一乗寺の三重塔と鬼の面を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11316",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-east/"
+  ]
+ },
+ "11317": {
+  "n": "加西道山",
+  "od": "鬼会の鬼と加西市のイメージキャラクター「根日女」を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11317",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-east/"
+  ]
+ },
+ "11318": {
+  "n": "加西和泉",
+  "od": "日吉神社の石鳥居とモリアオガエル、「根日女」を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11318",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-east/"
+  ]
+ },
+ "11321": {
+  "n": "滝野河高",
+  "od": "闘竜灘と闘竜太鼓を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11321",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-east/"
+  ]
+ },
+ "11323": {
+  "n": "三木",
+  "od": "三木金物のノコギリとめがね橋、サツキを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11323",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-east/"
+  ]
+ },
+ "11327": {
+  "n": "成松",
+  "od": "達身寺の阿弥陀如来坐像と山並みを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11327",
+  "refs": [
+   "https://inkatsu.fun/hyogo/tajima-tanba/"
+  ]
+ },
+ "11341": {
+  "n": "国領",
+  "od": "三尾山と深尾須磨子の碑、コブシを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11341",
+  "refs": [
+   "https://inkatsu.fun/hyogo/tajima-tanba/"
+  ]
+ },
+ "11350": {
+  "n": "篠山",
+  "od": "デカンショ踊りの踊り手と丹波栗を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11350",
+  "refs": [
+   "https://inkatsu.fun/hyogo/tajima-tanba/"
+  ]
+ },
+ "11353": {
+  "n": "三田上野",
+  "od": "ハナショウブとマガモ、山並みを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11353",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11356": {
+  "n": "相野",
+  "od": "滝と松茸を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11356",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11358": {
+  "n": "広野",
+  "od": "青野ダムと末吉橋を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11358",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11361": {
+  "n": "川西新田",
+  "od": "多田神社の社殿と森を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11361",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11364": {
+  "n": "芦屋",
+  "od": "芦屋川と登山者、六甲の山並みを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11364",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11365": {
+  "n": "芦屋駅前",
+  "od": "JRの電車とラポルテのからくり時計を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11365",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11390": {
+  "n": "西宮綾羽",
+  "od": "今津六角堂を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11390",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11392": {
+  "n": "西宮東",
+  "od": "阪神甲子園球場と打者を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11392",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11395": {
+  "n": "上甲子園",
+  "od": "甲子園球場と武庫川沿いの松林を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11395",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11399": {
+  "n": "西宮甲陽園",
+  "od": "「愛」の像と甲山、みくるま池を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11399",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11400": {
+  "n": "西宮苦楽園口",
+  "od": "夙川の桜と甲山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11400",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11408": {
+  "n": "伊丹西野",
+  "od": "昆陽池の水鳥と六甲の山並みを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11408",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11411": {
+  "n": "伊丹千僧",
+  "od": "昆陽池の水鳥とツツジを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11411",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11415": {
+  "n": "伊丹昆陽北",
+  "od": "昆陽池の白鳥と伊丹市昆虫館を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11415",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11420": {
+  "n": "伊丹荒牧",
+  "od": "バラの花をかたどり、荒牧バラ公園を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11420",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11421": {
+  "n": "尼崎塚口本町",
+  "od": "梅川像と田能遺跡、ベゴニアを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11421",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11424": {
+  "n": "尼崎武庫之荘",
+  "od": "梅川像と田能遺跡、ハナミズキを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11424",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11428": {
+  "n": "尼崎東園田八",
+  "od": "梅川像と田能遺跡、キョウチクトウを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11428",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11439": {
+  "n": "尼崎南武庫之荘十一",
+  "od": "梅川像とハナミズキを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11439",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11440": {
+  "n": "尼崎上ノ島",
+  "od": "梅川像とキョウチクトウを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11440",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11443": {
+  "n": "尼崎額田",
+  "od": "梅川像とキョウチクトウを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11443",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11446": {
+  "n": "立花",
+  "od": "梅川像とキョウチクトウを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11446",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11449": {
+  "n": "尼崎三反田",
+  "od": "梅川像とキョウチクトウを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11449",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11452": {
+  "n": "尼崎今北",
+  "od": "梅川像と庄下川の橋、ハナミズキを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11452",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11453": {
+  "n": "尼崎尾浜",
+  "od": "梅川像とキョウチクトウを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11453",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11455": {
+  "n": "尼崎市役所内",
+  "od": "梅川像と庄下川の橋、キョウチクトウを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11455",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11458": {
+  "n": "尼崎西難波",
+  "od": "梅川像と庄下川の橋を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11458",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11460": {
+  "n": "常光寺",
+  "od": "梅川像と庄下川の橋、ハナミズキを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11460",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11461": {
+  "n": "尼崎長洲本通",
+  "od": "梅川像と庄下川の橋、ベゴニアを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11461",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11464": {
+  "n": "尼崎神田",
+  "od": "梅川像と庄下川の橋、キョウチクトウを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11464",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11465": {
+  "n": "尼崎元浜",
+  "od": "梅川像と庄下川の橋、キョウチクトウを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11465",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11467": {
+  "n": "尼崎築地",
+  "od": "梅川像と庄下川の橋を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11467",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11469": {
+  "n": "尼崎道意",
+  "od": "梅川像と庄下川の橋、ベゴニアを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11469",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11471": {
+  "n": "伊川谷",
+  "od": "太山寺本堂と山並みを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11471",
+  "refs": [
+   "https://inkatsu.fun/hyogo/kobe-city/"
+  ]
+ },
+ "11473": {
+  "n": "神戸西",
+  "od": "神戸市立農業公園とブドウ、雄岡山・雌岡山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11473",
+  "refs": [
+   "https://inkatsu.fun/hyogo/kobe-city/"
+  ]
+ },
+ "11486": {
+  "n": "神戸坂上",
+  "od": "明石海峡大橋と五色塚古墳を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11486",
+  "refs": [
+   "https://inkatsu.fun/hyogo/kobe-city/"
+  ]
+ },
+ "11493": {
+  "n": "須磨北",
+  "od": "神戸総合運動公園陸上競技場とニュータウンを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11493",
+  "refs": [
+   "https://inkatsu.fun/hyogo/kobe-city/"
+  ]
+ },
+ "11497": {
+  "n": "神戸山田",
+  "od": "大日如来坐像と箱木千年家を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11497",
+  "refs": [
+   "https://inkatsu.fun/hyogo/kobe-city/"
+  ]
+ },
+ "11506": {
+  "n": "神戸中山手",
+  "od": "風見鶏の館を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11506",
+  "refs": [
+   "https://inkatsu.fun/hyogo/kobe-city/"
+  ]
+ },
+ "11507": {
+  "n": "神戸下山手",
+  "od": "神戸ポートタワーと市章山・錨山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11507",
+  "refs": [
+   "https://inkatsu.fun/hyogo/kobe-city/"
+  ]
+ },
+ "11509": {
+  "n": "神戸市役所内",
+  "od": "神戸市役所と花時計を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11509",
+  "refs": [
+   "https://inkatsu.fun/hyogo/kobe-city/"
+  ]
+ },
+ "11510": {
+  "n": "神戸ポート",
+  "od": "神戸港と船を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11510",
+  "refs": [
+   "https://inkatsu.fun/hyogo/kobe-city/"
+  ]
+ },
+ "11512": {
+  "n": "神戸商工貿易ビル内",
+  "od": "アジサイで縁取り、神戸商工貿易センタービルと神戸港を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11512",
+  "refs": [
+   "https://inkatsu.fun/hyogo/kobe-city/"
+  ]
+ },
+ "11513": {
+  "n": "葺合",
+  "od": "布引の滝と摩耶大橋、船を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11513",
+  "refs": [
+   "https://inkatsu.fun/hyogo/kobe-city/"
+  ]
+ },
+ "11518": {
+  "n": "神戸本山駅前",
+  "od": "保久良梅林と神戸港を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11518",
+  "refs": [
+   "https://inkatsu.fun/hyogo/kobe-city/"
+  ]
+ },
+ "11520": {
+  "n": "阪神御影駅前",
+  "od": "御影の名水「沢の井」を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11520",
+  "refs": [
+   "https://inkatsu.fun/hyogo/kobe-city/"
+  ]
+ },
+ "11529": {
+  "n": "神戸青木",
+  "od": "青木フェリーセンターとフェリーを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11529",
+  "refs": [
+   "https://inkatsu.fun/hyogo/kobe-city/"
+  ]
+ },
+ "11530": {
+  "n": "神戸岡本",
+  "od": "岡本梅林を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11530",
+  "refs": [
+   "https://inkatsu.fun/hyogo/kobe-city/"
+  ]
+ },
+ "10168": {
+  "n": "丹波",
+  "od": "木の根橋（柏原の大ケヤキ）を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=10168",
+  "refs": [
+   "https://inkatsu.fun/hyogo/tajima-tanba/"
+  ]
+ },
+ "11200": {
+  "n": "関宮外野",
+  "od": "鉢伏高原の山並みと行楽客を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11200",
+  "refs": [
+   "https://inkatsu.fun/hyogo/tajima-tanba/"
+  ]
+ },
+ "11258": {
+  "n": "姫路書写",
+  "od": "書写山ロープウェイと圓教寺を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11258",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-west/"
+  ]
+ },
+ "11285": {
+  "n": "津名生穂",
+  "od": "雨乞山から望む海と町並みを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11285",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11294": {
+  "n": "加古川",
+  "od": "鶴林寺の三重塔と松、平荘湖を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11294",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-east/"
+  ]
+ },
+ "11299": {
+  "n": "明石西",
+  "od": "住吉神社の能舞台と石灯籠を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11299",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-east/"
+  ]
+ },
+ "11309": {
+  "n": "西脇",
+  "od": "岡之山美術館と星座を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11309",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-east/"
+  ]
+ },
+ "11366": {
+  "n": "芦屋翠ケ丘",
+  "od": "芦屋川と洋館を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11366",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11435": {
+  "n": "尼崎田能",
+  "od": "田能遺跡の復元住居を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11435",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11495": {
+  "n": "長田",
+  "od": "長田神社追儺式の鬼を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11495",
+  "refs": [
+   "https://inkatsu.fun/hyogo/kobe-city/"
+  ]
+ },
+ "11521": {
+  "n": "神戸深江",
+  "od": "深江の浜と練習帆船「進徳丸」を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11521",
+  "refs": [
+   "https://inkatsu.fun/hyogo/kobe-city/"
+  ]
+ },
+ "11426": {
+  "n": "尼崎南塚口",
+  "od": "梅川像と田能遺跡、キョウチクトウを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11426",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11433": {
+  "n": "尼崎塚口六",
+  "od": "梅川像と田能遺跡、キョウチクトウを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11433",
+  "refs": [
+   "https://inkatsu.fun/hyogo/hanshin-awaji/"
+  ]
+ },
+ "11249": {
+  "n": "姫路広畑",
+  "od": "姫路城の遠景と臨海部の工場群を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11249",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-west/"
+  ]
+ },
+ "10167": {
+  "n": "千種",
+  "od": "千種水力発電所と高原、ドウダンツツジを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=10167",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-west/"
+  ]
+ },
+ "11311": {
+  "n": "比延",
+  "od": "「日本のへそ」の標柱を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11311",
+  "refs": [
+   "https://inkatsu.fun/hyogo/harima-east/"
+  ]
+ },
+ "400": {
+  "n": "奈良中央",
+  "od": "猿沢池と興福寺五重塔、柳、鹿を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=400",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "203": {
+  "n": "畝傍",
+  "od": "橿原神宮の神楽殿と埴輪、畝傍山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=203",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "273": {
+  "n": "忍海",
+  "od": "葛城市マスコットキャラクター「蓮花ちゃん」と屋敷山公園、歴史民俗資料館を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=273",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "270": {
+  "n": "長尾",
+  "od": "當麻寺の東塔・西塔と二上山、ボタン、葛城市マスコットキャラクター「蓮花ちゃん」を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=270",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "271": {
+  "n": "新庄疋田",
+  "od": "二輪菊と葛城山、葛城市マスコットキャラクター「蓮花ちゃん」を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=271",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "272": {
+  "n": "新庄",
+  "od": "置恩寺の十一面観音像と屋敷山公園、葛城市マスコットキャラクター「蓮花ちゃん」を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=272",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11046": {
+  "n": "立川渡",
+  "od": "滝とカキの実を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11046",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11047": {
+  "n": "宗桧",
+  "od": "フクジュソウとカキの実を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11047",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11049": {
+  "n": "大阿太",
+  "od": "吉野川の奇岩と金剛山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11049",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11052": {
+  "n": "洞川",
+  "od": "鍾乳洞と大峰山の岩峰を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11052",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11062": {
+  "n": "小原",
+  "od": "十津川の渓谷と温泉街を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11062",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11075": {
+  "n": "高見",
+  "od": "高見山と投石の滝、吉野杉を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11075",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11076": {
+  "n": "迫",
+  "od": "白屋橋と白屋岳、ヤマブキを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11076",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11079": {
+  "n": "上北山",
+  "od": "大峰山と塩辛谷の渓流を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11079",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11080": {
+  "n": "下北山",
+  "od": "明神池を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11080",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11091": {
+  "n": "西大和高塚台",
+  "od": "家屋文鏡と近畿郵政研修センターを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11091",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11092": {
+  "n": "香芝",
+  "od": "當麻寺の東塔・西塔と二上山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11092",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11110": {
+  "n": "三本松",
+  "od": "三本松とスズランを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11110",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11121": {
+  "n": "大和郡山矢田",
+  "od": "地蔵菩薩立像とアジサイ、矢田丘陵を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11121",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11123": {
+  "n": "大和郡山",
+  "od": "郡山城跡と桜、赤膚焼、金魚を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11123",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11125": {
+  "n": "生駒",
+  "od": "生駒山上の飛行塔とテレビ塔、桜を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11125",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11132": {
+  "n": "天理",
+  "od": "天理教の神殿とプール、布留山を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11132",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11135": {
+  "n": "豊原",
+  "od": "神野山と鍋倉渓の黒岩、ヤマツツジを描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11135",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11141": {
+  "n": "奈良西",
+  "od": "秋篠寺本堂と伎芸天立像を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11141",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11103": {
+  "n": "橿原",
+  "od": "大和三山と藤原宮跡を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11103",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11114": {
+  "n": "田原本",
+  "od": "牛形埴輪と唐古・鍵遺跡を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11114",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
+ },
+ "11150": {
+  "n": "奈良小川町",
+  "od": "春日大社の中門と鹿を描く",
+  "src": "https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id=11150",
+  "refs": [
+   "https://inkatsu.fun/fukeiin-list/nara/"
+  ]
  }
 }
