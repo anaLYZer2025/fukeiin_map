@@ -1164,6 +1164,13 @@ const fullName=o=>/分室$/.test(o.n)?o.n:o.n+'郵便局';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const map=L.map('map',{zoomSnap:0,zoomDelta:1,wheelPxPerZoomLevel:24,wheelDebounceTime:20,minZoom:4,maxZoom:18,attributionControl:true});
+/* 地図の自動移動を一つのルールに：遠い（いまの縮尺で画面1.5個分より先）か縮尺が2段以上変わる移動は、飛ばずに地図を薄くして切り替え、また表示（約0.5秒）。
+   それ以外は従来どおりゆっくり飛ぶ。一覧・検索・マイリスト・市区町村・県の切り替えなど flyTo / flyToBounds を使う所すべてに効く */
+{const F0=map.flyTo.bind(map),FB0=map.flyToBounds.bind(map);let _ft=0;
+ const far=(c,z)=>{const sz=map.getSize();return map.latLngToContainerPoint(c).distanceTo(sz.divideBy(2))>1.5*Math.max(sz.x,sz.y)||Math.abs(z-map.getZoom())>=2};
+ const fade=(c,z)=>{const el=map.getContainer(),t=++_ft;el.classList.add('mfade');setTimeout(()=>{if(t!==_ft)return;map.setView(c,z,{animate:false});requestAnimationFrame(()=>el.classList.remove('mfade'))},220);return map};
+ map.flyTo=(c,z,o)=>{c=L.latLng(c);z=z===undefined?map.getZoom():z;return far(c,z)?fade(c,z):F0(c,z,o)};
+ map.flyToBounds=(b,o)=>{b=L.latLngBounds(b);o=o||{};const pd=L.point(o.padding||[0,0]),z=Math.min(map.getBoundsZoom(b,false,pd.multiplyBy(2)),o.maxZoom||99),c=b.getCenter();return far(c,z)?fade(c,z):FB0(b,o)}}
 /* 世界地図まで引けないよう、日本周辺だけに制限（与那国・沖ノ鳥島・南鳥島・北海道まで入る範囲） */
 const MAXB=L.latLngBounds([[19.5,119],[48.5,156]]);map.setMaxBounds(MAXB);map.options.maxBoundsViscosity=1;
 function fitMinZ(){map.setMinZoom(Math.max(3,map.getBoundsZoom(MAXB,false)))}fitMinZ();map.on('resize',fitMinZ);
