@@ -675,7 +675,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .pop .fv.been{border-color:#2f855a;color:#2f855a}.pop .fv.been[aria-pressed=true]{background:#2f855a;color:#fff}
 .mylist{justify-content:flex-start!important}.mylist>span{font-size:13px}
 .toggle.fw i{font-style:normal;margin-inline-end:4px}.sw.want{color:#e0a400}.sw.been{color:#2f855a}.toggle.fw[aria-pressed=true] i{color:#fff}
-.fbw{overflow:visible}
+.fbw{overflow:visible}.fbw svg{display:block}
 .fbadge{position:absolute;--r:7px;--s:calc(var(--r)*2);width:var(--s);height:var(--s);left:calc(var(--r)*-1);top:calc(var(--r)*-1);display:flex;align-items:center;justify-content:center;font-size:calc(var(--r)*1.35);font-weight:900;line-height:1;pointer-events:none;width:fit-content;box-sizing:border-box;line-height:1.5;text-align:center}
 .fbadge.want{color:#fff}.fbadge.been{color:#fff}
 em.fb{font-style:normal;font-size:12px;margin-inline-start:6px}em.fb.been{color:#2f855a}em.fb.want{color:#b07d00}
@@ -1093,7 +1093,7 @@ const FAVR=7;
 function syncBadge(m){const f=favOf(m.o.id),on=layers.hasLayer(m);m.setStyle(markerStyle(m.o.id));if(m.r0==null)m.r0=m.getRadius();m.setRadius(f?FAVR:m.r0);
  if(m.badge&&(m.badge.f!==f||!on)){layers.removeLayer(m.badge);if(m.badge.f!==f)m.badge=null}
  if(!f||!on)return;
- if(!m.badge){m.badge=L.marker(m.getLatLng(),{pane:'badge',keyboard:false,icon:L.divIcon({className:'fbw',html:`<span class="fbadge ${f}${FAMOUS.has(m.o.id)?' fam':''}">${f==='been'?'✓':'★'}</span>`,iconSize:[0,0],iconAnchor:[0,0]})});m.badge.f=f;}
+ if(!m.badge){const fam=FAMOUS.has(m.o.id),g=f==='been'?'<polyline points="6.6,10.2 9,12.6 13.6,7.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>':'<polygon points="10.00,5.50 11.18,8.78 14.66,8.89 11.90,11.02 12.88,14.36 10.00,12.40 7.12,14.36 8.10,11.02 5.34,8.89 8.82,8.78" fill="#fff"/>';m.badge=L.marker(m.getLatLng(),{pane:'badge',keyboard:false,interactive:false,icon:L.divIcon({className:'fbw',html:`<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.4" fill="${fam?COL.famous:COL.base}" stroke="${f==='want'?'#f5b800':'#2f9e5f'}" stroke-width="2.4"/>${g}</svg>`,iconSize:[20,20],iconAnchor:[10,10]})});m.badge.f=f;}
  if(!layers.hasLayer(m.badge))layers.addLayer(m.badge)}
 
 const crumbs=document.getElementById('crumbs'),side=document.getElementById('side');
