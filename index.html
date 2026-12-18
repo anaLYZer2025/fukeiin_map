@@ -1831,10 +1831,6 @@ function viewMylist(keep,asSel){
   /* 戻した位置で点が端に寄るなら、点を真ん中に */
   {const sz=map.getSize(),p=map.project(b.ll).subtract(map.project(b.c)).add(sz.divideBy(2));if(p.y>sz.y*.78||p.y<sz.y*.15||p.x<sz.x*.1||p.x>sz.x*.9)b.c=b.ll}
   autoMove(PAN.duration);smoothPan(b.c,PAN.duration,map)},0)})}
-/* 最後に開いた局に赤い輪を残す。カードを閉じても場所が分かるように（パソコンでは点が画面外なら点まで動かす） */
-let selRing=null;
-map.on('popupopen',e=>{const s=e.popup&&e.popup._source;if(!s||!s.getLatLng)return;if(!selRing)selRing=L.circleMarker(s.getLatLng(),{pane:'badge',radius:12,color:'#d93a26',weight:3,fill:false,interactive:false});selRing.setLatLng(s.getLatLng());if(!map.hasLayer(selRing))selRing.addTo(map)});
-addEventListener('hashchange',()=>{if(selRing&&map.hasLayer(selRing))map.removeLayer(selRing)});
 /* パソコン：カードを閉じた時、その局の点を地図の真ん中へ動かす（カードで下に寄った点を見失わないように） */
 {let _cl=null;map.on('popupopen',e=>{const s=e.popup&&e.popup._source;_cl=s&&s.getLatLng?{ll:s.getLatLng(),z:map.getZoom(),h:location.hash}:null});
  map.on('popupclose',()=>{const c=_cl;_cl=null;if(!c||window._noBack||matchMedia('(max-width:820px)').matches)return;setTimeout(()=>{
