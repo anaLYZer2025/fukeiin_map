@@ -1061,6 +1061,9 @@ const fullName=o=>/分室$/.test(o.n)?o.n:o.n+'郵便局';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const map=L.map('map',{zoomSnap:0,zoomDelta:1,wheelPxPerZoomLevel:24,wheelDebounceTime:20,minZoom:4,maxZoom:18,attributionControl:true});
+/* 世界地図まで引けないよう、日本周辺だけに制限（与那国・沖ノ鳥島・南鳥島・北海道まで入る範囲） */
+const MAXB=L.latLngBounds([[19.5,119],[48.5,156]]);map.setMaxBounds(MAXB);map.options.maxBoundsViscosity=1;
+function fitMinZ(){map.setMinZoom(Math.max(3,map.getBoundsZoom(MAXB,false)))}fitMinZ();map.on('resize',fitMinZ);
 /* トラックパッドのピンチ操作を速く・なめらかに（Chrome/Edge/Firefox: ctrl+wheel、Safari: gesture） */
 (function(){const el=map.getContainer();let acc=0,pt=null,raf=0;const SPEED=0.015;
  function apply(){raf=0;if(!acc)return;const z=map.getZoom()-acc*SPEED;acc=0;map.setZoomAround(pt,Math.max(map.getMinZoom(),Math.min(map.getMaxZoom(),z)),{animate:false})}
