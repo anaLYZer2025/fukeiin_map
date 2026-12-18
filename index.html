@@ -880,6 +880,7 @@ nav span{opacity:.6}
 nav b{padding:6px 8px;font-weight:500}
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
 #map{min-height:420px;background:var(--sea)}
+#map .leaflet-map-pane{transition:opacity .25s ease}#map.mfade .leaflet-map-pane{opacity:0;transition:opacity .2s ease}
 aside{border-inline-start:1px solid var(--line);display:flex;flex-direction:column;min-height:0;max-height:calc(100vh - 70px)}
 .pane{padding:16px;border-bottom:1px solid var(--line)}
 .pane h2{font-size:20px;margin:0 0 4px;line-height:1.2}
@@ -1884,6 +1885,10 @@ function listGo(m,z){const t=++_lg;window._noBack=1;map.closePopup();window._noB
  if(d<2&&dz<.01)return open();
  /* 近い局（同じ縮尺で画面3つ分まで）は縮尺を変えずに滑らせる：画面内 0.8秒、それより遠い 1.2秒。もっと遠い局だけ飛ぶ */
  if(dz<.01&&d<3*Math.max(sz.x,sz.y)){const du=d<Math.max(sz.x,sz.y)?PAN.duration:PAN_FAR;autoMove(du);smoothPan(c,du,map)}
+ else if(map.latLngToContainerPoint(ll).distanceTo(sz.divideBy(2))>1.5*Math.max(sz.x,sz.y)){
+  /* 遠い局（いまの縮尺で画面1.5個分より遠い）は飛ばずに、地図をふわっと薄くして切り替え、また表示する（高速で地図が流れて目が疲れるため） */
+  const el=map.getContainer();el.classList.add('mfade');autoMove(1);
+  setTimeout(()=>{if(t!==_lg){el.classList.remove('mfade');return}map.setView(c,z,{animate:false});requestAnimationFrame(()=>{el.classList.remove('mfade');setTimeout(open,260)})},220);return}
  else{autoMove();map.flyTo(c,z,FLY)}
  map.once('moveend',open)}
 /* カードの「〇〇県の地図へ」：いったんその局へゆっくり寄ってから県の地図に切り替え、同じ局のカードを開き直す（全体表示に飛ばない） */
