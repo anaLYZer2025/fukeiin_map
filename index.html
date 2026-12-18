@@ -1113,6 +1113,8 @@ const YURAI=new Set([508]);
 const ISLANDS={13:[{k:'izu',n:'伊豆諸島',b:[[32,138.9],[34.9,140.6]]},{k:'oga',n:'小笠原諸島',b:[[24,141],[28,143]]}]};
 let islArea=null,islSaved=null;
 function islAreas(id){const a=ISLANDS[id];return a?[{k:null,n:prefName[id]+'本土',b:FIT_BOX[id]},...a]:[]}
+/* 本土を表示中に離島の局か（地図の自動ズームでは除き、一覧では後ろへ） */
+const offIsl=o=>!islArea&&!!ISLANDS[curPref]&&ISLANDS[curPref].some(a=>L.latLngBounds(a.b).contains([o.la,o.lo]));
 const inIsl=o=>{if(!islArea)return true;const a=(ISLANDS[curPref]||[]).find(x=>x.k===islArea);return !a||L.latLngBounds(a.b).contains([o.la,o.lo])};
 function islPlace(){document.getElementById('islb')?.remove();
  /* カードを開いている間は島へのボタンを隠す（カードと重なるため） */
@@ -1515,7 +1517,7 @@ function _render(fit){
  const ul=document.getElementById('list');
  const others=query&&!islArea?ghosts.filter(g=>match(g.o)).sort((a,b)=>pRank(a.o)-pRank(b.o)):[];
  const areaName=islArea?ISLANDS[curPref].find(x=>x.k===islArea).n:prefName[curPref];
- {const _l=(shown.slice().sort(stationOnly?(a,b)=>((NEAR[a.o.id]||[[0,99]])[0][1]-(NEAR[b.o.id]||[[0,99]])[0][1])||(FAMOUS.has(b.o.id)-FAMOUS.has(a.o.id)):(a,b)=>(pRank(a.o)-pRank(b.o))||(FAMOUS.has(b.o.id)-FAMOUS.has(a.o.id))||a.o.a.localeCompare(b.o.a,'ja')).map(m=>rowHtml(m.o)).join('')||(query&&others.length?`<li class="note">${esc(areaName)}では見つかりませんでした。</li>`:(islArea?`<li class="note">${esc(areaName)}には該当する郵便局がありません。</li>`:'<li class="note">この県には該当する郵便局はありません。</li>'))),_o=(others.length?`<li class="ohd">ほかの都道府県（${others.length}件）</li>`+others.map(g=>rowHtml(g.o,g.pref)).join(''):'');ul.innerHTML=(query&&searchAll&&!chipQuery&&shown.length&&shown.every(m=>pRank(m.o))&&others.some(g=>!pRank(g.o)))?_o+_l:_l+_o}
+ {const _l=(shown.slice().sort(stationOnly?(a,b)=>((NEAR[a.o.id]||[[0,99]])[0][1]-(NEAR[b.o.id]||[[0,99]])[0][1])||(FAMOUS.has(b.o.id)-FAMOUS.has(a.o.id)):(a,b)=>(pRank(a.o)-pRank(b.o))||(FAMOUS.has(b.o.id)-FAMOUS.has(a.o.id))||a.o.a.localeCompare(b.o.a,'ja')).sort((a,b)=>offIsl(a.o)-offIsl(b.o)).map(m=>rowHtml(m.o)).join('')||(query&&others.length?`<li class="note">${esc(areaName)}では見つかりませんでした。</li>`:(islArea?`<li class="note">${esc(areaName)}には該当する郵便局がありません。</li>`:'<li class="note">この県には該当する郵便局はありません。</li>'))),_o=(others.length?`<li class="ohd">ほかの都道府県（${others.length}件）</li>`+others.map(g=>rowHtml(g.o,g.pref)).join(''):'');ul.innerHTML=(query&&searchAll&&!chipQuery&&shown.length&&shown.every(m=>pRank(m.o))&&others.some(g=>!pRank(g.o)))?_o+_l:_l+_o}
  /* 島の表示：見出し（県名と局数）を島の名前と局数に替える。絞り込み中だけ灰色の行で「n局中m局が該当」 */
  {const h2=document.querySelector('#side .pane h2'),cn=document.getElementById('cnt');if(h2&&cn){const tot=markers.filter(m=>inIsl(m.o)).length;h2.textContent=areaName;cn.textContent=tot;
   if(islArea&&!place&&(query||famousOnly||centralOnly||stationOnly||favFilter||shapeOnly))ul.insertAdjacentHTML('afterbegin',`<li class="gh av ihd">${esc(areaName)}<span class="gn">${tot}局中${shown.length}局が該当</span></li>`)}}
@@ -1523,7 +1525,7 @@ function _render(fit){
   if(hit){const g=lim.filter(x=>x.m.pref).length,a=lim.length-g;hit.textContent=`${lim.length}件ヒット`+(g?`（ほかの県 ${g}件）`:'')}
   ul.innerHTML=`<li class="ohd phd"><span class="pt"><b>${esc(place.n)}</b>${(a=>a&&!place.n.includes(a)?`<small>（${esc(a)}）</small>`:'')(placeShort(place.a))}</span><span class="pk">から近い順${(f=>f.length?`（${f.join('・')}のみ）`:'')([favFilter==='want'&&'お気に入り',favFilter==='been'&&'行った',famousOnly&&'定番局',centralOnly&&'本局',shapeOnly&&'変形印',stationOnly&&'駅近'].filter(Boolean))}</span></li>`+lim.map(x=>rowHtml(x.m.o,x.m.pref).replace('</b>',`<span class="dist">${fmtKm(x.d)}</span></b>`)).join('');return}
  if(placeHit&&query)(ul.firstElementChild&&ul.firstElementChild.classList.contains('note')?ul.firstElementChild:ul).insertAdjacentHTML(ul.firstElementChild&&ul.firstElementChild.classList.contains('note')?'afterend':'afterbegin',`<li class="place"><button type="button" data-place="1">${PIN_SVG}<span class="pt"><b>${esc(placeHit.n)}</b><small>${esc(placeHit.a)}</small></span><span class="pgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg><span>地図で見る</span></span></button></li>`);
- if(fit&&(query||famousOnly||centralOnly||stationOnly||favFilter||shapeOnly)){const fs=shown;if(fs.length){const bb=L.featureGroup(fs).getBounds();if(calm())map.fitBounds(bb,{padding:[40,40],maxZoom:14});else {autoMove();map.flyToBounds(bb,{padding:[40,40],maxZoom:14,...FLY})}}}
+ if(fit&&(query||famousOnly||centralOnly||stationOnly||favFilter||shapeOnly)){const ml=shown.filter(m=>!offIsl(m.o)),fs=ml.length?ml:shown;if(fs.length){const bb=L.featureGroup(fs).getBounds();if(calm())map.fitBounds(bb,{padding:[40,40],maxZoom:14});else {autoMove();map.flyToBounds(bb,{padding:[40,40],maxZoom:14,...FLY})}}}
 }
 function bindPref(){
  const q=document.getElementById('q');let t;
