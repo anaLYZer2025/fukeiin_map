@@ -1834,8 +1834,12 @@ function viewMylist(keep,asSel){
 /* 最後に開いた局に赤い輪を残す。カードを閉じても場所が分かるように（パソコンでは点が画面外なら点まで動かす） */
 let selRing=null;
 map.on('popupopen',e=>{const s=e.popup&&e.popup._source;if(!s||!s.getLatLng)return;if(!selRing)selRing=L.circleMarker(s.getLatLng(),{pane:'badge',radius:12,color:'#d93a26',weight:3,fill:false,interactive:false});selRing.setLatLng(s.getLatLng());if(!map.hasLayer(selRing))selRing.addTo(map)});
-map.on('popupclose',()=>{if(!selRing||!map.hasLayer(selRing)||window._noBack||matchMedia('(max-width:820px)').matches)return;const ll=selRing.getLatLng();setTimeout(()=>{if(map._popup&&map.hasLayer(map._popup))return;if(!map.getBounds().pad(-.08).contains(ll)){autoMove(PAN.duration);smoothPan(ll,PAN.duration,map)}},0)});
 addEventListener('hashchange',()=>{if(selRing&&map.hasLayer(selRing))map.removeLayer(selRing)});
+/* パソコン：カードを閉じた時、その局の点を地図の真ん中へ動かす（カードで下に寄った点を見失わないように） */
+{let _cl=null;map.on('popupopen',e=>{const s=e.popup&&e.popup._source;_cl=s&&s.getLatLng?{ll:s.getLatLng(),z:map.getZoom(),h:location.hash}:null});
+ map.on('popupclose',()=>{const c=_cl;_cl=null;if(!c||window._noBack||matchMedia('(max-width:820px)').matches)return;setTimeout(()=>{
+  if(map._popup&&map.hasLayer(map._popup))return;if(location.hash!==c.h||Math.abs(map.getZoom()-c.z)>.01)return;
+  const sz=map.getSize(),p=map.latLngToContainerPoint(c.ll);if(p.distanceTo(sz.divideBy(2))>Math.min(sz.x,sz.y)*.12){autoMove(PAN.duration);smoothPan(c.ll,PAN.duration,map)}},0)})}
 map.on('popupopen',()=>map.getContainer().classList.add('popon'));map.on('popupclose',()=>{map.getContainer().classList.remove('popon');_popT=Date.now();if(cur==='mylist')setTimeout(()=>{if(cur==='mylist'&&!map._popup?.isOpen?.())viewMylist(true)},0)});
 /* 地名検索（OpenStreetMap の Nominatim）。地名が見つかったら一覧の一番上に1行（名前＋住所）。押すと📍と半径1kmの円、一覧は近い順 */
 const PIN_SVG='<svg width="26" height="34" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 43C17 43 3 26 3 16a14 14 0 0 1 28 0c0 10-14 27-14 27z" fill="#c8402f" stroke="#fff" stroke-width="2.5"/><circle cx="17" cy="16" r="5.5" fill="#fff"/></svg>';
@@ -1850,8 +1854,12 @@ function placeLookup(q){if(!q||q.length<2||!searchAll||cur!=='pref')return;const
   const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=jp&accept-language=ja&viewbox='+[b.getWest(),b.getNorth(),b.getEast(),b.getSouth()].map(x=>x.toFixed(4)).join(',')+'&q='+encodeURIComponent(q));
   const j=await r.json();if(n!==_pq||cur!=='pref')return;
   const h=j.find(x=>x.name&&!/郵便局$/.test(x.name));if(!h)return;
+  /* 市区町村・都道府県（行政区画）は点ではなく範囲：この県の市区町村なら、押すとその範囲の局を全部（近い順にしない）。都道府県や県外の市町村は行を出さない */
+  const adm=h.category==='boundary'||['state','province','region','city','town','village','municipality','city_district','county'].includes(h.addresstype);
+  if(adm){const m=muniArea(h.name);if(!m)return;placeHit={n:h.name,a:placeAddr(h.address),la:+h.lat,lo:+h.lon,adm:m};render(false);return}
   placeHit={n:h.name,a:placeAddr(h.address),la:+h.lat,lo:+h.lon};render(false)}catch(e){}},500)}
-function placeShow(){if(!placeHit)return;place=placeHit;placeLayer.clearLayers();
+function muniArea(name){const fc=MUNI[curPref];if(!fc||!name)return null;const fs=fc.features.filter(f=>{const n=f.properties.name;return n===name||n.endsWith(name)&&/[郡]/.test(n)||/市$/.test(name)&&n.startsWith(name)});if(!fs.length)return null;return {name,b:L.geoJSON({type:'FeatureCollection',features:fs}).getBounds()}}
+function placeShow(){if(!placeHit)return;if(placeHit.adm){const m=placeHit.adm;placeHit=null;return muniGo(m.name,m.b)}place=placeHit;placeLayer.clearLayers();
  L.circle([place.la,place.lo],{radius:1000,color:'#c8402f',weight:1.5,dashArray:'5 5',fill:false,interactive:false}).addTo(placeLayer);
  L.marker([place.la,place.lo],{icon:L.divIcon({className:'',html:'<div style="filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))">'+PIN_SVG.replace('width="26" height="34"','width="34" height="44"')+'</div>',iconSize:[34,44],iconAnchor:[17,43]}),interactive:false,keyboard:false}).addTo(placeLayer);
  if(matchMedia('(max-width:820px)').matches)document.getElementById('map').scrollIntoView({behavior:'smooth',block:'start'});
