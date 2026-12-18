@@ -1267,9 +1267,11 @@ function motifPlan(q){if(_mp.key===q)return _mp;const all=[];for(const k in DATA
 const PFX=/^(きょうと|きようと|おおさか|こうべ|なら)/;
 function kanaPlace(o,q,part){const n=[...q].length;if(n<2)return false;const kq=kf(q),on=READ_OFF[o.id]?kf(READ_OFF[o.id]):'';
  if(n>=3?on.includes(kq):(on.startsWith(kq)||on.replace(PFX,'').startsWith(kq)))return true;
- const ad=(READ_ADR[o.id]||'').split('|').map(kf);if(ad.some(x=>x.startsWith(kq)))return true;if(n>=3&&ad.join('').includes(kq))return true;
+ const ad=(READ_ADR[o.id]||'').split('|').map(kf);for(let i=0;i<ad.length;i++)if(ad.slice(i).join('').startsWith(kq))return true;
  if(!part&&n>=3){const ks=kwOf(o.id);if(ks&&ks.some(k=>kwReads(k).some(r=>r.includes(kq))))return true}return false}
-function placeMatch(o,q){const t=o.n+'郵便局\n'+protMask(desc(o),q)+'\n'+o.a;if(t.includes(q)||synN(t).includes(synN(q)))return true;if(!hasKana(q))return false;
+/* 「八幡市」「東区」のような都道府県・市・区・郡の名前は、まとまった地名としてだけ探す（近江八幡市・城東区・東大阪市・丹波市町を出さない） */
+const _admRe=new Map();function admRe(q){let r=_admRe.get(q);if(r===undefined){r=/^[^\s]{1,8}[都道府県市区郡]$/.test(q)&&!/^[\u3041-\u30ff]/.test(q)?new RegExp('(?:^|[^\u4e00-\u9fff々〆ヶケ]|[都道府県市区郡])'+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(/市$/.test(q)?'(?![町村])':'')):null;_admRe.set(q,r)}return r}
+function placeMatch(o,q){const t=o.n+'郵便局\n'+protMask(desc(o),q)+'\n'+o.a,ar=admRe(q);if(ar)return ar.test(t);if(t.includes(q)||synN(t).includes(synN(q)))return true;if(!hasKana(q))return false;
  const runs=q.match(/[\u3041-\u3096\u30a1-\u30faー]+|[^\u3041-\u3096\u30a1-\u30faー]+/g);if(runs.length===1)return kanaPlace(o,q);
  const on=READ_OFF[o.id]?kf(READ_OFF[o.id]):'',ad=(READ_ADR[o.id]||'').split('|').slice(1).map(kf).join(''),oa=o.a.replace(/^.{2,3}?[都道府県]/,'');
  return runs.every(r=>isKana(r)?on.includes(kf(r)):o.n.includes(r))||runs.every(r=>isKana(r)?ad.includes(kf(r)):oa.includes(r))}
