@@ -1404,7 +1404,7 @@ function shortName(n){return n.replace(/^.+?郡(?=.+[町村]$)/,'').replace(WARD
 function addMuni(fc){
  muniLabels=[];
  L.geoJSON(fc,{style:{color:'#4a5d78',weight:1.2,opacity:.8,fillColor:'#fffdf6',fillOpacity:.12},
-  onEachFeature:(f,l)=>{if(!matchMedia('(hover:none)').matches)l.bindTooltip(f.properties.name,{sticky:true,opacity:.9});/* スマホは面のタップでは何もしない（点の押し間違いで区に入ってしまうため）。名前のタップで入る */if(!matchMedia('(hover:none)').matches)l.on('click',()=>muniGo(f.properties.name,l.getBounds()));
+  onEachFeature:(f,l)=>{if(!matchMedia('(hover:none)').matches)l.bindTooltip(f.properties.name,{sticky:true,opacity:.9});/* 面のクリック・タップでは何もしない（点の押し間違いで区に入ってしまうため）。パソコンもスマホも名前を押すと入る */
    const ward=WARD_RE.test(f.properties.name);const b=l.getBounds();
    const mk=L.marker(LABEL_POS[f.properties.name]||labelPoint(f.geometry),{pane:'muniLbl',interactive:true,bubblingMouseEvents:false,keyboard:false,
     icon:L.divIcon({className:'muni-lbl'+(ward?' ward':''),html:`<span>${esc(shortName(f.properties.name))}</span>`,iconSize:null})});
