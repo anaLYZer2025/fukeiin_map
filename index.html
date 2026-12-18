@@ -1049,7 +1049,8 @@ const mainCenter=f=>{const g=f.geometry;const polys=g.type==='MultiPolygon'?g.co
 /* 地図を合わせる範囲：遠い離島をもつ都県は本土だけ（東京都は伊豆・小笠原、鹿児島県は奄美・トカラ、沖縄県は先島・大東を除く。島へは地図を動かして行ける） */
 const FIT_BOX={13:[[35.49,138.94],[35.9,139.92]],46:[[31.0,129.65],[32.35,131.25]],47:[[26.05,127.6],[26.9,128.35]]};
 /* 遠い離島：県の地図は本土だけを映し、地図の端に「↓ 伊豆諸島へ」のようなボタンを出す。
-   ボタンは今いる地域から見た方向（上下左右の4つだけ）で決まった位置に置き、地図を動かしても動かない。
+   矢印は今いる地域から見た方向（上下左右の4つだけ）。ボタンは決まった位置にあり、地図を動かしても動かない。
+   ボタンは全部地図の下にまとめる（上に置くと「関東に戻る」と同じ戻るボタンに見えるため。Alice 2026-12-19）。
    押すとその島々へ直接移り、リストもその島々の局だけになる（検索・絞り込みとは両方に合う局）。普通に地図を動かしてもリストは変えない */
 const ISLANDS={13:[{k:'izu',n:'伊豆諸島',b:[[32,138.9],[34.9,140.6]]},{k:'oga',n:'小笠原諸島',b:[[24,141],[28,143]]}]};
 let islArea=null,islSaved=null;
@@ -1057,17 +1058,17 @@ function islAreas(id){const a=ISLANDS[id];return a?[{k:null,n:prefName[id]+'本�
 const inIsl=o=>{if(!islArea)return true;const a=(ISLANDS[curPref]||[]).find(x=>x.k===islArea);return !a||L.latLngBounds(a.b).contains([o.la,o.lo])};
 function islPlace(){document.getElementById('islb')?.remove();if(cur!=='pref'||!ISLANDS[curPref])return;
  const as=islAreas(curPref),me=as.find(a=>a.k===islArea),mc=L.latLngBounds(me.b).getCenter(),slots={down:[],up:[],left:[],right:[]};
- as.forEach(a=>{if(a===me)return;const c=L.latLngBounds(a.b).getCenter(),dy=mc.lat-c.lat,dx=c.lng-mc.lng;slots[Math.abs(dy)>=Math.abs(dx)*.8?(dy>0?'down':'up'):(dx>0?'right':'left')].push({a,d:mc.distanceTo(c)})});
+ as.forEach(a=>{if(a===me)return;const c=L.latLngBounds(a.b).getCenter(),dy=mc.lat-c.lat,dx=c.lng-mc.lng;slots.down.push({a,d:mc.distanceTo(c),dir:Math.abs(dy)>=Math.abs(dx)*.8?(dy>0?'down':'up'):(dx>0?'right':'left')})});
  const box=document.createElement('div');box.id='islb';const rot={down:0,up:180,left:90,right:-90};
  Object.entries(slots).forEach(([dir,xs])=>{if(!xs.length)return;const row=document.createElement('div');row.className='islrow '+dir;
-  xs.sort((p,q)=>p.d-q.d).forEach(({a})=>{const b=document.createElement('button');b.type='button';b.className='isl';
+  xs.sort((p,q)=>p.d-q.d).forEach(({a,dir})=>{const b=document.createElement('button');b.type='button';b.className='isl';
    b.innerHTML=`<svg viewBox="0 0 14 14" aria-hidden="true" style="transform:rotate(${rot[dir]}deg)"><path d="M7 1v12M2 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(a.n)}へ`;
    b.addEventListener('click',()=>islGo(a.k));row.appendChild(b)});box.appendChild(row)});
  map.getContainer().appendChild(box);L.DomEvent.disableClickPropagation(box)}
 function islGo(k){window._noBack=1;map.closePopup();window._noBack=0;
  if(!islArea)islSaved={c:map.getCenter(),z:map.getZoom()};islArea=k;autoMove();
  if(!k&&islSaved)map.setView(islSaved.c,islSaved.z,{animate:false});
- else map.fitBounds(L.featureGroup(markers.filter(m=>inIsl(m.o))).getBounds(),{paddingTopLeft:[40,k?120:20],paddingBottomRight:[40,k?50:80],maxZoom:k?10:null,animate:false});
+ else map.fitBounds(L.featureGroup(markers.filter(m=>inIsl(m.o))).getBounds(),{paddingTopLeft:[40,60],paddingBottomRight:[40,90],maxZoom:k?10:null,animate:false});
  /* 島の表示では市町村名を出さない（小笠原村の文字が父島の局の点を隠すため。地域名はリストの見出しに出る） */
  const lp=map.getPane('muniLbl');if(lp)lp.style.display=k?'none':'';
  islPlace();render(false)}
