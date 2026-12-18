@@ -675,8 +675,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .pop .fv.been{border-color:#2f855a;color:#2f855a}.pop .fv.been[aria-pressed=true]{background:#2f855a;color:#fff}
 .mylist{justify-content:flex-start!important}.mylist>span{font-size:13px}
 .toggle.fw i{font-style:normal;margin-inline-end:4px}.sw.want{color:#e0a400}.sw.been{color:#2f855a}.toggle.fw[aria-pressed=true] i{color:#fff}
-.fbw{overflow:visible}
-.fbadge{position:absolute;--s:calc(var(--r,6px)*2);width:var(--s);height:var(--s);left:calc(var(--r,6px)*-1);top:calc(var(--r,6px)*-1);display:flex;align-items:center;justify-content:center;font-size:calc(var(--r,6px)*1.35);font-weight:900;line-height:1;pointer-events:none;width:fit-content;box-sizing:border-box;line-height:1.5;text-align:center}
+.fbw{overflow:visible}.fbw svg{display:block}
+.fbadge{position:absolute;--r:7px;--s:calc(var(--r)*2);width:var(--s);height:var(--s);left:calc(var(--r)*-1);top:calc(var(--r)*-1);display:flex;align-items:center;justify-content:center;font-size:calc(var(--r)*1.35);font-weight:900;line-height:1;pointer-events:none;width:fit-content;box-sizing:border-box;line-height:1.5;text-align:center}
 .fbadge.want{color:#fff}.fbadge.been{color:#fff}
 em.fb{font-style:normal;font-size:12px;margin-inline-start:6px}em.fb.been{color:#2f855a}em.fb.want{color:#b07d00}
 .chips button.shape{border-color:#6b4fa0;color:#5a3f8f;font-weight:700}.chips button.shape[aria-pressed=true]{background:#6b4fa0;border-color:#6b4fa0;color:#fff}
@@ -1063,6 +1063,9 @@ const fullName=o=>/分室$/.test(o.n)?o.n:o.n+'郵便局';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const map=L.map('map',{zoomSnap:0,zoomDelta:1,wheelPxPerZoomLevel:24,wheelDebounceTime:20,minZoom:4,maxZoom:18,attributionControl:true});
+/* 世界地図まで引けないよう、日本周辺だけに制限（与那国・沖ノ鳥島・南鳥島・北海道まで入る範囲） */
+const MAXB=L.latLngBounds([[19.5,119],[48.5,156]]);map.setMaxBounds(MAXB);map.options.maxBoundsViscosity=1;
+function fitMinZ(){map.setMinZoom(Math.max(3,map.getBoundsZoom(MAXB,false)))}fitMinZ();map.on('resize',fitMinZ);
 /* トラックパッドのピンチ操作を速く・なめらかに（Chrome/Edge/Firefox: ctrl+wheel、Safari: gesture） */
 (function(){const el=map.getContainer();let acc=0,pt=null,raf=0;const SPEED=0.015;
  function apply(){raf=0;if(!acc)return;const z=map.getZoom()-acc*SPEED;acc=0;map.setZoomAround(pt,Math.max(map.getMinZoom(),Math.min(map.getMaxZoom(),z)),{animate:false})}
@@ -1090,10 +1093,12 @@ function favOf(id){return favs.been.has(id)?'been':favs.want.has(id)?'want':null
 const COL={been:'#2f855a',want:'#d69e2e',famous:'#d23b24',base:'#1f3a5f'};
 function markerStyle(id){const fam=FAMOUS.has(id),f=favOf(id);return f?{color:f==='want'?'#f5b800':'#2f9e5f',weight:2.2,opacity:1,fillColor:fam?COL.famous:COL.base,fillOpacity:1}:{color:'#fff',weight:1.5,opacity:1,fillColor:fam?COL.famous:COL.base,fillOpacity:.9}}
 /* 行きたい=黄色い星、行った=緑のチェック を点の右上に小さく付ける */
-function syncBadge(m){const f=favOf(m.o.id),on=layers.hasLayer(m);m.setStyle(markerStyle(m.o.id));
+/* マイリストの局（★／✓）は縮尺によらず同じ大きさ。普通の点は縮尺で変わる（m.r0） */
+const FAVR=7;
+function syncBadge(m){const f=favOf(m.o.id),on=layers.hasLayer(m);m.setStyle(markerStyle(m.o.id));if(m.r0==null)m.r0=m.getRadius();m.setRadius(f?FAVR:m.r0);
  if(m.badge&&(m.badge.f!==f||!on)){layers.removeLayer(m.badge);if(m.badge.f!==f)m.badge=null}
  if(!f||!on)return;
- if(!m.badge){m.badge=L.marker(m.getLatLng(),{pane:'badge',keyboard:false,icon:L.divIcon({className:'fbw',html:`<span class="fbadge ${f}${FAMOUS.has(m.o.id)?' fam':''}">${f==='been'?'✓':'★'}</span>`,iconSize:[0,0],iconAnchor:[0,0]})});m.badge.f=f;}
+ if(!m.badge){const fam=FAMOUS.has(m.o.id),g=f==='been'?'<polyline points="6.6,10.2 9,12.6 13.6,7.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>':'<polygon points="10.00,5.50 11.18,8.78 14.66,8.89 11.90,11.02 12.88,14.36 10.00,12.40 7.12,14.36 8.10,11.02 5.34,8.89 8.82,8.78" fill="#fff"/>';m.badge=L.marker(m.getLatLng(),{pane:'badge',keyboard:false,interactive:false,icon:L.divIcon({className:'fbw',html:`<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.4" fill="${fam?COL.famous:COL.base}" stroke="${f==='want'?'#f5b800':'#2f9e5f'}" stroke-width="2.4"/>${g}</svg>`,iconSize:[20,20],iconAnchor:[10,10]})});m.badge.f=f;}
  if(!layers.hasLayer(m.badge))layers.addLayer(m.badge)}
 
 const crumbs=document.getElementById('crumbs'),side=document.getElementById('side');
@@ -1183,7 +1188,7 @@ function areaInit(){areaLayer=L.layerGroup().addTo(layers);const q=document.getE
  areaRender()}
 
 function popup(o,pk){
- return `<div class="pop">${pk?`<p class="opf"><a href="#pref-${pk}">${esc(prefName[pk])}の地図へ</a></p>`:''}<h3>${esc(fullName(o))}${FAMOUS.has(o.id)?' <small class="ptag tg-tb">定番局</small>':''}${CENTRAL.has(o.id)?' <small class="ptag tg-cen">本局</small>':''}${HENKEI.has(o.id)?' <small class="ptag tg-hk">変形印</small>':''}</h3>
+ return `<div class="pop">${pk?`<p class="opf"><a href="#pref-${pk}" data-pgo="${pk}" data-oid="${o.id}">${esc(prefName[pk])}の地図へ</a></p>`:''}<h3>${esc(fullName(o))}${FAMOUS.has(o.id)?' <small class="ptag tg-tb">定番局</small>':''}${CENTRAL.has(o.id)?' <small class="ptag tg-cen">本局</small>':''}${HENKEI.has(o.id)?' <small class="ptag tg-hk">変形印</small>':''}</h3>
  ${NEAR[o.id]||WHY[o.id]?`<div class="near">${NEAR[o.id]?`<b>最寄駅</b><div>${nearList(o.id).map(([n,m])=>`<span class="ns">${esc(n)}駅　徒歩約${m}分</span>`).join('')}</div>`:''}${WHY[o.id]?`<b>見どころ</b><div class="why">${esc(WHY[o.id])}</div>`:''}</div>`:''}
  <div class="fig">${o.im?`<a class="im" href="${imgUrl(o,true)}" target="_blank" rel="noopener"><img src="${imgUrl(o)}" alt="${esc(fullName(o))}の風景印" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('off')"><span>図案は公式ページでご覧ください</span></a>`:''}
  ${o.d?`<p class="ds">${hl(o.d)}</p>`:OWN_DESC[o.id]?`<p class="ds hasai">${hl(OWN_DESC[o.id])}<span class="ai">AI</span></p>`:'<p class="ds none">図案説明の登録なし</p>'}</div>
@@ -1279,8 +1284,7 @@ function updateMuniLabels(){
   if(on&&!layers.hasLayer(mk))layers.addLayer(mk);
   if(!on&&layers.hasLayer(mk))layers.removeLayer(mk)});
  const r=dotR();
- markers.forEach(m=>m.setRadius(r));ghosts.forEach(g=>g.setRadius(Math.max(2.5,r-1)));
- map.getPane('badge').style.setProperty('--r',r+'px');map.getPane('badge').style.setProperty('--rr',r+'px');
+ markers.forEach(m=>{m.r0=r;m.setRadius(favOf(m.o.id)?FAVR:r)});ghosts.forEach(g=>g.setRadius(Math.max(2.5,r-1)));
 }
 map.on('zoomend',()=>{if(cur==='pref')updateMuniLabels()});
 map.getContainer().addEventListener('click',e=>{const b=e.target.closest('.pop button[data-fav]');if(!b)return;
@@ -1645,6 +1649,15 @@ function listGo(m,z){const t=++_lg;window._noBack=1;map.closePopup();window._noB
  if(dz<.01&&d<3*Math.max(sz.x,sz.y)){const du=d<Math.max(sz.x,sz.y)?PAN.duration:PAN_FAR;autoMove(du);smoothPan(c,du,map)}
  else{autoMove();map.flyTo(c,z,FLY)}
  map.once('moveend',open)}
+/* カードの「〇〇県の地図へ」：いったんその局へゆっくり寄ってから県の地図に切り替え、同じ局のカードを開き直す（全体表示に飛ばない） */
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-pgo]');if(!a)return;e.preventDefault();
+ const pk=+a.dataset.pgo,id=+a.dataset.oid,src=map._popup&&map._popup._source;if(!src||!src.getLatLng){location.hash='pref-'+pk;return}
+ const t=++_lg,ll=src.getLatLng(),z=listZ(),sz=map.getSize(),ph=_popH||520,off=Math.max(0,Math.min(sz.y/2-16,66+ph-sz.y/2));
+ const c=map.unproject(map.project(ll,z).subtract([0,off]),z);
+ window._noBack=1;map.closePopup();window._noBack=0;
+ const fin=()=>{if(t!==_lg)return;keepView=true;location.hash='pref-'+pk;setTimeout(()=>{const m=markers.find(x=>x.o.id===id);if(m&&t===_lg){autoMove(PAN.duration);m.openPopup()}},0)};
+ if(calm()){autoMove(1);map.setView(c,z,{animate:false});return fin()}
+ autoMove();map.once('moveend',fin);map.flyTo(c,z,FLY)});
 function glide(ll,z,cb){const done=()=>{if(cb)cb()};if(calm()){map.setView(ll,z);return done()}
  const px=map.latLngToContainerPoint(ll).distanceTo(map.getSize().divideBy(2));if(px<2&&Math.abs(map.getZoom()-z)<.01)return done();
  autoMove();map.once('moveend',done);map.flyTo(ll,z,FLY)}
