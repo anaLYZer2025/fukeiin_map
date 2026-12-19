@@ -869,7 +869,6 @@ aside details.note>summary{min-height:32px;box-sizing:border-box;padding:7px 16p
 .mlr{display:flex;align-items:center;gap:6px}.mlt .bkt{display:none!important;all:unset;cursor:pointer;font-size:13px;color:var(--mute);padding:6px 6px;white-space:nowrap}.mlt .bkt:hover{color:var(--ink);text-decoration:underline}
 .mlcl{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin-right:-8px;border-radius:50%;color:var(--ink);flex:none}.mlcl:hover{background:var(--ai2)}
 .lvh .lbr{display:flex;align-items:center;justify-content:space-between;margin-top:-6px}.lvh .lbr .lback{margin-bottom:0}
-.lvh .lbt{display:flex;gap:6px;flex:none}
 .lvh .lsh{margin:0 0 2px;font-size:12px;color:var(--mute)}
 .shb .sec{all:unset;box-sizing:border-box;cursor:pointer;height:44px;line-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);color:var(--ink);font-size:15px;white-space:nowrap}
 #side:has(.shb){padding-bottom:72px}
@@ -1261,7 +1260,7 @@ function viewJapan(){
  const g=L.geoJSON(JAPAN,{style:f=>prefStyle(f.properties.id,false),
   onEachFeature:(f,l)=>{const r=regionOf[f.properties.id];l.on('click',()=>location.hash='region-'+r.k);
    l.on('mouseover',()=>l.setStyle({fillOpacity:1}));l.on('mouseout',()=>l.setStyle({fillOpacity:.85}));
-   l.bindTooltip(r.n+' ・ '+f.properties.nam_ja,{sticky:true})}}).addTo(layers);
+   l.bindTooltip(r.n+' › '+f.properties.nam_ja,{sticky:true})}}).addTo(layers);
  REGIONS.forEach(r=>{const fs=JAPAN.features.filter(f=>r.p.includes(f.properties.id));const b=fBounds(fs);
   L.tooltip({permanent:true,direction:'center',className:'rg'}).setLatLng(b.getCenter()).setContent(r.n).addTo(layers)});
  if(!keepView)map.fitBounds([[30.5,128.5],[45.6,146]]);
@@ -1807,7 +1806,6 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-mlclose]')){con
 let mlList=null,mlEdit=null,mlUnv=false,mlShared=null;
 addEventListener('hashchange',()=>{if(location.hash!=='#mylist'){mlList=null;mlEdit=null}if(!location.hash.startsWith('#l1='))mlShared=null});
 /* リストの共有リンク l1：名前~メモ（UTF-8をbase64url）~局ID（36進、.区切り、並び順のまま）~チェック */
-const PEN_SVG='<svg class="dl" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>';
 const SHARE_SVG='<svg class="dl" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 15V4m-4 4 4-4 4 4M7 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/></svg>';
 function u8b64(t){let r='';new TextEncoder().encode(t).forEach(c=>r+=String.fromCharCode(c));return btoa(r).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function b64u8(t){const r=atob(t.replace(/-/g,'+').replace(/_/g,'/'));return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(r,c=>c.charCodeAt(0)))}
@@ -1840,7 +1838,7 @@ function viewLists(keep){
   document.getElementById('shsave').addEventListener('click',()=>{const r=mergeLists([{name:sh.name,memo:sh.memo,ids:sh.ids}]);const t=r.last;if(!r.ok){toast('保存できませんでした。このブラウザでは記録を保存できない可能性があります',4000);return}toast(r.add?`「${t.name}」を保存しました`:'このリストは保存済みです',3000);shExit();mlList=t?t.id:null;viewMylist(true)});
   document.getElementById('shfav').addEventListener('click',()=>{let n=0;sh.ids.forEach(i=>{if(!favs.want.has(i)){favs.want.add(i);n++}});if(!saveFavs()){toast('保存できませんでした。このブラウザでは記録を保存できない可能性があります',4000);return}markers.forEach(syncBadge);updMlCnt();toast(`${n}局をお気に入りに追加しました`,3000);viewMylist(true)});
   document.getElementById('list').addEventListener('click',e=>{const bt=e.target.closest('button[data-id]');if(!bt)return;const m=markers.find(x=>x.o.id===+bt.dataset.id);if(!m)return;if(matchMedia('(max-width:820px)').matches)document.getElementById('map').scrollIntoView({behavior:'smooth',block:'start'});listGo(m,listZ())})}
- else if(!mlEdit){side.innerHTML=`<div class="pane lvh"><div class="lbr"><button type="button" class="lback" id="lback">‹ リスト一覧</button><button type="button" class="mlcl" data-mlclose aria-label="マイリストを閉じる"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button></div><div class="lth"><h2>${esc(l.name)}</h2><span class="lbt"><button type="button" class="gsv tsv lshr" id="ledit">${PEN_SVG}編集</button><button type="button" class="gsv tsv lshr" id="lshare">${SHARE_SVG}共有</button></span></div>${l.memo?`<p class="lmemo">${esc(l.memo)}</p>`:''}</div><ul id="list"><li class="ohd gh av">郵便局<span class="gn2">${offs.length}局</span></li>${offs.map(o=>rowHtml(o,prefOfId(o.id),true)).join('')||'<li class="note">まだ郵便局がありません。地図の点を押して、カードのリストのボタンから追加してください。</li>'}</ul>${backup()}${notes()}`;
+ else if(!mlEdit){side.innerHTML=`<div class="pane lvh"><div class="lbr"><button type="button" class="lback" id="lback">‹ リスト一覧</button><button type="button" class="mlcl" data-mlclose aria-label="マイリストを閉じる"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button></div><div class="lth"><h2>${esc(l.name)}</h2><button type="button" class="gsv tsv lshr" id="lshare">${SHARE_SVG}共有</button></div>${l.memo?`<p class="lmemo">${esc(l.memo)}</p>`:''}</div><ul id="list"><li class="ohd gh av">郵便局<span class="gn2">${offs.length}局</span><button type="button" class="glk" id="ledit">編集</button></li>${offs.map(o=>rowHtml(o,prefOfId(o.id),true)).join('')||'<li class="note">まだ郵便局がありません。地図の点を押して、カードのリストのボタンから追加してください。</li>'}</ul>${backup()}${notes()}`;
   document.getElementById('lback').addEventListener('click',()=>{mlList=null;viewMylist()});
   document.getElementById('lshare').addEventListener('click',()=>shareList(l));
   document.getElementById('ledit').addEventListener('click',()=>{mlEdit={name:l.name,memo:l.memo,ids:[...l.ids]};viewMylist(true)});
