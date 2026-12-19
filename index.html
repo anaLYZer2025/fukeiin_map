@@ -1210,10 +1210,14 @@ function fitMinZ(){map.setMinZoom(Math.max(3,map.getBoundsZoom(MAXB,false)))}fit
 {const NL=/[?&]tiles=nl/.test(location.search),VEC=/[?&]tiles=vec/.test(location.search),osm=()=>L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map).bringToBack();
  if(VEC){/* 試作：ベクトル地図（OpenFreeMap）。地図側の市区町村名・都道府県名だけ消し、駅・山・道路・川などは残す。読み込めなければ今の地図に戻す */
   const ld=(t,u)=>new Promise((ok,ng)=>{const e=document.createElement(t);if(t==='link'){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=ok;e.onerror=ng;document.head.appendChild(e)});
-  const PLACE_RE=/"(city|town|village|state|province|country|continent)"/,JA=['coalesce',['get','name:ja'],['get','name']];
+  const DROP=/^label_(village|town|state|city|city_capital|country_\d)$/,JA=['coalesce',['get','name:ja'],['get','name']];
   Promise.all([ld('link','vendor/maplibre-gl.css'),ld('script','vendor/maplibre-gl.js')]).then(()=>ld('script','vendor/leaflet-maplibre-gl.js'))
    .then(()=>fetch('https://tiles.openfreemap.org/styles/liberty').then(r=>r.json())).then(st=>{
-    st.layers=st.layers.filter(l=>!(l['source-layer']==='place'&&PLACE_RE.test(JSON.stringify(l.filter||'')))&&!(l['source-layer']==='boundary'&&l.type==='symbol'));
+    st.layers=st.layers.filter(l=>!DROP.test(l.id)&&!(l['source-layer']==='boundary'&&l.type==='symbol'));
+    /* 山の名前（liberty には無いので足す） */
+    st.layers.push({id:'peak',type:'symbol',source:'openmaptiles','source-layer':'mountain_peak',minzoom:10,filter:['<=',['get','rank'],5],
+     layout:{'text-field':['concat','▲ ',JA],'text-font':['Noto Sans Regular'],'text-size':11,'text-anchor':'top','text-offset':[0,.2]},
+     paint:{'text-color':'#7a5c3a','text-halo-color':'#fff','text-halo-width':1.2}});
     st.layers.forEach(l=>{if(l.type==='symbol'&&l.layout&&/name/.test(JSON.stringify(l.layout['text-field']||'')))l.layout['text-field']=JA});
     window._vecStyle=st;L.maplibreGL({style:st,attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles Data from OpenStreetMap'}).addTo(map);
    }).catch(e=>{console.warn('vector map failed',e);osm()})}
