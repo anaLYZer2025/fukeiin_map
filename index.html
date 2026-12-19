@@ -1533,15 +1533,24 @@ function rowHtml(o,pk,noTag){return `<li><button type="button" data-id="${o.id}"
 function fitProw(){document.querySelectorAll('.prow').forEach(r=>{const u=()=>{r.classList.toggle('ov',r.scrollWidth>r.clientWidth+2);r.classList.toggle('end',r.scrollLeft+r.clientWidth>=r.scrollWidth-2)};if(!r._f){r._f=1;r.addEventListener('scroll',u,{passive:true});const a=r.querySelector('[aria-pressed=true]');if(a&&a.offsetLeft+a.offsetWidth>r.clientWidth)r.scrollLeft=a.offsetLeft-24}u()})}
 function fitNst(){fitProw();document.querySelectorAll('#list em.fb.nst').forEach(e=>{e.classList.remove('hid');const b=e.parentElement;if(e.getBoundingClientRect().top>b.getBoundingClientRect().top+6)e.classList.add('hid')})}
 {let _fr=0;new MutationObserver(()=>{cancelAnimationFrame(_fr);_fr=requestAnimationFrame(fitNst)}).observe(document.querySelector('aside')||document.body,{childList:true,subtree:true})}addEventListener('resize',()=>{clearTimeout(window._fn);window._fn=setTimeout(fitNst,150)});
+/* 画面の外（上下左右に半画面分の余白）の点は地図から外す。動かし終わるたびに入れ替える */
+function cull(all){if(cur!=='pref')return;const b=map.getBounds().pad(.5),add=[];
+ const pop=map._popup&&map._popup._source;
+ const f=m=>{const on=m._want&&(m===pop||b.contains(m.getLatLng()));const has=layers.hasLayer(m);if(on&&!has){layers.addLayer(m);add.push(m)}else if(!on&&has)layers.removeLayer(m);return on!==has};
+ ghosts.forEach(g=>{if(f(g)&&layers.hasLayer(g))g.bringToBack()});
+ markers.forEach(m=>{if(f(m)||all)syncBadge(m)});
+ if(add.length||all){markers.forEach(m=>{if(FAMOUS.has(m.o.id)&&layers.hasLayer(m))m.bringToFront()});markers.forEach(m=>{if(favOf(m.o.id)&&layers.hasLayer(m))m.bringToFront()})}}
+map.on('moveend',()=>cull());
+/* 地図に載っていない点のカードを開くとき（一覧から）は先に載せる */
+{const _op=L.Layer.prototype.openPopup;L.Layer.prototype.openPopup=function(...a){if(this._want&&!this._map)layers.addLayer(this);return _op.apply(this,a)}}
 function render(fit){const _q=query;if(place)query='';try{_render(fit)}finally{query=_q}fitNst()}
 function _render(fit){
  {const sr=!!(query||place);{const b=document.getElementById('qstop'),fl=famousOnly||centralOnly||stationOnly||shapeOnly;if(b){b.hidden=!(sr||fl);b.textContent='✕ 条件をクリア'}}if(sr&&favFilter)favFilter=null;['want','been'].forEach(k=>{const e=document.getElementById('f'+k);if(e)e.setAttribute('aria-pressed',favFilter===k)})}
  const shown=markers.filter(m=>match(m.o)&&inIsl(m.o));
- markers.forEach(m=>{const on=shown.includes(m);if(on&&!layers.hasLayer(m))layers.addLayer(m);if(!on&&layers.hasLayer(m))layers.removeLayer(m)});
- shown.filter(m=>FAMOUS.has(m.o.id)).forEach(m=>m.bringToFront());
- markers.forEach(syncBadge);
- const gOn=(query||famousOnly||centralOnly||stationOnly||favFilter||shapeOnly)?ghosts.filter(g=>match(g.o)):ghosts;ghosts.forEach(g=>{const on=gOn.includes(g);if(on&&!layers.hasLayer(g))layers.addLayer(g);if(!on&&layers.hasLayer(g))layers.removeLayer(g)});gOn.forEach(g=>g.bringToBack());
- shown.filter(m=>favOf(m.o.id)).forEach(m=>m.bringToFront());
+ /* 地図に載せるのは「表示対象」かつ「画面の近く」の点だけ（cull）。一覧・検索は markers / ghosts 全体を使う */
+ const gOn=(query||famousOnly||centralOnly||stationOnly||favFilter||shapeOnly)?ghosts.filter(g=>match(g.o)):ghosts;
+ {const sS=new Set(shown),gS=new Set(gOn);markers.forEach(m=>m._want=sS.has(m));ghosts.forEach(g=>g._want=gS.has(g))}
+ cull(true);
  
  const inPref=k=>markers.filter(m=>favs[k].has(m.o.id)).length;['want','been'].forEach(k=>{const e=document.getElementById('n'+k);if(!e)return;const a=inPref(k),t=favTotal(k);e.textContent=a});
  const hit=document.getElementById('hit');if(hit){const n=query&&!islArea?ghosts.filter(g=>match(g.o)).length:0;hit.textContent=query&&!shown.length&&n?`${prefName[curPref]} 0件`:query||famousOnly||centralOnly||stationOnly||favFilter||shapeOnly?`${shown.length+n}件ヒット`+(n?`（ほかの県 ${n}件）`:''):''}
