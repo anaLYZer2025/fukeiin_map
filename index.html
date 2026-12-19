@@ -2071,10 +2071,12 @@ map.on('popupopen',e=>{const g=e.popup._source;if(cur!=='pref'||!g||!g.pref||mar
  setTimeout(()=>{keepView=true;window._noBack=1;map.closePopup();window._noBack=0;location.hash='pref-'+pk;setTimeout(()=>{const m=markers.find(x=>x.o.id===id);if(m)m.openPopup()},0)},0)});
 /* 図案画像は後から読み込まれてカードが上に伸びるので、読み込み後・移動後にもう一度画面内へ寄せる（宗谷岬・根室で上が切れた） */
 /* カードの高さは地図の高さまで（低い画面ではカードの中をスクロール）。上下どちらも切れないように */
-{const _ul=L.Popup.prototype._updateLayout;L.Popup.prototype._updateLayout=function(){if(this._map)this.options.maxHeight=Math.max(200,this._map.getSize().y-60);return _ul.apply(this,arguments)}}
+{const _ul=L.Popup.prototype._updateLayout;L.Popup.prototype._updateLayout=function(){if(this._map){const c=this._container,n=this._contentNode,ov=c&&n&&c.offsetHeight?Math.max(30,c.offsetHeight-n.offsetHeight):64;this.options.maxHeight=Math.max(200,this._map.getSize().y-36-ov-4)}return _ul.apply(this,arguments)}}
+/* 地図が動いている間（飛ぶ・ずらす・ドラッグ）は印をつける。Leaflet の _flyToFrame は飛び終わっても残るので使わない */
+map.on('movestart',()=>{map._fkMv=1});map.on('moveend',()=>{map._fkMv=0});
 function fitPop(pp){if(!pp||!pp.isOpen()||map._fk_fit)return;const el=pp.getElement();if(!el)return;
  /* 地図がまだ動いている途中は測らない（途中の位置で測ると、ずれた分だけ余計に動いて揺れる） */
- if(map._animatingZoom||map._flyToFrame||(map._panAnim&&map._panAnim._inProgress)){clearTimeout(pp._fitT);pp._fitT=setTimeout(()=>fitPop(pp),120);return}
+ if(map._animatingZoom||map._fkMv||(map._panAnim&&map._panAnim._inProgress)){clearTimeout(pp._fitT);if((pp._fitW=(pp._fitW||0)+1)<40)pp._fitT=setTimeout(()=>fitPop(pp),120);return}pp._fitW=0;
  const r=el.getBoundingClientRect(),m=map.getContainer().getBoundingClientRect(),T=m.top+10,B=m.bottom-26;
  /* 上：見出しの下に／下：ボタンと点が地図の下で切れないように（上を優先）。地図の上に浮いているボタン（「〇〇に戻る」・ズーム・離島ボタン）にも重ならないように。縦か横か、動きの小さい方（珸瑤瑁で ✕ が「北海道に戻る」に隠れた） */
  let dy=Math.round(T-r.top),dx=0;const ov=(b,y)=>b.left<r.right&&b.right>r.left&&b.top<r.bottom+y&&b.bottom>r.top+y;
