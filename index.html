@@ -1930,8 +1930,14 @@ map.on('popupopen',e=>{const g=e.popup._source;if(cur!=='pref'||!g||!g.pref||mar
  setTimeout(()=>{keepView=true;window._noBack=1;map.closePopup();window._noBack=0;location.hash='pref-'+pk;setTimeout(()=>{const m=markers.find(x=>x.o.id===id);if(m)m.openPopup()},0)},0)});
 /* 図案画像は後から読み込まれてカードが上に伸びるので、読み込み後・移動後にもう一度画面内へ寄せる（宗谷岬・根室で上が切れた） */
 function fitPop(pp){if(!pp||!pp.isOpen()||map._fk_fit)return;const el=pp.getElement();if(!el)return;const r=el.getBoundingClientRect(),m=map.getContainer().getBoundingClientRect();
- const dy=Math.round(m.top+10-r.top);if(dy>2){map._fk_fit=1;map.panBy([0,-dy],{animate:!calm(),duration:.3});setTimeout(()=>{map._fk_fit=0},400)}}
-map.on('popupopen',e=>{const pp=e.popup,t0=Date.now(),im=pp.getElement()?.querySelector('.im img');
+ const dy=Math.round(m.top+10-r.top);if(dy<=2)return;if((pp._fitN=(pp._fitN||0)+1)>3)return;
+ /* 動ける範囲（maxBounds）で足りるときだけ下へずらす。足りない（全国表示などで引きすぎ）ときは、その局に寄ってカードが入る縮尺にする。押し戻されて上下に揺れないように */
+ const z=map.getZoom(),mb=map.options.maxBounds,tgt=map.unproject(map.project(map.getCenter(),z).subtract([0,dy]),z);
+ const ok=!mb||map._limitCenter(tgt,z,mb).distanceTo(tgt)<1;map._fk_fit=1;setTimeout(()=>{map._fk_fit=0},450);
+ if(ok){map.panBy([0,-dy],{animate:!calm(),duration:.3});return}
+ const src=pp._source,ll=src&&src.getLatLng?src.getLatLng():pp.getLatLng(),H=map.getSize().y,ph=r.height;
+ for(let z2=Math.ceil(z+.5);z2<=Math.max(z+.5,map.getMaxZoom());z2++){const c=map.unproject(map.project(ll,z2).add([0,H/2-(ph+40)]),z2);if(!mb||map._limitCenter(c,z2,mb).distanceTo(c)<1){map.setView(c,z2,{animate:!calm()});return}}}
+map.on('popupopen',e=>{const pp=e.popup,t0=(pp._fitN=0,Date.now()),im=pp.getElement()?.querySelector('.im img');
  if(im&&!im.complete)im.addEventListener('load',()=>{if(pp.isOpen()){pp._updateLayout();pp._updatePosition();fitPop(pp)}},{once:true});
  setTimeout(()=>fitPop(pp),350);
  /* 移動が終わった後にも、開いて2秒以内なら上が切れていないか確かめる */
