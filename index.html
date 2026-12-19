@@ -1230,7 +1230,8 @@ function fitMinZ(){map.setMinZoom(Math.max(3,map.getBoundsZoom(MAXB,false)))}fit
  el.addEventListener('gestureend',e=>{e.preventDefault();gz=null});
 })();
 // 背景地図タイル：このページを自分のサーバーで公開すると表示される（Claude上の閲覧枠では外部画像が読めないため境界線のみ）
-const VEC=/[?&]tiles=vec/.test(location.search);let VGL=null;
+/* 背景地図：ベクトル地図（OpenFreeMap）が標準（Alice 12-19）。?tiles=osm で従来の地図。WebGL が使えない端末は従来の地図 */
+const VEC=!/[?&]tiles=(osm|nl)/.test(location.search)&&(()=>{try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}})();let VGL=null;
 /* ベクトル地図：地名と点の位置に見えない文字を置き、地図側の文字（施設名・地名など）をそこから退かせる */
 function vecBlock(){if(!VGL||!VGL.getSource('fkb'))return;const fs=[];
  if(cur==='pref'){muniLabels.forEach(mk=>{if(!layers.hasLayer(mk))return;const o=mk.lo||[0,0],q=map.latLngToContainerPoint(mk.getLatLng()).add(L.point(o[0],o[1])),ll=map.containerPointToLatLng(q);
@@ -1238,7 +1239,8 @@ function vecBlock(){if(!VGL||!VGL.getSource('fkb'))return;const fs=[];
   markers.concat(ghosts).forEach(m=>{if(!map.hasLayer(m))return;const ll=m.getLatLng();fs.push({type:'Feature',geometry:{type:'Point',coordinates:[ll.lng,ll.lat]},properties:{t:'O',s:Math.round(m.getRadius()*2.4+3)}})})}
  VGL.getSource('fkb').setData({type:'FeatureCollection',features:fs})}
 {const NL=/[?&]tiles=nl/.test(location.search),osm=()=>L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map).bringToBack();
- if(VEC){/* 試作：ベクトル地図（OpenFreeMap）。地図側の市区町村名・都道府県名だけ消し、駅・山・道路・川などは残す。読み込めなければ今の地図に戻す */
+ if(VEC){/* ベクトル地図（OpenFreeMap）。地図側の市区町村名・都道府県名だけ消し、駅・山・道路・川などは残す。読み込むまでは従来の地図を出し、読めたら差し替え。読めなければ従来の地図のまま */
+  const base=osm();
   const ld=(t,u)=>new Promise((ok,ng)=>{const e=document.createElement(t);if(t==='link'){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=ok;e.onerror=ng;document.head.appendChild(e)});
   const DROP=/^label_(village|town|state|city|city_capital|country_\d)$/,JA=['coalesce',['get','name:ja'],['get','name']];
   const stP=fetch('https://tiles.openfreemap.org/styles/liberty').then(r=>r.json());/* 地図の設定はスクリプトと同時に読む */
@@ -1256,8 +1258,8 @@ function vecBlock(){if(!VGL||!VGL.getSource('fkb'))return;const fs=[];
     st.sources.fkb={type:'geojson',data:{type:'FeatureCollection',features:[]}};
     st.layers.push({id:'fk-block',type:'symbol',source:'fkb',layout:{'text-field':['get','t'],'text-size':['get','s'],'text-font':['Noto Sans Regular'],'text-allow-overlap':true,'text-ignore-placement':false,'text-padding':3},paint:{'text-opacity':0}});
     window._vecStyle=st;const vl=L.maplibreGL({style:st,attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles Data from OpenStreetMap'}).addTo(map);
-    const g=vl.getMaplibreMap();g.on('load',()=>{VGL=g;map.getContainer().classList.add('vec-on');prefLnZ();vecBlock()});
-   }).catch(e=>{console.warn('vector map failed',e);osm()})}
+    const g=vl.getMaplibreMap();g.on('load',()=>{VGL=g;map.getContainer().classList.add('vec-on');prefLnZ();vecBlock();g.once('idle',()=>map.removeLayer(base))});
+   }).catch(e=>{console.warn('vector map failed',e)})}
  else{const probe=new Image();probe.onload=()=>(NL?L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'Tiles © Esri'}).addTo(map).bringToBack():osm());probe.src=NL?'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/0/0/0':'https://tile.openstreetmap.org/0/0/0.png';}}
 map.attributionControl.addAttribution('行政区域: 国土数値情報');
 const layers=L.layerGroup().addTo(map);
