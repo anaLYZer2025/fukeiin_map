@@ -1937,8 +1937,6 @@ function prefOfId(id){offById(id);return _opf.get(id)}
 function mergeLists(arr){let add=0,same=0,last=null;(arr||[]).forEach(l=>{if(!l||!Array.isArray(l.ids))return;const ids=l.ids.map(Number),name=clip(l.name||l.on||'リスト',LN_MAX),memo=clip(l.memo||'',LM_MAX);
  const eq=x=>x.memo===memo&&x.ids.join()===ids.join()&&(x.name===name||(x.on===name&&(x.v||1)<=1));
  const hit=l.id?lists.find(x=>x.id===String(l.id)):null;const dup=hit&&eq(hit)?hit:lists.find(eq);if(dup){same++;last=dup;return}
- /* 例のリスト：この端末の例がまだ手つかずなら、番号を付けずに中身を置き換える（例は1つだけ） */
- const ex=lists.find(x=>x.id==='ex-kyoto10'&&(x.v||1)<=1);if(ex&&(String(l.id)==='ex-kyoto10'||name===ex.name)){ex.name=name;ex.memo=memo;ex.ids=ids;ex.v=2;add++;last=ex;return}
  const nm=lists.some(x=>x.name===name)?uniqName(name):name;const nl={id:hit||!l.id?newListId():String(l.id),name:nm,memo,ids,v:1};if(nm!==name)nl.on=name;lists.push(nl);last=nl;add++});
  const wd=listsDirty,ok=add||listsDirty?saveLists():true;return{add,same,ok,last,resaved:wd&&ok&&!add}}
 const LSI_SVG='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M4 12h10M4 18h7"/><path d="M18 14v8M14 18h8"/></svg>';
