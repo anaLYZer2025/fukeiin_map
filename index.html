@@ -1466,13 +1466,14 @@ function updateMuniLabels(){
  const dr=dotR(),imp=id=>CENTRAL.has(id)||FAMOUS.has(id)||!!favOf(id),dots=[];
  markers.forEach(m=>{if(!map.hasLayer(m))return;const q=map.latLngToContainerPoint(m.getLatLng());dots.push([q.x,q.y,(favOf(m.o.id)?FAVR:dr)+1,imp(m.o.id)])});
  const boxes=[];muniLabels.slice().sort((a,b)=>(!!b.city-!!a.city)||(b.lblA-a.lblA)).forEach(mk=>{let on=mk.lblOn;
-  if(on){const pt=map.latLngToContainerPoint(mk.getLatLng()),n=mk.options.icon.options.html.replace(/<[^>]+>/g,'').length,bw=n*(mk.city?15:13)/2+3,bh=10;
+  if(on){const pt=map.latLngToContainerPoint(mk.getLatLng()),n=mk.options.icon.options.html.replace(/<[^>]+>/g,'').length,bw=n*(mk.city?15:13)/2+4,bh=11;
    /* 本局・定番局・マイリストの点に重ならない位置を、原位置→上→下→左→右の順に探す。どこも重なるならこの縮尺では出さない */
-   let best=null,bs=1e9;for(const [ox,oy] of [[0,0],[0,-(bh+dr+4)],[0,bh+dr+4],[-(bw+dr+4),0],[bw+dr+4,0]]){const bx=[pt.x+ox-bw,pt.y+oy-bh,pt.x+ox+bw,pt.y+oy+bh];
+   const sy=bh+dr+4,sx=bw+dr+4,cand=[[0,0],[0,-sy],[0,sy],[-sx,0],[sx,0],[-sx,-sy],[sx,-sy],[-sx,sy],[sx,sy],[0,-2*sy],[0,2*sy]];
+   let best=null,bs=1e9;for(const [ox,oy] of cand){const bx=[pt.x+ox-bw,pt.y+oy-bh,pt.x+ox+bw,pt.y+oy+bh];
     if(boxes.some(o=>bx[0]<o[2]&&o[0]<bx[2]&&bx[1]<o[3]&&o[1]<bx[3]))continue;let sc=0;
-    for(const d of dots){if(d[0]+d[2]>bx[0]&&d[0]-d[2]<bx[2]&&d[1]+d[2]>bx[1]&&d[1]-d[2]<bx[3])sc+=d[3]?1000:1}
-    if(ox||oy)sc+=0.5;if(sc<bs){bs=sc;best=[ox,oy,bx]}}
-   if(!best||bs>=1000)on=false;else{boxes.push(best[2]);mk.lo=[best[0],best[1]]}}
+    for(const d of dots){if(d[0]+d[2]>bx[0]&&d[0]-d[2]<bx[2]&&d[1]+d[2]>bx[1]&&d[1]-d[2]<bx[3])sc+=d[3]?1000:100}
+    sc+=Math.hypot(ox,oy)/100;if(sc<bs){bs=sc;best=[ox,oy,bx]}}
+   if(!best||bs>=100)on=false;else{boxes.push(best[2]);mk.lo=[best[0],best[1]]}}
   if(on&&!layers.hasLayer(mk))layers.addLayer(mk);
   if(!on&&layers.hasLayer(mk))layers.removeLayer(mk);
   if(on){const el=mk.getElement&&mk.getElement(),sp=el&&el.firstChild;if(sp){const o=mk.lo||[0,0];sp.style.transform=o[0]||o[1]?`translate(calc(-50% + ${o[0]}px),calc(-50% + ${o[1]}px))`:''}}});
