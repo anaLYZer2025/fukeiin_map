@@ -1475,11 +1475,13 @@ function updateMuniLabels(){
    {const a=map.latLngToContainerPoint(mk.b.getSouthWest()),c=map.latLngToContainerPoint(mk.b.getNorthEast()),st=Math.max(10,bh),S=map.getSize(),g=[];
     for(let y=Math.max(c.y,bh);y<=Math.min(a.y,S.y-bh);y+=st)for(let x=Math.max(a.x,bw);x<=Math.min(c.x,S.x-bw);x+=st)g.push([x-pt.x,y-pt.y]);
     g.sort((u,v)=>Math.hypot(...u)-Math.hypot(...v));cand.push(...g.slice(0,240))}
-   let best=null,bs=1e9;for(const [ox,oy] of cand){if(bs<1&&Math.hypot(ox,oy)/100>bs)break;const bx=[pt.x+ox-bw,pt.y+oy-bh,pt.x+ox+bw,pt.y+oy+bh];
+   /* 拡大・縮小で地名が跳ねないよう、前回の位置がまだ空いていればそこを使う */
+   let sticky=null;if(mk.pll){const q=map.latLngToContainerPoint(mk.pll);sticky=[q.x-pt.x,q.y-pt.y];cand.unshift(sticky)}
+   let best=null,bs=1e9;for(const c of cand){const [ox,oy]=c;if(bs<0&&Math.hypot(ox,oy)/100>bs)break;const bx=[pt.x+ox-bw,pt.y+oy-bh,pt.x+ox+bw,pt.y+oy+bh];
     if(boxes.some(o=>bx[0]<o[2]&&o[0]<bx[2]&&bx[1]<o[3]&&o[1]<bx[3]))continue;if((ox||oy)&&mk.g&&!inGeoms(map.containerPointToLatLng([pt.x+ox,pt.y+oy]),mk.g))continue;let sc=0;
     for(const d of dots){if(d[0]+d[2]>bx[0]&&d[0]-d[2]<bx[2]&&d[1]+d[2]>bx[1]&&d[1]-d[2]<bx[3])sc+=d[3]?1000:100}
-    sc+=Math.hypot(ox,oy)/100;if(sc<bs){bs=sc;best=[ox,oy,bx]}}
-   if(!best||bs>=100)on=false;else{boxes.push(best[2]);mk.lo=[best[0],best[1]]}}
+    sc+=c===sticky?-1:Math.hypot(ox,oy)/100;if(sc<bs){bs=sc;best=[ox,oy,bx]}}
+   if(!best||bs>=100)on=false;else{boxes.push(best[2]);mk.lo=[best[0],best[1]];mk.pll=map.containerPointToLatLng([pt.x+best[0],pt.y+best[1]])}}
   if(on&&!layers.hasLayer(mk))layers.addLayer(mk);
   if(!on&&layers.hasLayer(mk))layers.removeLayer(mk);
   if(on){const el=mk.getElement&&mk.getElement(),sp=el&&el.firstChild;if(sp){const o=mk.lo||[0,0];sp.style.transform=o[0]||o[1]?`translate(calc(-50% + ${o[0]}px),calc(-50% + ${o[1]}px))`:''}}});
