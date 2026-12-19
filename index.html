@@ -1580,7 +1580,8 @@ function updateMuniLabels(){
    /* 近くに空きがなければ、自分の市町村の中を細かく探す（地図の外は除く） */
    {const a=map.latLngToContainerPoint(mk.b.getSouthWest()),c=map.latLngToContainerPoint(mk.b.getNorthEast()),st=Math.max(10,bh),S=map.getSize(),g=[];
     for(let y=Math.max(c.y,bh);y<=Math.min(a.y,S.y-bh);y+=st)for(let x=Math.max(a.x,bw);x<=Math.min(c.x,S.x-bw);x+=st)g.push([x-pt.x,y-pt.y]);
-    g.sort((u,v)=>Math.hypot(...u)-Math.hypot(...v));cand.push(...g.slice(0,240))}
+    if(key)for(let y=-24;y<=24;y+=6)for(let x=-90;x<=90;x+=6)g.push([x,y]);/* 主要地名は中心のすぐ近くを細かく探す（札幌が西の山へ飛ばないように） */
+    g.sort((u,v)=>Math.hypot(...u)-Math.hypot(...v));cand.push(...g.slice(0,key?480:240))}
    /* 拡大・縮小で地名が跳ねないよう、前回の位置がまだ空いていればそこを使う */
    let sticky=null;if(mk.pll){const q=map.latLngToContainerPoint(mk.pll);sticky=[q.x-pt.x,q.y-pt.y];cand.unshift(sticky)}
    let best=null,bs=1e9;for(const c of cand){const [ox,oy]=c;if(bs<0&&Math.hypot(ox,oy)/100>bs)break;const bx=[pt.x+ox-bw,pt.y+oy-bh,pt.x+ox+bw,pt.y+oy+bh];
