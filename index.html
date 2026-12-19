@@ -1786,9 +1786,11 @@ function _render(fit){
  /* 0件の表示：地点が見つかっている時・まだ確定（🔍）していない時は「0件ヒット」「該当する郵便局はありません」を出さない（Alice 12-20） */
  if(query&&searchAll&&!chipQuery&&!shown.length&&!others.length&&(placeHit||placeCands||!placeCommit)){if(hit)hit.textContent='';ul.querySelectorAll('li.note').forEach(x=>x.remove())}
  if(placeCands&&query&&!placeHit){const PG='<span class="pgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg><span>地図で見る</span></span>';ul.insertAdjacentHTML('afterbegin',placeCands.map((c,i)=>`<li class="place"><button type="button" data-cand="${i}">${PIN_SVG}<span class="pt"><b>${esc(c.n)}</b><small>${esc(c.a)}</small></span>${PG}</button></li>`).join(''))}
- if(query&&searchAll&&!chipQuery){const a=altRow();if(a){const pr=ul.querySelector('li.place');pr?pr.insertAdjacentHTML('afterend',a):ul.insertAdjacentHTML('afterbegin',a)}}
+ if(query&&searchAll&&!chipQuery&&placeCommit){const a=altRow();if(a){const pr=ul.querySelector('li.place');pr?pr.insertAdjacentHTML('afterend',a):ul.insertAdjacentHTML('afterbegin',a)}}
  /* 入力中だけ：一番上に「📍〇〇を地図で検索」（押す・🔍・キーボードの検索で地点検索。確定後は消える。GPT・Alice 12-20） */
  if(query&&query.length>=2&&searchAll&&!chipQuery&&!placeCommit&&!place&&cur==='pref'&&!exactOff(query))ul.insertAdjacentHTML('afterbegin',`<li class="mapq"><button type="button" data-mapq="1">${PIN_SVG.replace('width="26" height="34"','width="13" height="17"')}<span>「${esc(query)}」を地図で検索</span></button></li>`);
+ /* 確定前は件数を出さない（Alice 12-20：まだ検索していないのに「1件ヒット」） */
+ if(query&&searchAll&&!chipQuery&&!placeCommit&&!place&&hit)hit.textContent='';
  if(fit&&(query||famousOnly||centralOnly||stationOnly||favFilter||shapeOnly)){const ml=shown.filter(m=>!offIsl(m.o)),fs=ml.length?ml:shown;if(fs.length){const bb=L.featureGroup(fs).getBounds();if(calm())map.fitBounds(bb,{padding:[40,40],maxZoom:14});else {autoMove();map.flyToBounds(bb,{padding:[40,40],maxZoom:14,...FLY})}}}
 }
 function bindPref(){
