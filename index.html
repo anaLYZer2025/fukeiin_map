@@ -1656,7 +1656,7 @@ function restoreFromHash(h){const v3=h.startsWith('r3='),v2=v3||h.startsWith('r2
  setTimeout(()=>{document.querySelector('.bsheet')?.remove();const d=document.createElement('div');d.className='bsheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
   d.innerHTML=ok?`<div class="bcard rst"><h3>マイリストを復元しますか？</h3><dl><dt>お気に入り</dt><dd>${w.length}局</dd><dt>行った</dt><dd>${b.length}局</dd>${v3?`<dt>リスト</dt><dd>${ls.length}件</dd>`:''}</dl><p>現在のマイリストに追加されます。</p><p class="rnote">普段お使いのブラウザでリンクを開いてください。</p><div class="rbt"><button type="button" class="toggle" data-a="close">キャンセル</button><button type="button" class="toggle pri" data-a="ok">復元する</button></div></div>`
    :`<div class="bcard rst"><h3>復元できませんでした</h3><p>リンクが途中で切れているか、壊れている可能性があります。リンク全体をコピーして、もう一度開いてください。</p><div class="rbt"><button type="button" class="toggle" data-a="close">閉じる</button></div></div>`;
-  d.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='close'||e.target===d){d.remove();clr()}if(a==='ok'){const{n,saved}=mergeFavs(w,b);const lr=mergeLists(ls.map(l=>({name:l.name,memo:l.memo,ids:l.ids})));d.remove();if(saved&&lr.ok)clr();if(cur==='mylist')viewMylist();updMlCnt();if(!saved||!lr.ok)toastStick('<b>保存できませんでした。</b><br>このブラウザでは記録を保存できないため、ページを閉じると消えます。普段お使いのブラウザでリンクを開いてください。');else toast(n||lr.add?[n?`マイリストに${n}件`:'',lr.add?`リスト${lr.add}件`:''].filter(Boolean).join('・')+'を追加しました。'+(lr.same?`（リスト${lr.same}件は保存済み）`:''):'追加する記録はありませんでした。',4000)}});document.body.appendChild(d)},300)}
+  d.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='close'||e.target===d){d.remove();clr()}if(a==='ok'){const{n,saved}=mergeFavs(w,b);const lr=mergeLists(ls.map(l=>({name:l.name,memo:l.memo,ids:l.ids})));d.remove();if(saved&&lr.ok)clr();if(cur==='mylist')viewMylist();updMlCnt();if(!saved||!lr.ok)toastStick('<b>保存できませんでした。</b><br>このブラウザでは記録を保存できないため、ページを閉じると消えます。普段お使いのブラウザでリンクを開いてください。');else toast(lr.resaved&&!n?'前回保存できなかったリストを保存しました。':n||lr.add?[n?`マイリストに${n}件`:'',lr.add?`リスト${lr.add}件`:''].filter(Boolean).join('・')+'を追加しました。'+(lr.same?`（リスト${lr.same}件は保存済み）`:''):'追加する記録はありませんでした。',4000)}});document.body.appendChild(d)},300)}
 async function copyText(text){try{await navigator.clipboard.writeText(text);return true}catch(e){}
  try{const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,text.length);const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}}
 function backup(){return `<details class="note" id="bkd"><summary>マイリストの使い方</summary><b class="nh">マイリストに登録する</b>郵便局の「お気に入り」「行った」をタップして登録できます。<b class="nh">画像で保存する</b>選んだ郵便局を1枚の画像にまとめて保存できます。<b class="nh">Google MapsのURLをコピーする</b>選んだ郵便局のURLをまとめてコピーできます。${BK_SAVE.replace('<b class="nh">','<b class="nh" id="bkbk">')}${BK_BACK}</details>`}
@@ -1771,7 +1771,9 @@ let lists=[];
 {let ok=false;try{const j=JSON.parse(localStorage.getItem(LS_KEY)||'null');if(j&&Array.isArray(j.lists)){lists=j.lists.filter(l=>l&&l.id&&Array.isArray(l.ids)).map(l=>Object.assign({id:String(l.id),name:clip(l.name||'リスト',LN_MAX),memo:clip(l.memo||'',LM_MAX),ids:l.ids.map(Number),v:+l.v||1},l.on?{on:String(l.on)}:{}));ok=true}}catch(e){}
  /* 読み込みに失敗しても保存済みのデータは上書きしない（例のリストはキーがまだ無いときだけ） */let had=true;try{had=localStorage.getItem(LS_KEY)!==null}catch(e){}
  if(!ok&&!had){lists=[{id:'ex-kyoto10',name:'【例】京都旅行10選',memo:'リストの例。不要なら削除可',ids:[399,11917,11966,11964,783,11980,539,11935,11936,11878],v:1}];saveLists()}}
-function saveLists(){try{const v=JSON.stringify({lists,saved:new Date().toISOString()});localStorage.setItem(LS_KEY,v);return localStorage.getItem(LS_KEY)===v}catch(e){return false}}
+/* 保存に失敗した変更があれば listsDirty。次の保存（追加0件でも）で書き直して読み戻す */
+var listsDirty=false;
+function saveLists(){let ok=false;try{const v=JSON.stringify({lists,saved:new Date().toISOString()});localStorage.setItem(LS_KEY,v);ok=localStorage.getItem(LS_KEY)===v}catch(e){}listsDirty=!ok;return ok}
 function newListId(){return 'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 /* 日本語入力（変換中）は maxlength が効かないことがあるので、確定後に字数で切る */
 /* 字数は見た目の1文字（書記素）で数える。絵文字や結合文字を途中で切らない */
@@ -1790,7 +1792,7 @@ function mergeLists(arr){let add=0,same=0,last=null;(arr||[]).forEach(l=>{if(!l|
  const eq=x=>x.memo===memo&&x.ids.join()===ids.join()&&(x.name===name||(x.on===name&&(x.v||1)<=1));
  const hit=l.id?lists.find(x=>x.id===String(l.id)):null;const dup=hit&&eq(hit)?hit:lists.find(eq);if(dup){same++;last=dup;return}
  const nm=lists.some(x=>x.name===name)?uniqName(name):name;const nl={id:hit||!l.id?newListId():String(l.id),name:nm,memo,ids,v:1};if(nm!==name)nl.on=name;lists.push(nl);last=nl;add++});
- const ok=add?saveLists():true;return{add,same,ok,last}}
+ const wd=listsDirty,ok=add||listsDirty?saveLists():true;return{add,same,ok,last,resaved:wd&&ok&&!add}}
 const LSI_SVG='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M4 12h10M4 18h7"/><path d="M18 14v8M14 18h8"/></svg>';
 const X_SVG='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
 function sheet(html){document.querySelector('.bsheet')?.remove();const d=document.createElement('div');d.className='bsheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML=`<div class="bcard rst">${html}</div>`;d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-a="close"]'))d.remove()});document.body.appendChild(d);return d}
