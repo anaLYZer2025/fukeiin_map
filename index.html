@@ -695,8 +695,8 @@ body .pop a.go{min-height:36px;padding:7px;font-size:13.5px}body .pop a.gm{paddi
 .muni-lbl{white-space:nowrap;width:0!important;height:0!important;pointer-events:none!important}
 .muni-lbl span{pointer-events:auto;display:inline-block;transform:translate(-50%,-50%);padding:4px 6px;cursor:pointer;font-size:13px;font-weight:700;color:#1f2a3a;letter-spacing:.02em;
  text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff,1px 1px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff}
-.muni-lbl.ward span{font-size:13px;font-weight:700;color:#2a3850}
-.muni-lbl.city span{font-size:15px}
+.muni-lbl.ward span{font-size:12px;font-weight:700;color:#2a3850}
+.muni-lbl.city span{font-size:12px}
 .shot{position:fixed;inset:0;z-index:5000;background:rgba(10,14,22,.72);display:flex;flex-direction:column;align-items:center;padding:12px;gap:10px}
 .shot .bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .shot .bar button,.shot .bar a{font:inherit;font-size:15px;font-weight:700;border-radius:999px;padding:8px 16px;border:0;cursor:pointer;text-decoration:none;background:#fff;color:#18202b}
@@ -1468,10 +1468,14 @@ function updateMuniLabels(){
  const dr=dotR(),imp=id=>CENTRAL.has(id)||FAMOUS.has(id)||!!favOf(id),dots=[];
  markers.forEach(m=>{if(!map.hasLayer(m))return;const q=map.latLngToContainerPoint(m.getLatLng());dots.push([q.x,q.y,(favOf(m.o.id)?FAVR:dr)+1,imp(m.o.id)])});
  const boxes=[];muniLabels.slice().sort((a,b)=>(!!b.city-!!a.city)||(b.lblA-a.lblA)).forEach(mk=>{let on=mk.lblOn;
-  if(on){const pt=map.latLngToContainerPoint(mk.getLatLng()),n=mk.options.icon.options.html.replace(/<[^>]+>/g,'').length,bw=n*(mk.city?15:13)/2+4,bh=11;
+  if(on){const pt=map.latLngToContainerPoint(mk.getLatLng()),n=mk.options.icon.options.html.replace(/<[^>]+>/g,'').length,bw=n*12/2+4,bh=10;
    /* 本局・定番局・マイリストの点に重ならない位置を、原位置→上→下→左→右の順に探す。どこも重なるならこの縮尺では出さない */
    const sy=bh+dr+4,sx=bw+dr+4,cand=[[0,0],[0,-sy],[0,sy],[-sx,0],[sx,0],[-sx,-sy],[sx,-sy],[-sx,sy],[sx,sy],[0,-2*sy],[0,2*sy]];
-   let best=null,bs=1e9;for(const [ox,oy] of cand){const bx=[pt.x+ox-bw,pt.y+oy-bh,pt.x+ox+bw,pt.y+oy+bh];
+   /* 近くに空きがなければ、自分の市町村の中を細かく探す（地図の外は除く） */
+   {const a=map.latLngToContainerPoint(mk.b.getSouthWest()),c=map.latLngToContainerPoint(mk.b.getNorthEast()),st=Math.max(10,bh),S=map.getSize(),g=[];
+    for(let y=Math.max(c.y,bh);y<=Math.min(a.y,S.y-bh);y+=st)for(let x=Math.max(a.x,bw);x<=Math.min(c.x,S.x-bw);x+=st)g.push([x-pt.x,y-pt.y]);
+    g.sort((u,v)=>Math.hypot(...u)-Math.hypot(...v));cand.push(...g.slice(0,240))}
+   let best=null,bs=1e9;for(const [ox,oy] of cand){if(bs<1&&Math.hypot(ox,oy)/100>bs)break;const bx=[pt.x+ox-bw,pt.y+oy-bh,pt.x+ox+bw,pt.y+oy+bh];
     if(boxes.some(o=>bx[0]<o[2]&&o[0]<bx[2]&&bx[1]<o[3]&&o[1]<bx[3]))continue;if((ox||oy)&&mk.g&&!inGeoms(map.containerPointToLatLng([pt.x+ox,pt.y+oy]),mk.g))continue;let sc=0;
     for(const d of dots){if(d[0]+d[2]>bx[0]&&d[0]-d[2]<bx[2]&&d[1]+d[2]>bx[1]&&d[1]-d[2]<bx[3])sc+=d[3]?1000:100}
     sc+=Math.hypot(ox,oy)/100;if(sc<bs){bs=sc;best=[ox,oy,bx]}}
