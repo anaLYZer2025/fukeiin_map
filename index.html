@@ -1435,6 +1435,8 @@ function labelPoint(geom){const polys=geom.type==='Polygon'?[geom.coordinates]:g
 function dotTap(e){const p=e&&e.containerPoint;if(!p)return false;let best=null,bd=1e9;markers.forEach(m=>{if(!map.hasLayer(m))return;const q=map.latLngToContainerPoint(m.getLatLng()),d=q.distanceTo(p);if(d<=m.getRadius()+6&&d<bd){bd=d;best=m}});if(!best)return false;best.bringToFront();best.openPopup();return true}
 /* カードが高すぎて点が画面の外に押し出されないよう、カードの高さを地図の高さに合わせて抑える（中はスクロール） */
 {const ul=L.Popup.prototype._updateLayout;L.Popup.prototype._updateLayout=function(){const m=this._map;if(m)this.options.maxHeight=Math.max(220,m.getSize().y-150);return ul.call(this)}}
+/* 地名を動かすのは自分の市町村の中だけ */
+function inGeoms(ll,gs){const p=[ll.lat,ll.lng];return gs.some(g=>(g.type==='Polygon'?[g.coordinates]:g.coordinates).some(pl=>inRing(p,pl[0])))}
 function shortName(n){return n.replace(/^.+?郡(?=.+[町村]$)/,'').replace(WARD_RE,'$2')}
 function addMuni(fc){
  muniLabels=[];
@@ -1443,11 +1445,11 @@ function addMuni(fc){
    const ward=WARD_RE.test(f.properties.name);const b=l.getBounds();
    const mk=L.marker(LABEL_POS[f.properties.name]||labelPoint(f.geometry),{pane:'muniLbl',interactive:true,bubblingMouseEvents:false,keyboard:false,
     icon:L.divIcon({className:'muni-lbl'+(ward?' ward':''),html:`<span>${esc(shortName(f.properties.name))}</span>`,iconSize:null})});
-   mk.b=b;mk.ward=ward;mk.on('click',e=>{if(!dotTap(e))muniGo(f.properties.name,b)});muniLabels.push(mk)}}).addTo(layers);
+   mk.b=b;mk.g=[f.geometry];mk.ward=ward;mk.on('click',e=>{if(!dotTap(e))muniGo(f.properties.name,b)});muniLabels.push(mk)}}).addTo(layers);
  /* 政令市全体の名前（区が見えない縮尺用）：京都市・大阪市・堺市 */
  const byCity={};fc.features.forEach(f=>{const m=f.properties.name.match(WARD_RE);if(m)(byCity[m[1]]=byCity[m[1]]||[]).push(f)});
  Object.entries(byCity).forEach(([city,wards])=>{const g=L.geoJSON({type:'FeatureCollection',features:wards});const ll=LABEL_POS[city]?L.latLng(...LABEL_POS[city]):g.getBounds().getCenter();
-  const mk=L.marker(ll,{pane:'muniLbl',interactive:true,bubblingMouseEvents:false,keyboard:false,icon:L.divIcon({className:'muni-lbl city',html:`<span>${esc(city)}</span>`,iconSize:null})});mk.b=g.getBounds();mk.city=true;mk.on('click',e=>{if(!dotTap(e))muniGo(city,mk.b)});muniLabels.push(mk)});
+  const mk=L.marker(ll,{pane:'muniLbl',interactive:true,bubblingMouseEvents:false,keyboard:false,icon:L.divIcon({className:'muni-lbl city',html:`<span>${esc(city)}</span>`,iconSize:null})});mk.b=g.getBounds();mk.g=wards.map(w=>w.geometry);mk.city=true;mk.on('click',e=>{if(!dotTap(e))muniGo(city,mk.b)});muniLabels.push(mk)});
  updateMuniLabels();
 }
 /* 点の大きさは縮尺で決める（広域では小さく）。描き直したときも同じ大きさにする */
@@ -1470,7 +1472,7 @@ function updateMuniLabels(){
    /* 本局・定番局・マイリストの点に重ならない位置を、原位置→上→下→左→右の順に探す。どこも重なるならこの縮尺では出さない */
    const sy=bh+dr+4,sx=bw+dr+4,cand=[[0,0],[0,-sy],[0,sy],[-sx,0],[sx,0],[-sx,-sy],[sx,-sy],[-sx,sy],[sx,sy],[0,-2*sy],[0,2*sy]];
    let best=null,bs=1e9;for(const [ox,oy] of cand){const bx=[pt.x+ox-bw,pt.y+oy-bh,pt.x+ox+bw,pt.y+oy+bh];
-    if(boxes.some(o=>bx[0]<o[2]&&o[0]<bx[2]&&bx[1]<o[3]&&o[1]<bx[3]))continue;let sc=0;
+    if(boxes.some(o=>bx[0]<o[2]&&o[0]<bx[2]&&bx[1]<o[3]&&o[1]<bx[3]))continue;if((ox||oy)&&mk.g&&!inGeoms(map.containerPointToLatLng([pt.x+ox,pt.y+oy]),mk.g))continue;let sc=0;
     for(const d of dots){if(d[0]+d[2]>bx[0]&&d[0]-d[2]<bx[2]&&d[1]+d[2]>bx[1]&&d[1]-d[2]<bx[3])sc+=d[3]?1000:100}
     sc+=Math.hypot(ox,oy)/100;if(sc<bs){bs=sc;best=[ox,oy,bx]}}
    if(!best||bs>=100)on=false;else{boxes.push(best[2]);mk.lo=[best[0],best[1]]}}
