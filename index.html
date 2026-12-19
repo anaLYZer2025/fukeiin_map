@@ -1583,7 +1583,7 @@ map.getContainer().addEventListener('click',e=>{const b=e.target.closest('.pop b
  const id=+b.dataset.id,k=b.dataset.fav,other=k==='want'?'been':'want';
  let added=false;if(favs[k].has(id))favs[k].delete(id);else{favs[k].add(id);added=true}
  if(!saveFavs()){saveFail()}else if(added){try{if(!localStorage.getItem('fukeiin-hint-v1')){localStorage.setItem('fukeiin-hint-v1','1');toastSave()}}catch(e){}}const gh=ghosts.find(x=>x.o.id===id);if(gh&&gh.isPopupOpen())gh.getPopup().setContent(popup(gh.o,gh.pref));const m=markers.find(x=>x.o.id===id);
- updMlCnt();if(m&&cur==='mylist'){m.getPopup().setContent(popup(m.o));syncBadge(m);return}if(m){syncBadge(m);m.bringToFront();m.getPopup().setContent(popup(m.o));if(favFilter)render(false);else{const keep=document.getElementById('list').scrollTop;render(false);document.getElementById('list').scrollTop=keep}}});
+ updMlCnt();if(cur==='mylist'&&!m){const x=mlXdots.find(d=>d.o.id===id);if(x){x.setStyle(markerStyle(id));x.getPopup().setContent(popup(x.o,x.pref));mlDirty=true}return}if(m&&cur==='mylist'){m.getPopup().setContent(popup(m.o));syncBadge(m);return}if(m){syncBadge(m);m.bringToFront();m.getPopup().setContent(popup(m.o));if(favFilter)render(false);else{const keep=document.getElementById('list').scrollTop;render(false);document.getElementById('list').scrollTop=keep}}});
 function exportFavs(){const blob=new Blob([JSON.stringify({app:'fukeiin-map',want:[...favs.want],been:[...favs.been],lists,exported:new Date().toISOString()},null,1)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fukeiin-mylist-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function importFavs(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);const{n,saved}=mergeFavs((j.want||[]).map(Number),(j.been||[]).map(Number));const lr=mergeLists(j.lists);try{cur==='mylist'?viewMylist(true):render(false)}catch(e){}alertBox(saved&&lr.ok?`${n}件を読み込みました。`+(lr.add?`リスト${lr.add}件を追加しました。`:'')+(lr.same?`（リスト${lr.same}件は保存済み）`:''):'読み込みましたが、このブラウザでは保存できないため、ページを閉じると消えます。')}catch(e){alertBox('ファイルを読み込めませんでした。')}};r.readAsText(file)}
@@ -1881,9 +1881,23 @@ map.on('popupopen',e=>{if(cur==='mylist'){const m=e.popup._source;if(m&&m.pref){
 map.on('dragstart',()=>{if(mlFocus){mlFocus=null}});
 /* 「リストを見る」で開いたマイリストを閉じたら、開く前の地図に戻ってその局のカードを開き直す（Alice 12-19） */
 /* マイリスト・リストを開いたときの寄せ：一瞬で切り替えず、ゆっくり飛ぶ（大きく縮小するときに目が回らないように。Alice 12-19） */
+/* マイリストの地図：はじめはリストの局だけ。拡大するとふつうの地図と同じく市町村の境界（z8〜）とほかの局（z10〜）も出て、その場でお気に入り・リストに追加できる（Alice 12-19） */
+let mlX=null,mlXdots=[],mlXm=new Set(),mlDirty=false;const _pbC={};const prefBC=p=>_pbC[p]||(_pbC[p]=prefB(p));
+function mlExtra(){if(cur!=='mylist'||!map._loaded)return;if(!mlX||!layers.hasLayer(mlX)){mlX=L.layerGroup().addTo(layers);mlXdots=[];mlXm=new Set()}
+ const z=map.getZoom();mlXdots.forEach(d=>mlX.removeLayer(d));mlXdots=[];if(z<8){mlX.clearLayers();mlXm=new Set();return}
+ const b=map.getBounds(),bp=b.pad(.3),shown=new Set(markers.map(m=>m.o.id)),r=dotR();
+ Object.keys(DATA).map(Number).filter(p=>MUNI[p]&&prefBC(p).intersects(bp)).forEach(p=>{
+  if(!mlXm.has(p)){mlXm.add(p);mlX.addLayer(L.geoJSON(MUNI[p],{style:{color:DARK?'#8fa8c8':'#1f3a5f',weight:.8,opacity:.45,fill:false},interactive:false}))}
+  if(z<10)return;/* 境界線は z8 から、ほかの局は z10 から */
+  DATA[p].forEach(o=>{if(shown.has(o.id)||!bp.contains([o.la,o.lo]))return;const d=L.circleMarker([o.la,o.lo],{pane:'pts',radius:r,...markerStyle(o.id)});
+   d.bindPopup(()=>popup(o,p),{maxWidth:matchMedia('(max-width:820px)').matches?250:300,autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});d.bindTooltip(o.n,{direction:'top',offset:[0,-6]});d.o=o;d.pref=p;mlXdots.push(d);mlX.addLayer(d)})});
+ markers.forEach(m=>m.bringToFront())}
+map.on('moveend',()=>{if(cur==='mylist'&&!(map._popup&&map.hasLayer(map._popup)&&mlXdots.includes(map._popup._source)))mlExtra()});
+map.on('popupclose',()=>{if(cur==='mylist'&&mlDirty){mlDirty=false;setTimeout(()=>{if(cur==='mylist')viewMylist(true)},80)}});
 function mlFit(b){if(calm()||!map._loaded){map.fitBounds(b,{padding:[40,40],maxZoom:12});return}const t=map._getBoundsCenterZoom(b,{padding:L.point(40,40),maxZoom:12});mlFitAt=Date.now()+1600;autoMove(FLY.duration);map.flyTo(t.center,Math.min(t.zoom,12),FLY)}
 /* カードを閉じたら、その点の上に局名を2.5秒だけ出す（暗い所で点を見失わないように。Alice 12-19） */
-map.on('popupclose',e=>{const m=e.popup._source;if(!m||!m.getTooltip||!m.getTooltip())return;setTimeout(()=>{if(map._popup&&map.hasLayer(map._popup))return;if(!map.hasLayer(m))return;m.openTooltip();clearTimeout(m._flt);m._flt=setTimeout(()=>m.closeTooltip(),2500)},60)});
+function flashTip(m){if(!m||!m.getTooltip||!m.getTooltip()||!map.hasLayer(m))return;m.openTooltip();clearTimeout(m._flt);m._flt=setTimeout(()=>m.closeTooltip(),2500)}
+map.on('popupclose',e=>{const m=e.popup._source;setTimeout(()=>{if(map._popup&&map.hasLayer(map._popup))return;flashTip(m)},60)});
 function mlRetGo(){const r=window._mlRet;if(!r||r.h==='mylist')return false;window._mlRet=null;window._noBack=1;map.closePopup();window._noBack=0;keepView=true;location.hash=r.h;
  const op=()=>{const m=markers.find(x=>x.o&&x.o.id===r.id)||ghosts.find(x=>x.o&&x.o.id===r.id);if(m){if(!map.hasLayer(m))layers.addLayer(m);m.openPopup()}};
  setTimeout(()=>{if(calm()){map.setView(r.c,r.z,{animate:false});setTimeout(op,250);return}let did=0;const go=()=>{if(!did){did=1;op()}};const near=map.latLngToContainerPoint(r.c).distanceTo(map.getSize().divideBy(2))<2&&Math.abs(map.getZoom()-r.z)<.01;if(near)return go();autoMove(FLY.duration);map.once('moveend',()=>setTimeout(go,120));setTimeout(go,FLY.duration*1000+500);map.flyTo(r.c,r.z,FLY)},0);return true}
@@ -1986,7 +2000,7 @@ function askNewList(after){const d=sheet(`<h3>リストを作る</h3><div class=
  const inp=d.querySelector('#nlname'),mi=d.querySelector('#nlmemo');const cnt=()=>{d.querySelector('#nlcn').textContent=gchars(inp.value).length+'/'+LN_MAX;d.querySelector('#nlmc').textContent=gchars(mi.value).length+'/'+LM_MAX};cnt();clampIn(inp,LN_MAX,cnt);clampIn(mi,LM_MAX,cnt);d.querySelector('#nlmb').addEventListener('click',e=>{e.currentTarget.hidden=true;d.querySelector('#nlmw').hidden=false;mi.focus()});mi.addEventListener('keydown',e=>{if(e.key==='Enter')ok()});setTimeout(()=>{inp.focus();inp.select()},50);
  const ok=()=>{const l={id:newListId(),name:uniqName(clip(inp.value.trim(),LN_MAX)||nextDefName()),memo:clip(mi.value.trim(),LM_MAX),ids:[],v:1};lists.push(l);if(!saveLists())saveFail();d.remove();after&&after(l)};
  d.querySelector('#nlok').addEventListener('click',ok);inp.addEventListener('keydown',e=>{if(e.key==='Enter')ok()})}
-function addToList(l,id){if(l.ids.includes(id)){toast(`「${l.name}」にすでに入っています`);return}l.ids.push(id);l.v++;if(!saveLists()){saveFail();return}{document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast act';d.setAttribute('role','status');d.textContent=`「${l.name}」に追加しました`;const a=document.createElement('button');a.type='button';a.className='tlk';a.textContent='リストを見る';a.addEventListener('click',()=>{d.remove();mlTab='list';mlList=l.id;mlEdit=null;window._mlHi={id,l:l.id};window._mlRet={h:location.hash.slice(1)||'japan',c:map.getCenter(),z:map.getZoom(),id};window._noBack=1;map.closePopup();window._noBack=0;if(location.hash==='#mylist')viewMylist();else location.hash='mylist'});d.appendChild(a);document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}if(cur==='mylist'&&mlTab==='list'&&!mlEdit)viewMylist(true)}
+function addToList(l,id){if(l.ids.includes(id)){toast(`「${l.name}」にすでに入っています`);return}l.ids.push(id);l.v++;if(!saveLists()){saveFail();return}flashTip(markers.find(x=>x.o&&x.o.id===id)||ghosts.find(x=>x.o&&x.o.id===id));{document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast act';d.setAttribute('role','status');d.textContent=`「${l.name}」に追加しました`;const a=document.createElement('button');a.type='button';a.className='tlk';a.textContent='リストを見る';a.addEventListener('click',()=>{d.remove();mlTab='list';mlList=l.id;mlEdit=null;window._mlHi={id,l:l.id};window._mlRet={h:location.hash.slice(1)||'japan',c:map.getCenter(),z:map.getZoom(),id};window._noBack=1;map.closePopup();window._noBack=0;if(location.hash==='#mylist')viewMylist();else location.hash='mylist'});d.appendChild(a);document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}if(cur==='mylist'&&mlTab==='list'&&!mlEdit)viewMylist(true)}
 function openAddSheet(id){const d=sheet(`<button type="button" class="bx" data-a="close" aria-label="閉じる">✕</button><h3>リストに追加</h3><ul class="lpick">${lists.map((l,i)=>`<li><button type="button" data-pk="${i}"><span>${esc(l.name)}</span><small>${l.ids.length}局</small></button></li>`).join('')}<li class="nw"><button type="button" data-pk="new">＋ 新しいリストを作成</button></li></ul>`);
  d.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;d.remove();if(b.dataset.pk==='new')askNewList(l=>addToList(l,id));else addToList(lists[+b.dataset.pk],id)})}
 document.addEventListener('click',e=>{if(e.target.closest('[data-mlclose]')){const dn=document.getElementById('ldone');if(dn)dn.click();const bk=document.getElementById('mapback');if(bk)bk.click();else location.hash='japan';return}if(e.target.closest('[data-bkt]')){openBackup();return}const b=e.target.closest('[data-lsadd]');if(b){e.preventDefault();openAddSheet(+b.dataset.lsadd)}});
@@ -2048,7 +2062,7 @@ function viewLists(keep){
   document.getElementById('ldone').addEventListener('click',()=>{const n=clip(E.name.trim(),LN_MAX);E.memo=clip(E.memo,LM_MAX);if(n&&n!==l.name){l.name=lists.some(x=>x!==l&&x.name===n)?uniqName(n):n;delete l.on}l.memo=E.memo.trim();l.v++;if(!saveLists())saveFail();mlEdit=null;viewMylist(true)})}
  side.querySelectorAll('[data-tab]').forEach(bt=>bt.addEventListener('click',()=>{mlTab=bt.dataset.tab;mlList=null;mlEdit=null;if(mlShared)shExit();viewMylist()}));
  /* 共有リンクを受け取った人には「〇〇に戻る」を出さない（行ったことのない県名になるため）。✕で全国へ */
- if(!sh)mlMapBack();updMlCnt()}
+ if(!sh)mlMapBack();updMlCnt();mlExtra()}
 function viewMylist(keep,asSel){
  cur='mylist';seenSet();document.querySelector('.mlbtn')?.classList.remove('new');curPref=null;layers.clearLayers();markers=[];ghosts=[];document.getElementById('mapback')?.remove();
  setCrumbs([['日本全国','japan'],['マイリスト','mylist']]);
@@ -2082,7 +2096,7 @@ function viewMylist(keep,asSel){
  document.getElementById('unv')?.addEventListener('click',()=>{mlUnv=!mlUnv;viewMylist(true)});document.getElementById('mlps')?.addEventListener('change',e=>{const v=+e.target.value;mlPrefs=new Set(v?[v]:[]);viewMylist()});
  document.getElementById('list').addEventListener('click',e=>{const bt=e.target.closest('button[data-id]');if(!bt)return;const m=markers.find(x=>x.o.id===+bt.dataset.id);if(!m)return;if(matchMedia('(max-width:820px)').matches)document.getElementById('map').scrollIntoView({behavior:'smooth',block:'start'});listGo(m,listZ())});
  if(!useSel){const pr=side.querySelector('.prr .prow');if(pr&&pr.scrollWidth>pr.clientWidth+1){viewMylist(true,true);return}}
- updMlCnt();
+ updMlCnt();mlExtra();
 }
 /* 地図上の点をタップして開いたカードは、閉じたら元の位置へ戻す（カードを見せるための自動移動を取り消す）。開いている間に地図を動かしたら戻さない */
 {let pre=null,back=null;
