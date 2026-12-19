@@ -10,6 +10,6 @@ const add=async(n)=>{await p.evaluate(n=>document.querySelectorAll('#list button
 if(sc==='multi'){for(const n of [0,20])await add(n)}
 await add(40);const before=await st();
 await p.evaluate(()=>document.querySelector('.toast .tlk').click());await p.waitForTimeout(1800);const mid=await st();
-await p.evaluate(()=>document.querySelector('[data-mlclose]').click());await p.waitForTimeout(1500);
+await p.evaluate(()=>document.querySelector('[data-mlclose]').click());await p.waitForTimeout(2600);
 console.log(w,sc,'\n before',before,'\n list  ',mid,'\n closed',await st());await c.close()}
 console.log('errs',errs);await b.close()})();
