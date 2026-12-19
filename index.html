@@ -1555,9 +1555,8 @@ function addMuni(fc){
 function dotR(){const z=map.getZoom();return z<8.5?3:z<9.5?4:z<11?5:z<13?6:7}
 /* 縮小時の「目印になる地名」：県庁所在地・政令市・観光で位置の手がかりになる市町村。点を間引く縮尺では、この地名を先に置き、下に来る点（定番局・マイリスト以外。本局も間引く）を間引く（Alice 12-19：外県の灰点→普通の点の順に減らす。拡大すれば戻る） */
 const KEY_LBL=new Set(['札幌市','函館市','小樽市','旭川市','釧路市','仙台市','松島町','さいたま市','川越市','秩父市','千葉市','成田市','銚子市','新宿区','渋谷区','台東区','千代田区','八王子市','横浜市','川崎市','相模原市','鎌倉市','小田原市','箱根町','横須賀市','大津市','彦根市','近江八幡市','長浜市','京都市','宇治市','舞鶴市','宮津市','福知山市','大阪市','堺市','神戸市','姫路市','豊岡市','洲本市','奈良市','吉野町','橿原市','高松市','琴平町','小豆島町','丸亀市','熊本市','阿蘇市','天草市','福岡市','北九州市','太宰府市','久留米市','那覇市','名護市','宮古島市','石垣市']);
-/* 小さい縮尺では「〇〇市」の「市」を省く（Alice 12-19：町・村・区は省かない。一覧・検索は正式名のまま） */
-const LBLX=/[?&]lbl=x/.test(location.search);/* 試作：字の端は区域外に少しはみ出してよい（中心だけ区域内） */
-function lblTx(mk,z){const t=mk.tx||mk.nm||'';return z<10&&!mk.ward&&/市$/.test(t)&&t.length>2?t.slice(0,-1):t}
+/* 「市」は省かない（Alice・GPT 12-19：市か町か分からなくなる） */
+function lblTx(mk){return mk.tx||mk.nm||''}
 function updateMuniLabels(){
  const z=map.getZoom(),km=!query&&!place&&!famousOnly&&!centralOnly&&!stationOnly&&!shapeOnly&&!favFilter,isK=mk=>km&&!mk.ward&&KEY_LBL.has(mk.nm);
  markers.concat(ghosts).forEach(m=>{m._lh=false});
@@ -1565,7 +1564,7 @@ function updateMuniLabels(){
   const sw=map.latLngToContainerPoint(mk.b.getSouthWest()),ne=map.latLngToContainerPoint(mk.b.getNorthEast());
   const w=Math.abs(ne.x-sw.x),h=Math.abs(ne.y-sw.y);
   let on;
-  if(mk.city)on=z<11.5;
+  if(mk.city)on=true;/* 政令市：拡大後も市役所の位置に淡い「〇〇市」を残す（区名とぶつかれば消す） */
   else if(mk.ward)on=z>=11.5;
   else on=isK(mk)?w>=20&&h>=12:w>=46&&h>=22;
   mk.lblOn=on;mk.lblA=w*h});
@@ -1574,7 +1573,7 @@ function updateMuniLabels(){
  markers.forEach(m=>{if(!map.hasLayer(m))return;const q=map.latLngToContainerPoint(m.getLatLng());dots.push([q.x,q.y,(favOf(m.o.id)?FAVR:dr)+2,imp(m.o.id),m,!favOf(m.o.id)&&!FAMOUS.has(m.o.id)])});
  /* ほかの県の点（灰色・点灯中の県）も地名で隠さない（Alice 12-19：相模原南区） */
  ghosts.forEach(g=>{if(!map.hasLayer(g))return;const q=map.latLngToContainerPoint(g.getLatLng());dots.push([q.x,q.y,(favOf(g.o.id)?FAVR:LIT.has(g.pref)?dr:Math.max(2.5,dr-1))+2,!!favOf(g.o.id),g,!favOf(g.o.id)&&!FAMOUS.has(g.o.id)])});
- const boxes=[];const pop=map._popup&&map._popup._source;muniLabels.slice().sort((a,b)=>(isK(b)-isK(a))||(!!b.city-!!a.city)||(b.lblA-a.lblA)).forEach(mk=>{let on=mk.lblOn;const key=isK(mk),yield_=km&&z<10;
+ const boxes=[];const pop=map._popup&&map._popup._source;const fa=mk=>mk.city&&z>=11.5;muniLabels.slice().sort((a,b)=>(fa(a)-fa(b))||(isK(b)-isK(a))||(!!b.city-!!a.city)||(b.lblA-a.lblA)).forEach(mk=>{let on=mk.lblOn;const faint=fa(mk),key=isK(mk)&&!faint,yield_=km&&z<10&&!faint;
   if(on){const tx=lblTx(mk,z),pt=map.latLngToContainerPoint(mk.getLatLng()),n=tx.length,bw=n*12.3/2+5,bh=11;
    /* 本局・定番局・マイリストの点に重ならない位置を、原位置→上→下→左→右の順に探す。どこも重なるならこの縮尺では出さない */
    const sy=bh+dr+4,sx=bw+dr+4,cand=[[0,0],[0,-sy],[0,sy],[-sx,0],[sx,0],[-sx,-sy],[sx,-sy],[-sx,sy],[sx,sy],[0,-2*sy],[0,2*sy]];
@@ -1584,15 +1583,16 @@ function updateMuniLabels(){
     if(key)for(let y=-24;y<=24;y+=6)for(let x=-90;x<=90;x+=6)g.push([x,y]);/* 主要地名は中心のすぐ近くを細かく探す（札幌が西の山へ飛ばないように） */
     g.sort((u,v)=>Math.hypot(...u)-Math.hypot(...v));cand.push(...g.slice(0,key?480:240))}
    /* 拡大・縮小で地名が跳ねないよう、前回の位置がまだ空いていればそこを使う */
-   let sticky=null;if(mk.pll){const q=map.latLngToContainerPoint(mk.pll);sticky=[q.x-pt.x,q.y-pt.y];cand.unshift(sticky)}
+   if(faint){const k=cand.filter(c=>Math.hypot(c[0],c[1])<=120);cand.length=0;cand.push(...k)}/* 淡い市名は市役所から 120px 以内だけ。区名や点とぶつかれば出さない */
+   let sticky=null;if(mk.pll&&!faint){const q=map.latLngToContainerPoint(mk.pll);sticky=[q.x-pt.x,q.y-pt.y];cand.unshift(sticky)}
    let best=null,bs=1e9;for(const c of cand){const [ox,oy]=c;if(bs<0&&Math.hypot(ox,oy)/100>bs)break;const bx=[pt.x+ox-bw,pt.y+oy-bh,pt.x+ox+bw,pt.y+oy+bh];
-    if(boxes.some(o=>bx[0]<o[2]&&o[0]<bx[2]&&bx[1]<o[3]&&o[1]<bx[3]))continue;if(mk.g&&!(LBLX?[[0,0]]:[[0,0],[-bw/2,0],[bw/2,0],[0,-bh/2],[0,bh/2]]).every(([u,v])=>inGeoms(map.containerPointToLatLng([pt.x+ox+u,pt.y+oy+v]),mk.g)))continue;let sc=0;
+    if(boxes.some(o=>bx[0]<o[2]&&o[0]<bx[2]&&bx[1]<o[3]&&o[1]<bx[3]))continue;if(mk.g&&![[0,0],[-bw/2,0],[bw/2,0],[0,-bh/2],[0,bh/2]].every(([u,v])=>inGeoms(map.containerPointToLatLng([pt.x+ox+u,pt.y+oy+v]),mk.g)))continue;let sc=0;
     for(const d of dots){if(d[4]._lh)continue;if(d[0]+d[2]>bx[0]&&d[0]-d[2]<bx[2]&&d[1]+d[2]>bx[1]&&d[1]-d[2]<bx[3])sc+=key&&d[5]&&d[4]!==pop?(z<10?0:.5):yield_&&d[5]&&d[4]!==pop?4:d[3]?1000:100}
     sc+=c===sticky?(sc?0:-1):Math.hypot(ox,oy)/100;if(sc<bs){bs=sc;best=[ox,oy,bx]}}
    if(!best||bs>=(key?100:yield_?13:100))on=false;else{boxes.push(best[2]);if(key||yield_){const bx=best[2];dots.forEach(d=>{if(d[5]&&d[4]!==pop&&d[0]+d[2]>bx[0]&&d[0]-d[2]<bx[2]&&d[1]+d[2]>bx[1]&&d[1]-d[2]<bx[3]){d[4]._lh=true;layers.removeLayer(d[4])}})}mk.lo=[best[0],best[1]];mk.pll=map.containerPointToLatLng([pt.x+best[0],pt.y+best[1]])}}
   if(on&&!layers.hasLayer(mk))layers.addLayer(mk);
   if(!on&&layers.hasLayer(mk))layers.removeLayer(mk);
-  if(on){const el=mk.getElement&&mk.getElement(),sp=el&&el.firstChild;if(sp){const t=lblTx(mk,z);if(sp.textContent!==t)sp.textContent=t;const o=mk.lo||[0,0];sp.style.transform=o[0]||o[1]?`translate(calc(-50% + ${o[0]}px),calc(-50% + ${o[1]}px))`:''}}});
+  if(on){const el=mk.getElement&&mk.getElement(),sp=el&&el.firstChild;if(sp){sp.style.opacity=fa(mk)?.5:'';sp.style.fontWeight=fa(mk)?600:'';const t=lblTx(mk,z);if(sp.textContent!==t)sp.textContent=t;const o=mk.lo||[0,0];sp.style.transform=o[0]||o[1]?`translate(calc(-50% + ${o[0]}px),calc(-50% + ${o[1]}px))`:''}}});
  const r=dotR();
  markers.forEach(m=>{m.r0=r;m.setRadius(favOf(m.o.id)?FAVR:r)});ghosts.forEach(g=>g.setRadius(LIT.has(g.pref)?r:Math.max(2.5,r-1)));
  vecBlock();
