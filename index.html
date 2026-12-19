@@ -1204,9 +1204,8 @@ const FAV_KEY='fukeiin-mylist-v1';
 const favs={want:new Set(),been:new Set()};
 try{const j=JSON.parse(localStorage.getItem(FAV_KEY)||'{}');(j.want||[]).forEach(i=>favs.want.add(+i));(j.been||[]).forEach(i=>favs.been.add(+i))}catch(e){}
 function saveFavs(){try{const v=JSON.stringify({want:[...favs.want],been:[...favs.been],saved:new Date().toISOString()});localStorage.setItem(FAV_KEY,v);return localStorage.getItem(FAV_KEY)===v}catch(e){return false}}
-/* お気に入りと行ったは独立。両方あれば both（緑の輪＋星） */
+/* お気に入りと行ったは独立。両方ある局は地図では行った（✓）と同じ表示（Alice 12-19：星を足すと乱れる）。一覧には両方のタグ */
 function favOf(id){const w=favs.want.has(id),b=favs.been.has(id);return w&&b?'both':b?'been':w?'want':null}
-const BOTH_STAR=new URLSearchParams(location.search).get('bs')==='w'?'#fff':'#ffc81e';
 const COL={been:'#2f855a',want:'#d69e2e',famous:'#d23b24',base:'#1f3a5f'};
 function markerStyle(id){const fam=FAMOUS.has(id),f=favOf(id);return f?{color:f==='want'?'#f5b800':'#2f9e5f',weight:2.2,opacity:1,fillColor:fam?COL.famous:COL.base,fillOpacity:1}:{color:'#fff',weight:1.5,opacity:1,fillColor:fam?COL.famous:COL.base,fillOpacity:.9}}
 /* お気に入り=黄色い星、行った=緑のチェック を点の右上に小さく付ける */
@@ -1215,7 +1214,7 @@ const FAVR=7;
 function syncBadge(m){const f=favOf(m.o.id),on=layers.hasLayer(m);m.setStyle(markerStyle(m.o.id));if(m.r0==null)m.r0=m.getRadius();m.setRadius(f?FAVR:m.r0);
  if(m.badge&&(m.badge.f!==f||!on)){layers.removeLayer(m.badge);if(m.badge.f!==f)m.badge=null}
  if(!f||!on)return;
- if(!m.badge){const fam=FAMOUS.has(m.o.id),g=f==='both'?`<polygon points="10.00,5.50 11.18,8.78 14.66,8.89 11.90,11.02 12.88,14.36 10.00,12.40 7.12,14.36 8.10,11.02 5.34,8.89 8.82,8.78" fill="${BOTH_STAR}"/>`:f==='been'?'<polyline points="6.6,10.2 9,12.6 13.6,7.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>':'<polygon points="10.00,5.50 11.18,8.78 14.66,8.89 11.90,11.02 12.88,14.36 10.00,12.40 7.12,14.36 8.10,11.02 5.34,8.89 8.82,8.78" fill="#fff"/>';m.badge=L.marker(m.getLatLng(),{pane:'badge',keyboard:false,interactive:false,icon:L.divIcon({className:'fbw',html:`<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.4" fill="${fam?COL.famous:COL.base}" stroke="${f==='want'?'#f5b800':'#2f9e5f'}" stroke-width="2.4"/>${g}</svg>`,iconSize:[20,20],iconAnchor:[10,10]})});m.badge.f=f;}
+ if(!m.badge){const fam=FAMOUS.has(m.o.id),g=f==='been'||f==='both'?'<polyline points="6.6,10.2 9,12.6 13.6,7.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>':'<polygon points="10.00,5.50 11.18,8.78 14.66,8.89 11.90,11.02 12.88,14.36 10.00,12.40 7.12,14.36 8.10,11.02 5.34,8.89 8.82,8.78" fill="#fff"/>';m.badge=L.marker(m.getLatLng(),{pane:'badge',keyboard:false,interactive:false,icon:L.divIcon({className:'fbw',html:`<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.4" fill="${fam?COL.famous:COL.base}" stroke="${f==='want'?'#f5b800':'#2f9e5f'}" stroke-width="2.4"/>${g}</svg>`,iconSize:[20,20],iconAnchor:[10,10]})});m.badge.f=f;}
  if(!layers.hasLayer(m.badge))layers.addLayer(m.badge)}
 
 const crumbs=document.getElementById('crumbs'),side=document.getElementById('side');
@@ -1695,7 +1694,7 @@ let mlFitAt=0,mlFocus=null;
 /* マイリストでカードを開いたら、その局の府県へ戻る（カードで地図の中心がずれても隣の県にしない）。手で地図を動かしたら地図の中心で判断 */
 map.on('popupopen',e=>{if(cur==='mylist'){const m=e.popup._source;if(m&&m.pref){mlFocus=m.pref;mlBackLbl()}}});
 map.on('dragstart',()=>{if(mlFocus){mlFocus=null}});
-function mlBackTo(){const c=map.getCenter(),z=map.getZoom(),id=prefAt(c);if(cur==='mylist'&&mlFocus&&DATA[mlFocus])return{h:'pref-'+mlFocus,c,z};if(Date.now()-mlFitAt>900&&id&&DATA[id]&&z>=prefFitZoom(id)-1)return{h:'pref-'+id,c,z};return mlBack}
+function mlBackTo(){const c=map.getCenter(),z=map.getZoom(),id=prefAt(c);if(cur==='mylist'&&mlFocus&&DATA[mlFocus])return{h:'pref-'+mlFocus,c,z};/* Alice 12-19：マイリストを出ても地図はそのまま。中心の県（縮尺が近ければ）→地方→全国の順でページだけ切り替える */if(id&&DATA[id]&&z>=prefFitZoom(id)-1)return{h:'pref-'+id,c,z};const r=id&&regionOf[id];if(r&&z>=regionFitZoom(r.k)-1.2)return{h:'region-'+r.k,c,z};return{h:'japan',c,z}}
 function mlBackLbl(){const bk=document.getElementById('mapback');if(!bk||cur!=='mylist')return;const b=mlBackTo();bk.textContent='‹ '+(b?backName(b.h):'日本全国')+'に戻る'}
 map.on('moveend',()=>{if(cur==='mylist'&&Date.now()-mlFitAt>900)mlBackLbl()});
 function backName(h){return h.startsWith('pref-')?prefName[+h.slice(5)]:h.startsWith('region-')?(REGIONS.find(r=>r.k===h.slice(7))||{}).n+'地方':'日本全国'}
