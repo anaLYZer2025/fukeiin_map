@@ -1620,6 +1620,11 @@ const _fbb={};function prefDist(f,c){const id=f.properties.id,g=f.geometry,polys
 function nearPref(c,maxKm){let best=null,bd=maxKm;for(const f of JAPAN.features){const id=f.properties.id;if(!DATA[id])continue;
   if(!_fbb[id])_fbb[id]=L.geoJSON(f).getBounds();const b=_fbb[id],m=maxKm/90;if(c.lat<b.getSouth()-m||c.lat>b.getNorth()+m||c.lng<b.getWest()-m*1.3||c.lng>b.getEast()+m*1.3)continue;
   const r=prefDist(f,c);if(r.inside)return id;if(r.d<bd){bd=r.d;best=id}}return best}
+/* 画面の陸地のうち、明るさの重み（距離）で混ぜた中心の県が占める割合 */
+function covF(){const S=map.getSize(),cnt={};let land=0;const fs=JAPAN.features.filter(f=>{const id=f.properties.id;if(!_fbb[id])_fbb[id]=L.geoJSON(f).getBounds();return map.getBounds().intersects(_fbb[id])});
+ for(let i=0;i<12;i++)for(let j=0;j<8;j++){const ll=map.containerPointToLatLng([(i+.5)*S.x/12,(j+.5)*S.y/8]),pt=[ll.lat,ll.lng];
+  for(const f of fs){const id=f.properties.id;if(!_fbb[id].contains(ll))continue;const g=f.geometry,ps=g.type==='Polygon'?[g.coordinates]:g.coordinates;if(ps.some(q=>inRing(pt,q[0]))){land++;cnt[id]=(cnt[id]||0)+1;break}}}
+ if(!land)return 1;let sw=0,sf=0;LIT.forEach(p=>{const w=FW[p]||0;if(w>0){sw+=w;sf+=w*(cnt[p]||0)/land}});return sw?sf/sw:1}
 function fadeW(){if(cur!=='pref'||!LIT.size)return;const c=map.getCenter(),old=FW;FW={};
  /* 拡大率による明るさは下（Zc）。中心の位置で連続に変わるので、県が切り替わっても跳ばない */
  const z=map.getZoom();
@@ -1632,10 +1637,9 @@ function fadeW(){if(cur!=='pref'||!LIT.size)return;const c=map.getCenter(),old=F
   /* どの県からも 40km 以上離れた海の上：一覧の県を明るく */
   if(d1>40)ks.forEach(p=>{FW[p]=+p===curPref?1:0});
   else ks.forEach(p=>{let o=1e9;ks.forEach(q=>{if(q!==p&&dist[q]<o)o=dist[q]});const K=Math.max(FADE_KM,(o+dist[p])/2);FW[p]=Math.max(0,Math.min(1,.5+(o-dist[p])/(2*K)))})}
- /* 拡大率：中心の県（距離の重みで混ぜた「県全体が入る拡大率」Zc）を基準に、まわりの県を県ごとに一様に明るく。
-    Zc−1 以下で全部明るい、Zc（県全体を見ている状態）で 0.6、Zc+1 で 0（Alice 12-19：東京都を見ているとき周りの県も渐变点亮、拡大につれ全体で暗く） */
- {let sw=0,sz=0;LIT.forEach(p=>{const w=FW[p]||0;if(w>0){sw+=w;sz+=w*prefFitZoom(p)}});const Zc=sw?sz/sw:prefFitZoom(curPref),x=Zc-z;
-  const lz=x>=0?Math.min(1,.6+.4*x):Math.max(0,.6*(1+x));LIT.forEach(p=>{FW[p]=Math.round(10*Math.max(FW[p]??0,lz))/10})}
+ /* 画面の陸地のうち中心の県が占める割合 F（12×8 の点で数える。県境・海峡では距離の重みで混ぜる）。
+    F が 85% 以下ならまわりの県もすべて明るく、97% で暗く（各県の中は一様）。Alice 12-19：画面の 8 割以上はいつも明るく、ほかの県がまだ大きく見えているうちは灰色にしない */
+ {const lz=Math.max(0,Math.min(1,(.97-covF())/.12));LIT.forEach(p=>{FW[p]=Math.round(10*Math.max(FW[p]??0,lz))/10})}
  LIT.forEach(p=>{if(_fov[p])_fov[p].setStyle({fillOpacity:.28*(1-FW[p])})});
  const ch=new Set([...LIT].filter(p=>old[p]!==FW[p]));if(!ch.size){FW=Object.assign(old,FW);return}
  markers.concat(ghosts).forEach(m=>{if(m._map&&ch.has(m.pref||curPref))m.setStyle(dotStyle(m))})}
