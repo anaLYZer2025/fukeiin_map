@@ -967,7 +967,7 @@ details.note ul.bul,.bcard ul.bul{margin:2px 0 0}
 <header>
 <h1><i aria-hidden="true"></i>風景印マップ</h1>
 <nav id="crumbs" aria-label="現在地"></nav>
-<a class="mlbtn" href="#mylist"><span class="sw want">★</span>マイリスト<b id="mlcnt"></b></a>
+<a class="mlbtn" href="#mylist"><span class="mlo"><span class="sw want">★</span>マイリスト<b id="mlcnt"></b></span><span class="mlx" hidden>✕ 閉じる</span></a>
 </header>
 <main>
 <div id="map" role="application" aria-label="地図"></div>
@@ -1953,8 +1953,10 @@ function glide(ll,z,cb){const done=()=>{if(cb)cb()};if(calm()){map.setView(ll,z)
  autoMove();map.once('moveend',done);map.flyTo(ll,z,FLY)}
 function upBack(h,label){document.getElementById('mapback')?.remove();const bk=document.createElement('button');bk.type='button';bk.className='mapback';bk.id='mapback';bk.textContent='‹ '+label+'に戻る';map.getContainer().appendChild(bk);L.DomEvent.disableClickPropagation(bk);bk.addEventListener('click',()=>{location.hash=h})}
 function route(){let h=location.hash.slice(1)||'japan';if(/^r[123]=/.test(h)){restoreFromHash(h);h='mylist'}if(/^l1=/.test(h)){mlShared=decList(h)||{bad:1};mlTab='list';mlList=null;mlEdit=null;mlSel=null;h='mylist'}document.getElementById('mapback')?.remove();if(!keepView||h==='mylist')placeClear();
- updMlCnt();if(h==='mylist')viewMylist(keepView);else if(h.startsWith('region-')&&REGIONS.find(x=>x.k===h.slice(7))?.p.length===1){location.replace('#pref-'+REGIONS.find(x=>x.k===h.slice(7)).p[0]);return}else if(h.startsWith('region-')){viewRegion(h.slice(7));upBack('japan','日本全国')}else if(h.startsWith('pref-')){viewPref(h.slice(5));const r=regionOf[+h.slice(5)];if(r)r.p.length===1?upBack('japan','日本全国'):upBack('region-'+r.k,r.n)}else viewJapan();islPlace()}
+ updMlCnt();{const mb=document.querySelector('.mlbtn'),on=h==='mylist';mb.querySelector('.mlo').hidden=on;mb.querySelector('.mlx').hidden=!on;mb.setAttribute('aria-label',on?'マイリストを閉じる':'マイリスト')}if(h==='mylist')viewMylist(keepView);else if(h.startsWith('region-')&&REGIONS.find(x=>x.k===h.slice(7))?.p.length===1){location.replace('#pref-'+REGIONS.find(x=>x.k===h.slice(7)).p[0]);return}else if(h.startsWith('region-')){viewRegion(h.slice(7));upBack('japan','日本全国')}else if(h.startsWith('pref-')){viewPref(h.slice(5));const r=regionOf[+h.slice(5)];if(r)r.p.length===1?upBack('japan','日本全国'):upBack('region-'+r.k,r.n)}else viewJapan();islPlace()}
 addEventListener('hashchange',()=>{route();keepView=false});
+/* マイリストを開いているときは上の按钮＝閉じる（地図はそのまま、右上の戻るボタンと同じ） */
+document.querySelector('.mlbtn').addEventListener('click',e=>{if(cur!=='mylist')return;const bk=document.getElementById('mapback');if(bk){e.preventDefault();bk.click()}});
 /* 県境は市区町村データから作った精密版を別ファイルで読む（失敗・4秒超は内蔵の粗い版で表示） */
 let _jpDone=false;const _jpGo=()=>{if(_jpDone)return;_jpDone=true;route()};
 fetch('data/japan_pref.json?v=1').then(r=>r.ok?r.json():null).then(d=>{if(!_jpDone&&d&&d.features&&d.features.length===47)JAPAN.features=d.features}).catch(()=>{}).finally(_jpGo);setTimeout(_jpGo,4000);
