@@ -1767,13 +1767,14 @@ addEventListener('hashchange',()=>{mlSel=null});
 const LS_KEY='fukeiin-lists-v1',LN_MAX=20,LM_MAX=60;
 let lists=[];
 {let ok=false;try{const j=JSON.parse(localStorage.getItem(LS_KEY)||'null');if(j&&Array.isArray(j.lists)){lists=j.lists.filter(l=>l&&l.id&&Array.isArray(l.ids)).map(l=>Object.assign({id:String(l.id),name:clip(l.name||'リスト',LN_MAX),memo:clip(l.memo||'',LM_MAX),ids:l.ids.map(Number),v:+l.v||1},l.on?{on:String(l.on)}:{}));ok=true}}catch(e){}
- if(!ok){lists=[{id:'ex-kyoto10',name:'【例】京都旅行10選',memo:'リストの例。不要なら削除可',ids:[399,11917,11966,11964,783,11980,539,11935,11936,11878],v:1}];saveLists()}}
+ /* 読み込みに失敗しても保存済みのデータは上書きしない（例のリストはキーがまだ無いときだけ） */let had=true;try{had=localStorage.getItem(LS_KEY)!==null}catch(e){}
+ if(!ok&&!had){lists=[{id:'ex-kyoto10',name:'【例】京都旅行10選',memo:'リストの例。不要なら削除可',ids:[399,11917,11966,11964,783,11980,539,11935,11936,11878],v:1}];saveLists()}}
 function saveLists(){try{const v=JSON.stringify({lists,saved:new Date().toISOString()});localStorage.setItem(LS_KEY,v);return localStorage.getItem(LS_KEY)===v}catch(e){return false}}
 function newListId(){return 'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 /* 日本語入力（変換中）は maxlength が効かないことがあるので、確定後に字数で切る */
 /* 字数は見た目の1文字（書記素）で数える。絵文字や結合文字を途中で切らない */
-const _seg=typeof Intl!=='undefined'&&Intl.Segmenter?new Intl.Segmenter('ja',{granularity:'grapheme'}):null;
-function gchars(t){t=String(t||'');return _seg?[..._seg.segment(t)].map(x=>x.segment):[...t]}
+var _seg;
+function gchars(t){t=String(t||'');if(_seg===undefined)_seg=typeof Intl!=='undefined'&&Intl.Segmenter?new Intl.Segmenter('ja',{granularity:'grapheme'}):null;return _seg?[..._seg.segment(t)].map(x=>x.segment):[...t]}
 function clip(t,n){const a=gchars(t);return a.length>n?a.slice(0,n).join(''):String(t||'')}
 function clampIn(inp,max,after){const f=e=>{if(e&&e.isComposing)return;if(gchars(inp.value).length>max)inp.value=clip(inp.value,max);after&&after()};inp.addEventListener('input',f);inp.addEventListener('compositionend',()=>setTimeout(f,0));return f}
 function nextDefName(){let i=1;while(lists.some(l=>l.name==='リスト'+i))i++;return 'リスト'+i}
