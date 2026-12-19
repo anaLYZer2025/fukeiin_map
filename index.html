@@ -1493,6 +1493,11 @@ function neighborLayer(l,cp){const hov=!matchMedia('(hover:none)').matches;let t
   l.on('mouseout',()=>{if(tip&&map.hasLayer(tip))map.removeLayer(tip)});
   l.on('remove',()=>{if(tip&&map.hasLayer(tip))map.removeLayer(tip)})}
  l.on('click',e=>{const id=at(e);if(id){if(tip&&map.hasLayer(tip))map.removeLayer(tip);goNeighbor(id)}});return l}
+const GHOST={color:'#fff',weight:1,opacity:.9,fillColor:'#8a93a3',fillOpacity:.8};const _dots=new Map();
+function dotOf(o,k,pw){let m=_dots.get(o.id);if(m&&m.o===o)return m;
+ m=L.circleMarker([o.la,o.lo],{pane:'pts',radius:3,...GHOST});m.o=o;
+ m.bindPopup(()=>m.pref?popup(o,m.pref):popup(o),{maxWidth:pw,autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});
+ m.bindTooltip(()=>m.pref?o.n+'（'+prefName[m.pref]+'）':o.n,{direction:'top',offset:[0,-6]});_dots.set(o.id,m);return m}
 function viewPref(id){
  id=+id;const r=regionOf[id];if(!r)return viewJapan();
  islArea=null;islSaved=null;{const lp=map.getPane('muniLbl');if(lp)lp.style.display=''}
@@ -1512,11 +1517,11 @@ function viewPref(id){
  if(MUNI[id])addMuni(MUNI[id]);
  const list=DATA[id];
  if(!list){side.innerHTML=`<div class="pane"><h2>${esc(prefName[id])}</h2><p>この県のデータはまだ準備中です。</p><p style="margin-top:8px"><a href="${PREF_LIST}${id}" target="_blank" rel="noopener">日本郵便の${esc(prefName[id])}の風景印一覧</a></p></div>${backup()}${notes()}`;return}
- list.forEach(o=>{const m=L.circleMarker([o.la,o.lo],{pane:'pts',radius:dotR(),...markerStyle(o.id)});
-  m.bindPopup(()=>popup(o),{maxWidth:matchMedia('(max-width:820px)').matches?250:300,autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});m.bindTooltip(o.n,{direction:'top',offset:[0,-6]});m.o=o;markers.push(m)});
- /* ほかの県（データのある県）の局も薄い点で出す。検索・絞り込みにも含める */
- curPref=id;ghosts=[];Object.keys(DATA).forEach(k=>{k=+k;if(k===id)return;DATA[k].forEach(o=>{const g=L.circleMarker([o.la,o.lo],{pane:'pts',radius:Math.max(2.5,dotR()-1),color:'#fff',weight:1,opacity:.9,fillColor:'#8a93a3',fillOpacity:.8});
-  g.bindPopup(()=>popup(o,k),{maxWidth:matchMedia('(max-width:820px)').matches?250:300,autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});g.bindTooltip(o.n+'（'+prefName[k]+'）',{direction:'top',offset:[0,-6]});g.o=o;g.pref=k;ghosts.push(g)})});
+ /* 点は局ごとに一度だけ作り、県を切り替えたら色・ツールチップ・カードの中身だけ替える（毎回 4,000 個作り直すと手機で約1秒かかるため） */
+ const pw=matchMedia('(max-width:820px)').matches?250:300,dr=dotR();
+ curPref=id;ghosts=[];Object.keys(DATA).forEach(k=>{k=+k;DATA[k].forEach(o=>{const m=dotOf(o,k,pw);
+  if(k===id){m.pref=undefined;m.r0=dr;m.setRadius(dr);m.setStyle(markerStyle(o.id));markers.push(m)}
+  else{m.pref=k;m.setRadius(Math.max(2.5,dr-1));m.setStyle(GHOST);ghosts.push(m)}})});
  side.innerHTML=`<div class="pane"><div class="row" style="margin:0"><div><h2>${esc(prefName[id])}</h2><p>風景印のある郵便局</p></div><div class="big" id="cnt">${list.length}</div></div>${pmlHtml(id)}</div>
  <div class="pane">
  ${qbox()}
