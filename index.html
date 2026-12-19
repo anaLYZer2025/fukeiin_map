@@ -1437,6 +1437,10 @@ function dotTap(e){const p=e&&e.containerPoint;if(!p)return false;let best=null,
 {const ul=L.Popup.prototype._updateLayout;L.Popup.prototype._updateLayout=function(){const m=this._map;if(m)this.options.maxHeight=Math.max(220,m.getSize().y-150);return ul.call(this)}}
 /* 地名を動かすのは自分の市町村の中だけ */
 function inGeoms(ll,gs){const p=[ll.lat,ll.lng];return gs.some(g=>(g.type==='Polygon'?[g.coordinates]:g.coordinates).some(pl=>inRing(p,pl[0])))}
+/* 市区町村の境界は、表示する県の細かい版を別ファイルで後から読む（index.html を軽く保つ）。読めたら同じ位置のまま描き直す */
+const MUNI_FINE={};function loadFine(id){id=+id;if(id in MUNI_FINE)return;MUNI_FINE[id]=null;
+ fetch('data/muni/'+String(id).padStart(2,'0')+'.json?v=1').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.features)return;MUNI_FINE[id]=j;MUNI[id]=j;
+  const go=()=>{if(cur==='pref'&&+curPref===id){keepView=true;route();keepView=false}};if(map._popup&&map.hasLayer(map._popup))map.once('popupclose',()=>setTimeout(go,60));else go()}).catch(()=>{})}
 function shortName(n){return n.replace(/^.+?郡(?=.+[町村]$)/,'').replace(WARD_RE,'$2')}
 function addMuni(fc){
  muniLabels=[];
@@ -1997,7 +2001,7 @@ function glide(ll,z,cb){const done=()=>{if(cb)cb()};if(calm()){map.setView(ll,z)
  autoMove();map.once('moveend',done);map.flyTo(ll,z,FLY)}
 function upBack(h,label){document.getElementById('mapback')?.remove();const bk=document.createElement('button');bk.type='button';bk.className='mapback';bk.id='mapback';bk.textContent='‹ '+label+'に戻る';map.getContainer().appendChild(bk);L.DomEvent.disableClickPropagation(bk);bk.addEventListener('click',()=>{location.hash=h})}
 function route(){let h=location.hash.slice(1)||'japan';if(/^r[123]=/.test(h)){restoreFromHash(h);h='mylist'}if(/^l1=/.test(h)){mlShared=decList(h)||{bad:1};mlTab='list';mlList=null;mlEdit=null;mlSel=null;h='mylist'}document.getElementById('mapback')?.remove();if(!keepView||h==='mylist')placeClear();
- updMlCnt();if(h==='mylist')viewMylist(keepView);else if(h.startsWith('region-')&&REGIONS.find(x=>x.k===h.slice(7))?.p.length===1){location.replace('#pref-'+REGIONS.find(x=>x.k===h.slice(7)).p[0]);return}else if(h.startsWith('region-')){viewRegion(h.slice(7));upBack('japan','日本全国')}else if(h.startsWith('pref-')){viewPref(h.slice(5));const r=regionOf[+h.slice(5)];if(r)r.p.length===1?upBack('japan','日本全国'):upBack('region-'+r.k,r.n)}else viewJapan();islPlace()}
+ updMlCnt();if(h==='mylist')viewMylist(keepView);else if(h.startsWith('region-')&&REGIONS.find(x=>x.k===h.slice(7))?.p.length===1){location.replace('#pref-'+REGIONS.find(x=>x.k===h.slice(7)).p[0]);return}else if(h.startsWith('region-')){viewRegion(h.slice(7));upBack('japan','日本全国')}else if(h.startsWith('pref-')){viewPref(h.slice(5));loadFine(h.slice(5));const r=regionOf[+h.slice(5)];if(r)r.p.length===1?upBack('japan','日本全国'):upBack('region-'+r.k,r.n)}else viewJapan();islPlace()}
 addEventListener('hashchange',()=>{route();keepView=false});
 /* マイリストを開いているときは上の按钮＝閉じる（地図はそのまま、右上の戻るボタンと同じ） */
 
