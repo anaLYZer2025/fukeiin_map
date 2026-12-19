@@ -692,6 +692,7 @@ body .pop .mt{font-size:11px;margin:0 0 6px;clear:both}
 body .pop .favs{gap:6px;margin:0 0 6px}body .pop .fv{min-height:34px;font-size:13px}
 body .pop a.go{min-height:36px;padding:7px;font-size:13.5px}body .pop a.gm{padding:5px;font-size:13px;margin-top:5px}
 }
+.vec-on .fk-muni{stroke-opacity:0}/* ベクトル地図が読めたら境界線は地図側のものだけ */
 .muni-lbl{white-space:nowrap;width:0!important;height:0!important;pointer-events:none!important}
 .muni-lbl span{pointer-events:auto;display:inline-block;position:absolute;left:0;top:0;white-space:nowrap;transform:translate(-50%,-50%);padding:2px 3px;cursor:pointer;font-size:12px;line-height:16px;font-weight:700;color:#1f2a3a;letter-spacing:.02em;
  text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff,1px 1px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff}
@@ -1259,7 +1260,7 @@ function vecBlock(){if(!VGL||!VGL.getSource('fkb'))return;const fs=[];
     st.sources.fkb={type:'geojson',data:{type:'FeatureCollection',features:[]}};
     st.layers.push({id:'fk-block',type:'symbol',source:'fkb',layout:{'text-field':['get','t'],'text-size':['get','s'],'text-font':['Noto Sans Regular'],'text-allow-overlap':true,'text-ignore-placement':false,'text-padding':3},paint:{'text-opacity':0}});
     window._vecStyle=st;const vl=L.maplibreGL({style:st,attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles Data from OpenStreetMap'}).addTo(map);
-    const g=vl.getMaplibreMap();g.on('load',()=>{VGL=g;vecBlock()});
+    const g=vl.getMaplibreMap();g.on('load',()=>{VGL=g;map.getContainer().classList.add('vec-on');prefLnZ();vecBlock()});
    }).catch(e=>{console.warn('vector map failed',e);osm()})}
  else{const probe=new Image();probe.onload=()=>(NL?L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'Tiles © Esri'}).addTo(map).bringToBack():osm());probe.src=NL?'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/0/0/0':'https://tile.openstreetmap.org/0/0/0.png';}}
 map.attributionControl.addAttribution('行政区域: 国土数値情報');
@@ -1516,7 +1517,7 @@ const MUNI_FINE={};function loadFine(id){id=+id;if(id in MUNI_FINE)return;MUNI_F
 function shortName(n){return n.replace(/^.+?郡(?=.+[町村]$)/,'').replace(WARD_RE,'$2')}
 function addMuni(fc){
  muniLabels=[];
- L.geoJSON(fc,{style:{color:'#4a5d78',weight:VEC?0:1.2,opacity:.8,fillColor:'#fffdf6',fillOpacity:.12},
+ L.geoJSON(fc,{style:{className:'fk-muni',color:'#4a5d78',weight:1.2,opacity:.8,fillColor:'#fffdf6',fillOpacity:.12},
   onEachFeature:(f,l)=>{if(!matchMedia('(hover:none)').matches)l.bindTooltip(f.properties.name,{sticky:true,opacity:.9});/* 面のクリック・タップでは何もしない（点の押し間違いで区に入ってしまうため）。パソコンもスマホも名前を押すと入る */
    const ward=WARD_RE.test(f.properties.name);const b=l.getBounds();
    const mk=L.marker(LABEL_POS[f.properties.name]||labelPoint(f.geometry),{pane:'muniLbl',interactive:true,bubblingMouseEvents:false,keyboard:false,
@@ -1604,7 +1605,7 @@ const DIM=DARK?'#3d4552':'#8a93a3',DIMS=DARK?'#222a35':'#ffffff';
 const GHOST={color:DIMS,weight:1,opacity:.9,fillColor:DIM,fillOpacity:DARK?.75:.8};const _dots=new Map();
 /* 点灯：同じ地方のデータのある県はすべて明るく（LIT）。地図の中心からの距離で県ごとに明るさ FW（0〜1）を変える */
 let LIT=new Set(),FW={},_fov={},prefLn=null;
-function prefLnZ(){if(prefLn&&layers.hasLayer(prefLn))prefLn.setStyle({opacity:VEC||map.getZoom()>=11?0:.6})}
+function prefLnZ(){if(prefLn&&layers.hasLayer(prefLn))prefLn.setStyle({opacity:VGL||map.getZoom()>=11?0:.6})}
 map.on('zoomend',prefLnZ);
 const _hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mixC=(a,b,t)=>{const A=_hx(a),B=_hx(b);return '#'+A.map((x,i)=>Math.round(x+(B[i]-x)*t).toString(16).padStart(2,'0')).join('')};
 function dotStyle(m){const p=m.pref||curPref;if(m.pref&&!LIT.has(p))return GHOST;const s=markerStyle(m.o.id),w=FW[p]??1;if(w>=.995)return s;
