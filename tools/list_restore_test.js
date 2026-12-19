@@ -42,4 +42,12 @@ async function link(p){await openBk(p);await p.click('.bk2 [data-bk="link"]');aw
   g=await get(p);ok(k+' link twice → '+g.length,g.length===ls.length);
   fs.writeFileSync('/tmp/rt/'+k+'.json',JSON.stringify({app:'fukeiin-map',want:[],been:[],lists:ls}));await imp(p,'/tmp/rt/'+k+'.json');g=await get(p);ok(k+' + file → '+g.length,g.length===ls.length);
   await c.close()}
+ // Alice 12-19：旧バックアップ→新バックアップ→別端末で新を復元→旧も読み込む＝2つのまま
+ {const old=[L(T,[399]),L(T+'2',[399])];fs.writeFileSync('/tmp/rt/old.json',JSON.stringify({app:'fukeiin-map',want:[],been:[],lists:old}));
+  ({c,p}=await env(b,[]));await imp(p,'/tmp/rt/old.json');const url=await link(p);await c.close();
+  ({c,p}=await env(b,[]));await p.goto(url);await p.waitForTimeout(1200);
+  await p.evaluate(()=>{const b=[...document.querySelectorAll('.bsheet button')].find(x=>/復元|読み込|OK|はい/.test(x.textContent));b&&b.click()});await p.waitForTimeout(800);
+  g=await get(p);ok('mixed new link → '+g.length,g.length===2);await imp(p,'/tmp/rt/old.json');g=await get(p);ok('mixed + old file → '+g.length,g.length===2);
+  // 内容が違う「京都2」は別物のまま
+  await c.close()}
  await b.close();console.log(out.join('\n'))})();
