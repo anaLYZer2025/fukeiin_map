@@ -1260,7 +1260,7 @@ function viewJapan(){
  const g=L.geoJSON(JAPAN,{style:f=>prefStyle(f.properties.id,false),
   onEachFeature:(f,l)=>{const r=regionOf[f.properties.id];l.on('click',()=>location.hash='region-'+r.k);
    l.on('mouseover',()=>l.setStyle({fillOpacity:1}));l.on('mouseout',()=>l.setStyle({fillOpacity:.85}));
-   l.bindTooltip(r.n+' ・ '+f.properties.nam_ja,{sticky:true})}}).addTo(layers);
+   l.bindTooltip(r.n+' › '+f.properties.nam_ja,{sticky:true})}}).addTo(layers);
  REGIONS.forEach(r=>{const fs=JAPAN.features.filter(f=>r.p.includes(f.properties.id));const b=fBounds(fs);
   L.tooltip({permanent:true,direction:'center',className:'rg'}).setLatLng(b.getCenter()).setContent(r.n).addTo(layers)});
  if(!keepView)map.fitBounds([[30.5,128.5],[45.6,146]]);
