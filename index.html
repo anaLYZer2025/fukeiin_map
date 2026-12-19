@@ -879,6 +879,8 @@ aside details.note>summary{min-height:32px;box-sizing:border-box;padding:7px 16p
 .shb .sec{all:unset;box-sizing:border-box;cursor:pointer;height:44px;line-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);color:var(--ink);font-size:15px;white-space:nowrap}
 #side:has(.shb){padding-bottom:72px}
 .tgs{display:inline-flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;row-gap:0;line-height:1.3}.tgs>em.fb{margin-inline-start:0}.tgs>small.ptag{margin:0}
+
+/* 版権表示：小さい文字1行（Alice 12-20） */.leaflet-container .leaflet-control-attribution{font-size:10.5px;line-height:15px;padding:0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
 </style>
 <style>
 :root{color-scheme:light dark;--acc:#1f3a5f;--bg:#ffffff;--ink:#18202b;--mute:#5a6472;--ai:#1f3a5f;--ai2:#e9eef5;--line:#d6dde6;--sea:#dfe9f3;--land:#f7f4ec;--land2:#efe9da;--shu:#d23b24;--mark:#ffe1a8}
@@ -1284,12 +1286,12 @@ function vecBlock(){if(!VGL||!VGL.getSource('fkb'))return;const fs=[];
     st.layers.forEach(l=>{if(l.id==='water')l.paint['fill-color']='#aad3df';else if(/^waterway/.test(l.id)&&l.type==='line')l.paint['line-color']='#aad3df';else if(l.id==='background')l.paint['background-color']='#f2efe9'});
     st.sources.fkb={type:'geojson',data:{type:'FeatureCollection',features:[]}};
     st.layers.push({id:'fk-block',type:'symbol',source:'fkb',layout:{'text-field':['get','t'],'text-size':['get','s'],'text-font':['Noto Sans Regular'],'text-allow-overlap':true,'text-ignore-placement':false,'text-padding':3},paint:{'text-opacity':0}});
-    {let f=0;Object.values(st.sources).forEach(x=>{if(typeof x.attribution!=='string')return;if(f++)delete x.attribution;else x.attribution='<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'})}window._vecStyle=st;const vl=L.maplibreGL({style:st,attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
+    {let f=0;Object.values(st.sources).forEach(x=>{if(typeof x.attribution!=='string')return;if(f++)delete x.attribution;else x.attribution='<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'})}window._vecStyle=st;const vl=L.maplibreGL({style:st,attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'});{const A=vl.options.attribution;vl.getAttribution=()=>A}vl.addTo(map);
     /* 地図の中心がまだ決まっていない（マイリストを直接開いた）ときは、決まってから */map.whenReady(()=>{const g=vl.getMaplibreMap();if(!g)return;g.on('load',()=>{VGL=g;vecLbl();map.getContainer().classList.add('vec-on');prefLnZ();vecBlock();g.once('idle',()=>map.removeLayer(base))})});
    }).catch(e=>{console.warn('vector map failed',e)})}
  else{const probe=new Image();probe.onload=()=>(NL?L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'Tiles © Esri'}).addTo(map).bringToBack():osm());probe.src=NL?'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/0/0/0':'https://tile.openstreetmap.org/0/0/0.png';}}
 map.attributionControl.addAttribution(matchMedia('(max-width:820px)').matches?'国土数値情報':'行政区域: 国土数値情報');
-/* スマホ：地図の版権表示は小さい文字1行に（Alice 12-19：3行で高すぎ）。Leaflet の表記は省く */if(matchMedia('(max-width:820px)').matches)map.attributionControl.setPrefix(false);
+/* スマホ：地図の版権表示は小さい文字1行に（Alice 12-19：3行で高すぎ）。Leaflet の表記は省く */map.attributionControl.setPrefix(false);
 const layers=L.layerGroup().addTo(map);
 let fiOpen=false,ghosts=[],curPref=null,markers=[],query='',famousOnly=false,centralOnly=false,stationOnly=false,searchAll=true,chipQuery=false,favFilter=null,shapeOnly=false,cur=null;
 /* 変形風景印（外枠が円でないもの）。日本郵便の図案画像の外形を自動判定（輪郭を確認済み） */
