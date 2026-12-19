@@ -1243,7 +1243,7 @@ function vecBlock(){if(!VGL||!VGL.getSource('fkb'))return;const fs=[];
   const base=osm();
   const ld=(t,u)=>new Promise((ok,ng)=>{const e=document.createElement(t);if(t==='link'){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=ok;e.onerror=ng;document.head.appendChild(e)});
   const DROP=/^label_(village|town|state|city|city_capital|country_\d)$/,JA=['coalesce',['get','name:ja'],['get','name']];
-  const stP=fetch('https://tiles.openfreemap.org/styles/liberty').then(r=>r.json());/* 地図の設定はスクリプトと同時に読む */
+  const stP=fetch('https://tiles.openfreemap.org/styles/liberty').then(r=>r.json());stP.catch(()=>{});/* 地図の設定はスクリプトと同時に読む */
   Promise.all([ld('link','vendor/maplibre-gl.css'),ld('script','vendor/maplibre-gl.js')]).then(()=>ld('script','vendor/leaflet-maplibre-gl.js'))
    .then(()=>stP).then(st=>{
     st.layers=st.layers.filter(l=>!DROP.test(l.id)&&!(l['source-layer']==='boundary'&&l.type==='symbol'));
