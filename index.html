@@ -1883,14 +1883,14 @@ map.on('popupopen',e=>{if(cur==='mylist'){const m=e.popup._source;if(m&&m.pref){
 map.on('dragstart',()=>{if(mlFocus){mlFocus=null}});
 /* 「リストを見る」で開いたマイリストを閉じたら、開く前の地図に戻ってその局のカードを開き直す（Alice 12-19） */
 /* マイリスト・リストを開いたときの寄せ：一瞬で切り替えず、ゆっくり飛ぶ（大きく縮小するときに目が回らないように。Alice 12-19） */
-/* マイリストの地図：はじめはリストの局だけ。拡大するとふつうの地図と同じく市町村の境界（z8〜）とほかの局（z10〜）も出て、その場でお気に入り・リストに追加できる（Alice 12-19） */
+/* マイリストの地図：はじめはリストの局だけ。拡大するとふつうの地図と同じく県のページに入る縮尺から市町村の境界とほかの局も出て、その場でお気に入り・リストに追加できる（Alice 12-19） */
 let mlX=null,mlXdots=[],mlXm=new Set(),mlDirty=false;const _pbC={};const prefBC=p=>_pbC[p]||(_pbC[p]=prefB(p));
 function mlExtra(){if(cur!=='mylist'||!map._loaded)return;if(!mlX||!layers.hasLayer(mlX)){mlX=L.layerGroup().addTo(layers);mlXdots=[];mlXm=new Set()}
- const z=map.getZoom();mlXdots.forEach(d=>mlX.removeLayer(d));mlXdots=[];if(z<8){mlX.clearLayers();mlXm=new Set();return}
+ const z=map.getZoom();mlXdots.forEach(d=>mlX.removeLayer(d));mlXdots=[];if(z<5.5){mlX.clearLayers();mlXm=new Set();return}
  const b=map.getBounds(),bp=b.pad(.3),shown=new Set(markers.map(m=>m.o.id)),r=dotR();
- Object.keys(DATA).map(Number).filter(p=>MUNI[p]&&prefBC(p).intersects(bp)).forEach(p=>{
+ /* 県ごと：その県のページに入るくらいの縮尺（県全体が見える縮尺の少し手前）から境界とほかの局を出す */
+ Object.keys(DATA).map(Number).filter(p=>MUNI[p]&&prefBC(p).intersects(bp)&&z>=prefFitZoom(p)-1.2).forEach(p=>{
   if(!mlXm.has(p)){mlXm.add(p);mlX.addLayer(L.geoJSON(MUNI[p],{style:{color:DARK?'#8fa8c8':'#1f3a5f',weight:.8,opacity:.45,fill:false},interactive:false}))}
-  if(z<10)return;/* 境界線は z8 から、ほかの局は z10 から */
   DATA[p].forEach(o=>{if(shown.has(o.id)||!bp.contains([o.la,o.lo]))return;const d=L.circleMarker([o.la,o.lo],{pane:'pts',radius:r,...markerStyle(o.id)});
    d.bindPopup(()=>popup(o,p),{maxWidth:matchMedia('(max-width:820px)').matches?250:300,autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});d.bindTooltip(o.n,{direction:'top',offset:[0,-6]});d.o=o;d.pref=p;mlXdots.push(d);mlX.addLayer(d)})});
  markers.forEach(m=>m.bringToFront())}
@@ -1928,7 +1928,7 @@ map.on('popupclose',e=>{const m=e.popup._source;setTimeout(()=>{if(map._popup&&m
 function mlRetGo(){const r=window._mlRet;if(!r||r.h==='mylist')return false;window._mlRet=null;window._noBack=1;map.closePopup();window._noBack=0;keepView=true;location.hash=r.h;
  const op=()=>{const m=markers.find(x=>x.o&&x.o.id===r.id)||ghosts.find(x=>x.o&&x.o.id===r.id);if(m){if(!map.hasLayer(m))layers.addLayer(m);m.openPopup()}};
  setTimeout(()=>{if(calm()){map.setView(r.c,r.z,{animate:false});setTimeout(op,250);return}let did=0;const go=()=>{if(!did){did=1;op()}};const near=map.latLngToContainerPoint(r.c).distanceTo(map.getSize().divideBy(2))<2&&Math.abs(map.getZoom()-r.z)<.01;if(near)return go();autoMove(FLY.duration);map.once('moveend',()=>setTimeout(go,120));setTimeout(go,FLY.duration*1000+500);map.flyTo(r.c,r.z,FLY)},0);return true}
-function mlBackTo(){if(!map._loaded)return null;const c=map.getCenter(),z=map.getZoom(),id=prefAt(c);if(cur==='mylist'&&mlFocus&&DATA[mlFocus])return{h:'pref-'+mlFocus,c,z};/* Alice 12-19：マイリストを出ても地図はそのまま。中心の県（縮尺が近ければ）→地方→全国の順でページだけ切り替える */if(id&&DATA[id]&&z>=prefFitZoom(id)-1)return{h:'pref-'+id,c,z};const r=id&&regionOf[id];if(r&&z>=regionFitZoom(r.k)-1.2)return{h:'region-'+r.k,c,z};return{h:'japan',c,z}}
+function mlBackTo(){if(!map._loaded)return null;const c=map.getCenter(),z=map.getZoom(),id=prefAt(c);if(cur==='mylist'&&mlFocus&&DATA[mlFocus])return{h:'pref-'+mlFocus,c,z};/* Alice 12-19：マイリストを出ても地図はそのまま。中心の県（縮尺が近ければ）→地方→全国の順でページだけ切り替える */if(id&&DATA[id]&&z>=prefFitZoom(id)-1)return{h:'pref-'+id,c,z};const r=id&&regionOf[id];if(r&&r.p.length===1&&DATA[r.p[0]])return{h:'pref-'+r.p[0],c,z};/* 北海道のように1地方=1道県なら地方ではなくその道県へ */if(r&&z>=regionFitZoom(r.k)-1.2)return{h:'region-'+r.k,c,z};return{h:'japan',c,z}}
 function mlBackLbl(){const bk=document.getElementById('mapback');if(!bk||cur!=='mylist')return;const R=window._mlRet;if(R&&R.h!=='mylist'){bk.textContent='‹ '+backName(R.h)+'に戻る';return}const b=mlBackTo();bk.textContent='‹ '+(b?backName(b.h):'日本全国')+'に戻る'}
 map.on('moveend',()=>{if(cur==='mylist'&&Date.now()-mlFitAt>900)mlBackLbl()});
 function backName(h){return h.startsWith('pref-')?prefName[+h.slice(5)]:h.startsWith('region-')?(REGIONS.find(r=>r.k===h.slice(7))||{}).n+'地方':'日本全国'}
