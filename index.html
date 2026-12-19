@@ -1256,6 +1256,8 @@ function vecBlock(){if(!VGL||!VGL.getSource('fkb'))return;const fs=[];
     /* 境界線は地図側のもの（OSM、正確）を使う：県境は実線、市区町村界は細線。こちらの粗い県境・市町村線は描かない */
     /* 境界線：地図側の市町村界は縮尺 12 未満のタイルに入っていないので使わず、こちらの細かい市町村データ（data/muni）を描く。地図側の境界線は消す（二重にしない） */
     st.layers=st.layers.filter(l=>l['source-layer']!=='boundary');
+    /* 海・川の色は前の OSM 地図に合わせる（Alice：青すぎ）。陸も OSM の色 */
+    st.layers.forEach(l=>{if(l.id==='water')l.paint['fill-color']='#aad3df';else if(/^waterway/.test(l.id)&&l.type==='line')l.paint['line-color']='#aad3df';else if(l.id==='background')l.paint['background-color']='#f2efe9'});
     st.sources.fkb={type:'geojson',data:{type:'FeatureCollection',features:[]}};
     st.layers.push({id:'fk-block',type:'symbol',source:'fkb',layout:{'text-field':['get','t'],'text-size':['get','s'],'text-font':['Noto Sans Regular'],'text-allow-overlap':true,'text-ignore-placement':false,'text-padding':3},paint:{'text-opacity':0}});
     window._vecStyle=st;const vl=L.maplibreGL({style:st,attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles Data from OpenStreetMap'}).addTo(map);
