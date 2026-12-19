@@ -1220,12 +1220,14 @@ try{const j=JSON.parse(localStorage.getItem(FAV_KEY)||'{}');(j.want||[]).forEach
 function saveFavs(){try{const v=JSON.stringify({want:[...favs.want],been:[...favs.been],saved:new Date().toISOString()});localStorage.setItem(FAV_KEY,v);return localStorage.getItem(FAV_KEY)===v}catch(e){return false}}
 /* お気に入りと行ったは独立。両方ある局は地図では行った（✓）と同じ表示（Alice 12-19：星を足すと乱れる）。一覧には両方のタグ */
 function favOf(id){const w=favs.want.has(id),b=favs.been.has(id);return w&&b?'both':b?'been':w?'want':null}
-const COL={been:'#2f855a',want:'#d69e2e',famous:'#d23b24',base:'#1f3a5f'};
+const DARK=matchMedia('(prefers-color-scheme:dark)').matches;
+/* 深色モードでは点の青を明るく、暗くした点は濃い灰色に（Alice 2026-12-19：暗い背景だと青と灰が見分けにくい） */
+const COL={been:'#2f855a',want:'#d69e2e',famous:'#d23b24',base:DARK?'#6a9be0':'#1f3a5f'};
 function markerStyle(id){const fam=FAMOUS.has(id),f=favOf(id);return f?{color:f==='want'?'#f5b800':'#2f9e5f',weight:2.2,opacity:1,fillColor:fam?COL.famous:COL.base,fillOpacity:1}:{color:'#fff',weight:1.5,opacity:1,fillColor:fam?COL.famous:COL.base,fillOpacity:.9}}
 /* お気に入り=黄色い星、行った=緑のチェック を点の右上に小さく付ける */
 /* マイリストの局（★／✓）は縮尺によらず同じ大きさ。普通の点は縮尺で変わる（m.r0） */
 const FAVR=7;
-function syncBadge(m){const f=favOf(m.o.id),on=layers.hasLayer(m);m.setStyle(markerStyle(m.o.id));if(m.r0==null)m.r0=m.getRadius();m.setRadius(f?FAVR:m.r0);
+function syncBadge(m){const f=favOf(m.o.id),on=layers.hasLayer(m);m.setStyle(dotStyle(m));if(m.r0==null)m.r0=m.getRadius();m.setRadius(f?FAVR:m.r0);
  if(m.badge&&(m.badge.f!==f||!on)){layers.removeLayer(m.badge);if(m.badge.f!==f)m.badge=null}
  if(!f||!on)return;
  if(!m.badge){const fam=FAMOUS.has(m.o.id),g=f==='been'||f==='both'?'<polyline points="6.6,10.2 9,12.6 13.6,7.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>':'<polygon points="10.00,5.50 11.18,8.78 14.66,8.89 11.90,11.02 12.88,14.36 10.00,12.40 7.12,14.36 8.10,11.02 5.34,8.89 8.82,8.78" fill="#fff"/>';m.badge=L.marker(m.getLatLng(),{pane:'badge',keyboard:false,interactive:false,icon:L.divIcon({className:'fbw',html:`<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.4" fill="${fam?COL.famous:COL.base}" stroke="${f==='want'?'#f5b800':'#2f9e5f'}" stroke-width="2.4"/>${g}</svg>`,iconSize:[20,20],iconAnchor:[10,10]})});m.badge.f=f;}
@@ -1503,7 +1505,7 @@ function updateMuniLabels(){
   if(!on&&layers.hasLayer(mk))layers.removeLayer(mk);
   if(on){const el=mk.getElement&&mk.getElement(),sp=el&&el.firstChild;if(sp){const o=mk.lo||[0,0];sp.style.transform=o[0]||o[1]?`translate(calc(-50% + ${o[0]}px),calc(-50% + ${o[1]}px))`:''}}});
  const r=dotR();
- markers.forEach(m=>{m.r0=r;m.setRadius(favOf(m.o.id)?FAVR:r)});ghosts.forEach(g=>g.setRadius(Math.max(2.5,r-1)));
+ markers.forEach(m=>{m.r0=r;m.setRadius(favOf(m.o.id)?FAVR:r)});ghosts.forEach(g=>g.setRadius(LIT.has(g.pref)?r:Math.max(2.5,r-1)));
 }
 map.on('zoomend',()=>{if(cur==='pref')updateMuniLabels()});
 map.getContainer().addEventListener('click',e=>{const b=e.target.closest('.pop button[data-fav]');if(!b)return;
@@ -1531,6 +1533,31 @@ function neighborLayer(l,cp){const hov=!matchMedia('(hover:none)').matches;let t
   l.on('mouseout',()=>{if(tip&&map.hasLayer(tip))map.removeLayer(tip)});
   l.on('remove',()=>{if(tip&&map.hasLayer(tip))map.removeLayer(tip)})}
  l.on('click',e=>{const id=at(e);if(id){if(tip&&map.hasLayer(tip))map.removeLayer(tip);goNeighbor(id)}});return l}
+const DIM=DARK?'#3d4552':'#8a93a3',DIMS=DARK?'#222a35':'#ffffff';
+const GHOST={color:DIMS,weight:1,opacity:.9,fillColor:DIM,fillOpacity:DARK?.75:.8};const _dots=new Map();
+/* 点灯：同じ地方のデータのある県はすべて明るく（LIT）。地図の中心からの距離で県ごとに明るさ FW（0〜1）を変える */
+let LIT=new Set(),FW={},_fov={};
+const _hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mixC=(a,b,t)=>{const A=_hx(a),B=_hx(b);return '#'+A.map((x,i)=>Math.round(x+(B[i]-x)*t).toString(16).padStart(2,'0')).join('')};
+function dotStyle(m){const p=m.pref||curPref;if(m.pref&&!LIT.has(p))return GHOST;const s=markerStyle(m.o.id),w=FW[p]??1;if(w>=.995)return s;
+ const o={...s,fillColor:mixC(DIM,s.fillColor,w)};if(!favOf(m.o.id))o.color=mixC(DIMS,'#ffffff',w);return o}
+/* 県境から内側 FADE_KM までは徐々に明るく、外側 FADE_KM までは徐々に暗く */
+const FADE_KM=5;
+function fadeW(){if(cur!=='pref'||!LIT.size)return;const c=map.getCenter(),kx=111.32*Math.cos(c.lat*Math.PI/180),ky=110.57,old=FW;FW={};
+ /* 県全体より広く縮小したら地方全体を明るく */
+ const wide=map.getZoom()<prefFitZoom(curPref)-.5;
+ LIT.forEach(p=>{if(wide){FW[p]=1;return}const f=JAPAN.features.find(f=>f.properties.id===p);if(!f){FW[p]=p===curPref?1:0;return}const g=f.geometry,polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;let inside=false,d=1e9;
+  polys.forEach(pl=>{const r=pl[0];if(inRing([c.lat,c.lng],r))inside=true;for(let i=1;i<r.length;i++){const ax=(r[i-1][0]-c.lng)*kx,ay=(r[i-1][1]-c.lat)*ky,dx=(r[i][0]-r[i-1][0])*kx,dy=(r[i][1]-r[i-1][1])*ky,L2=dx*dx+dy*dy;let t=L2?-(ax*dx+ay*dy)/L2:0;t=t<0?0:t>1?1:t;const ex=ax+t*dx,ey=ay+t*dy,e=ex*ex+ey*ey;if(e<d)d=e}});
+  d=Math.sqrt(d);FW[p]=Math.round(10*Math.max(0,Math.min(1,.5+(inside?d:-d)/(2*FADE_KM))))/10});/* 0.1刻み：変わった県の点だけ塗り直す */
+ /* 中心がどの県にもない（海など）ときは今の県を明るいままに */
+ if(!Object.values(FW).some(w=>w>0))FW[curPref]=1;
+ LIT.forEach(p=>{if(_fov[p])_fov[p].setStyle({fillOpacity:.28*(1-FW[p])})});
+ const ch=new Set([...LIT].filter(p=>old[p]!==FW[p]));if(!ch.size){FW=Object.assign(old,FW);return}
+ markers.concat(ghosts).forEach(m=>{if(m._map&&ch.has(m.pref||curPref))m.setStyle(dotStyle(m))})}
+{let fr=0;map.on('move',()=>{if(cur!=='pref')return;cancelAnimationFrame(fr);fr=requestAnimationFrame(fadeW)})}
+function dotOf(o,k,pw){let m=_dots.get(o.id);if(m&&m.o===o)return m;
+ m=L.circleMarker([o.la,o.lo],{pane:'pts',radius:3,...GHOST});m.o=o;
+ m.bindPopup(()=>m.pref?popup(o,m.pref):popup(o),{maxWidth:pw,autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});
+ m.bindTooltip(()=>m.pref?o.n+'（'+prefName[m.pref]+'）':o.n,{direction:'top',offset:[0,-6]});_dots.set(o.id,m);return m}
 function viewPref(id){
  id=+id;const r=regionOf[id];if(!r)return viewJapan();
  islArea=null;islSaved=null;{const lp=map.getPane('muniLbl');if(lp)lp.style.display=''}
@@ -1539,10 +1566,15 @@ function viewPref(id){
  const pf=JAPAN.features.find(f=>f.properties.id===id);
  if(MUNI[id]){
   /* 表示中の県の外側を薄く覆う（境界は市町村データの正確な形） */
-  const holes=[];MUNI[id].features.forEach(f=>{const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;polys.forEach(p=>holes.push(p[0].map(c=>[c[1],c[0]])))});
+  /* 同じ地方でデータのある県はすべて覆わない（点灯）。県ごとの薄い覆いは地図の中心から離れるほど濃くなる（fadeW） */
+  LIT=new Set(r.p.filter(p=>DATA[p]&&MUNI[p]));LIT.add(id);FW={};_fov={};
+  const rings=p=>{const a=[];MUNI[p].features.forEach(f=>{const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;polys.forEach(q=>a.push(q[0].map(c=>[c[1],c[0]])))});return a};
+  const holes=[];LIT.forEach(p=>{const a=rings(p);holes.push(...a);if(LIT.size>1)_fov[p]=L.polygon(a,{stroke:false,fillColor:'#5b6472',fillOpacity:0,interactive:false}).addTo(layers)});
   neighborLayer(L.polygon([[[-89,-179],[-89,179],[89,179],[89,-179]],...holes],{stroke:false,fillColor:'#5b6472',fillOpacity:.28,fillRule:'evenodd'}),id).addTo(layers);
+  if(LIT.size>1)L.geoJSON({type:'FeatureCollection',features:JAPAN.features.filter(f=>LIT.has(f.properties.id))},{style:{color:DARK?'#8fa8c8':'#1f3a5f',weight:1.2,opacity:.6,fill:false},interactive:false}).addTo(layers);
   if(!keepView)map.fitBounds(prefB(id),{padding:[10,10]});
  }else{
+  LIT=new Set();FW={};_fov={};
   L.geoJSON(JAPAN,{style:f=>f.properties.id===id?{color:'#1f3a5f',weight:2,fill:false}:{color:'#fff',weight:.5,fillColor:'#b8c0cc',fillOpacity:.35},filter:f=>f.properties.id!==id}).eachLayer(l=>neighborLayer(l,id).addTo(layers));
   L.geoJSON(pf,{style:{color:'#1f3a5f',weight:2,fill:false},interactive:false}).addTo(layers);
   if(!keepView)map.fitBounds(prefB(id),{padding:[10,10]});
@@ -1550,11 +1582,12 @@ function viewPref(id){
  if(MUNI[id])addMuni(MUNI[id]);
  const list=DATA[id];
  if(!list){side.innerHTML=`<div class="pane"><h2>${esc(prefName[id])}</h2><p>この県のデータはまだ準備中です。</p><p style="margin-top:8px"><a href="${PREF_LIST}${id}" target="_blank" rel="noopener">日本郵便の${esc(prefName[id])}の風景印一覧</a></p></div>${backup()}${notes()}`;return}
- list.forEach(o=>{const m=L.circleMarker([o.la,o.lo],{pane:'pts',radius:dotR(),...markerStyle(o.id)});
-  m.bindPopup(()=>popup(o),{maxWidth:matchMedia('(max-width:820px)').matches?250:300,autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});m.bindTooltip(o.n,{direction:'top',offset:[0,-6]});m.o=o;markers.push(m)});
- /* ほかの県（データのある県）の局も薄い点で出す。検索・絞り込みにも含める */
- curPref=id;ghosts=[];Object.keys(DATA).forEach(k=>{k=+k;if(k===id)return;DATA[k].forEach(o=>{const g=L.circleMarker([o.la,o.lo],{pane:'pts',radius:Math.max(2.5,dotR()-1),color:'#fff',weight:1,opacity:.9,fillColor:'#8a93a3',fillOpacity:.8});
-  g.bindPopup(()=>popup(o,k),{maxWidth:matchMedia('(max-width:820px)').matches?250:300,autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});g.bindTooltip(o.n+'（'+prefName[k]+'）',{direction:'top',offset:[0,-6]});g.o=o;g.pref=k;ghosts.push(g)})});
+ /* 点は局ごとに一度だけ作り、県を切り替えたら色・ツールチップ・カードの中身だけ替える（毎回 4,000 個作り直すと手機で約1秒かかるため） */
+ const pw=matchMedia('(max-width:820px)').matches?250:300,dr=dotR();
+ curPref=id;ghosts=[];Object.keys(DATA).forEach(k=>{k=+k;DATA[k].forEach(o=>{const m=dotOf(o,k,pw);
+  if(k===id){m.pref=undefined;m.r0=dr;m.setRadius(dr);markers.push(m)}
+  else{m.pref=k;m.setRadius(LIT.has(k)?dr:Math.max(2.5,dr-1));ghosts.push(m)}})});
+ fadeW();markers.concat(ghosts).forEach(m=>m.setStyle(dotStyle(m)));
  side.innerHTML=`<div class="pane"><div class="row" style="margin:0"><div><h2>${esc(prefName[id])}</h2><p>風景印のある郵便局</p></div><div class="big" id="cnt">${list.length}</div></div>${pmlHtml(id)}</div>
  <div class="pane">
  ${qbox()}
@@ -1571,15 +1604,27 @@ function rowHtml(o,pk,noTag){return `<li><button type="button" data-id="${o.id}"
 function fitProw(){document.querySelectorAll('.prow').forEach(r=>{const u=()=>{r.classList.toggle('ov',r.scrollWidth>r.clientWidth+2);r.classList.toggle('end',r.scrollLeft+r.clientWidth>=r.scrollWidth-2)};if(!r._f){r._f=1;r.addEventListener('scroll',u,{passive:true});const a=r.querySelector('[aria-pressed=true]');if(a&&a.offsetLeft+a.offsetWidth>r.clientWidth)r.scrollLeft=a.offsetLeft-24}u()})}
 function fitNst(){fitProw();document.querySelectorAll('#list em.fb.nst').forEach(e=>{e.classList.remove('hid');const b=e.parentElement;if(e.getBoundingClientRect().top>b.getBoundingClientRect().top+6)e.classList.add('hid')})}
 {let _fr=0;new MutationObserver(()=>{cancelAnimationFrame(_fr);_fr=requestAnimationFrame(fitNst)}).observe(document.querySelector('aside')||document.body,{childList:true,subtree:true})}addEventListener('resize',()=>{clearTimeout(window._fn);window._fn=setTimeout(fitNst,150)});
+/* 画面の外（上下左右に半画面分の余白）の点は地図から外す。動かし終わるたびに入れ替える */
+function cull(all){if(cur!=='pref')return;const b=map.getBounds().pad(.5),add=[];
+ const pop=map._popup&&map._popup._source;
+ /* 縮小して点が混み合うときは間引く：画面を 13px の格子に分け、1マスに1点（マイリスト＞定番局＞今の県＞点灯中の県＞ほか）。検索・絞り込み中は間引かない */
+ let keep=null;if(map.getZoom()<10&&!query&&!place&&!famousOnly&&!centralOnly&&!stationOnly&&!shapeOnly&&!favFilter){keep=new Set();const occ=new Set(),C=13,pr=m=>(favOf(m.o.id)?8:0)+(FAMOUS.has(m.o.id)?4:0)+(!m.pref?2:LIT.has(m.pref)?1:0);
+  markers.concat(ghosts).filter(m=>m._want&&b.contains(m.getLatLng())).sort((x,y)=>pr(y)-pr(x)).forEach(m=>{const q=map.latLngToContainerPoint(m.getLatLng()),k=Math.floor(q.x/C)+','+Math.floor(q.y/C);if(!occ.has(k)||favOf(m.o.id)){occ.add(k);keep.add(m)}})}
+ const f=m=>{const on=m._want&&(m===pop||b.contains(m.getLatLng())&&(!keep||keep.has(m)));const has=layers.hasLayer(m);if(on&&!has){layers.addLayer(m);add.push(m);m.setStyle(dotStyle(m))}else if(!on&&has)layers.removeLayer(m);return on!==has};
+ ghosts.forEach(g=>{if(f(g)&&layers.hasLayer(g))g.bringToBack()});
+ markers.forEach(m=>{if(f(m)||all)syncBadge(m)});
+ if(add.length||all){markers.forEach(m=>{if(FAMOUS.has(m.o.id)&&layers.hasLayer(m))m.bringToFront()});markers.forEach(m=>{if(favOf(m.o.id)&&layers.hasLayer(m))m.bringToFront()})}}
+map.on('moveend',()=>{cull();if(cur==='pref'&&muniLabels.length)updateMuniLabels()});
+/* 地図に載っていない点のカードを開くとき（一覧から）は先に載せる */
+{const _op=L.Layer.prototype.openPopup;L.Layer.prototype.openPopup=function(...a){if(this._want&&!this._map)layers.addLayer(this);return _op.apply(this,a)}}
 function render(fit){const _q=query;if(place)query='';try{_render(fit)}finally{query=_q}fitNst();if(cur==='pref'&&muniLabels.length)updateMuniLabels()}
 function _render(fit){
  {const sr=!!(query||place);{const b=document.getElementById('qstop'),fl=famousOnly||centralOnly||stationOnly||shapeOnly;if(b){b.hidden=!(sr||fl);b.textContent='✕ 条件をクリア'}}if(sr&&favFilter)favFilter=null;['want','been'].forEach(k=>{const e=document.getElementById('f'+k);if(e)e.setAttribute('aria-pressed',favFilter===k)})}
  const shown=markers.filter(m=>match(m.o)&&inIsl(m.o));
- markers.forEach(m=>{const on=shown.includes(m);if(on&&!layers.hasLayer(m))layers.addLayer(m);if(!on&&layers.hasLayer(m))layers.removeLayer(m)});
- shown.filter(m=>FAMOUS.has(m.o.id)).forEach(m=>m.bringToFront());
- markers.forEach(syncBadge);
- const gOn=(query||famousOnly||centralOnly||stationOnly||favFilter||shapeOnly)?ghosts.filter(g=>match(g.o)):ghosts;ghosts.forEach(g=>{const on=gOn.includes(g);if(on&&!layers.hasLayer(g))layers.addLayer(g);if(!on&&layers.hasLayer(g))layers.removeLayer(g)});gOn.forEach(g=>g.bringToBack());
- shown.filter(m=>favOf(m.o.id)).forEach(m=>m.bringToFront());
+ /* 地図に載せるのは「表示対象」かつ「画面の近く」の点だけ（cull）。一覧・検索は markers / ghosts 全体を使う */
+ const gOn=(query||famousOnly||centralOnly||stationOnly||favFilter||shapeOnly)?ghosts.filter(g=>match(g.o)):ghosts;
+ {const sS=new Set(shown),gS=new Set(gOn);markers.forEach(m=>m._want=sS.has(m));ghosts.forEach(g=>g._want=gS.has(g))}
+ cull(true);
  
  const inPref=k=>markers.filter(m=>favs[k].has(m.o.id)).length;['want','been'].forEach(k=>{const e=document.getElementById('n'+k);if(!e)return;const a=inPref(k),t=favTotal(k);e.textContent=a});
  const hit=document.getElementById('hit');if(hit){const n=query&&!islArea?ghosts.filter(g=>match(g.o)).length:0;hit.textContent=query&&!shown.length&&n?`${prefName[curPref]} 0件`:query||famousOnly||centralOnly||stationOnly||favFilter||shapeOnly?`${shown.length+n}件ヒット`+(n?`（ほかの県 ${n}件）`:''):''}
@@ -1955,8 +2000,14 @@ map.on('popupopen',e=>{const g=e.popup._source;if(cur!=='pref'||!g||!g.pref||mar
  setTimeout(()=>{keepView=true;window._noBack=1;map.closePopup();window._noBack=0;location.hash='pref-'+pk;setTimeout(()=>{const m=markers.find(x=>x.o.id===id);if(m)m.openPopup()},0)},0)});
 /* 図案画像は後から読み込まれてカードが上に伸びるので、読み込み後・移動後にもう一度画面内へ寄せる（宗谷岬・根室で上が切れた） */
 function fitPop(pp){if(!pp||!pp.isOpen()||map._fk_fit)return;const el=pp.getElement();if(!el)return;const r=el.getBoundingClientRect(),m=map.getContainer().getBoundingClientRect();
- const dy=Math.round(m.top+10-r.top);if(dy>2){map._fk_fit=1;map.panBy([0,-dy],{animate:!calm(),duration:.3});setTimeout(()=>{map._fk_fit=0},400)}}
-map.on('popupopen',e=>{const pp=e.popup,t0=Date.now(),im=pp.getElement()?.querySelector('.im img');
+ const dy=Math.round(m.top+10-r.top);if(dy<=2)return;if((pp._fitN=(pp._fitN||0)+1)>3)return;
+ /* 動ける範囲（maxBounds）で足りるときだけ下へずらす。足りない（全国表示などで引きすぎ）ときは、その局に寄ってカードが入る縮尺にする。押し戻されて上下に揺れないように */
+ const z=map.getZoom(),mb=map.options.maxBounds,tgt=map.unproject(map.project(map.getCenter(),z).subtract([0,dy]),z);
+ const ok=!mb||map._limitCenter(tgt,z,mb).distanceTo(tgt)<1;map._fk_fit=1;setTimeout(()=>{map._fk_fit=0},450);
+ if(ok){map.panBy([0,-dy],{animate:!calm(),duration:.3});return}
+ const src=pp._source,ll=src&&src.getLatLng?src.getLatLng():pp.getLatLng(),H=map.getSize().y,ph=r.height;
+ for(let z2=Math.ceil(z+.5);z2<=Math.max(z+.5,map.getMaxZoom());z2++){const c=map.unproject(map.project(ll,z2).add([0,H/2-(ph+40)]),z2);if(!mb||map._limitCenter(c,z2,mb).distanceTo(c)<1){map.setView(c,z2,{animate:!calm()});return}}}
+map.on('popupopen',e=>{const pp=e.popup,t0=(pp._fitN=0,Date.now()),im=pp.getElement()?.querySelector('.im img');
  if(im&&!im.complete)im.addEventListener('load',()=>{if(pp.isOpen()){pp._updateLayout();pp._updatePosition();fitPop(pp)}},{once:true});
  setTimeout(()=>fitPop(pp),350);
  /* 移動が終わった後にも、開いて2秒以内なら上が切れていないか確かめる */
