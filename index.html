@@ -1207,7 +1207,17 @@ function fitMinZ(){map.setMinZoom(Math.max(3,map.getBoundsZoom(MAXB,false)))}fit
  el.addEventListener('gestureend',e=>{e.preventDefault();gz=null});
 })();
 // 背景地図タイル：このページを自分のサーバーで公開すると表示される（Claude上の閲覧枠では外部画像が読めないため境界線のみ）
-{const NL=/[?&]tiles=nl/.test(location.search),probe=new Image();probe.onload=()=>(NL?L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'Tiles © Esri'}):L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'})).addTo(map).bringToBack();probe.src=NL?'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/0/0/0':'https://tile.openstreetmap.org/0/0/0.png';}
+{const NL=/[?&]tiles=nl/.test(location.search),VEC=/[?&]tiles=vec/.test(location.search),osm=()=>L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map).bringToBack();
+ if(VEC){/* 試作：ベクトル地図（OpenFreeMap）。地図側の市区町村名・都道府県名だけ消し、駅・山・道路・川などは残す。読み込めなければ今の地図に戻す */
+  const ld=(t,u)=>new Promise((ok,ng)=>{const e=document.createElement(t);if(t==='link'){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=ok;e.onerror=ng;document.head.appendChild(e)});
+  const PLACE_RE=/"(city|town|village|state|province|country|continent)"/,JA=['coalesce',['get','name:ja'],['get','name']];
+  Promise.all([ld('link','vendor/maplibre-gl.css'),ld('script','vendor/maplibre-gl.js')]).then(()=>ld('script','vendor/leaflet-maplibre-gl.js'))
+   .then(()=>fetch('https://tiles.openfreemap.org/styles/liberty').then(r=>r.json())).then(st=>{
+    st.layers=st.layers.filter(l=>!(l['source-layer']==='place'&&PLACE_RE.test(JSON.stringify(l.filter||'')))&&!(l['source-layer']==='boundary'&&l.type==='symbol'));
+    st.layers.forEach(l=>{if(l.type==='symbol'&&l.layout&&/name/.test(JSON.stringify(l.layout['text-field']||'')))l.layout['text-field']=JA});
+    window._vecStyle=st;L.maplibreGL({style:st,attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles Data from OpenStreetMap'}).addTo(map);
+   }).catch(e=>{console.warn('vector map failed',e);osm()})}
+ else{const probe=new Image();probe.onload=()=>(NL?L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'Tiles © Esri'}).addTo(map).bringToBack():osm());probe.src=NL?'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/0/0/0':'https://tile.openstreetmap.org/0/0/0.png';}}
 map.attributionControl.addAttribution('行政区域: 国土数値情報');
 const layers=L.layerGroup().addTo(map);
 let fiOpen=false,ghosts=[],curPref=null,markers=[],query='',famousOnly=false,centralOnly=false,stationOnly=false,searchAll=true,chipQuery=false,favFilter=null,shapeOnly=false,cur=null;
