@@ -692,7 +692,6 @@ body .pop .mt{font-size:11px;margin:0 0 6px;clear:both}
 body .pop .favs{gap:6px;margin:0 0 6px}body .pop .fv{min-height:34px;font-size:13px}
 body .pop a.go{min-height:36px;padding:7px;font-size:13.5px}body .pop a.gm{padding:5px;font-size:13px;margin-top:5px}
 }
-.vec-on .fk-muni{stroke-opacity:0}/* ベクトル地図が読めたら境界線は地図側のものだけ */
 .muni-lbl{white-space:nowrap;width:0!important;height:0!important;pointer-events:none!important}
 .muni-lbl span{pointer-events:auto;display:inline-block;position:absolute;left:0;top:0;white-space:nowrap;transform:translate(-50%,-50%);padding:2px 3px;cursor:pointer;font-size:12px;line-height:16px;font-weight:700;color:#1f2a3a;letter-spacing:.02em;
  text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff,1px 1px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff}
@@ -1241,11 +1240,8 @@ function vecBlock(){if(!VGL||!VGL.getSource('fkb'))return;const fs=[];
      paint:{'text-color':'#7a5c3a','text-halo-color':'#fff','text-halo-width':1.2}});
     st.layers.forEach(l=>{if(l.type==='symbol'&&l.layout&&/name/.test(JSON.stringify(l.layout['text-field']||'')))l.layout['text-field']=JA});
     /* 境界線は地図側のもの（OSM、正確）を使う：県境は実線、市区町村界は細線。こちらの粗い県境・市町村線は描かない */
-    st.layers.forEach(l=>{if(l.id==='boundary_3'){l.filter=['all',['==',['get','admin_level'],4],['!=',['get','maritime'],1]];l.paint={'line-color':'#4a5d78','line-width':['interpolate',['linear'],['zoom'],6,1.2,12,2.4],'line-opacity':.85}}});
-    /* 道路の上に見えるよう、境界線は文字レイヤーのすぐ下へ移す */
-    {const b3=st.layers.splice(st.layers.findIndex(l=>l.id==='boundary_3'),1)[0];st.layers.splice(st.layers.findIndex(l=>l.type==='symbol'),0,b3)}
-    const bi=st.layers.findIndex(l=>l.id==='boundary_3');
-    st.layers.splice(bi,0,{id:'boundary_muni',type:'line',source:'openmaptiles','source-layer':'boundary',minzoom:8,filter:['all',['in',['get','admin_level'],['literal',[7,8]]],['!=',['get','maritime'],1]],paint:{'line-color':'#4a5d78','line-width':['interpolate',['linear'],['zoom'],8,.8,13,1.5],'line-opacity':.75}});
+    /* 境界線：地図側の市町村界は縮尺 12 未満のタイルに入っていないので使わず、こちらの細かい市町村データ（data/muni）を描く。地図側の境界線は消す（二重にしない） */
+    st.layers=st.layers.filter(l=>l['source-layer']!=='boundary');
     st.sources.fkb={type:'geojson',data:{type:'FeatureCollection',features:[]}};
     st.layers.push({id:'fk-block',type:'symbol',source:'fkb',layout:{'text-field':['get','t'],'text-size':['get','s'],'text-font':['Noto Sans Regular'],'text-allow-overlap':true,'text-ignore-placement':false,'text-padding':3},paint:{'text-opacity':0}});
     window._vecStyle=st;const vl=L.maplibreGL({style:st,attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles Data from OpenStreetMap'}).addTo(map);
