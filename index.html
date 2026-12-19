@@ -1426,7 +1426,9 @@ function kanaPlace(o,q,part){const n=[...q].length;if(n<2)return false;const kq=
  const ad=(READ_ADR[o.id]||'').split('|').map(kf);for(let i=0;i<ad.length;i++)if(ad.slice(i).join('').startsWith(kq))return true;
  if(!part&&n>=3){const ks=kwOf(o.id);if(ks&&ks.some(k=>kwReads(k).some(r=>r.includes(kq))))return true}return false}
 /* 「八幡市」「東区」のような都道府県・市・区・郡の名前は、まとまった地名としてだけ探す（近江八幡市・城東区・東大阪市・丹波市町を出さない） */
-const _admRe=new Map();function admRe(q){let r=_admRe.get(q);if(r===undefined){r=/^[^\s]{1,8}[都道府県市区郡]$/.test(q)&&!/^[\u3041-\u30ff]/.test(q)?new RegExp('(?:^|[^\u4e00-\u9fff々〆ヶケ]|[都道府県市区郡])'+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(/市$/.test(q)?'(?![町村])':'')):null;_admRe.set(q,r)}return r}
+/* 町・村で終わる地名が、より長い市町村名の途中にある時は除く（東村 ≠ 東村山市） */
+function admNext(q){const cs=new Set();PLACE_W.forEach(w=>{const i=w.indexOf(q);if(i>=0&&w.length>i+q.length)cs.add(w[i+q.length])});return cs.size?'(?!['+[...cs].join('').replace(/[\]\\^-]/g,'\\$&')+'])':''}
+const _admRe=new Map();function admRe(q){let r=_admRe.get(q);if(r===undefined){const qe=q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),nx=/^[^\s\u3041-\u30ff][^\s]{0,7}[町村]$/.test(q)?admNext(q):'';r=/^[^\s]{1,8}[都道府県市区郡]$/.test(q)&&!/^[\u3041-\u30ff]/.test(q)?new RegExp('(?:^|[^\u4e00-\u9fff々〆ヶケ]|[都道府県市区郡])'+qe+(/市$/.test(q)?'(?![町村])':'')):nx?new RegExp(qe+nx):null;_admRe.set(q,r)}return r}
 /* 住所は都道府県名の途中から始まる一致を数えない（東京都中央区 に 京都中央 が含まれるため） */
 function adrHas(a,q){const pl=(a.match(/^.{2,3}?[都道府県]/)||[''])[0].length;for(let i=a.indexOf(q);i>=0;i=a.indexOf(q,i+1))if(i===0||i>=pl)return true;return false}
 function placeMatch(o,q){const t=o.n+'郵便局\n'+protMask(desc(o),q)+'\n'+o.a,ar=admRe(q);if(ar)return ar.test(t);const u=o.n+'郵便局\n'+protMask(desc(o),q);if(u.includes(q)||synN(u).includes(synN(q))||adrHas(o.a,q)||adrHas(synN(o.a),synN(q)))return true;if(!hasKana(q))return false;
