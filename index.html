@@ -1276,14 +1276,14 @@ function viewRegion(k){
  setCrumbs([['日本全国','japan'],[r.n,'region-'+k]]);
  const fs=JAPAN.features.filter(f=>r.p.includes(f.properties.id));
  L.geoJSON(JAPAN,{style:f=>r.p.includes(f.properties.id)?(DATA[f.properties.id]?{color:'#1f3a5f',weight:2,fillColor:'#1f3a5f',fillOpacity:.12}:{color:'#8a93a3',weight:1,dashArray:'4 4',fillColor:'#8a93a3',fillOpacity:.18}):{color:'#fff',weight:.5,fillColor:'#b8c0cc',fillOpacity:.3},
-  onEachFeature:(f,l)=>{const id=f.properties.id;if(r.p.includes(id)){l.on('click',()=>location.hash='pref-'+id);l.bindTooltip(f.properties.nam_ja+(DATA[id]?`（${DATA[id].length}局）`:'（準備中）'),{sticky:true})}
+  onEachFeature:(f,l)=>{const id=f.properties.id;if(r.p.includes(id)){l.on('click',()=>{if(map.getZoom()<rgZ||!DATA[id])location.hash='pref-'+id});/* 点が出る縮尺では面を押しても県へ移らない（点の押し間違い防止） */l.bindTooltip(f.properties.nam_ja+(DATA[id]?`（${DATA[id].length}局）`:'（準備中）'),{sticky:true})}
    else l.on('click',()=>location.hash='region-'+regionOf[id].k)}}).addTo(layers);
  const g=L.geoJSON({type:'FeatureCollection',features:fs});
  fs.forEach(f=>L.tooltip({permanent:true,direction:'center',className:'rg'}).setLatLng(PREF_LBL[f.properties.id]||mainCenter(f)).setContent(f.properties.nam_ja).addTo(layers));
  if(!keepView)map.fitBounds(fBounds(fs),{padding:[20,20]});
  side.innerHTML=`<div class="pane"><h2>${esc(r.n)}地方</h2><p><span style="display:inline-block">都道府県を選んでください。</span><span style="display:inline-block">地図を拡大して探すこともできます。</span></p></div>
  ${areaBox()}<div class="grid">${r.p.map(id=>`<button data-h="pref-${id}" class="${DATA[id]?'on':''}">${esc(prefName[id])}${DATA[id]?'':'<small>準備中</small>'}${prefFavTag(id)}</button>`).join('')}</div>${backup()}${notes()}`;
- areaInit();
+ areaInit();regionDotsInit(r);
 }
 
 /* 全国・地方ページの検索：その範囲の掲載中の都道府県から探し、一覧は都道府県ごとにまとめる（地図は動かさない） */
@@ -1302,7 +1302,7 @@ function areaRender(){const ul=document.getElementById('list');if(!ul)return;con
  stationOnly=so;
  const mob=matchMedia('(max-width:820px)').matches;
  gs.forEach(([k,os])=>os.forEach(o=>{const m=L.circleMarker([o.la,o.lo],{pane:'pts',radius:4,...markerStyle(o.id)});m.bindPopup(()=>popup(o,k),{maxWidth:mob?250:300,autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});m.bindTooltip(o.n+'（'+prefName[k]+'）',{direction:'top',offset:[0,-6]});m.o=o;areaLayer.addLayer(m)}));
- areaLayer.eachLayer(m=>{if(FAMOUS.has(m.o.id))m.bringToFront()})}
+ areaLayer.eachLayer(m=>{if(FAMOUS.has(m.o.id))m.bringToFront()});regionDots()}
 function areaInit(){areaLayer=L.layerGroup().addTo(layers);const q=document.getElementById('q');if(!q)return;const qc=document.getElementById('qclr');let t;
  const set=v=>{query=v;chipQuery=false;aOpen.clear();areaRender()};
  qc.addEventListener('click',()=>{q.value='';qc.hidden=true;set('')});
@@ -1315,6 +1315,18 @@ function areaInit(){areaLayer=L.layerGroup().addTo(layers);const q=document.getE
   const b=e.target.closest('button[data-id]');if(!b)return;let m=null;areaLayer.eachLayer(x=>{if(x.o.id===+b.dataset.id)m=x});if(!m)return;
   if(matchMedia('(max-width:820px)').matches)document.getElementById('map').scrollIntoView({behavior:'smooth',block:'start'});m.bringToFront();m.openPopup()});
  areaRender()}
+
+/* 地方ページ：地図を少し拡大したら（地方全体が入る縮尺 +0.7、最大 9）、掲載中の府県の郵便局を点で表示。押すとカード（「〇〇の地図へ」付き）。
+   画面内の局だけ描く。縮尺 10 未満は 13px の升目に 1 点だけ（マイリスト > 定番局 > その他）で間引く。検索中は検索結果の点だけ */
+let rgZ=9,rgLayer=null,rgAll=[];
+function regionDotsInit(r){rgZ=Math.min(9,regionFitZoom(r.k)+.7);rgLayer=L.layerGroup().addTo(layers);rgAll=[];r.p.filter(k=>DATA[k]).forEach(k=>DATA[k].forEach(o=>rgAll.push([o,k])));regionDots()}
+function regionDots(){if(cur!=='region'||!rgLayer)return;if(map._popup&&map.hasLayer(map._popup)&&rgLayer.getLayers().some(m=>m.getPopup()===map._popup))return;rgLayer.clearLayers();const z=map.getZoom();if(query||z<rgZ)return;
+ const b=map.getBounds().pad(.2),mob=matchMedia('(max-width:820px)').matches,r=dotR(),cell={},pri=o=>favOf(o.id)?0:FAMOUS.has(o.id)?1:2;
+ let vis=rgAll.filter(([o])=>b.contains([o.la,o.lo]));
+ if(z<10){vis.sort((a,b)=>pri(a[0])-pri(b[0]));vis=vis.filter(([o])=>{const pt=map.latLngToContainerPoint([o.la,o.lo]),c=Math.floor(pt.x/13)+','+Math.floor(pt.y/13);if(cell[c])return false;cell[c]=1;return true})}
+ vis.forEach(([o,k])=>{const m=L.circleMarker([o.la,o.lo],{pane:'pts',radius:favOf(o.id)?FAVR:r,...markerStyle(o.id)});m.bindPopup(()=>popup(o,k),{maxWidth:mob?250:300,autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});if(!matchMedia('(hover:none)').matches)m.bindTooltip(o.n,{direction:'top',offset:[0,-6]});m.o=o;rgLayer.addLayer(m)});
+ rgLayer.eachLayer(m=>{if(FAMOUS.has(m.o.id))m.bringToFront()})}
+map.on('moveend',()=>{if(cur==='region')regionDots()});
 
 function popup(o,pk){
  return `<div class="pop">${pk?`<p class="opf"><a href="#pref-${pk}" data-pgo="${pk}" data-oid="${o.id}">${esc(prefName[pk])}の地図へ</a></p>`:''}<h3>${esc(fullName(o))}${tgs(`${FAMOUS.has(o.id)?' <small class="ptag tg-tb">定番局</small>':''}${CENTRAL.has(o.id)?' <small class="ptag tg-cen">本局</small>':''}${HENKEI.has(o.id)?' <small class="ptag tg-hk">変形印</small>':''}${YURAI.has(o.id)?' <small class="ptag tg-yr">郵頼のみ</small>':''}${RITO.has(o.id)?' <small class="ptag tg-yr">離島</small>':''}`)}</h3>
