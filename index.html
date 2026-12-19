@@ -958,7 +958,7 @@ aside{overflow-y:auto}aside ul{overflow:visible;flex:none}
 .pop .ds{word-break:normal;line-break:strict}
 /* 最後の行が1〜2文字だけにならないよう、ブラウザ標準の段落調整（対応していないブラウザは今まで通り） */
 .pop .ds,.pop .why{text-wrap:pretty}.pop .ds.hasai{position:relative;padding-bottom:16px}.pop .ds .ai{position:absolute;right:7px;bottom:3px;font-size:10px;line-height:12px;font-weight:400;color:var(--mute);opacity:.75;letter-spacing:.04em}.pop .ds::after{content:'';display:block;clear:both}.pop h3 .tg-hk{color:#6b4fa0}body .pop p.ad.ad2:last-of-type{margin-bottom:10px}
-#list li.alt button{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 12px;font:inherit;font-size:12.5px;color:var(--acc);cursor:pointer;border-bottom:1px solid var(--line)}#list li.alt .an{font-weight:700}
+/* 灰色の見出し行（〇〇から近い順）と同じ高さ・線 */#list li.alt{border:0;border-bottom:1px solid var(--line)}#list li.alt button{display:flex;align-items:center;width:100%;min-height:32px;box-sizing:border-box;text-align:left;border:0;background:none;padding:6px 16px;font:inherit;font-size:12px;line-height:17px;color:var(--acc);cursor:pointer;white-space:nowrap}#list li.alt .an{margin:0 4px}#list li.alt .an{font-weight:700}
 .locb a{display:flex!important;align-items:center;justify-content:center;color:#333}.locb a.on{color:#2b7de9}.locb a.busy svg{animation:locp 1s linear infinite}@keyframes locp{50%{opacity:.3}}
 @media(max-width:820px){.popon .locb{display:none}}
 .meic{position:relative}.meic .medot{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:#2b7de9;border:3px solid #fff;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.4)}
@@ -1885,7 +1885,7 @@ function notes(){return `<details class="note"><summary>このデータについ
 
 side.addEventListener('click',e=>{const b=e.target.closest('button[data-h]');if(b)location.hash=b.dataset.h});
 /* 拡大・移動に合わせて県を自動で切り替える（地図の中心がある県）。点が出るのはデータのある県 */
-let keepView=false;window.fk={map,vgl:()=>VGL,st:()=>({cur,curPref,n:markers.length}),/* 点検用（tools/label_check.js） */mk:()=>markers,ml:()=>muniLabels,prefs:()=>Object.keys(DATA).map(Number)};
+let keepView=false;window.fk={map,vgl:()=>VGL,img:o=>o.im?imgUrl(o):null,st:()=>({cur,curPref,n:markers.length}),/* 点検用（tools/label_check.js） */mk:()=>markers,ml:()=>muniLabels,prefs:()=>Object.keys(DATA).map(Number)};
 function prefAt(ll){const pt=[ll.lat,ll.lng];for(const f of JAPAN.features){const g=f.geometry,polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;if(polys.some(p=>inRing(pt,p[0])))return f.properties.id}return null}
 function goKeep(h){if(location.hash.slice(1)===h)return;keepView=true;location.hash=h}
 const _pb={};function prefFitZoom(id){if(!_pb[id])_pb[id]=prefB(id);return map.getBoundsZoom(_pb[id],false,L.point(20,20))}
