@@ -969,6 +969,8 @@ aside{overflow-y:auto}aside ul{overflow:visible;flex:none}
 #list li.flash>button{animation:lflash 1.8s ease-out}@keyframes lflash{0%,40%{background:rgba(232,178,60,.32)}100%{background:transparent}}
 #list li>button.thr{display:flex!important;flex-direction:row!important;align-items:center;gap:10px}#list li>button.thr .tx{flex:1;min-width:0;display:flex;flex-direction:column}#list img.th{flex:none;width:56px;height:56px;object-fit:contain;border-radius:6px;background:#fff}@media(prefers-color-scheme:dark){#list img.th{background:#ece8df}}#list .thr small em.opk{margin:0 4px 0 0}
 #list li.mapq{border:0;border-bottom:1px solid var(--line)}#list li.mapq button{display:flex;align-items:center;gap:6px;width:100%;min-height:32px;box-sizing:border-box;border:0;background:none;padding:6px 16px;font:inherit;font-size:13px;line-height:17px;color:var(--acc);font-weight:600;cursor:pointer;text-align:left}#list li.mapq span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#list li.mapq svg{flex:none}
+#list li.cmore{border:0;border-bottom:1px solid var(--line)}#list li.cmore button{width:100%;min-height:32px;border:0;background:none;padding:6px 16px 6px 46px;text-align:left;font:inherit;font-size:12.5px;color:var(--acc);cursor:pointer}
+#list li.cand{border:0;border-bottom:1px solid var(--line)}#list li.cand button{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;width:100%;min-height:44px;box-sizing:border-box;padding:6px 16px;border:0;background:none;text-align:left;font:inherit;cursor:pointer;color:var(--ink)}#list li.cand svg{flex:none}#list li.cand .pt{display:flex;align-items:baseline;gap:8px;min-width:0;overflow:hidden}#list li.cand .pt b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}#list li.cand .pt small{font-size:12px;color:var(--mute);white-space:nowrap;flex:none}
 .pop .nw{white-space:nowrap}
 /* 長くて入らないカードだけ図案説明を5行に（Alice 12-19） */.pop .ds.d5{max-height:calc(7.3em + 16px)}
 /* 上下にスクロールできる所は、スクロールバーを常に少し見せる（Mac の隠れるバーだと、続きがあると気づかない） */@supports selector(::-webkit-scrollbar){*{scrollbar-width:auto;scrollbar-color:auto}::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:rgba(110,120,135,.5);border-radius:3px}::-webkit-scrollbar-track{background:transparent}.prow::-webkit-scrollbar{display:none}}
@@ -1762,6 +1764,49 @@ function altRow(){const n=motifN();return n?`<li class="alt"><button type="butto
 /* 近い順の下に「局名・住所に〇〇」：近くに入らなかった文字の一致（重複なし） */
 function txtHits(ids){if(!place||!place.q||place.me)return '';const _q=query,S=new Set(ids);query=place.q;try{const hs=markers.filter(m=>match(m.o)&&inIsl(m.o)).concat(ghosts.filter(g=>match(g.o))).filter(m=>!S.has(m.o.id)).sort((a,b)=>nRank(a.o)-nRank(b.o));
  return hs.length?`<li class="ohd phd"><span class="pt">局名・住所に「<b>${esc(place.q)}</b>」</span><span class="pk">（${hs.length}件）</span></li>`+hs.map(m=>rowHtml(m.o,m.pref)).join(''):''}finally{query=_q}}
+
+/* 入力中の候補（A案 精簡版、Alice・GPT 12-20）：手元のデータ（都道府県・市区町村・駅・名所・郵便局）だけで、1文字ごとに最大5件。
+   順番：完全一致 → 前方一致 → 部分一致、同じ段は地図の中心に近い順。場所を押す→近い順、局を押す→カード。Nominatim は使わない */
+let PLACES=null,_plq=false,_cands=[],_candMore=0,_candAll=null;
+function loadPlaces(){if(PLACES||_plq)return;_plq=true;fetch('data/places.json').then(r=>r.json()).then(j=>{PLACES=j;if(query&&!placeCommit&&!place)render(false)}).catch(()=>{_plq=false})}
+const OFF_SVG='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#c8402f"/><path d="M7.5 7.5h9M7.5 11h9M12 11v6.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
+const CPIN_SVG='<svg viewBox="0 0 34 44" width="16" height="21" aria-hidden="true"><path d="M17 43C17 43 3 26 3 16a14 14 0 0 1 28 0c0 10-14 27-14 27z" fill="#c8402f" stroke="#fff" stroke-width="2.5"/><circle cx="17" cy="16" r="5.5" fill="#fff"/></svg>';
+function cityOf(a){const m=(a||'').match(/^(東京都|北海道|京都府|大阪府|.{2,3}県)(.+?郡.+?[町村]|.+?市.+?区|.+?[市区町村])/);return m?m[1]+m[2]:''}
+
+/* 候補のかな検索：市区町村・都道府県の読みは住所の読み（READ_ADR）から作る（手作業の名簿なし） */
+let RMAP=null;function rmap(){if(RMAP)return RMAP;RMAP={};const put=(n,r)=>{if(n&&r&&!RMAP[n])RMAP[n]=r};
+ for(const k in DATA)DATA[k].forEach(o=>{const v=READ_ADR[o.id];if(typeof v!=='string')return;const ps=v.split('|'),a=o.a||'';const pm=a.match(/^(東京都|北海道|京都府|大阪府|.{2,3}県)/);if(!pm)return;put(pm[1],ps[0]);const rest=a.slice(pm[1].length);let m;
+  if((m=rest.match(/^(.+?市)(.+?区)/))){put(m[1],ps[1]);put(m[1]+m[2],ps[1]+ps[2]);put(m[2]+'@'+m[1],ps[2])}
+  else if((m=rest.match(/^(.+?郡)(.+?[町村])/)))put(m[2]+'@'+pm[1],ps[2]);
+  else if((m=rest.match(/^(.+?[市区町村])/)))put(m[1],ps[1])});return RMAP}
+function cands(q0,all){const q=q0.normalize('NFKC').replace(/\s/g,'').replace(/郵便局$/,'');if(!q)return [];const c0=map.getCenter(),D=(la,lo)=>distKm({la:c0.lat,lo:c0.lng},{la,lo});
+ const kq=/^[\u3041-\u30ffー]+$/.test(q)?kstrict(q):null,R=kq?rmap():null,SUF=/(し|く|ちょう|まち|むら|そん|ふ|けん|と)$/;
+ /* かなの時は読みで：完全一致（行政の語尾を除いて）→前方一致。漢字の時は字面で */
+ const rk=(...ns)=>Math.min(...ns.map(n=>n===q?0:n.startsWith(q)?1:n.includes(q)?2:9)),rr=r=>!r?9:(r===kq||r.replace(SUF,'')===kq)?0:r.startsWith(kq)?1:9,out=[];
+ Object.entries(prefName).forEach(([k,n])=>{const r=kq?rr(R[n]):rk(n,n.replace(/[都府県]$/,''));if(r<9){const f=JAPAN.features.find(x=>x.properties.id==k),b=f&&L.geoJSON(f).getBounds(),c=b&&b.getCenter();out.push({t:'pref',n,sub:'',r,d:c?D(c.lat,c.lng):0,k:+k})}});
+ for(const k in MUNI){const fc=MUNI[k];if(!fc||!fc.features)continue;const cityB={};fc.features.forEach(f=>{const n=f.properties.name;if(!n)return;const w=n.match(/^(.+?市)(.+区)$/);let r;
+  /* 政令市の区：区の名前で探す。市の名前（大阪市）は区をまとめた1件にする */
+  if(w){r=kq?rr(R[w[2]+'@'+w[1]]):n===q?0:rk(w[2],w[2].replace(/区$/,''));const b0=L.geoJSON(f).getBounds();cityB[w[1]]=cityB[w[1]]?cityB[w[1]].extend(b0):b0}else{const nn=n.replace(/^.+?郡/,'');r=kq?Math.min(rr(R[n]),rr(R[nn+'@'+(prefName[k]||'')])):rk(nn,nn.replace(/(市|区|町|村)$/,''))}
+  if(r<9){const b=L.geoJSON(f).getBounds(),c=b.getCenter();const g=!w&&n.match(/^(.+?郡)(.+)$/);out.push({t:'muni',n:w?w[2]:g?g[2]:n,full:n,sub:(prefName[k]||'')+(w?w[1]:g?g[1]:''),r,d:D(c.lat,c.lng),b,k:+k})}});
+ Object.entries(cityB).forEach(([n,b])=>{const r=kq?rr(R[n]):rk(n,n.replace(/市$/,''));if(r<9){const c=b.getCenter();out.push({t:'muni',n,sub:prefName[k]||'',r,d:D(c.lat,c.lng),b,k:+k})}})}
+ if(PLACES){PLACES.s.forEach(([n,pk,la,lo])=>{const r=kq?9:rk(n,n+'駅');if(r<9)out.push({t:'sta',n:n+'駅',sub:prefName[pk]||'',r,d:D(la,lo),la,lo})});
+  PLACES.l.forEach(([n,ct,la,lo])=>{const r=kq?rr(READ_KW[n]):rk(n);if(r<9)out.push({t:'lm',n,sub:ct,r,d:D(la,lo),la,lo})})}
+ const seen=new Set();markers.concat(ghosts).forEach(m=>{const o=m.o;if(seen.has(o.id))return;seen.add(o.id);const r=kq?rr(READ_OFF[o.id]):rk(o.n,fullName(o).normalize('NFKC'));if(r<9)out.push({t:'off',n:fullName(o),sub:cityOf(o.a),r,d:D(o.la,o.lo),id:o.id})});
+ /* 同じ名前の市区町村が重なるもの（政令市の区など）は1つに */
+ /* 短すぎる入力（漢字1字・かな2字まで）は完全一致だけ（「大」で全国の候補が出ないように。Alice 12-20） */
+ const short=q.length<2;
+ /* 1字：都道府県・市区町村の完全一致だけ（駅・名所・局・町丁目は出さない）。同じ段なら行政の単位を先に、次に地図の中心に近い順 */
+ const TR={pref:0,muni:1,lm:2,sta:2,off:3};out.sort((a,b)=>a.r-b.r||TR[a.t]-TR[b.t]||a.d-b.d);const u=[],ks=new Set();for(const c of out){if(short&&(c.r>0||!(c.t==='pref'||c.t==='muni')))continue;const k=c.t+c.n+c.sub;if(ks.has(k))continue;ks.add(k);u.push(c);if(u.length>=(all?200:30))break}_candMore=Math.max(0,u.length-5);const r=all?u:u.slice(0,5);r.forEach(c=>{if(c.t==='sta'&&!c.c2){c.c2=1;let b=null,bd=1e9;markers.concat(ghosts).forEach(m=>{const d=distKm({la:c.la,lo:c.lo},m.o);if(d<bd){bd=d;b=m.o}});const ct=b&&cityOf(b.a);if(ct&&bd<15)c.sub=ct}});return r}
+function candHtml(cs){return cs.map((c,i)=>c.t==='off'?`<li class="cand"><button type="button" data-id="${c.id}">${OFF_SVG}<span class="pt"><b>${esc(c.n)}</b><small>${esc(c.sub)}</small></span></button></li>`
+ :`<li class="cand"><button type="button" data-cand2="${i}">${CPIN_SVG}<span class="pt"><b>${esc(c.n)}</b><small>${esc(c.sub)}</small></span></button></li>`).join('')}
+async function pickCand(i){const c=_cands[i];if(!c)return;const qi=document.getElementById('q');
+ if(c.t==='pref'){location.hash='pref-'+c.k;return}
+ if(c.t==='muni'){placeCommit=true;placeLocal=null;if(qi){qi.value=c.full||c.n;qi.blur()}return muniGo(c.full||c.n,c.b)}
+ let la=c.la,lo=c.lo;
+ /* 名所は手元の位置がおおよそなので、押した時だけ1回 Nominatim で正確な位置に（押す操作ごとに1回） */
+ if(c.t==='lm'){try{const ac=new AbortController();setTimeout(()=>ac.abort(),2500);const j=await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&countrycodes=jp&accept-language=ja&q='+encodeURIComponent(c.n+' '+c.sub),{signal:ac.signal})).json();if(j[0]&&distKm({la,lo},{la:+j[0].lat,lo:+j[0].lon})<15){la=+j[0].lat;lo=+j[0].lon;c.sub=placeAddr(j[0].address)||c.sub}}catch(e){}}
+ if(qi){qi.value=c.n;qi.blur();const qc=document.getElementById('qclr');if(qc)qc.hidden=false}query=c.n;chipQuery=false;placeCommit=true;placeCommitT=Date.now();placeClear();placeHit={n:c.n,a:c.sub,la,lo};placeShow()}
+document.addEventListener('click',e=>{const m=e.target.closest('#list button[data-cmore]');if(m){e.stopPropagation();placeLocalAll=true;_candAll=query;render(false);return}const b=e.target.closest('#list button[data-cand2]');if(!b)return;e.stopPropagation();pickCand(+b.dataset.cand2)},true);
 function _render(fit){
  {const sr=!!(query||place);{const b=document.getElementById('qstop'),fl=famousOnly||centralOnly||stationOnly||shapeOnly;if(b){b.hidden=!(sr||fl);b.textContent='✕ 条件をクリア'}}if(sr&&favFilter)favFilter=null;['want','been'].forEach(k=>{const e=document.getElementById('f'+k);if(e)e.setAttribute('aria-pressed',favFilter===k)})}
  const shown=markers.filter(m=>match(m.o)&&inIsl(m.o));
@@ -1773,22 +1818,26 @@ function _render(fit){
  const inPref=k=>markers.filter(m=>favs[k].has(m.o.id)).length;['want','been'].forEach(k=>{const e=document.getElementById('n'+k);if(!e)return;const a=inPref(k),t=favTotal(k);e.textContent=a});
  const hit=document.getElementById('hit');if(hit){const n=query?ghosts.filter(g=>match(g.o)).length:0;hit.textContent=query&&!shown.length&&n?`${islArea?ISLANDS[curPref].find(x=>x.k===islArea).n:prefName[curPref]} 0件`:query||famousOnly||centralOnly||stationOnly||favFilter||shapeOnly?`${shown.length+n}件ヒット`+(n?`（ほかの県 ${n}件）`:''):''}
  const ul=document.getElementById('list');
+ /* 入力中（🔍の前）：候補だけ */
+ if(query&&searchAll&&!chipQuery&&!placeCommit&&!place&&cur==='pref'){loadPlaces();_cands=cands(query);if(hit)hit.textContent='';{const qs=document.getElementById('qstop');if(qs&&!(famousOnly||centralOnly||stationOnly||shapeOnly))qs.hidden=true}
+  ul.innerHTML=candHtml(_cands)+(`<li class="mapq"><button type="button" data-mapq="1"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>「${esc(query)}」を地図で検索</span></button></li>`);return}
  const others=query?ghosts.filter(g=>match(g.o)).sort((a,b)=>(pRank(a.o)-pRank(b.o))||(nRank(a.o)-nRank(b.o))):[];
  const areaName=islArea?ISLANDS[curPref].find(x=>x.k===islArea).n:prefName[curPref];
  {const _l=(shown.slice().sort(stationOnly?(a,b)=>((NEAR[a.o.id]||[[0,99]])[0][1]-(NEAR[b.o.id]||[[0,99]])[0][1])||(FAMOUS.has(b.o.id)-FAMOUS.has(a.o.id)):(a,b)=>(pRank(a.o)-pRank(b.o))||(nRank(a.o)-nRank(b.o))||(FAMOUS.has(b.o.id)-FAMOUS.has(a.o.id))||a.o.a.localeCompare(b.o.a,'ja')).sort((a,b)=>offIsl(a.o)-offIsl(b.o)).map(m=>rowHtml(m.o)).join('')||(query&&others.length?'':(islArea?`<li class="note">${esc(areaName)}には該当する郵便局がありません。</li>`:'<li class="note">この県には該当する郵便局はありません。</li>'))),_o=(others.length?`<li class="ohd">ほかの都道府県（${others.length}件）</li>`+others.map(g=>rowHtml(g.o,g.pref)).join(''):'');ul.innerHTML=(query&&searchAll&&!chipQuery&&shown.length&&shown.every(m=>pRank(m.o))&&others.some(g=>!pRank(g.o)))?_o+_l:_l+_o}
  /* 島の表示：見出し（県名と局数）を島の名前と局数に替える。絞り込み中だけ灰色の行で「n局中m局が該当」 */
  {const h2=document.querySelector('#side .pane h2'),cn=document.getElementById('cnt');if(h2&&cn){const tot=markers.filter(m=>inIsl(m.o)).length;h2.textContent=areaName;cn.textContent=tot;
   if(islArea&&!place&&(query||famousOnly||centralOnly||stationOnly||favFilter||shapeOnly))ul.insertAdjacentHTML('afterbegin',`<li class="gh av ihd">${esc(areaName)}<span class="gn">${tot}局中${shown.length}局が該当</span></li>`)}}
- if(place){const near=shown.concat(islArea?[]:gOn).map(m=>({m,d:distKm(place,m.o)})).sort((a,b)=>a.d-b.d);const lim=near.filter((x,i)=>x.d<=3||i<5);
+ if(place){const near=shown.concat(islArea?[]:gOn).map(m=>({m,d:distKm(place,m.o)})).sort((a,b)=>a.d-b.d);const lim=near.filter((x,i)=>x.d<=3||i<5&&x.d<=10);
   if(hit){const g=lim.filter(x=>x.m.pref).length,a=lim.length-g;hit.textContent=`${lim.length}件ヒット`+(g?`（ほかの県 ${g}件）`:'')}
   ul.innerHTML=`<li class="ohd phd"><span class="pt"><b>${esc(place.n)}</b>${(a=>a&&!place.n.includes(a)?`<small>（${esc(a)}）</small>`:'')(placeShort(place.a))}</span><span class="pk">から近い順${(f=>f.length?`（${f.join('・')}のみ）`:'')([favFilter==='want'&&'お気に入り',favFilter==='been'&&'行った',famousOnly&&'定番局',centralOnly&&'本局',shapeOnly&&'変形印',stationOnly&&'駅近'].filter(Boolean))}</span></li>`+(()=>{const _q=query;query=place.q||'';try{return altRow()}finally{query=_q}})()+lim.map(x=>rowHtml(x.m.o,x.m.pref).replace('</b>',`<span class="dist">${fmtKm(x.d)}</span></b>`)).join('')+(th=>{if(hit&&th){const k=(th.match(/data-id=/g)||[]).length;hit.textContent=hit.textContent.replace(/^\d+/,n=>+n+k)}return th})(txtHits(lim.map(x=>x.m.o.id)));return}
  if(placeHit&&query)(ul.firstElementChild&&ul.firstElementChild.classList.contains('note')?ul.firstElementChild:ul).insertAdjacentHTML(ul.firstElementChild&&ul.firstElementChild.classList.contains('note')?'afterend':'afterbegin',`<li class="place"><button type="button" data-place="1">${PIN_SVG}<span class="pt"><b>${esc(placeHit.n)}</b><small>${esc(placeHit.a)}</small></span><span class="pgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg><span>地図で見る</span></span></button></li>`);
  /* 0件の表示：地点が見つかっている時・まだ確定（🔍）していない時は「0件ヒット」「該当する郵便局はありません」を出さない（Alice 12-20） */
- if(query&&searchAll&&!chipQuery&&!shown.length&&!others.length&&(placeHit||placeCands||!placeCommit)){if(hit)hit.textContent='';ul.querySelectorAll('li.note').forEach(x=>x.remove())}
- if(placeCands&&query&&!placeHit){const PG='<span class="pgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg><span>地図で見る</span></span>';ul.insertAdjacentHTML('afterbegin',placeCands.map((c,i)=>`<li class="place"><button type="button" data-cand="${i}">${PIN_SVG}<span class="pt"><b>${esc(c.n)}</b><small>${esc(c.a)}</small></span>${PG}</button></li>`).join(''))}
- if(query&&searchAll&&!chipQuery&&placeCommit){const a=altRow();if(a){const pr=ul.querySelector('li.place');pr?pr.insertAdjacentHTML('afterend',a):ul.insertAdjacentHTML('afterbegin',a)}}
- /* 入力中だけ：一番上に「📍〇〇を地図で検索」（押す・🔍・キーボードの検索で地点検索。確定後は消える。GPT・Alice 12-20） */
- if(query&&query.length>=2&&searchAll&&!chipQuery&&!placeCommit&&!place&&cur==='pref'&&!exactOff(query))ul.insertAdjacentHTML('afterbegin',`<li class="mapq"><button type="button" data-mapq="1">${PIN_SVG.replace('width="26" height="34"','width="13" height="17"')}<span>「${esc(query)}」を地図で検索</span></button></li>`);
+ if(query&&searchAll&&!chipQuery&&!shown.length&&!others.length&&(placeHit||placeCands||placeLocal||!placeCommit)){if(hit)hit.textContent='';ul.querySelectorAll('li.note').forEach(x=>x.remove())}
+ if(placeCands&&query&&!placeHit){const PG='<span class="pgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg><span>地図で見る</span></span>';ul.insertAdjacentHTML('afterbegin',(placeLocal?`<li class="ohd">地図検索の結果</li>`:'')+placeCands.map((c,i)=>`<li class="place"><button type="button" data-cand="${i}">${PIN_SVG}<span class="pt"><b>${esc(c.n)}</b><small>${esc(c.a)}${c.d!=null?'　'+fmtKm(c.d):''}</small></span>${PG}</button></li>`).join(''))}
+ /* 正式検索の手元の地点（Alice 12-20 ⑥）：同名の地点を全部見られる（最初は5件、「ほか n件」で全部）。Nominatim の結果は別の段 */
+ if(placeLocal&&placeLocal.length&&query&&!place&&!placeHit){_cands=placeLocal;const sh=placeLocalAll?placeLocal:placeLocal.slice(0,5),more=placeLocal.length-sh.length;ul.insertAdjacentHTML('afterbegin',`<li class="ohd">地名の候補（${placeLocal.length}件）</li>`+candHtml(sh)+(more?`<li class="cmore"><button type="button" data-cmore="1">ほか ${more}件を表示</button></li>`:'')+(placeCands?'':`<li class="mapq"><button type="button" data-mapq="1"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>「${esc(query)}」を地図で検索</span></button></li>`))
+  {const ps=ul.querySelectorAll('li.place,li.cand,li.cmore,li.mapq'),pr=ps[ps.length-1];if(pr&&pr.nextElementSibling&&pr.nextElementSibling.querySelector('button[data-id]'))pr.insertAdjacentHTML('afterend',`<li class="ohd">局名・住所に「${esc(query)}」</li>`)}}
+ if(query&&searchAll&&!chipQuery&&placeCommit){const a=altRow();if(a){const ps=ul.querySelectorAll('li.place,li.cand,li.cmore,li.mapq'),pr=ps[ps.length-1];pr?pr.insertAdjacentHTML('afterend',a):ul.insertAdjacentHTML('afterbegin',a)}}
  /* 確定前は件数を出さない（Alice 12-20：まだ検索していないのに「1件ヒット」） */
  if(query&&searchAll&&!chipQuery&&!placeCommit&&!place&&hit)hit.textContent='';
  if(fit&&(query||famousOnly||centralOnly||stationOnly||favFilter||shapeOnly)){const ml=shown.filter(m=>!offIsl(m.o)),fs=ml.length?ml:shown;if(fs.length){const bb=L.featureGroup(fs).getBounds();if(calm())map.fitBounds(bb,{padding:[40,40],maxZoom:14});else {autoMove();map.flyToBounds(bb,{padding:[40,40],maxZoom:14,...FLY})}}}
@@ -1797,10 +1846,10 @@ function bindPref(){
  const q=document.getElementById('q');let t;
  const qc=document.getElementById('qclr');qc.addEventListener('click',()=>{q.value='';q.dispatchEvent(new Event('input'));qc.hidden=true});
  const stopSearch=()=>{clearTimeout(t);q.value='';qc.hidden=true;query='';chipQuery=false;syncChips();placeClear()};document.getElementById('qstop').addEventListener('click',()=>{stopSearch();famousOnly=centralOnly=stationOnly=shapeOnly=false;['fam','cen','henkei','eki'].forEach(k=>document.getElementById(k)?.setAttribute('aria-pressed','false'));render(true)});
- q.addEventListener('input',()=>{qc.hidden=!q.value;clearTimeout(t);placeCommit=false;/* 入力中は手元のデータだけで絞る。地名の位置検索（Nominatim）は🔍／改行のときだけ（Nominatim は入力中の自動検索を禁止） */t=setTimeout(()=>{query=q.value.trim();chipQuery=false;syncChips();placeClear();render(false)},200)});
+ /* 日本語入力の変換中は候補を更新しない（確定してから。画面が跳ねないように） */q.addEventListener('compositionend',()=>q.dispatchEvent(new Event('input')));q.addEventListener('input',e=>{qc.hidden=!q.value;if(e.isComposing)return;clearTimeout(t);placeCommit=false;/* 入力中は手元のデータだけで絞る。地名の位置検索（Nominatim）は🔍／改行のときだけ（Nominatim は入力中の自動検索を禁止） */t=setTimeout(()=>{query=q.value.trim();chipQuery=false;syncChips();placeClear();render(false)},200)});
  /* 入力中は地図を動かさない。キーボードの「検索／改行」で結果の場所へゆっくり移動 */
- const go=()=>{clearTimeout(t);const v=q.value.trim();placeCommit=true;placeCommitT=Date.now();query=v;chipQuery=false;syncChips();placeClear();placeLookup(query);q.blur();render(true)};
- q.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();go()});document.getElementById('qgo').addEventListener('click',go);
+ const go=(force)=>{clearTimeout(t);const v=q.value.trim();/* 正式検索（🔍・検索キー）：手元のデータで決まるものは Nominatim を使わない（Alice 12-20 ⑤）。完全一致の地点が1つ → そこへ。2つ以上（北区・中央区など）→ 手元の地点を全部並べる（地図は動かさない）。0 → Nominatim */let L0=[];if(v&&searchAll&&cur==='pref'&&!force&&!/(郵便局|分室)$/.test(v.normalize('NFKC'))){loadPlaces();L0=cands(v,true).filter(c=>c.t!=='off')}const E=L0.filter(c=>c.r===0);if(E.length===1&&!placeCommit){_cands=E;q.blur();return pickCand(0)}placeCommit=true;placeCommitT=Date.now();query=v;chipQuery=false;syncChips();placeClear();if(E.length>1){placeLocal=E}else{if(L0.length)placeLocal=L0;placeLookup(query)}_cands=placeLocal||[];q.blur();render(true)};window._goF=()=>go(true);
+ q.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();go()});document.getElementById('qgo').addEventListener('click',()=>go());
  document.getElementById('henkei').addEventListener('click',e=>{shapeOnly=!shapeOnly;e.currentTarget.setAttribute('aria-pressed',shapeOnly);render(true)});document.getElementById('eki').addEventListener('click',e=>{stationOnly=!stationOnly;e.currentTarget.setAttribute('aria-pressed',stationOnly);render(true)});
 
  document.getElementById('fi').addEventListener('click',e=>{fiOpen=!fiOpen;e.currentTarget.setAttribute('aria-expanded',fiOpen);document.getElementById('fip').hidden=!fiOpen});
@@ -1808,7 +1857,7 @@ function bindPref(){
  document.getElementById('cen').addEventListener('click',e=>{centralOnly=!centralOnly;e.currentTarget.setAttribute('aria-pressed',centralOnly);render(true)});
  ['want','been'].forEach(k=>document.getElementById('f'+k)?.addEventListener('click',()=>{if(query||place){stopSearch();favFilter=null}favFilter=favFilter===k?null:k;document.getElementById('fwant').setAttribute('aria-pressed',favFilter==='want');document.getElementById('fbeen').setAttribute('aria-pressed',favFilter==='been');render(true)}));
  document.querySelectorAll('.qtabs [data-mode]').forEach(tb=>tb.addEventListener('click',e=>{const v=tb.dataset.mode==='place';if(v===searchAll)return;searchAll=v;document.querySelectorAll('.qtabs [data-mode]').forEach(x=>x.setAttribute('aria-selected',(x.dataset.mode==='place')===searchAll));placeClear();if(searchAll&&chipQuery){query='';chipQuery=false;q.value='';qc.hidden=true;syncChips()}if(!searchAll)q.focus();q.placeholder=searchAll?'例：京都中央郵便局、金閣寺':'例：さくら、イヌ、大阪城';render(false)}));
- document.getElementById('list').addEventListener('click',e=>{if(e.target.closest('button[data-mapq]')){document.getElementById('qgo').click();return}if(e.target.closest('button[data-place]')){placeShow();return}{const cd=e.target.closest('button[data-cand]');if(cd&&placeCands){placeHit=placeCands[+cd.dataset.cand];placeCands=null;placeShow();return}}const b=e.target.closest('button[data-id]');if(!b)return;const m=markers.find(x=>x.o.id===+b.dataset.id)||ghosts.find(x=>x.o.id===+b.dataset.id);if(!m)return;if(m.pref&&curPref&&regionOf[m.pref]&&regionOf[curPref]&&regionOf[m.pref].k!==regionOf[curPref].k){if(matchMedia('(max-width:820px)').matches)document.getElementById('map').scrollIntoView({behavior:'smooth',block:'start'});return goPrefOffice(m.pref,m.o.id,m.getLatLng())}if(!layers.hasLayer(m))layers.addLayer(m);if(matchMedia('(max-width:820px)').matches)document.getElementById('map').scrollIntoView({behavior:'smooth',block:'start'});listGo(m,listZ())});
+ document.getElementById('list').addEventListener('click',e=>{if(e.target.closest('button[data-mapq]')){_cands=[];if(window._goF)window._goF();return}if(e.target.closest('button[data-place]')){placeShow();return}{const cd=e.target.closest('button[data-cand]');if(cd&&placeCands){placeHit=placeCands[+cd.dataset.cand];placeCands=null;placeShow();return}}const b=e.target.closest('button[data-id]');if(!b)return;const m=markers.find(x=>x.o.id===+b.dataset.id)||ghosts.find(x=>x.o.id===+b.dataset.id);if(!m)return;if(m.pref&&curPref&&regionOf[m.pref]&&regionOf[curPref]&&regionOf[m.pref].k!==regionOf[curPref].k){if(matchMedia('(max-width:820px)').matches)document.getElementById('map').scrollIntoView({behavior:'smooth',block:'start'});return goPrefOffice(m.pref,m.o.id,m.getLatLng())}if(!layers.hasLayer(m))layers.addLayer(m);if(matchMedia('(max-width:820px)').matches)document.getElementById('map').scrollIntoView({behavior:'smooth',block:'start'});listGo(m,listZ())});
 }
 /* マイリストを1枚の縦長画像（カード形式）にする。図案画像は日本郵便のサーバーが画像化を許可しないため wsrv.nl 経由で読む */
 function loadStamp(o){return new Promise(res=>{if(!o.im)return res(null);const i=new Image();i.crossOrigin='anonymous';
@@ -2275,8 +2324,8 @@ map.on('popupopen',e=>{const pp=e.popup,t0=(pp._fitN=0,Date.now()),im=pp.getElem
 map.on('popupopen',()=>map.getContainer().classList.add('popon'));map.on('popupclose',()=>{map.getContainer().classList.remove('popon');_popT=Date.now();if(cur==='mylist')setTimeout(()=>{if(cur==='mylist'&&!map._popup?.isOpen?.())viewMylist(true)},0)});
 /* 地名検索（OpenStreetMap の Nominatim）。地名が見つかったら一覧の一番上に1行（名前＋住所）。押すと📍と半径1kmの円、一覧は近い順 */
 const PIN_SVG='<svg width="26" height="34" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 43C17 43 3 26 3 16a14 14 0 0 1 28 0c0 10-14 27-14 27z" fill="#c8402f" stroke="#fff" stroke-width="2.5"/><circle cx="17" cy="16" r="5.5" fill="#fff"/></svg>';
-let place=null,placeHit=null,placeCands=null,_pq=0,_pt=0,placeCommit=false;const placeLayer=L.layerGroup().addTo(map);
-function placeClear(){place=null;placeHit=null;placeCands=null;placeLayer.clearLayers();_pq++;clearTimeout(_pt)}
+let placeLocal=null,placeLocalAll=false,place=null,placeHit=null,placeCands=null,_pq=0,_pt=0,placeCommit=false;const placeLayer=L.layerGroup().addTo(map);
+function placeClear(){place=null;placeHit=null;placeCands=null;placeLocal=null;placeLocalAll=false;placeLayer.clearLayers();_pq++;clearTimeout(_pt)}
 function distKm(a,o){const r=x=>x*Math.PI/180,dl=r(o.la-a.la),dn=r(o.lo-a.lo);const h=Math.sin(dl/2)**2+Math.cos(r(a.la))*Math.cos(r(o.la))*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h))}
 function fmtKm(d){return d<1?Math.round(d*100)*10+'m':d.toFixed(1)+'km'}
 function placeShort(a){if(!a)return '';const w=a.match(/市([^市]+?区)/);if(w)return w[1];const m=a.replace(/^(東京都|北海道|京都府|大阪府|[^都道府県]{2,3}県)/,'').match(/^(.+?郡)?(.+?[市町村])/);return m?m[2]:''}
@@ -2292,18 +2341,18 @@ map.on('dragstart',()=>{userActT=Date.now()});map.on('popupopen',()=>{userActT=D
 function exactOff(q){q=q.normalize('NFKC').replace(/\s/g,'');if(!/(郵便局|分室)$/.test(q))return false;return markers.concat(ghosts).some(m=>fullName(m.o).normalize('NFKC')===q)}
 function placeLookup(q){if(!q||q.length<2||!searchAll||cur!=='pref')return;const n=++_pq;
  _pt=setTimeout(async()=>{try{if(exactOff(q))return;const b=map.getBounds().pad(1),zip=q.normalize('NFKC').match(ZIP_RE),isAdr=!!zip||ADR_RE.test(q);
-  const U='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=jp&accept-language=ja&viewbox='+[b.getWest(),b.getNorth(),b.getEast(),b.getSouth()].map(x=>x.toFixed(4)).join(',');
+  const U='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=10&countrycodes=jp&accept-language=ja&viewbox='+[b.getWest(),b.getNorth(),b.getEast(),b.getSouth()].map(x=>x.toFixed(4)).join(',');
   const get=async x=>{const r=await fetch(U+x);return r.json()};
   let j=await get(zip?'&postalcode='+zip[1]+'-'+zip[2]:'&q='+encodeURIComponent(q)),rough=false;
   /* 番地まで見つからない住所は、末尾の番地を外して町域で（「付近」） */
   if(isAdr&&!zip&&!j.length){const q2=q.normalize('NFKC').replace(/[0-9]+(\s*[-ー‐―]\s*[0-9]+)*\s*(番地?|号)?\s*$/,'').replace(/[0-9]+丁目$/,'');if(q2&&q2!==q){j=await get('&q='+encodeURIComponent(q2));rough=true}}
   if(n!==_pq||cur!=='pref')return;
   /* 遠い同名（近江→山口県の近江 など）は使わない：地図の中心から 80km 以内だけ。同名が複数・名前が入力と違う → 候補を並べるだけで自動では動かさない（Alice 12-20） */
-  const c0=map.getCenter(),cc={la:c0.lat,lo:c0.lng},nr=x=>distKm(cc,{la:+x.lat,lo:+x.lon})<80;
-  const hs=(isAdr?j:j.filter(x=>x.name&&!/郵便局$/.test(x.name))).filter(nr).filter((x,i,a)=>a.findIndex(y=>y.name===x.name&&distKm({la:+x.lat,lo:+x.lon},{la:+y.lat,lo:+y.lon})<3)===i);
+  const c0=map.getCenter(),cc={la:c0.lat,lo:c0.lng},dk=x=>distKm(cc,{la:+x.lat,lo:+x.lon});
+  const hs=(isAdr?j:j.filter(x=>x.name&&!/郵便局$/.test(x.name))).sort((a,b)=>dk(a)-dk(b)).filter((x,i,a)=>a.findIndex(y=>y.name===x.name&&distKm({la:+x.lat,lo:+x.lon},{la:+y.lat,lo:+y.lon})<3)===i);
   const h=hs[0];if(!h)return;
   const norm=t=>(t||'').normalize('NFKC').replace(/\s/g,'');
-  if(!isAdr&&(hs.length>1||norm(h.name)!==norm(q))&&!(h.category==='boundary'||['city','town','village','municipality','city_district','county'].includes(h.addresstype))){placeCands=hs.slice(0,3).map(x=>({n:x.name,a:placeAddr(x.address),la:+x.lat,lo:+x.lon}));placeHit=null;render(false);return}
+  if(!isAdr&&(hs.length>1||norm(h.name)!==norm(q))&&!((h.category==='boundary'||['city','town','village','municipality','city_district','county'].includes(h.addresstype))&&norm(h.name).replace(/[市区町村]$/,'')===norm(q).replace(/[市区町村]$/,''))){placeCands=hs.slice(0,5).map(x=>({n:x.name,a:placeAddr(x.address),la:+x.lat,lo:+x.lon,d:dk(x)}));placeHit=null;render(false);return}
   /* 市区町村・都道府県（行政区画）は点ではなく範囲：この県の市区町村なら、押すとその範囲の局を全部（近い順にしない）。都道府県や県外の市町村は行を出さない */
   const adm=!isAdr&&(h.category==='boundary'||['state','province','region','city','town','village','municipality','city_district','county'].includes(h.addresstype));
   if(adm){const m=muniArea(h.name);if(!m)return;placeHit={n:h.name,a:placeAddr(h.address),la:+h.lat,lo:+h.lon,adm:m};render(false);return}
