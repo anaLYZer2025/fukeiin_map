@@ -693,7 +693,7 @@ body .pop .favs{gap:6px;margin:0 0 6px}body .pop .fv{min-height:34px;font-size:1
 body .pop a.go{min-height:36px;padding:7px;font-size:13.5px}body .pop a.gm{padding:5px;font-size:13px;margin-top:5px}
 }
 .muni-lbl{white-space:nowrap;width:0!important;height:0!important;pointer-events:none!important}
-.muni-lbl span{pointer-events:auto;display:inline-block;transform:translate(-50%,-50%);padding:4px 6px;cursor:pointer;font-size:13px;font-weight:700;color:#1f2a3a;letter-spacing:.02em;
+.muni-lbl span{pointer-events:auto;display:inline-block;transform:translate(-50%,-50%);padding:2px 3px;cursor:pointer;font-size:12px;line-height:16px;font-weight:700;color:#1f2a3a;letter-spacing:.02em;
  text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff,1px 1px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff}
 .muni-lbl.ward span{font-size:12px;font-weight:700;color:#2a3850}
 .muni-lbl.city span{font-size:12px}
@@ -1470,9 +1470,9 @@ function updateMuniLabels(){
   mk.lblOn=on;mk.lblA=w*h});
  /* 名前どうしが重なるときは、面積の大きい市町村の名前を優先して表示 */
  const dr=dotR(),imp=id=>CENTRAL.has(id)||FAMOUS.has(id)||!!favOf(id),dots=[];
- markers.forEach(m=>{if(!map.hasLayer(m))return;const q=map.latLngToContainerPoint(m.getLatLng());dots.push([q.x,q.y,(favOf(m.o.id)?FAVR:dr)+1,imp(m.o.id)])});
+ markers.forEach(m=>{if(!map.hasLayer(m))return;const q=map.latLngToContainerPoint(m.getLatLng());dots.push([q.x,q.y,(favOf(m.o.id)?FAVR:dr)+2,imp(m.o.id)])});
  const boxes=[];muniLabels.slice().sort((a,b)=>(!!b.city-!!a.city)||(b.lblA-a.lblA)).forEach(mk=>{let on=mk.lblOn;
-  if(on){const pt=map.latLngToContainerPoint(mk.getLatLng()),n=mk.options.icon.options.html.replace(/<[^>]+>/g,'').length,bw=n*12/2+4,bh=10;
+  if(on){const pt=map.latLngToContainerPoint(mk.getLatLng()),n=mk.options.icon.options.html.replace(/<[^>]+>/g,'').length,bw=n*12.3/2+4,bh=10;
    /* 本局・定番局・マイリストの点に重ならない位置を、原位置→上→下→左→右の順に探す。どこも重なるならこの縮尺では出さない */
    const sy=bh+dr+4,sx=bw+dr+4,cand=[[0,0],[0,-sy],[0,sy],[-sx,0],[sx,0],[-sx,-sy],[sx,-sy],[-sx,sy],[sx,sy],[0,-2*sy],[0,2*sy]];
    /* 近くに空きがなければ、自分の市町村の中を細かく探す（地図の外は除く） */
@@ -1482,9 +1482,9 @@ function updateMuniLabels(){
    /* 拡大・縮小で地名が跳ねないよう、前回の位置がまだ空いていればそこを使う */
    let sticky=null;if(mk.pll){const q=map.latLngToContainerPoint(mk.pll);sticky=[q.x-pt.x,q.y-pt.y];cand.unshift(sticky)}
    let best=null,bs=1e9;for(const c of cand){const [ox,oy]=c;if(bs<0&&Math.hypot(ox,oy)/100>bs)break;const bx=[pt.x+ox-bw,pt.y+oy-bh,pt.x+ox+bw,pt.y+oy+bh];
-    if(boxes.some(o=>bx[0]<o[2]&&o[0]<bx[2]&&bx[1]<o[3]&&o[1]<bx[3]))continue;if((ox||oy)&&mk.g&&!inGeoms(map.containerPointToLatLng([pt.x+ox,pt.y+oy]),mk.g))continue;let sc=0;
+    if(boxes.some(o=>bx[0]<o[2]&&o[0]<bx[2]&&bx[1]<o[3]&&o[1]<bx[3]))continue;if(mk.g&&![[0,0],[-bw/2,0],[bw/2,0],[0,-bh/2],[0,bh/2]].every(([u,v])=>inGeoms(map.containerPointToLatLng([pt.x+ox+u,pt.y+oy+v]),mk.g)))continue;let sc=0;
     for(const d of dots){if(d[0]+d[2]>bx[0]&&d[0]-d[2]<bx[2]&&d[1]+d[2]>bx[1]&&d[1]-d[2]<bx[3])sc+=d[3]?1000:100}
-    sc+=c===sticky?-1:Math.hypot(ox,oy)/100;if(sc<bs){bs=sc;best=[ox,oy,bx]}}
+    sc+=c===sticky?(sc?0:-1):Math.hypot(ox,oy)/100;if(sc<bs){bs=sc;best=[ox,oy,bx]}}
    if(!best||bs>=100)on=false;else{boxes.push(best[2]);mk.lo=[best[0],best[1]];mk.pll=map.containerPointToLatLng([pt.x+best[0],pt.y+best[1]])}}
   if(on&&!layers.hasLayer(mk))layers.addLayer(mk);
   if(!on&&layers.hasLayer(mk))layers.removeLayer(mk);
@@ -1690,7 +1690,7 @@ function notes(){return `<details class="note"><summary>このデータについ
 
 side.addEventListener('click',e=>{const b=e.target.closest('button[data-h]');if(b)location.hash=b.dataset.h});
 /* 拡大・移動に合わせて県を自動で切り替える（地図の中心がある県）。点が出るのはデータのある県 */
-let keepView=false;window.fk={map,st:()=>({cur,curPref,n:markers.length})};
+let keepView=false;window.fk={map,st:()=>({cur,curPref,n:markers.length}),/* 点検用（tools/label_check.js） */mk:()=>markers,ml:()=>muniLabels,prefs:()=>Object.keys(DATA).map(Number)};
 function prefAt(ll){const pt=[ll.lat,ll.lng];for(const f of JAPAN.features){const g=f.geometry,polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;if(polys.some(p=>inRing(pt,p[0])))return f.properties.id}return null}
 function goKeep(h){if(location.hash.slice(1)===h)return;keepView=true;location.hash=h}
 const _pb={};function prefFitZoom(id){if(!_pb[id])_pb[id]=prefB(id);return map.getBoundsZoom(_pb[id],false,L.point(20,20))}
