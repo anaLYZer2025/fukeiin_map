@@ -1629,7 +1629,7 @@ let LIT=new Set(),FW={},_fov={},prefLn=null;
 function prefLnZ(){if(prefLn&&layers.hasLayer(prefLn))prefLn.setStyle({opacity:VGL||map.getZoom()>=11?0:.6})}
 map.on('zoomend',prefLnZ);
 const _hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mixC=(a,b,t)=>{const A=_hx(a),B=_hx(b);return '#'+A.map((x,i)=>Math.round(x+(B[i]-x)*t).toString(16).padStart(2,'0')).join('')};
-function dotStyle(m){if(cur==='mylist')return markerStyle(m.o.id);/* マイリストでは県の点灯に関係なく元の色 */const p=m.pref||curPref;if(m.pref&&!LIT.has(p))return GHOST;const s=markerStyle(m.o.id),w=FW[p]??1;if(w>=.995)return s;
+function dotStyle(m){if(cur==='mylist')return markerStyle(m.o.id);/* マイリストでは県の点灯に関係なく元の色 */if(query||place||famousOnly||centralOnly||stationOnly||shapeOnly)return markerStyle(m.o.id);/* 検索・絞り込み中：出ている点はすべて命中なので、暗い県でも元の色（GPT ZZ22） */const p=m.pref||curPref;if(m.pref&&!LIT.has(p))return GHOST;const s=markerStyle(m.o.id),w=FW[p]??1;if(w>=.995)return s;
  const o={...s,fillColor:mixC(DIM,s.fillColor,w)};if(!favOf(m.o.id))o.color=mixC(DIMS,'#ffffff',w);return o}
 /* 県境から内側 FADE_KM までは徐々に明るく、外側 FADE_KM までは徐々に暗く */
 const FADE_KM=5;
@@ -1731,7 +1731,7 @@ function cull(all){if(cur!=='pref')return;const b=map.getBounds().pad(.5),add=[]
 map.on('moveend',()=>{cull();if(cur==='pref'&&muniLabels.length)updateMuniLabels()});
 /* 地図に載っていない点のカードを開くとき（一覧から）は先に載せる */
 {const _op=L.Layer.prototype.openPopup;L.Layer.prototype.openPopup=function(...a){if(this._want&&!this._map)layers.addLayer(this);return _op.apply(this,a)}}
-function render(fit){const _q=query;if(place)query='';try{_render(fit)}finally{query=_q}fitNst();if(cur==='pref'&&muniLabels.length)updateMuniLabels()}
+function render(fit){const _q=query;if(place)query='';try{_render(fit)}finally{query=_q}if(cur==='pref')markers.concat(ghosts).forEach(m=>{if(m._map)m.setStyle(dotStyle(m))});/* 検索・絞り込みの開始／終了で色（命中は元の色・それ以外は県の明るさ）を塗り直す */fitNst();if(cur==='pref'&&muniLabels.length)updateMuniLabels()}
 function _render(fit){
  {const sr=!!(query||place);{const b=document.getElementById('qstop'),fl=famousOnly||centralOnly||stationOnly||shapeOnly;if(b){b.hidden=!(sr||fl);b.textContent='✕ 条件をクリア'}}if(sr&&favFilter)favFilter=null;['want','been'].forEach(k=>{const e=document.getElementById('f'+k);if(e)e.setAttribute('aria-pressed',favFilter===k)})}
  const shown=markers.filter(m=>match(m.o)&&inIsl(m.o));
