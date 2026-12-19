@@ -1558,6 +1558,8 @@ function dotR(){const z=map.getZoom();return z<8.5?3:z<9.5?4:z<11?5:z<13?6:7}
 /* 縮小時の「目印になる地名」：県庁所在地・政令市・観光で位置の手がかりになる市町村。点を間引く縮尺では、この地名を先に置き、下に来る点（定番局・マイリスト以外。本局も間引く）を間引く（Alice 12-19：外県の灰点→普通の点の順に減らす。拡大すれば戻る） */
 const KEY_LBL=new Set(['札幌市','函館市','小樽市','旭川市','釧路市','仙台市','松島町','さいたま市','川越市','秩父市','千葉市','成田市','銚子市','新宿区','渋谷区','台東区','千代田区','八王子市','横浜市','川崎市','相模原市','鎌倉市','小田原市','箱根町','横須賀市','大津市','彦根市','近江八幡市','長浜市','京都市','宇治市','舞鶴市','宮津市','福知山市','大阪市','堺市','神戸市','姫路市','豊岡市','洲本市','奈良市','吉野町','橿原市','高松市','琴平町','小豆島町','丸亀市','熊本市','阿蘇市','天草市','福岡市','北九州市','太宰府市','久留米市','那覇市','名護市','宮古島市','石垣市']);
 /* 「市」は省かない（Alice・GPT 12-19：市か町か分からなくなる） */
+/* 大きな政令市名は地図の拡大に合わせて大きくなる（11.5→20px … 14→40px） */
+function bigFs(z){return Math.round(Math.max(20,Math.min(40,20+(z-11.5)*8)))}
 function lblTx(mk){return mk.tx||mk.nm||''}
 function updateMuniLabels(){
  const z=map.getZoom(),km=!query&&!place&&!famousOnly&&!centralOnly&&!stationOnly&&!shapeOnly&&!favFilter,isK=mk=>km&&!mk.ward&&KEY_LBL.has(mk.nm);
@@ -1575,8 +1577,8 @@ function updateMuniLabels(){
  markers.forEach(m=>{if(!map.hasLayer(m))return;const q=map.latLngToContainerPoint(m.getLatLng());dots.push([q.x,q.y,(favOf(m.o.id)?FAVR:dr)+2,imp(m.o.id),m,!favOf(m.o.id)&&!FAMOUS.has(m.o.id)])});
  /* ほかの県の点（灰色・点灯中の県）も地名で隠さない（Alice 12-19：相模原南区） */
  ghosts.forEach(g=>{if(!map.hasLayer(g))return;const q=map.latLngToContainerPoint(g.getLatLng());dots.push([q.x,q.y,(favOf(g.o.id)?FAVR:LIT.has(g.pref)?dr:Math.max(2.5,dr-1))+2,!!favOf(g.o.id),g,!favOf(g.o.id)&&!FAMOUS.has(g.o.id)])});
- const boxes=[];const pop=map._popup&&map._popup._source;const fa=mk=>mk.city&&z>=11.5;muniLabels.slice().sort((a,b)=>(fa(a)-fa(b))||(isK(b)-isK(a))||(!!b.city-!!a.city)||(b.lblA-a.lblA)).forEach(mk=>{let on=mk.lblOn;const faint=fa(mk),key=isK(mk)&&!faint,yield_=km&&z<10&&!faint;
-  if(on){const tx=lblTx(mk,z),pt=map.latLngToContainerPoint(mk.getLatLng()),n=tx.length,fs=fa(mk)?28:12.3,bw=n*fs/2+5,bh=fa(mk)?18:11;
+ const boxes=[];const pop=map._popup&&map._popup._source;const fa=mk=>!!mk.city&&z>=11.5;muniLabels.slice().sort((a,b)=>(fa(a)-fa(b))||(isK(b)-isK(a))||(!!b.city-!!a.city)||(b.lblA-a.lblA)).forEach(mk=>{let on=mk.lblOn;const faint=fa(mk),key=isK(mk)&&!faint,yield_=km&&z<10&&!faint;
+  if(on){const tx=lblTx(mk,z),pt=map.latLngToContainerPoint(mk.getLatLng()),n=tx.length,fs=fa(mk)?bigFs(z)*1.08:12.3,bw=n*fs/2+5,bh=fa(mk)?bigFs(z)*.65:11;
    /* 本局・定番局・マイリストの点に重ならない位置を、原位置→上→下→左→右の順に探す。どこも重なるならこの縮尺では出さない */
    const sy=bh+dr+4,sx=bw+dr+4,cand=[[0,0],[0,-sy],[0,sy],[-sx,0],[sx,0],[-sx,-sy],[sx,-sy],[-sx,sy],[sx,sy],[0,-2*sy],[0,2*sy]];
    /* 近くに空きがなければ、自分の市町村の中を細かく探す（地図の外は除く） */
@@ -1594,7 +1596,7 @@ function updateMuniLabels(){
    if(!best||bs>=(faint?1e9:key?100:yield_?13:100))on=false;else{boxes.push(best[2]);if(key||yield_){const bx=best[2];dots.forEach(d=>{if(d[5]&&d[4]!==pop&&d[0]+d[2]>bx[0]&&d[0]-d[2]<bx[2]&&d[1]+d[2]>bx[1]&&d[1]-d[2]<bx[3]){d[4]._lh=true;layers.removeLayer(d[4])}})}mk.lo=[best[0],best[1]];mk.pll=map.containerPointToLatLng([pt.x+best[0],pt.y+best[1]])}}
   if(on&&!layers.hasLayer(mk))layers.addLayer(mk);
   if(!on&&layers.hasLayer(mk))layers.removeLayer(mk);
-  if(on){const el=mk.getElement&&mk.getElement(),sp=el&&el.firstChild;if(sp){sp.classList.toggle('big',fa(mk));const t=lblTx(mk,z);if(sp.textContent!==t)sp.textContent=t;const o=mk.lo||[0,0];sp.style.transform=o[0]||o[1]?`translate(calc(-50% + ${o[0]}px),calc(-50% + ${o[1]}px))`:''}}});
+  if(on){const el=mk.getElement&&mk.getElement(),sp=el&&el.firstChild;if(sp){sp.classList.toggle('big',fa(mk));sp.style.fontSize=fa(mk)?bigFs(z)+'px':'';sp.style.lineHeight=fa(mk)?Math.round(bigFs(z)*1.2)+'px':'';const t=lblTx(mk,z);if(sp.textContent!==t)sp.textContent=t;const o=mk.lo||[0,0];sp.style.transform=o[0]||o[1]?`translate(calc(-50% + ${o[0]}px),calc(-50% + ${o[1]}px))`:''}}});
  const r=dotR();
  markers.forEach(m=>{m.r0=r;m.setRadius(favOf(m.o.id)?FAVR:r)});ghosts.forEach(g=>g.setRadius(LIT.has(g.pref)?r:Math.max(2.5,r-1)));
  vecBlock();
