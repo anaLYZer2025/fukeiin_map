@@ -1157,10 +1157,21 @@ if(cur!=='pref'||!ISLANDS[curPref])return;
 function islGo(k){window._noBack=1;map.closePopup();window._noBack=0;
  if(!islArea)islSaved={c:map.getCenter(),z:map.getZoom()};islArea=k;autoMove();
  if(!k&&islSaved)map.setView(islSaved.c,islSaved.z,{animate:false});
- else map.fitBounds(L.featureGroup(markers.filter(m=>inIsl(m.o))).getBounds(),{paddingTopLeft:[40,60],paddingBottomRight:[40,90],maxZoom:k?10:null,animate:false});
+ else fitRec(L.featureGroup(markers.filter(m=>inIsl(m.o))).getBounds(),[40,60],[40,90],k?10:null);
  /* 島の表示では市町村名を出さない（小笠原村の文字が父島の局の点を隠すため。地域名はリストの見出しに出る） */
  const lp=map.getPane('muniLbl');if(lp)lp.style.display=k?'none':'';
- islPlace();render(false)}
+ islPlace();render(false);clearFit()}
+/* 地図に浮いているもの（ズーム・「〇〇に戻る」・離島ボタン・帰属表示）が局の点を隠さないように：
+   既定の表示（県を開いたとき・島へ移ったとき）で、隠れる点があればその分だけ余白を足して合わせ直す。全県共通（Alice 2026-12-19） */
+let _fit=null;function fitRec(b,tl,br,mz){_fit={b,tl:[...tl],br:[...br],mz};map.fitBounds(b,{paddingTopLeft:tl,paddingBottomRight:br,maxZoom:mz||undefined,animate:false})}
+function clearFit(){const f=_fit;_fit=null;if(!f||cur!=='pref')return;const el=map.getContainer();
+ for(let k=0;k<4;k++){const C=el.getBoundingClientRect(),W=C.width,H=C.height;
+  const rs=[...el.querySelectorAll('.leaflet-control-zoom,.leaflet-control-attribution,.mapback,#islb .isl')].filter(x=>x.offsetParent&&getComputedStyle(x).visibility!=='hidden').map(x=>{const r=x.getBoundingClientRect();return {l:r.left-C.left-5,t:r.top-C.top-5,r:r.right-C.left+5,b:r.bottom-C.top+5}});
+  const pts=markers.filter(m=>m._want!==false&&inIsl(m.o)).map(m=>map.latLngToContainerPoint(m.getLatLng())).filter(p=>p.x>=0&&p.y>=0&&p.x<=W&&p.y<=H);let need=false;
+  for(const r of rs){if(!pts.some(p=>p.x>=r.l&&p.x<=r.r&&p.y>=r.t&&p.y<=r.b))continue;need=true;
+   const c=[['t',r.b],['b',H-r.t],['l',r.r],['r',W-r.l]].sort((a,b)=>a[1]-b[1])[0],v=Math.ceil(c[1])+4;
+   if(c[0]==='t')f.tl[1]=Math.max(f.tl[1],v);else if(c[0]==='b')f.br[1]=Math.max(f.br[1],v);else if(c[0]==='l')f.tl[0]=Math.max(f.tl[0],v);else f.br[0]=Math.max(f.br[0],v)}
+  if(!need)return;map.fitBounds(f.b,{paddingTopLeft:f.tl,paddingBottomRight:f.br,maxZoom:f.mz||undefined,animate:false})}}
 function prefB(id){return FIT_BOX[id]?L.latLngBounds(FIT_BOX[id]):(MUNI[id]?L.geoJSON(MUNI[id]):L.geoJSON(JAPAN.features.find(f=>f.properties.id===id))).getBounds()}
 function fBounds(fs){let b=null;fs.forEach(f=>{const x=FIT_BOX[f.properties.id]?L.latLngBounds(FIT_BOX[f.properties.id]):L.geoJSON(f).getBounds();b=b?b.extend(x):L.latLngBounds(x.getSouthWest(),x.getNorthEast())});return b}
 const regionOf={};REGIONS.forEach(r=>r.p.forEach(p=>regionOf[p]=r));
@@ -1607,15 +1618,19 @@ const _fbb={};function prefDist(f,c){const id=f.properties.id,g=f.geometry,polys
 function nearPref(c,maxKm){let best=null,bd=maxKm;for(const f of JAPAN.features){const id=f.properties.id;if(!DATA[id])continue;
   if(!_fbb[id])_fbb[id]=L.geoJSON(f).getBounds();const b=_fbb[id],m=maxKm/90;if(c.lat<b.getSouth()-m||c.lat>b.getNorth()+m||c.lng<b.getWest()-m*1.3||c.lng>b.getEast()+m*1.3)continue;
   const r=prefDist(f,c);if(r.inside)return id;if(r.d<bd){bd=r.d;best=id}}return best}
-function fadeW(){if(cur!=='pref'||!LIT.size)return;const c=map.getCenter(),kx=111.32*Math.cos(c.lat*Math.PI/180),ky=110.57,old=FW;FW={};
- /* 県全体より広く縮小したら地方全体を明るく */
- const wide=map.getZoom()<prefFitZoom(curPref)-.5;let anyIn=0;
- const dist={};LIT.forEach(p=>{if(wide){FW[p]=1;return}const f=JAPAN.features.find(f=>f.properties.id===p);if(!f){FW[p]=p===curPref?1:0;return}
-  const r=prefDist(f,c);if(r.inside)anyIn=p;dist[p]=r.d;FW[p]=Math.round(10*Math.max(0,Math.min(1,.5-r.d/(2*FADE_KM))))/10});
- /* 陸地の内側：暗くするのはほかの点灯中の県との県境に近いときだけ（海岸・小さな島では暗くしない） */
- if(anyIn&&!wide){let o=1e9;for(const q in dist)if(+q!==anyIn)o=Math.min(o,dist[q]);FW[anyIn]=Math.round(10*Math.max(0,Math.min(1,.5+o/(2*FADE_KM))))/10}/* 0.1刻み：変わった県の点だけ塗り直す */
- /* 中心がどの県の陸地にもない（海・離島のあいだなど）ときは、いちばん近い島の県（40km 以内、なければ一覧の県）を明るく。Alice 2026-12-19：離島はすべてこの規則 */
- if(!wide&&!anyIn){let n=curPref,nd=40;for(const p in dist)if(dist[p]<nd){nd=dist[p];n=+p}FW[n]=1}
+function fadeW(){if(cur!=='pref'||!LIT.size)return;const c=map.getCenter(),old=FW;FW={};
+ /* 縮小したら：約160km四方が入る拡大率より小さくなるにつれて、データのある県をすべて明るく（1段で 0→1）。表示中の県に関係なく地図の状態だけで決まるので、県が切り替わっても明るさは跳ばない */
+ const z=map.getZoom();
+ /* 各県の輪郭までの距離 d（陸地の内側なら 0）。明るさ = .5 + (ほかの県の最小距離 − d) / (2·FADE_KM)。
+    県境・海峡のまんなかで 0.5 になり、陸の県境では FADE_KM、海峡では対岸までの幅いっぱいを使って 1／0 へ。陸地の内側・海の上・地方の境を同じ式で扱う（Alice 12-19：全地図で渐变） */
+ const dist={},m=(FADE_KM*3+45)/90;LIT.forEach(p=>{const f=JAPAN.features.find(f=>f.properties.id===p);if(!f){dist[p]=p===curPref?0:1e9;return}
+  if(!_fbb[p])_fbb[p]=L.geoJSON(f).getBounds();const b=_fbb[p];if(c.lat<b.getSouth()-m||c.lat>b.getNorth()+m||c.lng<b.getWest()-m*1.3||c.lng>b.getEast()+m*1.3){dist[p]=1e9;return}
+  const r=prefDist(f,c);dist[p]=r.inside?0:r.d});
+ {const ks=Object.keys(dist);let d1=1e9;ks.forEach(p=>{d1=Math.min(d1,dist[p])});
+  /* どの県からも 40km 以上離れた海の上：一覧の県を明るく */
+  if(d1>40)ks.forEach(p=>{FW[p]=+p===curPref?1:0});
+  else ks.forEach(p=>{let o=1e9;ks.forEach(q=>{if(q!==p&&dist[q]<o)o=dist[q]});const K=Math.max(FADE_KM,(o+dist[p])/2);FW[p]=Math.max(0,Math.min(1,.5+(o-dist[p])/(2*K)))})}
+ {const t=Math.max(0,Math.min(1,map.getBoundsZoom(c.toBounds(160000),false,L.point(20,20))-z));LIT.forEach(p=>{const w=FW[p]??0;FW[p]=Math.round(10*(w+(1-w)*t))/10})}
  LIT.forEach(p=>{if(_fov[p])_fov[p].setStyle({fillOpacity:.28*(1-FW[p])})});
  const ch=new Set([...LIT].filter(p=>old[p]!==FW[p]));if(!ch.size){FW=Object.assign(old,FW);return}
  markers.concat(ghosts).forEach(m=>{if(m._map&&ch.has(m.pref||curPref))m.setStyle(dotStyle(m))})}
@@ -1633,18 +1648,18 @@ function viewPref(id){
  if(MUNI[id]){
   /* 表示中の県の外側を薄く覆う（境界は市町村データの正確な形） */
   /* 同じ地方でデータのある県はすべて覆わない（点灯）。県ごとの薄い覆いは地図の中心から離れるほど濃くなる（fadeW） */
-  LIT=new Set(r.p.filter(p=>DATA[p]&&MUNI[p]));LIT.add(id);FW={};_fov={};
+  LIT=new Set(Object.keys(DATA).map(Number).filter(p=>MUNI[p]));LIT.add(id);/* Alice 12-19：地方に関係なく、データのある県はすべて距離で渐变 */FW={};_fov={};
   const rings=p=>{const a=[];MUNI[p].features.forEach(f=>{const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;polys.forEach(q=>a.push(q[0].map(c=>[c[1],c[0]])))});return a};
   const holes=[];LIT.forEach(p=>{const a=rings(p);holes.push(...a);if(LIT.size>1)_fov[p]=L.polygon(a,{stroke:false,fillColor:'#5b6472',fillOpacity:0,interactive:false}).addTo(layers)});
   neighborLayer(L.polygon([[[-89,-179],[-89,179],[89,179],[89,-179]],...holes],{stroke:false,fillColor:'#5b6472',fillOpacity:.28,fillRule:'evenodd'}),id).addTo(layers);
   /* 県境の線（粗い形）は拡大すると市町村の細かい境界とずれて二重に見えるので、z11以上では消す（Alice 12-19） */
   if(LIT.size>1){prefLn=L.geoJSON({type:'FeatureCollection',features:JAPAN.features.filter(f=>LIT.has(f.properties.id))},{style:{color:DARK?'#8fa8c8':'#1f3a5f',weight:1.2,opacity:.6,fill:false},interactive:false}).addTo(layers);prefLnZ()}
-  if(!keepView)map.fitBounds(prefB(id),{paddingTopLeft:[10,10],paddingBottomRight:[10,ISLANDS[id]?64:10]});/* 下の「〇〇諸島へ」ボタンが点を隠さないように */
+  if(!keepView)fitRec(prefB(id),[10,10],[10,10]);
  }else{
   LIT=new Set();FW={};_fov={};
   L.geoJSON(JAPAN,{style:f=>f.properties.id===id?{color:'#1f3a5f',weight:2,fill:false}:{color:'#fff',weight:.5,fillColor:'#b8c0cc',fillOpacity:.35},filter:f=>f.properties.id!==id}).eachLayer(l=>neighborLayer(l,id).addTo(layers));
   L.geoJSON(pf,{style:{color:'#1f3a5f',weight:2,fill:false},interactive:false}).addTo(layers);
-  if(!keepView)map.fitBounds(prefB(id),{paddingTopLeft:[10,10],paddingBottomRight:[10,ISLANDS[id]?64:10]});/* 下の「〇〇諸島へ」ボタンが点を隠さないように */
+  if(!keepView)fitRec(prefB(id),[10,10],[10,10]);
  }
  if(MUNI[id])addMuni(MUNI[id]);
  const list=DATA[id];
@@ -2179,7 +2194,7 @@ function glide(ll,z,cb){const done=()=>{if(cb)cb()};if(calm()){map.setView(ll,z)
  autoMove();map.once('moveend',done);map.flyTo(ll,z,FLY)}
 function upBack(h,label){document.getElementById('mapback')?.remove();const bk=document.createElement('button');bk.type='button';bk.className='mapback';bk.id='mapback';bk.textContent='‹ '+label+'に戻る';map.getContainer().appendChild(bk);L.DomEvent.disableClickPropagation(bk);bk.addEventListener('click',()=>{location.hash=h})}
 function route(){let h=location.hash.slice(1)||'japan';{const w=/^l1=/.test(h);if(document.body.classList.contains('shm')!==w){document.body.classList.toggle('shm',w);map.invalidateSize({pan:false})}}if(/^r[123]=/.test(h)){restoreFromHash(h);h='mylist'}if(/^l1=/.test(h)){mlShared=decList(h)||{bad:1};mlTab='list';mlList=null;mlEdit=null;mlSel=null;h='mylist'}document.body.classList.toggle('mlv',h==='mylist');if(h!=='mylist'){window._mlHi=null;window._mlRet=null}document.getElementById('mapback')?.remove();if(!keepView||h==='mylist')placeClear();
- updMlCnt();if(h==='mylist')viewMylist(keepView);else if(h.startsWith('region-')&&REGIONS.find(x=>x.k===h.slice(7))?.p.length===1){location.replace('#pref-'+REGIONS.find(x=>x.k===h.slice(7)).p[0]);return}else if(h.startsWith('region-')){viewRegion(h.slice(7));upBack('japan','日本全国')}else if(h.startsWith('pref-')){viewPref(h.slice(5));loadFine(h.slice(5));const r=regionOf[+h.slice(5)];if(r)r.p.length===1?upBack('japan','日本全国'):upBack('region-'+r.k,r.n)}else viewJapan();islPlace()}
+ updMlCnt();if(h==='mylist')viewMylist(keepView);else if(h.startsWith('region-')&&REGIONS.find(x=>x.k===h.slice(7))?.p.length===1){location.replace('#pref-'+REGIONS.find(x=>x.k===h.slice(7)).p[0]);return}else if(h.startsWith('region-')){viewRegion(h.slice(7));upBack('japan','日本全国')}else if(h.startsWith('pref-')){viewPref(h.slice(5));loadFine(h.slice(5));const r=regionOf[+h.slice(5)];if(r)r.p.length===1?upBack('japan','日本全国'):upBack('region-'+r.k,r.n)}else viewJapan();islPlace();if(!keepView&&cur==='pref')clearFit()}
 addEventListener('hashchange',()=>{route();keepView=false});
 /* マイリストを開いているときは上の按钮＝閉じる（地図はそのまま、右上の戻るボタンと同じ） */
 
