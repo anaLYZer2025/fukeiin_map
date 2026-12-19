@@ -938,7 +938,7 @@ aside{overflow-y:auto}aside ul{overflow:visible;flex:none}
 .leaflet-container{font:inherit;background:var(--sea)}
 .leaflet-popup-content-wrapper{border-radius:10px;background:var(--bg);color:var(--ink)}
 .leaflet-popup-tip{background:var(--bg)}
-.leaflet-popup-content{margin:14px 16px;font-size:15px;line-height:1.5;width:260px}
+.leaflet-popup-content{margin:14px 16px;font-size:15px;line-height:1.5;width:290px}
 .pop h3{margin:0 0 2px;font-size:18px;line-height:1.25}
 .pop .ad{color:var(--mute);font-size:13px;margin:0 0 8px}
 .pop a.im{display:block;text-align:center;margin:0 0 8px;color:var(--mute);font-size:13px;text-decoration:none}.pop a.im img{width:180px;height:180px;object-fit:contain;display:block;margin:0 auto;background:#fff;border-radius:8px}.pop a.im span{display:none}.pop a.im.off img{display:none}.pop a.im.off span{display:block;padding:8px;border:1px dashed var(--line);border-radius:8px}
@@ -962,6 +962,7 @@ aside{overflow-y:auto}aside ul{overflow:visible;flex:none}
 /* 最後の行が1〜2文字だけにならないよう、ブラウザ標準の段落調整（対応していないブラウザは今まで通り） */
 .pop .ds,.pop .why{text-wrap:pretty}.pop .ds.hasai{position:relative;padding-bottom:16px}.pop .ds .ai{position:absolute;right:7px;bottom:3px;font-size:10px;line-height:12px;font-weight:400;color:var(--mute);opacity:.75;letter-spacing:.04em}.pop .ds::after{content:'';display:block;clear:both}.pop h3 .tg-hk{color:#6b4fa0}body .pop p.ad.ad2:last-of-type{margin-bottom:10px}
 /* 長くて入らないカードだけ図案説明を5行に（Alice 12-19） */.pop .ds.d5{max-height:calc(7.3em + 16px)}
+/* 「AI」は説明の最後の行の右に並べる（入らない時だけ次の行）。別の行を取らない（Alice 12-19） */.pop .ds.hasai{padding-bottom:8px;max-height:calc(10.2em + 16px)}.pop .ds.hasai.d5{max-height:calc(7.3em + 16px)}.pop .ds .ai{position:static;float:right;display:inline;margin:4px 0 0 8px;font-size:10px;line-height:12px}@media (max-width:820px){.pop .ds.hasai{padding-bottom:5px}}
 /* 上下にスクロールできる所は、スクロールバーを常に少し見せる（Mac の隠れるバーだと、続きがあると気づかない） */@supports selector(::-webkit-scrollbar){*{scrollbar-width:auto;scrollbar-color:auto}::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:rgba(110,120,135,.5);border-radius:3px}::-webkit-scrollbar-track{background:transparent}.prow::-webkit-scrollbar{display:none}}
 
 /* 住所・使用開始は控えめに（Alice 12-19） */.pop p.ad.ad2,.pop p.mt.mtl,.pop .mtl .ofl{font-size:11.5px;line-height:1.4}@media (max-width:820px){.pop p.ad.ad2,.pop p.mt.mtl,.pop .mtl .ofl{font-size:11px}}
@@ -1371,7 +1372,7 @@ function areaRender(){const ul=document.getElementById('list');if(!ul)return;con
   return `<li class="ohd agh">${esc(prefName[k])}<span>${os.length}件</span></li>`+(all?os:os.slice(0,3)).map(o=>rowHtml(o,k,true)).join('')+(all?'':`<li class="amore"><button type="button" data-amore="${k}">残り${os.length-3}件を表示</button></li>`)}).join(''):`<li class="note">${cur==='region'?'この地方':'掲載中の都道府県'}には該当する郵便局はありません。</li>`;
  stationOnly=so;
  const mob=matchMedia('(max-width:820px)').matches;
- gs.forEach(([k,os])=>os.forEach(o=>{const m=L.circleMarker([o.la,o.lo],{pane:'pts',radius:4,...markerStyle(o.id)});m.bindPopup(()=>popup(o,k),{maxWidth:mob?250:300,autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});m.bindTooltip(o.n+'（'+prefName[k]+'）',{direction:'top',offset:[0,-6]});m.o=o;areaLayer.addLayer(m)}));
+ gs.forEach(([k,os])=>os.forEach(o=>{const m=L.circleMarker([o.la,o.lo],{pane:'pts',radius:4,...markerStyle(o.id)});m.bindPopup(()=>popup(o,k),{maxWidth:mob?250:330,autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});m.bindTooltip(o.n+'（'+prefName[k]+'）',{direction:'top',offset:[0,-6]});m.o=o;areaLayer.addLayer(m)}));
  areaLayer.eachLayer(m=>{if(FAMOUS.has(m.o.id))m.bringToFront()});regionDots()}
 function areaInit(){areaLayer=L.layerGroup().addTo(layers);const q=document.getElementById('q');if(!q)return;const qc=document.getElementById('qclr');let t;
  const set=v=>{query=v;chipQuery=false;aOpen.clear();areaRender()};
@@ -1395,7 +1396,7 @@ function regionDots(){if(cur!=='region'||!rgLayer)return;if(map._popup&&map.hasL
  const b=map.getBounds().pad(.2),mob=matchMedia('(max-width:820px)').matches,r=dotR(),cell={},pri=o=>favOf(o.id)?0:FAMOUS.has(o.id)?1:2;
  let vis=rgAll.filter(([o])=>b.contains([o.la,o.lo]));
  if(z<10){vis.sort((a,b)=>pri(a[0])-pri(b[0]));vis=vis.filter(([o])=>{const pt=map.latLngToContainerPoint([o.la,o.lo]),c=Math.floor(pt.x/13)+','+Math.floor(pt.y/13);if(cell[c])return false;cell[c]=1;return true})}
- vis.forEach(([o,k])=>{rgR=rgR||L.canvas({pane:'pts',tolerance:6});/* 少しずれて押しても点が反応（面には渡さない） */const m=L.circleMarker([o.la,o.lo],{renderer:rgR,radius:favOf(o.id)?FAVR:r,...markerStyle(o.id)});m.bindPopup(()=>popup(o,k),{maxWidth:mob?250:300,autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});if(!matchMedia('(hover:none)').matches)m.bindTooltip(o.n,{direction:'top',offset:[0,-6]});m.o=o;rgLayer.addLayer(m)});
+ vis.forEach(([o,k])=>{rgR=rgR||L.canvas({pane:'pts',tolerance:6});/* 少しずれて押しても点が反応（面には渡さない） */const m=L.circleMarker([o.la,o.lo],{renderer:rgR,radius:favOf(o.id)?FAVR:r,...markerStyle(o.id)});m.bindPopup(()=>popup(o,k),{maxWidth:mob?250:330,autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});if(!matchMedia('(hover:none)').matches)m.bindTooltip(o.n,{direction:'top',offset:[0,-6]});m.o=o;rgLayer.addLayer(m)});
  rgLayer.eachLayer(m=>{if(FAMOUS.has(m.o.id))m.bringToFront()})}
 map.on('moveend',()=>{if(cur==='region')regionDots()});
 
@@ -1687,7 +1688,7 @@ function haiPop(o){return `<div class="pop"><h3>${esc(fullName(o))}${tgs(' <smal
  <p class="ad ad2">${esc(o.a)}</p><p class="mt mtl"><span>${esc(o.ab)} 廃止</span><a class="ofl" href="${DETAIL+o.id}" target="_blank" rel="noopener">公式ページ</a></p></div>`}
 function haiSync(){const on=cur==='pref'&&!query&&!(()=>{try{return place}catch(e){return null}})()&&!famousOnly&&!centralOnly&&!stationOnly&&!shapeOnly&&!favFilter;
  if(!on){if(haiOn){map.removeLayer(haiL);haiOn=false}return}
- if(!haiL.getLayers().length){if(!map.getPane('ptsAb'))map.createPane('ptsAb').style.zIndex=618;const pw=matchMedia('(max-width:820px)').matches?250:300;
+ if(!haiL.getLayers().length){if(!map.getPane('ptsAb'))map.createPane('ptsAb').style.zIndex=618;const pw=matchMedia('(max-width:820px)').matches?250:330;
   HAISHI.forEach(o=>{const m=L.circleMarker([o.la,o.lo],{pane:'ptsAb',radius:3,...GHOST});m.o=o;m.hai=1;
    m.bindPopup(()=>haiPop(o),{maxWidth:pw,autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});
    m.bindTooltip(o.n+'（廃止）',{direction:'top',offset:[0,-6]});haiL.addLayer(m)})}
@@ -1719,7 +1720,7 @@ function viewPref(id){
  const list=DATA[id];
  if(!list){side.innerHTML=`<div class="pane"><h2>${esc(prefName[id])}</h2><p>この県のデータはまだ準備中です。</p><p style="margin-top:8px"><a href="${PREF_LIST}${id}" target="_blank" rel="noopener">日本郵便の${esc(prefName[id])}の風景印一覧</a></p></div>${backup()}${notes()}`;return}
  /* 点は局ごとに一度だけ作り、県を切り替えたら色・ツールチップ・カードの中身だけ替える（毎回 4,000 個作り直すと手機で約1秒かかるため） */
- const pw=matchMedia('(max-width:820px)').matches?250:300,dr=dotR();
+ const pw=matchMedia('(max-width:820px)').matches?250:330,dr=dotR();
  curPref=id;ghosts=[];Object.keys(DATA).forEach(k=>{k=+k;DATA[k].forEach(o=>{const m=dotOf(o,k,pw);
   if(k===id){m.pref=undefined;m.r0=dr;m.setRadius(dr);markers.push(m)}
   else{m.pref=k;m.setRadius(LIT.has(k)?dr:Math.max(2.5,dr-1));ghosts.push(m)}})});
@@ -1939,7 +1940,7 @@ function mlExtra(){if(cur!=='mylist'||!map._loaded)return;if(!mlX||!layers.hasLa
  Object.keys(DATA).map(Number).filter(p=>MUNI[p]&&prefBC(p).intersects(bp)&&z>=prefFitZoom(p)-1.2).forEach(p=>{
   if(!mlXm.has(p)){mlXm.add(p);mlX.addLayer(L.geoJSON(MUNI[p],{style:{color:DARK?'#8fa8c8':'#1f3a5f',weight:.8,opacity:.45,fill:false},interactive:false}))}
   DATA[p].forEach(o=>{if(shown.has(o.id)||!bp.contains([o.la,o.lo]))return;const d=L.circleMarker([o.la,o.lo],{pane:'pts',radius:r,...markerStyle(o.id)});
-   d.bindPopup(()=>popup(o,p),{maxWidth:matchMedia('(max-width:820px)').matches?250:300,autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});d.bindTooltip(o.n,{direction:'top',offset:[0,-6]});d.o=o;d.pref=p;mlXdots.push(d);mlX.addLayer(d)})});
+   d.bindPopup(()=>popup(o,p),{maxWidth:matchMedia('(max-width:820px)').matches?250:330,autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});d.bindTooltip(o.n,{direction:'top',offset:[0,-6]});d.o=o;d.pref=p;mlXdots.push(d);mlX.addLayer(d)})});
  markers.forEach(m=>m.bringToFront())}
 map.on('moveend',()=>{if(cur==='mylist'&&!(map._popup&&map.hasLayer(map._popup)&&mlXdots.includes(map._popup._source)))mlExtra()});
 map.on('popupclose',()=>{if(cur==='mylist'&&mlDirty){mlDirty=false;setTimeout(()=>{if(cur==='mylist')viewMylist(true)},80)}});
@@ -2107,7 +2108,7 @@ function viewLists(keep){
  if(mlSel&&!sh&&!l){selView(lists.filter(x=>x.ids.some(i=>offById(i))).map(x=>({k:x.id,n:x.name,items:x.ids.map(offById).filter(Boolean)})),0,0,false);updMlCnt();return}
  const ids=l?l.ids:[...new Set(lists.flatMap(x=>x.ids))];const offs=ids.map(offById).filter(Boolean);
  offs.forEach(o=>{const m=L.circleMarker([o.la,o.lo],{pane:'pts',radius:6,...markerStyle(o.id)});
-  m.bindPopup(()=>popup(o),{maxWidth:matchMedia('(max-width:820px)').matches?250:300,autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});m.bindTooltip(o.n,{direction:'top',offset:[0,-6]});m.o=o;m.pref=prefOfId(o.id);markers.push(m);layers.addLayer(m)});
+  m.bindPopup(()=>popup(o),{maxWidth:matchMedia('(max-width:820px)').matches?250:330,autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});m.bindTooltip(o.n,{direction:'top',offset:[0,-6]});m.o=o;m.pref=prefOfId(o.id);markers.push(m);layers.addLayer(m)});
  markers.forEach(syncBadge);
  if(!keep){mlFitAt=Date.now();mlFocus=null;
   /* 1局だけ：地図は動かさない（見えていないときだけ縮尺そのままで寄せる）。2局以上：全部が入るように */
@@ -2150,7 +2151,7 @@ function viewMylist(keep,asSel){
  const prefsWith=Object.keys(DATA).map(Number).filter(k=>favIn('want',k)+favIn('been',k)>0);[...mlPrefs].forEach(k=>{if(!prefsWith.includes(k))mlPrefs.delete(k)});
  const groups=Object.keys(DATA).map(k=>({k:+k,items:DATA[k].filter(o=>favs[mlTab].has(o.id)&&!(mlTab==='want'&&mlUnv&&favs.been.has(o.id)))})).filter(g=>g.items.length&&(!mlPrefs.size||mlPrefs.has(g.k)));if(!mlOpen)mlOpen=new Set(Object.keys(DATA).map(Number));
  groups.forEach(g=>g.items.forEach(o=>{const m=L.circleMarker([o.la,o.lo],{pane:'pts',radius:6,...markerStyle(o.id)});
-  m.bindPopup(()=>popup(o),{maxWidth:matchMedia('(max-width:820px)').matches?250:300,autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});m.bindTooltip(o.n,{direction:'top',offset:[0,-6]});m.o=o;m.pref=g.k;markers.push(m);layers.addLayer(m)}));
+  m.bindPopup(()=>popup(o),{maxWidth:matchMedia('(max-width:820px)').matches?250:330,autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});m.bindTooltip(o.n,{direction:'top',offset:[0,-6]});m.o=o;m.pref=g.k;markers.push(m);layers.addLayer(m)}));
  markers.forEach(syncBadge);
  if(!keep){mlFitAt=Date.now();mlFocus=null;if(markers.length)mlFit(L.featureGroup(markers).getBounds());/* 空のときは地図を動かさない（今いる県・地方のまま） */}
  const one=groups.length<2;
@@ -2218,11 +2219,19 @@ new MutationObserver(()=>{const t=document.querySelector('.toast');if(!t||t._fkp
 L.Popup.prototype.options.autoPan=false;
 /* 地図が動いている間（飛ぶ・ずらす・ドラッグ）は印をつける。Leaflet の _flyToFrame は飛び終わっても残るので使わない */
 map.on('movestart',()=>{map._fkMv=1});map.on('moveend',()=>{map._fkMv=0});
+/* カード全体がスクロールになる時、はみ出し分だけ (1) 図案画像の高さ（PC 180→最小120px、上下の白い余白）(2) 図案説明の高さ（最小3行）を詰める（Alice 12-19） */
+function shrinkApply(pp){const c=pp._container;if(!c)return;const im=c.querySelector('.im img'),ds=c.querySelector('.pop .ds');if(im&&pp._imH){im.style.height=pp._imH+'px';if(matchMedia('(max-width:820px)').matches)im.style.width=pp._imH+'px'}if(ds&&pp._dsH)ds.style.maxHeight=pp._dsH+'px'}
+function shrinkPop(pp){const n=pp._contentNode;if(!n)return;const over=()=>n.scrollHeight-n.clientHeight;let ov=over();if(ov<=0)return;
+ const im=n.querySelector('.im img'),ds=n.querySelector('.pop .ds');
+ if(im){const mob=matchMedia('(max-width:820px)').matches,h=im.getBoundingClientRect().height,lo=mob?Math.max(72,ds?ds.getBoundingClientRect().height:0):120,cut=Math.min(ov,Math.max(0,h-lo));if(cut>0){pp._imH=Math.round(h-cut);shrinkApply(pp);if(mob)im.style.width=pp._imH+'px';pp._updateLayout();ov=over()}} /* スマホは画像が説明の横なので、説明より高い分だけ（最小72px） */
+ if(ov>0&&ds&&!ds.classList.contains('none')){const cs=getComputedStyle(ds),lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.45,pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),h=ds.getBoundingClientRect().height,min=Math.ceil(3*lh+pad),nh=Math.max(min,Math.floor(h-ov));if(nh<h){pp._dsH=nh;shrinkApply(pp);pp._updateLayout()}}
+ pp._updatePosition()}
 function fitPop(pp){if(!pp||!pp.isOpen()||map._fk_fit)return;const el=pp.getElement();if(!el)return;
  /* 地図がまだ動いている途中は測らない（途中の位置で測ると、ずれた分だけ余計に動いて揺れる） */
  if(map._animatingZoom||map._fkMv||(map._panAnim&&map._panAnim._inProgress)){clearTimeout(pp._fitT);if((pp._fitW=(pp._fitW||0)+1)<40)pp._fitT=setTimeout(()=>fitPop(pp),120);return}pp._fitW=0;
  {const ds=el.querySelector('.pop .ds'),m0=map.getContainer().getBoundingClientRect(),a0=map.getContainer().querySelector('.leaflet-control-attribution'),aT0=a0&&a0.offsetParent?Math.min(m0.bottom,a0.getBoundingClientRect().top):m0.bottom,mb0=matchMedia('(max-width:820px)').matches;
   if(ds&&!ds.classList.contains('d5')&&el.getBoundingClientRect().height>aT0-m0.top-2*(mb0?15:42)-20){ds.classList.add('d5');pp._d5=1;pp._updateLayout();pp._updatePosition()}} /* 入らない長いカードだけ説明を5行に */
+ if(!pp._shr){pp._shr=1;shrinkPop(pp)} /* あと少しで入るカードは、図案の上下の余白と説明の行数を少し詰めて、カード全体をスクロールさせない */
  const r=el.getBoundingClientRect(),m=map.getContainer().getBoundingClientRect(),at=map.getContainer().querySelector('.leaflet-control-attribution'),aT=at&&at.offsetParent?Math.min(m.bottom,at.getBoundingClientRect().top):m.bottom,T=m.top+10,B=aT-26,mob=matchMedia('(max-width:820px)').matches,X=mob?22:70;
  /* 置き場所（Alice 12-19）：カードの上は地図の上から 42px（スマホ 15px）、左右は 70px（スマホ 22px）空ける。カードが高すぎるときは点が見える範囲でできるだけ上に */
  let Td=m.top+(mob?15:42);if(Td+r.height>B)Td=Math.round(m.top+Math.max(10,(aT-m.top-r.height-20)/2)); /* 点（カードの下 20px）と右下の出典表示まで含めて上下中央 */ /* 長くて入らないときは、上の余白と点の下の余白を同じに（上下中央） */let dy=Math.round(Td-r.top),dx=0;
@@ -2240,12 +2249,12 @@ function fitPop(pp){if(!pp||!pp.isOpen()||map._fk_fit)return;const el=pp.getElem
  if(dy<=0){map._fk_fit=0;return}
  const src=pp._source,ll=src&&src.getLatLng?src.getLatLng():pp.getLatLng(),H=map.getSize().y,ph=r.height;
  for(let z2=Math.ceil(z+.5);z2<=Math.max(z+.5,map.getMaxZoom());z2++){const c=map.unproject(map.project(ll,z2).add([0,H/2-Math.min(ph+24,H-30)]),z2);if(!mb||map._limitCenter(c,z2,mb).distanceTo(c)<1){map.setView(c,z2,{animate:false});return}}}
-map.on('popupopen',e=>{const pp=e.popup,t0=(pp._fitN=0,Date.now()),im=pp.getElement()?.querySelector('.im img');
+map.on('popupopen',e=>{const pp=e.popup,t0=(pp._fitN=0,pp._shr=0,pp._imH=pp._dsH=0,pp._container?.querySelectorAll('.im img,.pop .ds').forEach(x=>{x.style.height=x.style.width=x.style.maxHeight=''}),Date.now()),im=pp.getElement()?.querySelector('.im img');
  if(im&&!im.complete)['load','error'].forEach(ev=>im.addEventListener(ev,()=>{if(pp.isOpen()){pp._updateLayout();pp._updatePosition();setTimeout(()=>fitPop(pp),30)}},{once:true}));
  requestAnimationFrame(()=>requestAnimationFrame(()=>fitPop(pp)));setTimeout(()=>fitPop(pp),350);
  /* 移動が終わった後にも、開いて2秒以内なら上が切れていないか確かめる */
  const me=()=>{if(Date.now()-t0>2000||!pp.isOpen())return map.off('moveend',me);setTimeout(()=>fitPop(pp),30)};map.on('moveend',me)});
-{const _pu=L.Popup.prototype.update;L.Popup.prototype.update=function(){_pu.apply(this,arguments);if(this._d5&&this._container){const d=this._container.querySelector('.ds');if(d&&!d.classList.contains('d5')){d.classList.add('d5');this._updateLayout();this._updatePosition()}}if(this._map)requestAnimationFrame(trimDs)}} // ★/○を押してカードを描き直した時も同じ処理
+{const _pu=L.Popup.prototype.update;L.Popup.prototype.update=function(){_pu.apply(this,arguments);shrinkApply(this);if(this._imH||this._dsH){this._updateLayout();this._updatePosition()}if(this._d5&&this._container){const d=this._container.querySelector('.ds');if(d&&!d.classList.contains('d5')){d.classList.add('d5');this._updateLayout();this._updatePosition()}}if(this._map)requestAnimationFrame(trimDs)}} // ★/○を押してカードを描き直した時も同じ処理
 map.on('popupopen',()=>map.getContainer().classList.add('popon'));map.on('popupclose',()=>{map.getContainer().classList.remove('popon');_popT=Date.now();if(cur==='mylist')setTimeout(()=>{if(cur==='mylist'&&!map._popup?.isOpen?.())viewMylist(true)},0)});
 /* 地名検索（OpenStreetMap の Nominatim）。地名が見つかったら一覧の一番上に1行（名前＋住所）。押すと📍と半径1kmの円、一覧は近い順 */
 const PIN_SVG='<svg width="26" height="34" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 43C17 43 3 26 3 16a14 14 0 0 1 28 0c0 10-14 27-14 27z" fill="#c8402f" stroke="#fff" stroke-width="2.5"/><circle cx="17" cy="16" r="5.5" fill="#fff"/></svg>';
