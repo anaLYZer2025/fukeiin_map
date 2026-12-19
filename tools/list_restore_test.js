@@ -28,4 +28,26 @@ async function link(p){await openBk(p);await p.click('.bk2 [data-bk="link"]');aw
  let {c,p}=await env(b,[L('京都',[177])]);fs.writeFileSync('/tmp/rt/k2.json',JSON.stringify({want:[],been:[],lists:[L('京都',[1982])]}));
  await imp(p,'/tmp/rt/k2.json');let g=await get(p);ok('collision → '+g.join(' | '),g[1]&&g[1].startsWith('京都2:1982'));
  await imp(p,'/tmp/rt/k2.json');g=await get(p);ok('collision twice → '+g.length,g.length===2);
- await c.close();await b.close();console.log(out.join('\n'))})();
+ await c.close();
+ // GPT ZZ15: 20字同名（旧21字データ）・番号2/10/100・絵文字
+ const T='旅'.repeat(20),E='🗾'.repeat(20);const seg=x=>[...new Intl.Segmenter('ja',{granularity:'grapheme'}).segment(x)].length;
+ for(const [k,ls] of Object.entries({legacy21:[L(T,[399]),L(T+'2',[399])],emoji:[L(E,[399]),L(E,[399])],many:Array.from({length:12},(_,i)=>L(T,[399+i],{memo:'m'+i}))})){
+  ({c,p}=await env(b,ls));const url=await link(p);await c.close();
+  ({c,p}=await env(b,[]));await p.goto(url);await p.waitForTimeout(1200);
+  await p.evaluate(()=>{const b=[...document.querySelectorAll('.bsheet button')].find(x=>/復元|読み込|OK|はい/.test(x.textContent));b&&b.click()});await p.waitForTimeout(800);
+  g=await get(p);const nm=g.map(x=>x.split(':')[0]);
+  ok(k+' link → '+g.length+' '+nm.slice(0,3).join('|')+'…'+nm.slice(-1),g.length===ls.length&&new Set(nm).size===nm.length&&nm.every(n=>seg(n)<=20)&&g.map(x=>x.split(':').slice(1).join(':')).join()===ls.map(l=>l.ids.join('.')+':'+l.memo).join());
+  await p.goto(url);await p.waitForTimeout(1200);
+  await p.evaluate(()=>{const b=[...document.querySelectorAll('.bsheet button')].find(x=>/復元|読み込|OK|はい/.test(x.textContent));b&&b.click()});await p.waitForTimeout(800);
+  g=await get(p);ok(k+' link twice → '+g.length,g.length===ls.length);
+  fs.writeFileSync('/tmp/rt/'+k+'.json',JSON.stringify({app:'fukeiin-map',want:[],been:[],lists:ls}));await imp(p,'/tmp/rt/'+k+'.json');g=await get(p);ok(k+' + file → '+g.length,g.length===ls.length);
+  await c.close()}
+ // Alice 12-19：旧バックアップ→新バックアップ→別端末で新を復元→旧も読み込む＝2つのまま
+ {const old=[L(T,[399]),L(T+'2',[399])];fs.writeFileSync('/tmp/rt/old.json',JSON.stringify({app:'fukeiin-map',want:[],been:[],lists:old}));
+  ({c,p}=await env(b,[]));await imp(p,'/tmp/rt/old.json');const url=await link(p);await c.close();
+  ({c,p}=await env(b,[]));await p.goto(url);await p.waitForTimeout(1200);
+  await p.evaluate(()=>{const b=[...document.querySelectorAll('.bsheet button')].find(x=>/復元|読み込|OK|はい/.test(x.textContent));b&&b.click()});await p.waitForTimeout(800);
+  g=await get(p);ok('mixed new link → '+g.length,g.length===2);await imp(p,'/tmp/rt/old.json');g=await get(p);ok('mixed + old file → '+g.length,g.length===2);
+  // 内容が違う「京都2」は別物のまま
+  await c.close()}
+ await b.close();console.log(out.join('\n'))})();
