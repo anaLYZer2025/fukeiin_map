@@ -1218,8 +1218,9 @@ function vecBlock(){if(!VGL||!VGL.getSource('fkb'))return;const fs=[];
  if(VEC){/* 試作：ベクトル地図（OpenFreeMap）。地図側の市区町村名・都道府県名だけ消し、駅・山・道路・川などは残す。読み込めなければ今の地図に戻す */
   const ld=(t,u)=>new Promise((ok,ng)=>{const e=document.createElement(t);if(t==='link'){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=ok;e.onerror=ng;document.head.appendChild(e)});
   const DROP=/^label_(village|town|state|city|city_capital|country_\d)$/,JA=['coalesce',['get','name:ja'],['get','name']];
+  const stP=fetch('https://tiles.openfreemap.org/styles/liberty').then(r=>r.json());/* 地図の設定はスクリプトと同時に読む */
   Promise.all([ld('link','vendor/maplibre-gl.css'),ld('script','vendor/maplibre-gl.js')]).then(()=>ld('script','vendor/leaflet-maplibre-gl.js'))
-   .then(()=>fetch('https://tiles.openfreemap.org/styles/liberty').then(r=>r.json())).then(st=>{
+   .then(()=>stP).then(st=>{
     st.layers=st.layers.filter(l=>!DROP.test(l.id)&&!(l['source-layer']==='boundary'&&l.type==='symbol'));
     /* 山の名前（liberty には無いので足す） */
     st.layers.push({id:'peak',type:'symbol',source:'openmaptiles','source-layer':'mountain_peak',minzoom:10,filter:['<=',['get','rank'],5],
