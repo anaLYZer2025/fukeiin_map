@@ -1492,7 +1492,9 @@ function labelPoint(geom){const polys=geom.type==='Polygon'?[geom.coordinates]:g
  const y=c[0];const xs=[];for(let i=0,j=best.length-1;i<best.length;j=i++){const a=best[j],b=best[i];if((a[1]>y)!=(b[1]>y))xs.push(a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]))}
  xs.sort((a,b)=>a-b);let w=0,m=c[1];for(let k=0;k+1<xs.length;k+=2)if(xs[k+1]-xs[k]>w){w=xs[k+1]-xs[k];m=(xs[k]+xs[k+1])/2}return[y,m]}
 /* 地名の文字が局の点に重なっているとき、点の近くを押したら局を優先して開く（地名の検索にしない） */
-function dotTap(e){const p=e&&e.containerPoint;if(!p)return false;let best=null,bd=1e9;markers.forEach(m=>{if(!map.hasLayer(m))return;const q=map.latLngToContainerPoint(m.getLatLng()),d=q.distanceTo(p);if(d<=m.getRadius()+6&&d<bd){bd=d;best=m}});if(!best)return false;best.bringToFront();best.openPopup();return true}
+/* 点の近くを押したら、いちばん近い点を開く（スマホは指で押すので広め：中心から22px、PCは12px。Google Mapsのように） */
+const TOUCH=matchMedia('(hover:none)').matches;
+function dotTap(e){const p=e&&e.containerPoint;if(!p)return false;let best=null,bd=1e9;markers.concat(ghosts).forEach(m=>{if(!map.hasLayer(m))return;const q=map.latLngToContainerPoint(m.getLatLng()),d=q.distanceTo(p);if(d<=Math.max(m.getRadius()+6,TOUCH?22:12)&&d<bd){bd=d;best=m}});if(!best)return false;best.bringToFront();best.openPopup();return true}
 /* 地名を動かすのは自分の市町村の中だけ */
 function inGeoms(ll,gs){const p=[ll.lat,ll.lng];return gs.some(g=>(g.type==='Polygon'?[g.coordinates]:g.coordinates).some(pl=>inRing(p,pl[0])))}
 /* 市区町村の境界は、表示する県の細かい版を別ファイルで後から読む（index.html を軽く保つ）。読めたら同じ位置のまま描き直す */
@@ -1557,6 +1559,8 @@ function updateMuniLabels(){
  vecBlock();
 }
 map.on('zoomend',()=>{if(cur==='pref')updateMuniLabels()});
+/* 点のすぐ横（地図の空き・市町村の面）を押したときも近くの点を開く */
+map.on('click',e=>{if(cur==='pref')dotTap(e)});
 map.getContainer().addEventListener('click',e=>{const b=e.target.closest('.pop button[data-fav]');if(!b)return;
  const id=+b.dataset.id,k=b.dataset.fav,other=k==='want'?'been':'want';
  let added=false;if(favs[k].has(id))favs[k].delete(id);else{favs[k].add(id);added=true}
