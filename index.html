@@ -1461,7 +1461,7 @@ function updateMuniLabels(){
  /* 名前どうしが重なるときは、面積の大きい市町村の名前を優先して表示 */
  const r=dotR();
  /* 名前が郵便局の点を隠さないよう、点と重なるときは上下左右にずらす（Alice 2026-12-19） */
- const sz=map.getSize(),dots=[];[...markers,...ghosts].forEach(m=>{if(!layers.hasLayer(m))return;const p=map.latLngToContainerPoint(m.getLatLng());if(p.x>-60&&p.y>-40&&p.x<sz.x+60&&p.y<sz.y+40)dots.push([p.x,p.y,(favOf(m.o?.id)?FAVR:r)+2])});
+ const sz=map.getSize(),dots=[];[...markers,...ghosts].forEach(m=>{if(!layers.hasLayer(m))return;const p=map.latLngToContainerPoint(m.getLatLng());dots.push([p.x,p.y,(favOf(m.o?.id)?FAVR:r)+2])});/* 画面外の点も入れる（後で地図を動かしても名前が点を隠さない） */
  const hit=(b,d)=>d[0]+d[2]>b[0]&&d[0]-d[2]<b[2]&&d[1]+d[2]>b[1]&&d[1]-d[2]<b[3];
  const boxes=[];muniLabels.slice().sort((a,b)=>(!!b.city-!!a.city)||(b.lblA-a.lblA)).forEach(mk=>{let on=mk.lblOn,sh=[0,0];
   if(on){const tz=Math.round(z),lo=LABEL_OFF[mk.nm]?.[tz],o0=lo?[Math.round(lo[0]*2**(z-tz)),Math.round(lo[1]*2**(z-tz))]:[0,0];const pt=map.latLngToContainerPoint(mk.getLatLng()).add(o0),n=mk.options.icon.options.html.replace(/<[^>]+>/g,'').length,bw=n*(mk.city?15:13)/2+3,bh=10;
@@ -1469,8 +1469,9 @@ function updateMuniLabels(){
    /* 近くに空きがなければ、市町村の範囲内で少し遠くまで探す（密集した市街地の外側に名前を出す） */
    const sw0=map.latLngToContainerPoint(mk.b.getSouthWest()),ne0=map.latLngToContainerPoint(mk.b.getNorthEast());
    for(let d=40;d<=140;d+=20)for(let a=0;a<16;a++){const x=Math.round(Math.cos(a*Math.PI/8)*d*1.4),y=Math.round(Math.sin(a*Math.PI/8)*d);if(pt.x+x>sw0.x&&pt.x+x<ne0.x&&pt.y+y<sw0.y&&pt.y+y>ne0.y)C.push([x,y])}
+   const near=dots.filter(d=>Math.abs(d[0]-pt.x)<bw+230&&Math.abs(d[1]-pt.y)<bh+170);
    let best=null;for(const c of C){const bx=[pt.x+c[0]-bw,pt.y+c[1]-bh,pt.x+c[0]+bw,pt.y+c[1]+bh];if(boxes.some(o=>bx[0]<o[2]&&o[0]<bx[2]&&bx[1]<o[3]&&o[1]<bx[3]))continue;
-    const k=dots.filter(d=>hit(bx,d)).length;/* 地図の文字と重ねたいので、点が2つまでなら元の位置のまま点を上に重ねる */if(c===C[0]&&k<=2){best={k,bx,c};break}if(!best||k<best.k)best={k,bx,c};if(!k)break}
+    const k=near.filter(d=>hit(bx,d)).length;/* 地図の文字と重ねたいので、点が2つまでなら元の位置のまま点を上に重ねる */if(c===C[0]&&k<=2){best={k,bx,c};break}if(!best||k<best.k)best={k,bx,c};if(!k)break}
    if(!best)on=false;else{boxes.push(best.bx);sh=best.k?[0,0]:best.c;sh=[sh[0]+o0[0],sh[1]+o0[1]]}mk.low=!!(best&&best.k)}
   mk.sh=sh;
   if(on&&!layers.hasLayer(mk))layers.addLayer(mk);
