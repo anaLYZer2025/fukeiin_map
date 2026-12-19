@@ -1550,7 +1550,9 @@ function neighborLayer(l,cp){const hov=!matchMedia('(hover:none)').matches;let t
 const DIM=DARK?'#3d4552':'#8a93a3',DIMS=DARK?'#222a35':'#ffffff';
 const GHOST={color:DIMS,weight:1,opacity:.9,fillColor:DIM,fillOpacity:DARK?.75:.8};const _dots=new Map();
 /* 点灯：同じ地方のデータのある県はすべて明るく（LIT）。地図の中心からの距離で県ごとに明るさ FW（0〜1）を変える */
-let LIT=new Set(),FW={},_fov={};
+let LIT=new Set(),FW={},_fov={},prefLn=null;
+function prefLnZ(){if(prefLn&&layers.hasLayer(prefLn))prefLn.setStyle({opacity:map.getZoom()>=11?0:.6})}
+map.on('zoomend',prefLnZ);
 const _hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mixC=(a,b,t)=>{const A=_hx(a),B=_hx(b);return '#'+A.map((x,i)=>Math.round(x+(B[i]-x)*t).toString(16).padStart(2,'0')).join('')};
 function dotStyle(m){const p=m.pref||curPref;if(m.pref&&!LIT.has(p))return GHOST;const s=markerStyle(m.o.id),w=FW[p]??1;if(w>=.995)return s;
  const o={...s,fillColor:mixC(DIM,s.fillColor,w)};if(!favOf(m.o.id))o.color=mixC(DIMS,'#ffffff',w);return o}
@@ -1585,7 +1587,8 @@ function viewPref(id){
   const rings=p=>{const a=[];MUNI[p].features.forEach(f=>{const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;polys.forEach(q=>a.push(q[0].map(c=>[c[1],c[0]])))});return a};
   const holes=[];LIT.forEach(p=>{const a=rings(p);holes.push(...a);if(LIT.size>1)_fov[p]=L.polygon(a,{stroke:false,fillColor:'#5b6472',fillOpacity:0,interactive:false}).addTo(layers)});
   neighborLayer(L.polygon([[[-89,-179],[-89,179],[89,179],[89,-179]],...holes],{stroke:false,fillColor:'#5b6472',fillOpacity:.28,fillRule:'evenodd'}),id).addTo(layers);
-  if(LIT.size>1)L.geoJSON({type:'FeatureCollection',features:JAPAN.features.filter(f=>LIT.has(f.properties.id))},{style:{color:DARK?'#8fa8c8':'#1f3a5f',weight:1.2,opacity:.6,fill:false},interactive:false}).addTo(layers);
+  /* 県境の線（粗い形）は拡大すると市町村の細かい境界とずれて二重に見えるので、z11以上では消す（Alice 12-19） */
+  if(LIT.size>1){prefLn=L.geoJSON({type:'FeatureCollection',features:JAPAN.features.filter(f=>LIT.has(f.properties.id))},{style:{color:DARK?'#8fa8c8':'#1f3a5f',weight:1.2,opacity:.6,fill:false},interactive:false}).addTo(layers);prefLnZ()}
   if(!keepView)map.fitBounds(prefB(id),{padding:[10,10]});
  }else{
   LIT=new Set();FW={};_fov={};
