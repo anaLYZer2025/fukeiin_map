@@ -1621,7 +1621,7 @@ function nearPref(c,maxKm){let best=null,bd=maxKm;for(const f of JAPAN.features)
   if(!_fbb[id])_fbb[id]=L.geoJSON(f).getBounds();const b=_fbb[id],m=maxKm/90;if(c.lat<b.getSouth()-m||c.lat>b.getNorth()+m||c.lng<b.getWest()-m*1.3||c.lng>b.getEast()+m*1.3)continue;
   const r=prefDist(f,c);if(r.inside)return id;if(r.d<bd){bd=r.d;best=id}}return best}
 function fadeW(){if(cur!=='pref'||!LIT.size)return;const c=map.getCenter(),old=FW;FW={};
- /* 縮小したら：約160km四方が入る拡大率より小さくなるにつれて、データのある県をすべて明るく（1段で 0→1）。表示中の県に関係なく地図の状態だけで決まるので、県が切り替わっても明るさは跳ばない */
+ /* 拡大率による明るさは下（Zc）。中心の位置で連続に変わるので、県が切り替わっても跳ばない */
  const z=map.getZoom();
  /* 各県の輪郭までの距離 d（陸地の内側なら 0）。明るさ = .5 + (ほかの県の最小距離 − d) / (2·FADE_KM)。
     県境・海峡のまんなかで 0.5 になり、陸の県境では FADE_KM、海峡では対岸までの幅いっぱいを使って 1／0 へ。陸地の内側・海の上・地方の境を同じ式で扱う（Alice 12-19：全地図で渐变） */
@@ -1632,7 +1632,10 @@ function fadeW(){if(cur!=='pref'||!LIT.size)return;const c=map.getCenter(),old=F
   /* どの県からも 40km 以上離れた海の上：一覧の県を明るく */
   if(d1>40)ks.forEach(p=>{FW[p]=+p===curPref?1:0});
   else ks.forEach(p=>{let o=1e9;ks.forEach(q=>{if(q!==p&&dist[q]<o)o=dist[q]});const K=Math.max(FADE_KM,(o+dist[p])/2);FW[p]=Math.max(0,Math.min(1,.5+(o-dist[p])/(2*K)))})}
- {const t=Math.max(0,Math.min(1,map.getBoundsZoom(c.toBounds(160000),false,L.point(20,20))-z));LIT.forEach(p=>{const w=FW[p]??0;FW[p]=Math.round(10*(w+(1-w)*t))/10})}
+ /* 拡大率：中心の県（距離の重みで混ぜた「県全体が入る拡大率」Zc）を基準に、まわりの県を県ごとに一様に明るく。
+    Zc−1 以下で全部明るい、Zc（県全体を見ている状態）で 0.6、Zc+1 で 0（Alice 12-19：東京都を見ているとき周りの県も渐变点亮、拡大につれ全体で暗く） */
+ {let sw=0,sz=0;LIT.forEach(p=>{const w=FW[p]||0;if(w>0){sw+=w;sz+=w*prefFitZoom(p)}});const Zc=sw?sz/sw:prefFitZoom(curPref),x=Zc-z;
+  const lz=x>=0?Math.min(1,.6+.4*x):Math.max(0,.6*(1+x));LIT.forEach(p=>{FW[p]=Math.round(10*Math.max(FW[p]??0,lz))/10})}
  LIT.forEach(p=>{if(_fov[p])_fov[p].setStyle({fillOpacity:.28*(1-FW[p])})});
  const ch=new Set([...LIT].filter(p=>old[p]!==FW[p]));if(!ch.size){FW=Object.assign(old,FW);return}
  markers.concat(ghosts).forEach(m=>{if(m._map&&ch.has(m.pref||curPref))m.setStyle(dotStyle(m))})}
