@@ -1206,7 +1206,7 @@ function fitMinZ(){map.setMinZoom(Math.max(3,map.getBoundsZoom(MAXB,false)))}fit
  el.addEventListener('gestureend',e=>{e.preventDefault();gz=null});
 })();
 // 背景地図タイル：このページを自分のサーバーで公開すると表示される（Claude上の閲覧枠では外部画像が読めないため境界線のみ）
-{const NL=/[?&]tiles=nl/.test(location.search),probe=new Image();probe.onload=()=>(NL?L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap contributors © CARTO'}):L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'})).addTo(map).bringToBack();probe.src=NL?'https://a.basemaps.cartocdn.com/rastertiles/voyager_nolabels/0/0/0.png':'https://tile.openstreetmap.org/0/0/0.png';}
+{const NL=/[?&]tiles=nl/.test(location.search),probe=new Image();probe.onload=()=>(NL?L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'Tiles © Esri'}):L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'})).addTo(map).bringToBack();probe.src=NL?'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/0/0/0':'https://tile.openstreetmap.org/0/0/0.png';}
 map.attributionControl.addAttribution('行政区域: 国土数値情報');
 const layers=L.layerGroup().addTo(map);
 let fiOpen=false,ghosts=[],curPref=null,markers=[],query='',famousOnly=false,centralOnly=false,stationOnly=false,searchAll=true,chipQuery=false,favFilter=null,shapeOnly=false,cur=null;
