@@ -99,6 +99,12 @@ const lz = DEBUG
 }
 edits.sort((a, b) => b[0] - a[0] || b[1] - a[1]);
 let html = src; for (const [s, e, t] of edits) html = html.slice(0, s) + t + html.slice(e);
+/* ページ本体（約300KB）を受け取っている間に、県境と（県ページを直接開いたときは）その県のデータを並行して読み始める */
+{
+  const pre = "<script>!function(){var P=window.__pre={},f=function(u){var p=fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()});p.catch(function(){});P[u]=p};f('data/japan_pref.json?v=1');var m=/^#pref-(\\d+)$/.exec(location.hash);if(m&&" + J(Object.keys(per).map(Number)) + ".indexOf(+m[1])>=0)f('data/pref/'+('0'+m[1]).slice(-2)+'.json?v=" + LAZY.v + "')}()</script>";
+  if (!/<meta charset[^>]*>/i.test(html)) throw new Error('<meta charset> が見つかりません');
+  html = html.replace(/<meta charset[^>]*>/i, m => m + '\n' + pre);
+}
 html = html.replace('<!DOCTYPE html>', '<!DOCTYPE html>\n<!-- 公開版（tools/split.js が index.html から作成）。編集はリポジトリの index.html で -->');
 files['index.html'] = html;
 
