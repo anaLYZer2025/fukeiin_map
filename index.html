@@ -930,7 +930,8 @@ li b em{font-style:normal;color:var(--shu);font-size:13px;margin-inline-start:6p
 mark{background:var(--mark);color:inherit;border-radius:2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;padding:16px}
 .grid button.here{outline:2px solid var(--acc);outline-offset:2px}/* 地方ページ：地図の中心にある県（並びは変えない） */
-.rgh{margin:12px 16px 0}.rgh[hidden]{display:none}.rgh button{display:block;width:100%;font:inherit;font-size:14px;font-weight:700;color:var(--acc);background:var(--ai2);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 12px;text-align:center;cursor:pointer}
+.mapgo{position:absolute;top:58px;right:10px;z-index:1000;background:#1f3a5f;color:#fff;border:1px solid #1f3a5f;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:pointer}/* 地方ページ：地図で見ている所で探す（「日本全国に戻る」の下） */
+@media(prefers-color-scheme:dark){.mapgo{background:#34598c;border-color:#4a6fa3;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}}
 .grid button{font:inherit;text-align:start;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;min-height:44px;cursor:pointer}
 .grid button:hover,.grid button:focus-visible{border-color:var(--shu)}
 .grid button small{display:block;color:var(--mute);font-size:13px}.grid button.pend{color:var(--mute)}.grid button small .rgn-on{color:var(--shu);font-weight:700}
@@ -1369,7 +1370,7 @@ function viewRegion(k){
  fs.forEach(f=>L.tooltip({permanent:true,direction:'center',className:'rg',pane:'rgLbl',interactive:false}).setLatLng(PREF_LBL[f.properties.id]||mainCenter(f)).setContent(f.properties.nam_ja).addTo(layers));
  if(!keepView)map.fitBounds(fBounds(fs),{padding:[20,20]});
  side.innerHTML=`<div class="pane"><h2>${esc(r.n)}地方</h2><p><span style="display:inline-block">都道府県を選んでください。</span><span style="display:inline-block">地図を拡大して探すこともできます。</span></p></div>
- ${areaBox()}<div class="rgh" id="rgh" hidden><button type="button" id="rghB"></button></div><div class="grid">${r.p.map(id=>`<button data-h="pref-${id}" class="${DATA[id]?'on':''}">${esc(prefName[id])}${DATA[id]?'':'<small>準備中</small>'}${prefFavTag(id)}</button>`).join('')}</div>${backup()}${notes()}`;
+ ${areaBox()}<div class="grid">${r.p.map(id=>`<button data-h="pref-${id}" class="${DATA[id]?'on':''}">${esc(prefName[id])}${DATA[id]?'':'<small>準備中</small>'}${prefFavTag(id)}</button>`).join('')}</div>${backup()}${notes()}`;
  areaInit();regionDotsInit(r);
 }
 
@@ -1938,12 +1939,13 @@ let _autoUntil=0;function autoMove(sec){_autoUntil=Date.now()+(sec||FLY.duration
 map.on('moveend',()=>{clearTimeout(_swT);if(Date.now()<_autoUntil)return;_swT=setTimeout(autoSwitch,350)});
 /* カードが地図からはみ出すときの自動移動も同じ速さで（Leafletの標準は0.25秒で速すぎる） */
 {let ap=0;map.on('autopanstart',()=>{ap=1});const pb=map.panBy;map.panBy=function(o,opt){if(ap&&!calm()){ap=0;autoMove(PAN.duration);smoothPan(map.unproject(map.project(map.getCenter()).add(L.point(o))),PAN.duration,map);return map}ap=0;return pb.call(this,o,opt)}}
-function rgHere(id,z){const k=location.hash.slice(8);document.querySelectorAll('.grid button.here').forEach(b=>b.classList.remove('here'));const bar=document.getElementById('rgh');if(!bar)return;const b=document.getElementById('rghB');
+function rgHere(id,z){const k=location.hash.slice(8);document.querySelectorAll('.grid button.here').forEach(b=>b.classList.remove('here'));
  if(id&&regionOf[id].k===k)document.querySelector(`.grid button[data-h="pref-${id}"]`)?.classList.add('here');
- /* 県が画面の主役になるくらい拡大したら「〇〇県で探す」、別の地方へ動かしたら「〇〇地方で探す」 */
- if(id&&DATA[id]&&z>=prefFitZoom(id)-.3){bar.hidden=false;b.textContent=prefName[id]+'で探す ›';b.onclick=()=>goKeep('pref-'+id);return}
- if(id&&regionOf[id].k!==k){const r=regionOf[id];bar.hidden=false;b.textContent=r.n+'地方で探す ›';b.onclick=()=>goKeep('region-'+r.k);return}
- bar.hidden=true}
+ /* 県が画面の主役になるくらい拡大したら「〇〇県で探す」、別の地方へ動かしたら「〇〇地方で探す」。地図の右上、「日本全国に戻る」の下（Alice 12-20） */
+ let t=null,h=null;if(id&&DATA[id]&&z>=prefFitZoom(id)-.3){t=prefName[id]+'で探す';h='pref-'+id}else if(id&&regionOf[id].k!==k){t=regionOf[id].n+'地方で探す';h='region-'+regionOf[id].k}
+ let b=document.getElementById('mapgo');if(!t){b?.remove();return}
+ if(!b){b=document.createElement('button');b.type='button';b.className='mapgo';b.id='mapgo';map.getContainer().appendChild(b);L.DomEvent.disableClickPropagation(b);b.addEventListener('click',()=>goKeep(b.dataset.h))}
+ b.textContent=t+' ›';b.dataset.h=h}
 function autoSwitch(){if(cur==='pref'&&!curPref)return;const z=map.getZoom(),c=map.getCenter(),id=prefAt(c)||(cur==='pref'?nearPref(c,40):null);/* 海の上なら近くの島の県へ */
  const pop=map._popup&&map.hasLayer(map._popup)&&map.getBounds().contains(map._popup.getLatLng());
  /* 縮小したら上の階層へ（ポップアップが開いていても戻る） */
@@ -2361,7 +2363,7 @@ function glide(ll,z,cb){const done=()=>{if(cb)cb()};if(calm()){map.setView(ll,z)
  const px=map.latLngToContainerPoint(ll).distanceTo(map.getSize().divideBy(2));if(px<2&&Math.abs(map.getZoom()-z)<.01)return done();
  autoMove();map.once('moveend',done);map.flyTo(ll,z,FLY)}
 function upBack(h,label){document.getElementById('mapback')?.remove();const bk=document.createElement('button');bk.type='button';bk.className='mapback';bk.id='mapback';bk.textContent='‹ '+label+'に戻る';map.getContainer().appendChild(bk);L.DomEvent.disableClickPropagation(bk);bk.addEventListener('click',()=>{location.hash=h})}
-function route(){const _wm=document.body.classList.contains('mlv'),_oh=side.innerHTML,_ot=side.scrollTop;try{route0()}finally{const nm=document.body.classList.contains('mlv');if(_routed&&_wm!==nm)slideSide(_oh,_ot,nm?1:-1);_routed=true;haiSync()}}
+function route(){document.getElementById('mapgo')?.remove();const _wm=document.body.classList.contains('mlv'),_oh=side.innerHTML,_ot=side.scrollTop;try{route0()}finally{const nm=document.body.classList.contains('mlv');if(_routed&&_wm!==nm)slideSide(_oh,_ot,nm?1:-1);_routed=true;haiSync()}}
 /* Alice 12-19：マイリストは横から重なって入ってくる／出ていく（前の画面は下に残る） */
 let _routed=false,_slT=0;function slideSide(oh,ot,dir){if(calm()||!oh)return;side.querySelectorAll(':scope>.slo').forEach(x=>x.remove());const nw=document.createElement('div');nw.className='sln';while(side.firstChild)nw.appendChild(side.firstChild);const o=document.createElement('div');o.className='slo';o.setAttribute('aria-hidden','true');o.style.top=side.scrollTop+'px';o.style.height=Math.max(side.clientHeight,innerHeight-Math.max(0,side.getBoundingClientRect().top),80)+'px';const oi=document.createElement('div');oi.innerHTML=oh;oi.style.marginTop=(-ot)+'px';o.appendChild(oi);side.appendChild(nw);side.appendChild(o);side.classList.add('slanim',dir>0?'sl-push':'sl-pop');clearTimeout(_slT);const done=()=>{side.classList.remove('slanim','sl-push','sl-pop');o.remove();if(nw.parentNode===side){while(nw.firstChild)side.insertBefore(nw.firstChild,nw);nw.remove()}};_slT=setTimeout(done,340)}
 function route0(){let h=location.hash.slice(1)||'japan';{const w=/^l1=/.test(h);if(document.body.classList.contains('shm')!==w){document.body.classList.toggle('shm',w);map.invalidateSize({pan:false})}}if(/^r[123]=/.test(h)){restoreFromHash(h);h='mylist'}if(/^l1=/.test(h)){mlShared=decList(h)||{bad:1};mlTab='list';mlList=null;mlEdit=null;mlSel=null;h='mylist'}document.body.classList.toggle('mlv',h==='mylist');if(h!=='mylist'){window._mlHi=null;window._mlRet=null}document.getElementById('mapback')?.remove();if(!keepView||h==='mylist')placeClear();
