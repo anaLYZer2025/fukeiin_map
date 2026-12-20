@@ -930,7 +930,7 @@ li b em{font-style:normal;color:var(--shu);font-size:13px;margin-inline-start:6p
 mark{background:var(--mark);color:inherit;border-radius:2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;padding:16px}
 .grid button.here{outline:2px solid var(--acc);outline-offset:2px}/* 地方ページ：地図の中心にある県（並びは変えない） */
-.rgh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 16px 0;padding:0 12px;min-height:32px;border-radius:8px;background:var(--ai2);font-size:13px;color:var(--mute)}.rgh[hidden]{display:none}.rgh button{font:inherit;font-weight:700;color:var(--acc);background:none;border:0;padding:6px 0;cursor:pointer}
+.rgh{margin:12px 16px 0}.rgh[hidden]{display:none}.rgh button{display:block;width:100%;font:inherit;font-size:14px;font-weight:700;color:var(--acc);background:var(--ai2);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 12px;text-align:center;cursor:pointer}
 .grid button{font:inherit;text-align:start;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;min-height:44px;cursor:pointer}
 .grid button:hover,.grid button:focus-visible{border-color:var(--shu)}
 .grid button small{display:block;color:var(--mute);font-size:13px}.grid button.pend{color:var(--mute)}.grid button small .rgn-on{color:var(--shu);font-weight:700}
@@ -1369,7 +1369,7 @@ function viewRegion(k){
  fs.forEach(f=>L.tooltip({permanent:true,direction:'center',className:'rg',pane:'rgLbl',interactive:false}).setLatLng(PREF_LBL[f.properties.id]||mainCenter(f)).setContent(f.properties.nam_ja).addTo(layers));
  if(!keepView)map.fitBounds(fBounds(fs),{padding:[20,20]});
  side.innerHTML=`<div class="pane"><h2>${esc(r.n)}地方</h2><p><span style="display:inline-block">都道府県を選んでください。</span><span style="display:inline-block">地図を拡大して探すこともできます。</span></p></div>
- ${areaBox()}<div class="rgh" id="rgh" hidden><span id="rghT"></span><button type="button" id="rghB"></button></div><div class="grid">${r.p.map(id=>`<button data-h="pref-${id}" class="${DATA[id]?'on':''}">${esc(prefName[id])}${DATA[id]?'':'<small>準備中</small>'}${prefFavTag(id)}</button>`).join('')}</div>${backup()}${notes()}`;
+ ${areaBox()}<div class="rgh" id="rgh" hidden><button type="button" id="rghB"></button></div><div class="grid">${r.p.map(id=>`<button data-h="pref-${id}" class="${DATA[id]?'on':''}">${esc(prefName[id])}${DATA[id]?'':'<small>準備中</small>'}${prefFavTag(id)}</button>`).join('')}</div>${backup()}${notes()}`;
  areaInit();regionDotsInit(r);
 }
 
@@ -1407,7 +1407,7 @@ function areaInit(){areaLayer=L.layerGroup().addTo(layers);const q=document.getE
    画面内の局だけ描く。縮尺 10 未満は 13px の升目に 1 点だけ（マイリスト > 定番局 > その他）で間引く。検索中は検索結果の点だけ */
 let rgZ=9,rgLayer=null,rgR=null,rgAll=[];
 function rgTap(e){if(!rgLayer||!e||!e.containerPoint)return false;let best=null,bd=1e9;rgLayer.eachLayer(m=>{const d=map.latLngToContainerPoint(m.getLatLng()).distanceTo(e.containerPoint);if(d<=Math.max(m.getRadius()+6,TOUCH?22:12)&&d<bd){bd=d;best=m}});if(!best)return false;best.openPopup();return true}
-function regionDotsInit(r){rgZ=Math.min(9,regionFitZoom(r.k)+.7);rgLayer=L.layerGroup().addTo(layers);rgAll=[];r.p.filter(k=>DATA[k]).forEach(k=>DATA[k].forEach(o=>rgAll.push([o,k])));regionDots()}
+function regionDotsInit(r){rgZ=Math.min(9,regionFitZoom(r.k)+.7);rgLayer=L.layerGroup().addTo(layers);rgAll=[];Object.keys(DATA).map(Number).forEach(k=>DATA[k].forEach(o=>rgAll.push([o,k])));regionDots()}
 function regionDots(){if(cur!=='region'||!rgLayer)return;if(map._popup&&map.hasLayer(map._popup)&&rgLayer.getLayers().some(m=>m.getPopup()===map._popup))return;rgLayer.clearLayers();const z=map.getZoom();if(query||z<rgZ)return;
  const b=map.getBounds().pad(.2),mob=matchMedia('(max-width:820px)').matches,r=dotR(),cell={},pri=o=>favOf(o.id)?0:FAMOUS.has(o.id)?1:2;
  let vis=rgAll.filter(([o])=>b.contains([o.la,o.lo]));
@@ -1938,21 +1938,22 @@ let _autoUntil=0;function autoMove(sec){_autoUntil=Date.now()+(sec||FLY.duration
 map.on('moveend',()=>{clearTimeout(_swT);if(Date.now()<_autoUntil)return;_swT=setTimeout(autoSwitch,350)});
 /* カードが地図からはみ出すときの自動移動も同じ速さで（Leafletの標準は0.25秒で速すぎる） */
 {let ap=0;map.on('autopanstart',()=>{ap=1});const pb=map.panBy;map.panBy=function(o,opt){if(ap&&!calm()){ap=0;autoMove(PAN.duration);smoothPan(map.unproject(map.project(map.getCenter()).add(L.point(o))),PAN.duration,map);return map}ap=0;return pb.call(this,o,opt)}}
-function rgHere(id){const k=location.hash.slice(8);document.querySelectorAll('.grid button.here').forEach(b=>b.classList.remove('here'));const bar=document.getElementById('rgh');if(!bar)return;
- if(id&&regionOf[id].k===k){document.querySelector(`.grid button[data-h="pref-${id}"]`)?.classList.add('here');bar.hidden=true;return}
- const r=id&&regionOf[id];if(!r){bar.hidden=true;return}bar.hidden=false;document.getElementById('rghT').textContent='地図の中心は'+r.n+'地方';const b=document.getElementById('rghB');b.textContent=r.n+'地方へ ›';b.onclick=()=>goKeep('region-'+r.k)}
+function rgHere(id,z){const k=location.hash.slice(8);document.querySelectorAll('.grid button.here').forEach(b=>b.classList.remove('here'));const bar=document.getElementById('rgh');if(!bar)return;const b=document.getElementById('rghB');
+ if(id&&regionOf[id].k===k)document.querySelector(`.grid button[data-h="pref-${id}"]`)?.classList.add('here');
+ /* 県が画面の主役になるくらい拡大したら「〇〇県で探す」、別の地方へ動かしたら「〇〇地方で探す」 */
+ if(id&&DATA[id]&&z>=prefFitZoom(id)-.3){bar.hidden=false;b.textContent=prefName[id]+'で探す ›';b.onclick=()=>goKeep('pref-'+id);return}
+ if(id&&regionOf[id].k!==k){const r=regionOf[id];bar.hidden=false;b.textContent=r.n+'地方で探す ›';b.onclick=()=>goKeep('region-'+r.k);return}
+ bar.hidden=true}
 function autoSwitch(){if(cur==='pref'&&!curPref)return;const z=map.getZoom(),c=map.getCenter(),id=prefAt(c)||(cur==='pref'?nearPref(c,40):null);/* 海の上なら近くの島の県へ */
  const pop=map._popup&&map.hasLayer(map._popup)&&map.getBounds().contains(map._popup.getLatLng());
  /* 縮小したら上の階層へ（ポップアップが開いていても戻る） */
  if(cur==='pref'&&z<prefFitZoom(curPref)-1.2){window._noBack=1;map.closePopup();window._noBack=0;const r=regionOf[curPref];if(r){keepView=true;location.hash=r.p.length===1?'japan':'region-'+r.k}return}
  if(cur==='region'){const k=location.hash.slice(8);if(z<regionFitZoom(k)-1.2){keepView=true;location.hash='japan';return}}
  if(pop)return;
- if(cur==='region'&&id&&DATA[id]&&z>=prefFitZoom(id)-.3)goKeep('pref-'+id);
+ if(cur==='region')rgHere(id,z);/* 地方ページ：拡大しても県には自動で入らず、右の一覧も切り替えない（Alice 12-20）。「〇〇県で探す」「〇〇地方で探す」ボタンを出すだけ */
  else if(cur==='pref'&&id&&DATA[id]&&id!==curPref&&z>=prefFitZoom(id)-1)goKeep('pref-'+id);
  else if(cur==='japan'&&id&&DATA[id]&&z>=prefFitZoom(id)-.3)goKeep('pref-'+id);
  else if(cur==='japan'&&id&&z>=regionFitZoom(regionOf[id].k)-.3)goKeep('region-'+regionOf[id].k)
- /* 地図を別の地方へ動かしたら、その地方に切り替える */
- else if(cur==='region')rgHere(id);/* 地方ページ：地図を動かしても右の一覧は切り替えない。中心の県を枠で示し、別の地方なら「〇〇地方へ ›」を出すだけ（Alice 12-19） */
  else if(cur==='pref'&&id&&!DATA[id]&&regionOf[id].k!==regionOf[curPref].k)goKeep('region-'+regionOf[id].k)}
 
 /* マイリスト（全体）：全県のお気に入り・行ったを1つの画面で */
