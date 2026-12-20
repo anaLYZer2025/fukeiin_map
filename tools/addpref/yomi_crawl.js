@@ -7,7 +7,7 @@ window._crawl=async P=>{const P2=String(P).padStart(2,'0');const canon=u=>{const
 let q=['https://map.japanpost.jp/p/search/search.htm?type=ShopA&area1='+P2],seen=new Set(),dt=new Map(),n=0;
 while(q.length&&n<3000){const batch=[];while(q.length&&batch.length<6){const u=q.shift();const c=canon(u);if(seen.has(c))continue;seen.add(c);batch.push(u)}
  const hs=await Promise.all(batch.map(u=>_dec(u).then(h=>[u,h]).catch(()=>[u,''])));n+=batch.length;
- for(const [u,h] of hs){for(const m of h.matchAll(/href="([^"]*dtl\/(\d+)\/[^"]*)"[^>]*>([\s\S]{0,300}?)<\/a>/g)){const t=m[3].replace(/<[^>]+>/g,'').replace(/&nbsp;/g,'').trim();if(t.includes('郵便局'))dt.set(m[2],[new URL(m[1].replace(/&amp;/g,'&'),u).href,t])}
+ for(const [u,h] of hs){for(const m of h.matchAll(/href="([^"]*dtl\/(\d+)\/[^"]*)"[^>]*>([\s\S]{0,300}?)<\/a>/g)){const t=m[3].replace(/<[^>]+>/g,'').replace(/&nbsp;/g,'').trim().split('\n')[0].trim();if(t.includes('郵便局'))dt.set(m[2],[new URL(m[1].replace(/&amp;/g,'&'),u).href,t])}
  for(const m of h.matchAll(/href="([^"]*search\.htm\?[^"]*)"/g)){const nu=new URL(m[1].replace(/&amp;/g,'&'),u).href;const sp=new URL(nu).searchParams;if(sp.get('area1')===P2&&(sp.get('type')||'ShopA')==='ShopA'&&!seen.has(canon(nu)))q.push(nu)}}}
 const out={};let i=0;const L=[...dt.values()];
 await Promise.all(Array.from({length:8},async()=>{while(i<L.length){const [u,t]=L[i++];try{const h=(await _dec(u)).replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,'');const m=h.match(/\(\s*([ぁ-んー・]+?)ゆうびんきょく\s*\)/);if(m)(out[t.replace(/郵便局$/,'')]??=new Set()).add(m[1])}catch(e){}}}));

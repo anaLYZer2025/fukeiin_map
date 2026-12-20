@@ -10,7 +10,7 @@ for p, names in Y.items():
     head = 'const OFFICES=' if p == '26' else f'const OFFICES_{p}='
     offs = X.get(head)
     for o in offs:
-        n = re.sub(r'（.*?）|\(.*?\)', '', o['n']).strip(); y = names.get(n) or names.get(n + '簡易')
+        n = re.sub(r'（.*?）|\(.*?\)', '', o['n']).strip(); y = names.get(n)          # 完全一致だけ（男木島 と 男木島簡易 は別の局）
         if not y: miss.setdefault(p, []).append(n); continue
         if '|' in y: continue
         cur = RO.get(str(o['id']))
