@@ -1775,7 +1775,7 @@ map.getContainer().addEventListener('click',e=>{const b=e.target.closest('.pop b
  const id=+b.dataset.id,k=b.dataset.fav,other=k==='want'?'been':'want';
  let added=false;if(favs[k].has(id))favs[k].delete(id);else{favs[k].add(id);added=true}
  if(!saveFavs()){saveFail()}else if(added){try{if(!localStorage.getItem('fukeiin-hint-v1')){localStorage.setItem('fukeiin-hint-v1','1');toastSave()}}catch(e){}}const gh=ghosts.find(x=>x.o.id===id);if(gh&&gh.isPopupOpen())gh.getPopup().setContent(popup(gh.o,gh.pref));const m=markers.find(x=>x.o.id===id);
- updMlCnt();if(HIST.has(id)){const sr=map._popup&&map._popup._source;if(sr&&sr.o&&sr.o.id===id)sr.getPopup().setContent(haiPop(sr.o));if(m)syncBadge(m);if(cur==='mylist')mlDirty=true;return}if(cur==='mylist'&&!m){const x=mlXdots.find(d=>d.o.id===id);if(x){x.setStyle(markerStyle(id));x.getPopup().setContent(popup(x.o,x.pref));mlDirty=true}return}if(m&&cur==='mylist'){m.getPopup().setContent(popup(m.o));syncBadge(m);return}if(m){syncBadge(m);m.bringToFront();m.getPopup().setContent(popup(m.o));if(favFilter)render(false);else{const keep=document.getElementById('list').scrollTop;render(false);document.getElementById('list').scrollTop=keep}}});
+ updMlCnt();if(HIST.has(id)){const sr=map._popup&&map._popup._source;if(sr&&sr.o&&sr.o.id===id)sr.getPopup().setContent(haiPop(sr.o));if(m)syncBadge(m);if(cur==='mylist')mlDirty=true;return}if(cur==='mylist'&&!m){const x=mlXdots.find(d=>d.o.id===id);if(x){x.setStyle(mlTab==='list'&&(mlList||mlShared)?GHOST:markerStyle(id));x.getPopup().setContent(popup(x.o,x.pref));mlDirty=true}return}if(m&&cur==='mylist'){m.getPopup().setContent(popup(m.o));syncBadge(m);return}if(m){syncBadge(m);m.bringToFront();m.getPopup().setContent(popup(m.o));if(favFilter)render(false);else{const keep=document.getElementById('list').scrollTop;render(false);document.getElementById('list').scrollTop=keep}}});
 function exportFavs(){const blob=new Blob([JSON.stringify({app:'fukeiin-map',want:[...favs.want],been:[...favs.been],lists,exported:new Date().toISOString()},null,1)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fukeiin-mylist-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function importFavs(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);const{n,saved}=mergeFavs((j.want||[]).map(Number),(j.been||[]).map(Number));const lr=mergeLists(j.lists);try{cur==='mylist'?viewMylist(true):render(false)}catch(e){}alertBox(saved&&lr.ok?`${n}件を読み込みました。`+(lr.add?`リスト${lr.add}件を追加しました。`:'')+(lr.same?`（リスト${lr.same}件は保存済み）`:''):'読み込みましたが、このブラウザでは保存できないため、ページを閉じると消えます。')}catch(e){alertBox('ファイルを読み込めませんでした。')}};r.readAsText(file)}
@@ -2251,7 +2251,7 @@ function mlExtra(){if(cur!=='mylist'||!map._loaded)return;if(!mlX||!layers.hasLa
   all.forEach(o=>{const q=map.project([o.la,o.lo],map.getZoom()),k=Math.floor(q.x/13)+','+Math.floor(q.y/13);if(cell[k])return;cell[k]=1;keep.add(o.id)})}
  Object.keys(DATA).map(Number).filter(p=>MUNI[p]&&prefBC(p).intersects(bp)).forEach(p=>{
   if(z>=ML_LZ)mlXm.add(p);
-  DATA[p].forEach(o=>{if(shown.has(o.id)||!bp.contains([o.la,o.lo])||(thin&&!keep.has(o.id)))return;const d=L.circleMarker([o.la,o.lo],{pane:'pts',radius:r,...markerStyle(o.id)});
+  DATA[p].forEach(o=>{if(shown.has(o.id)||!bp.contains([o.la,o.lo])||(thin&&!keep.has(o.id)))return;const d=L.circleMarker([o.la,o.lo],{pane:'pts',radius:r,...(mlTab==='list'&&(mlList||mlShared)?GHOST:markerStyle(o.id))});
    d.bindPopup(()=>popup(o,p),{maxWidth:popW(),autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});d.bindTooltip(o.n,{direction:'top',offset:[0,-6]});d.o=o;d.pref=p;mlXdots.push(d);mlX.addLayer(d)})});
  markers.forEach(m=>m.bringToFront())}
 map.on('moveend',()=>{if(cur==='mylist'&&!(map._popup&&map.hasLayer(map._popup)&&mlXdots.includes(map._popup._source)))mlExtra()});
@@ -2465,7 +2465,7 @@ function viewLists(keep){
  if(mlSel&&!sh&&!l){selView(lists.filter(x=>x.ids.some(i=>offById(i))).map(x=>({k:x.id,n:x.name,items:x.ids.map(offById).filter(Boolean)})),0,0,false);updMlCnt();return}
  const ids=l?l.ids:[...new Set(lists.flatMap(x=>x.ids))];const offs=ids.map(offById).filter(Boolean);
  offs.forEach(o=>{const m=L.circleMarker([o.la,o.lo],{pane:'pts',radius:6,...markerStyle(o.id)});
-  m.bindPopup(()=>HIST.has(o.id)?haiPop(o):popup(o),{maxWidth:popW(),autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});m.bindTooltip(o.n,{direction:'top',offset:[0,-6]});m.o=o;m.pref=prefOfId(o.id);/* Alice 12-21：リスト一覧（どれも開いていない）では点を大きくしない。開いたリストの局だけ大きく */if(l)m.big=true;else m.plain=true;markers.push(m);layers.addLayer(m)});
+  m.bindPopup(()=>HIST.has(o.id)?haiPop(o):popup(o),{maxWidth:popW(),autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});m.bindTooltip(o.n,{direction:'top',offset:[0,-6]});m.o=o;m.pref=prefOfId(o.id);/* Alice 12-21：リスト一覧（どれも開いていない）では点を大きくしない。開いたリストでは、ほかの局を灰色にして区別（大きさで分けると大小の赤・青が紛らわしい） */if(!l)m.plain=true;markers.push(m);layers.addLayer(m)});
  markers.forEach(syncBadge);
  if(!keep){mlFitAt=Date.now();mlFocus=null;
   /* 1局だけ：地図は動かさない（見えていないときだけ縮尺そのままで寄せる）。2局以上：全部が入るように */
