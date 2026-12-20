@@ -932,7 +932,7 @@ mark{background:var(--mark);color:inherit;border-radius:2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;padding:16px}
 .grid button.here{outline:2px solid var(--acc);outline-offset:2px}/* 地方ページ：地図の中心にある県（並びは変えない） */
 .mapgo{position:absolute;top:58px;right:10px;z-index:1000;background:#1f3a5f;color:#fff;border:1px solid #1f3a5f;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:pointer}/* 地方ページ：地図で見ている所で探す（「日本全国に戻る」の下） */
-.mapback:has(.bka){display:inline-flex;align-items:center;gap:2px}.mapback .bka{width:14px;height:14px;flex:none}
+.mapback:has(.bka){display:inline-flex;align-items:center;gap:2px;left:10px;right:auto}.mapgo{top:10px}.mapback .bka{width:14px;height:14px;flex:none}
 @media(max-width:820px){.mapgo{font-size:12px;padding:0 12px;height:32px;top:8px;right:8px}.mapback:has(.bkt){top:8px;left:8px;right:auto;width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center}.mapback .bka{width:16px;height:16px}.mapback .bkt{display:none}}/* スマホ：戻るは「‹」だけの丸ボタン、その左に「〇〇で探す」1つ（Alice 12-20） */
 @media(prefers-color-scheme:dark){.mapgo{background:#34598c;border-color:#4a6fa3;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}}
 .grid button{font:inherit;text-align:start;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;min-height:44px;cursor:pointer}
@@ -1257,7 +1257,7 @@ const startDate=o=>DATE_UNKNOWN.has(o.id)?'':(DATE_FIX[o.id]||o.s)+(DATE_RENAME.
 const fullName=o=>/分室$/.test(o.n)?o.n:o.n+'郵便局';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const map=L.map('map',{zoomSnap:0,zoomDelta:1,wheelPxPerZoomLevel:24,wheelDebounceTime:20,minZoom:4,maxZoom:18,attributionControl:true});if(matchMedia('(max-width:820px)').matches)map.removeControl(map.zoomControl);/* スマホ：＋−は出さない（2本指で拡大縮小。左上は戻る「‹」。Alice 12-20） */
+const map=L.map('map',{zoomSnap:0,zoomDelta:1,wheelPxPerZoomLevel:24,wheelDebounceTime:20,minZoom:4,maxZoom:18,attributionControl:true});if(matchMedia('(max-width:820px)').matches)map.removeControl(map.zoomControl);else map.zoomControl.setPosition('bottomleft');/* スマホ：＋−は出さない（2本指で拡大縮小）。パソコン：＋−は左下。左上は戻る、右上は「〇〇で探す」（Alice 12-20） */
 /* 地図の自動移動を一つのルールに：遠い（いまの縮尺で画面1.5個分より先）か縮尺が2段以上変わる移動は、飛ばずに地図を薄くして切り替え、また表示（約0.5秒）。
    それ以外は従来どおりゆっくり飛ぶ。一覧・検索・マイリスト・市区町村・県の切り替えなど flyTo / flyToBounds を使う所すべてに効く */
 {const F0=map.flyTo.bind(map),FB0=map.flyToBounds.bind(map);let _ft=0;
