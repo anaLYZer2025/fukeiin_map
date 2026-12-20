@@ -1080,6 +1080,17 @@ html.xpv #xph{display:flex;align-items:center;justify-content:center;height:22px
 @media(prefers-color-scheme:dark){#list li.xpo,#list li.xp{background:#1a2433}#list li.xp .xpf button,#list li.xp .xn p a{color:#7fb0ff}#list li.xp .xi,#list li.xp .xi .im,#list li.xp .xi .imc{background:#e9e6df}}
 .fv.shr{flex:0 0 40px;display:flex;align-items:center;justify-content:center;border-color:var(--line);color:var(--ink);padding:0}
 </style>
+<style id="landcss">/* 手機の横向き：見出しを1行にし、地図を画面の高さに収め、カードは中でスクロール（12-21 極端テスト：お気に入り/行ったが画面外） */
+@media (max-width:950px) and (max-height:500px) and (orientation:landscape){
+header{flex-wrap:nowrap!important;align-items:center!important;padding:6px 14px!important;row-gap:0!important}
+header h1{font-size:17px!important;margin:0!important;white-space:nowrap}
+header #crumbs{order:2;flex:1;min-width:0;padding-inline-end:0!important;margin:0!important;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+header #crumbs a,header #crumbs span{padding-top:3px!important;padding-bottom:3px!important}
+header .mlbtn{position:static!important;flex:none;order:3;padding-top:4px!important;padding-bottom:4px!important}
+#map{min-height:0!important;height:calc(100svh - 46px)!important}
+.leaflet-popup-content{max-height:calc(100svh - 46px - 64px);overflow-y:auto;overscroll-behavior:contain}
+}
+</style>
 </head>
 <body>
 <header>
@@ -2223,7 +2234,7 @@ let keepView=false;window.fk={map,vgl:()=>VGL,img:o=>o.im?imgUrl(o):null,st:()=>
 function prefAt(ll){const pt=[ll.lat,ll.lng];for(const f of JAPAN.features){const g=f.geometry,polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;if(polys.some(p=>inRing(pt,p[0])))return f.properties.id}return null}
 function goKeep(h){if(location.hash.slice(1)===h)return;keepView=true;location.hash=h}
 const _pb={};function prefFitZoom(id){if(!_pb[id])_pb[id]=prefB(id);return map.getBoundsZoom(_pb[id],false,L.point(20,20))}
-function regionFitZoom(k){const r=REGIONS.find(x=>x.k===k);const fs=JAPAN.features.filter(f=>r.p.includes(f.properties.id));return map.getBoundsZoom(fBounds(fs),false,L.point(20,20))}
+function regionFitZoom(k){const r=REGIONS.find(x=>x.k===k);/* 後退を連打したとき、ページ切り替えの途中で地方が無いことがある（12-21 極端テスト） */if(!r)return map.getZoom();const fs=JAPAN.features.filter(f=>r.p.includes(f.properties.id));return map.getBoundsZoom(fBounds(fs),false,L.point(20,20))}
 /* 動きが止まって少し待ってから判定（スマホで境界付近の小さな揺れで行き来しないように） */
 let _swT=0;map.on('movestart zoomstart',()=>clearTimeout(_swT));
 /* 県の自動切り替えは手で動かしたときだけ。カードを開く・閉じる、一覧や検索からの移動など、プログラムで動かしたときは切り替えない */
