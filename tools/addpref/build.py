@@ -58,6 +58,7 @@ if miss: sys.exit(f'kwread.json に無い語 {miss[:20]} → kwread.py をやり
 noread = sorted(ids - set(off)) + sorted(ids - set(adr['address']))
 if noread: sys.exit(f'読みが無い局 {noread[:20]}')
 mn = {f['properties']['name'] for f in muni['features']}
+mnk = mn | {w[0] for w in P.wards}   # KEY_LBL には政令市名（区の親、例 22:浜松市・1:札幌市）も入れられる
 pk = {'pref': P.code, 'offices': out, 'muni': muni, 'muni_fine': opt('muni_fine.json', None),
       'near': NEAR, 'own': sel({str(k): v for k, v in opt('own.json', {}).items()}), 'kw': sel(kw), 'why': sel(why),
       'crop': sel(opt('crop.json', {})), 'read_off': sel(off), 'read_adr': sel(adr['address']),
@@ -65,10 +66,10 @@ pk = {'pref': P.code, 'offices': out, 'muni': muni, 'muni_fine': opt('muni_fine.
       'rename': [x for x in E.get('rename', []) if str(x) in ids], 'unknown': UNK,
       'rito': [x for x in E.get('rito', []) if str(x) in ids], 'yurai': [x for x in E.get('yurai', []) if str(x) in ids],
       'date_fix': {str(k): v for k, v in E.get('date_fix', {}).items()},
-      'label': {k: v for k, v in opt('label.json', {}).items() if k in mn}, 'key_lbl': [n for n in E.get('key_lbl', []) if n in mn],
+      'label': {k: v for k, v in opt('label.json', {}).items() if k in mn}, 'key_lbl': [n for n in E.get('key_lbl', []) if n in mnk],
       'haishi': opt('haishi.json', []), 'islands': E.get('islands'), 'isl_main': E.get('isl_main'), 'fit_box': E.get('fit_box'),
       'read_kw': {w: kr[w] for w in sorted(used)}, 'admin': adr['admin']}
-bad = [k for k in pk['label'] if k not in mn] + [n for n in E.get('key_lbl', []) if n not in mn]
+bad = [k for k in pk['label'] if k not in mn] + [n for n in E.get('key_lbl', []) if n not in mnk]
 if bad: print('WARN 市町村名が境界に無い:', bad)
 P.save('package.json', pk)
 print(P.name, '局', len(out), '(drop', len(drop), ') 定番', len(pk['famous']), '変形', len(pk['henkei']), '駅近データ', len(NEAR),
