@@ -1747,7 +1747,7 @@ function updateMuniLabels(){
    /* 本局・定番局・マイリストの点に重ならない位置を、原位置→上→下→左→右の順に探す。どこも重なるならこの縮尺では出さない */
    const sy=bh+dr+4,sx=bw+dr+4,cand=[[0,0],[0,-sy],[0,sy],[-sx,0],[sx,0],[-sx,-sy],[sx,-sy],[-sx,sy],[sx,sy],[0,-2*sy],[0,2*sy]];
    /* となりの県名（Alice 12-21）：県の真ん中（地図の県名の位置）に堂々と。そこが画面の外・端なら、見えている部分のうち中心にいちばん近い所へ */
-   let T=[0,0];if(mk.np){const S=map.getSize(),a=map.latLngToContainerPoint(mk.b.getSouthWest()),c=map.latLngToContainerPoint(mk.b.getNorthEast()),m=40;if(pt.x<bw+m||pt.y<bh+m||pt.x>S.x-bw-m||pt.y>S.y-bh-m){const P=[];let sx_=0,sy_=0;for(let y=Math.max(c.y,8);y<=Math.min(a.y,S.y-8);y+=16)for(let x=Math.max(a.x,8);x<=Math.min(c.x,S.x-8);x+=16)if(inGeoms(map.containerPointToLatLng([x,y]),mk.g)){P.push([x,y]);sx_+=x;sy_+=y}if(P.length){/* 見えている部分のうち、県の本当の中心にいちばん近い所（東京都が埼玉の西に見えないように、Alice 12-21） */P.sort((u,v)=>Math.hypot(u[0]-pt.x,u[1]-pt.y)-Math.hypot(v[0]-pt.x,v[1]-pt.y));T=[Math.max(bw+6,Math.min(S.x-bw-6,P[0][0]))-pt.x,Math.max(bh+6,Math.min(S.y-bh-6,P[0][1]))-pt.y]}else T=null}
+   let T=[0,0];if(mk.np){const S=map.getSize(),a=map.latLngToContainerPoint(mk.b.getSouthWest()),c=map.latLngToContainerPoint(mk.b.getNorthEast()),m=40;if(pt.x<bw+m||pt.y<bh+m||pt.x>S.x-bw-m||pt.y>S.y-bh-m){let P=[];/* 画面の端から少し内側（70px）を先に探す：端に張り付かず、少し動かしても置き直しにならない */for(const e of [[bw+70,bh+70],[8,8]]){for(let y=Math.max(c.y,e[1]);y<=Math.min(a.y,S.y-e[1]);y+=16)for(let x=Math.max(a.x,e[0]);x<=Math.min(c.x,S.x-e[0]);x+=16)if(inGeoms(map.containerPointToLatLng([x,y]),mk.g))P.push([x,y]);if(P.length)break}if(P.length){/* 見えている部分のうち、県の本当の中心にいちばん近い所（東京都が埼玉の西に見えないように、Alice 12-21） */P.sort((u,v)=>Math.hypot(u[0]-pt.x,u[1]-pt.y)-Math.hypot(v[0]-pt.x,v[1]-pt.y));T=[Math.max(bw+6,Math.min(S.x-bw-6,P[0][0]))-pt.x,Math.max(bh+6,Math.min(S.y-bh-6,P[0][1]))-pt.y]}else T=null}
     cand.length=0;if(T){const g=[];for(let y=-96;y<=96;y+=8)for(let x=-120;x<=120;x+=8)g.push([T[0]+x,T[1]+y]);g.sort((u,v)=>Math.hypot(u[0]-T[0],u[1]-T[1])-Math.hypot(v[0]-T[0],v[1]-T[1]));cand.push(...g)}else T=[0,0]}
    /* 近くに空きがなければ、自分の市町村の中を細かく探す（地図の外は除く） */
    if(!mk.np){const a=map.latLngToContainerPoint(mk.b.getSouthWest()),c=map.latLngToContainerPoint(mk.b.getNorthEast()),st=Math.max(10,bh),S=map.getSize(),g=[];
@@ -1802,7 +1802,7 @@ function neighborLayer(l,cp){const hov=!matchMedia('(hover:none)').matches;let t
 const DIM=DARK?'#3d4552':'#8a93a3',DIMS=DARK?'#222a35':'#ffffff';
 const GHOST={color:DIMS,weight:1,opacity:.9,fillColor:DIM,fillOpacity:DARK?.75:.8};const _dots=new Map();
 /* 点灯：同じ地方のデータのある県はすべて明るく（LIT）。地図の中心からの距離で県ごとに明るさ FW（0〜1）を変える */
-let LIT=new Set(),FW={},_fov={},prefLn=null,curLn=null;const NB=(new URLSearchParams(location.search).get('nb')||''),NB_W=+(new URLSearchParams(location.search).get('nbw')||.45);
+let LIT=new Set(),FW={},_fov={},prefLn=null;const NB_W=.45;
 function prefLnZ(){if(prefLn&&layers.hasLayer(prefLn))prefLn.setStyle({opacity:VGL||map.getZoom()>=11?0:.6})}
 map.on('zoomend',prefLnZ);
 const _hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mixC=(a,b,t)=>{const A=_hx(a),B=_hx(b);return '#'+A.map((x,i)=>Math.round(x+(B[i]-x)*t).toString(16).padStart(2,'0')).join('')};
@@ -1841,7 +1841,8 @@ function fadeW(){if(cur!=='pref'||!LIT.size)return;const c=map.getCenter(),old=F
     中心の県が画面の 85% 以上を占めるまでは、ほかの県が大きく見えている限り明るいまま（Alice 12-19：画面の 8 割以上はいつも明るく）。
     点の数え方の揺れで行き来しないよう、0.12 未満の変化は前の値のまま */
  {const sh=covS();LIT.forEach(p=>{let l=Math.max(0,Math.min(1,((sh[p]||0)-.03)/.12));const q=_lzp[p];if(q!=null&&Math.abs(l-q)<.12&&l>0&&l<1)l=q;_lzp[p]=l;FW[p]=Math.round(10*Math.max(FW[p]??0,l))/10})}
- if(NB.includes('b'))LIT.forEach(p=>{FW[p]=+p===curPref?1:Math.min(FW[p]??0,NB_W)});
+ /* 今の県だけいつも明るく、ほかの県（データあり）は一段暗く（Alice 12-21：県境の近くでどの県のページか分からない） */
+ LIT.forEach(p=>{FW[p]=+p===curPref?1:Math.min(FW[p]??0,NB_W)});
  /* 地方ページから入った直後：全部明るい状態から目標の明るさへゆっくり（Alice 12-20：一気に色が変わる） */
  if(_fin){const t=Math.min(1,(performance.now()-_fin)/FIN_MS),e=t*t*(3-2*t);LIT.forEach(p=>{FW[p]=Math.round(10*(1-(1-(FW[p]??0))*e))/10});if(t<1){cancelAnimationFrame(_finR);_finR=requestAnimationFrame(fadeW)}else _fin=0}
  LIT.forEach(p=>{if(_fov[p])_fov[p].setStyle({fillOpacity:.28*(1-FW[p])})});
@@ -1898,7 +1899,6 @@ function viewPref(id){
   /* 覆いの穴は「画面の近くにある点灯中の県」だけ（全国の市町村の輪郭を毎回計算すると、県が増えるほど切り替えが重くなる）。地図を動かして別の県が近づいたら作り直す（maskNear） */
   _maskB=prefB(id);buildMask(id,litNear(prefB(id).pad(1)));
   /* 県境の線（粗い形）は拡大すると市町村の細かい境界とずれて二重に見えるので、z11以上では消す（Alice 12-19） */
-  if(curLn){map.removeLayer(curLn);curLn=null}if(NB.includes('a')){const f=JAPAN.features.find(f=>f.properties.id===id);if(f)curLn=L.geoJSON(f,{pane:'muniLn',style:{color:DARK?'#9fc0f0':'#1f3a5f',weight:5,opacity:.55,fill:false,lineJoin:'round'},interactive:false}).addTo(map)}
   if(LIT.size>1){prefLn=L.geoJSON({type:'FeatureCollection',features:JAPAN.features.filter(f=>LIT.has(f.properties.id))},{style:{color:DARK?'#8fa8c8':'#1f3a5f',weight:1.2,opacity:.6,fill:false},interactive:false}).addTo(layers);prefLnZ()}
   if(!keepView)fitRec(prefB(id),[10,10],[10,10]);
  }else{
