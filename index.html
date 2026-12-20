@@ -1389,13 +1389,14 @@ function favOf(id){const w=favs.want.has(id),b=favs.been.has(id);return w&&b?'bo
 const DARK=matchMedia('(prefers-color-scheme:dark)').matches;
 /* 深色モードでは点の青を明るく、暗くした点は濃い灰色に（Alice 2026-12-19：暗い背景だと青と灰が見分けにくい） */
 const COL={been:'#2f855a',want:'#d69e2e',famous:'#d23b24',base:DARK?'#6a9be0':'#1f3a5f'};
+function plainStyle(id){return{color:'#fff',weight:1.5,opacity:1,fillColor:FAMOUS.has(id)?COL.famous:COL.base,fillOpacity:.9}}
 function markerStyle(id){const fam=FAMOUS.has(id),f=favOf(id);return f?{color:f==='want'?'#f5b800':'#2f9e5f',weight:2.2,opacity:1,fillColor:fam?COL.famous:COL.base,fillOpacity:1}:{color:'#fff',weight:1.5,opacity:1,fillColor:fam?COL.famous:COL.base,fillOpacity:.9}}
 /* お気に入り=黄色い星、行った=緑のチェック を点の右上に小さく付ける */
 /* マイリストの局（★／✓）は縮尺によらず同じ大きさ。普通の点は縮尺で変わる（m.r0） */
 const FAVR=7;
-function syncBadge(m){const f=favOf(m.o.id),on=layers.hasLayer(m);m.setStyle(dotStyle(m));if(m.r0==null)m.r0=m.getRadius();m.setRadius(f?FAVR:m.r0);
+function syncBadge(m){if(m.plain){m.setStyle(plainStyle(m.o.id));m.setRadius(dotR());if(m.badge){layers.removeLayer(m.badge);m.badge=null}return}const f=favOf(m.o.id),on=layers.hasLayer(m);m.setStyle(dotStyle(m));if(m.r0==null)m.r0=m.getRadius();m.setRadius(m.big?dotR()+3:f?FAVR:m.r0);
  if(m.badge&&(m.badge.f!==f||!on)){layers.removeLayer(m.badge);if(m.badge.f!==f)m.badge=null}
- if(!f||!on)return;
+ if(!f||!on||m.big){if(m.badge&&m.big){layers.removeLayer(m.badge);m.badge=null}return}
  if(!m.badge){const fam=FAMOUS.has(m.o.id),g=f==='been'||f==='both'?'<polyline points="6.6,10.2 9,12.6 13.6,7.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>':'<polygon points="10.00,5.50 11.18,8.78 14.66,8.89 11.90,11.02 12.88,14.36 10.00,12.40 7.12,14.36 8.10,11.02 5.34,8.89 8.82,8.78" fill="#fff"/>';m.badge=L.marker(m.getLatLng(),{pane:'badge',keyboard:false,interactive:false,icon:L.divIcon({className:'fbw',html:`<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.4" fill="${fam?COL.famous:COL.base}" stroke="${f==='want'?'#f5b800':'#2f9e5f'}" stroke-width="2.4"/>${g}</svg>`,iconSize:[20,20],iconAnchor:[10,10]})});m.badge.f=f;}
  if(!layers.hasLayer(m.badge))layers.addLayer(m.badge)}
 
@@ -1715,7 +1716,7 @@ function dotR(){const z=map.getZoom();return Math.round(10*Math.max(3,Math.min(7
 /* ピンチの途中で描き直すとき：画面に入ってきた点を足す。地名は位置の計算が重く途中では重なるので、指を離すまで隠す */
 function pinchRe(){map.getPane('muniLbl').style.opacity=0;if(cur==='pref')cull();else if(cur==='region')regionDots();else if(cur==='mylist')mlExtra()}
 function dotRad(){const r=dotR();
-  markers.forEach(m=>{if(m._map&&!favOf(m.o.id)&&m.getRadius()!==r)m.setRadius(r)});ghosts.forEach(g=>{if(!g._map||favOf(g.o.id))return;const q=LIT.has(g.pref)?r:Math.max(2.5,r-1);if(g.getRadius()!==q)g.setRadius(q)});
+  markers.forEach(m=>{if(!m._map)return;const q=m.big?r+3:r;if((m.big||m.plain||!favOf(m.o.id))&&m.getRadius()!==q)m.setRadius(q)});ghosts.forEach(g=>{if(!g._map||favOf(g.o.id))return;const q=LIT.has(g.pref)?r:Math.max(2.5,r-1);if(g.getRadius()!==q)g.setRadius(q)});
   if(typeof rgLayer!=='undefined'&&rgLayer)rgLayer.eachLayer(m=>{if(m.o&&!favOf(m.o.id)&&m.getRadius()!==r)m.setRadius(r)});if(typeof mlXdots!=='undefined')mlXdots.forEach(m=>{if(m._map&&m.getRadius()!==r)m.setRadius(r)})}
 {let fr=0;map.on('zoom',()=>{cancelAnimationFrame(fr);fr=requestAnimationFrame(()=>{/* ピンチ・ズームのアニメ中は点の層ごと拡大されているので、半径は変えない（二重に大きくなる）。ピンチ中は描き直しのとき（rebase）に合わせる */if(map._animatingZoom||(map.touchZoom&&map.touchZoom._zooming))return;dotRad()})})}
 /* 縮小時の「目印になる地名」：県庁所在地・政令市・観光で位置の手がかりになる市町村。点を間引く縮尺では、この地名を先に置き、下に来る点（定番局・マイリスト以外。本局も間引く）を間引く（Alice 12-19：外県の灰点→普通の点の順に減らす。拡大すれば戻る） */
@@ -1802,7 +1803,7 @@ let LIT=new Set(),FW={},_fov={},prefLn=null;
 function prefLnZ(){if(prefLn&&layers.hasLayer(prefLn))prefLn.setStyle({opacity:VGL||map.getZoom()>=11?0:.6})}
 map.on('zoomend',prefLnZ);
 const _hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mixC=(a,b,t)=>{const A=_hx(a),B=_hx(b);return '#'+A.map((x,i)=>Math.round(x+(B[i]-x)*t).toString(16).padStart(2,'0')).join('')};
-function dotStyle(m){if(cur==='mylist')return markerStyle(m.o.id);/* マイリストでは県の点灯に関係なく元の色 */if(query||place||famousOnly||centralOnly||stationOnly||shapeOnly)return markerStyle(m.o.id);/* 検索・絞り込み中：出ている点はすべて命中なので、暗い県でも元の色（GPT ZZ22） */const p=m.pref||curPref;if(m.pref&&!LIT.has(p))return GHOST;const s=markerStyle(m.o.id),w=FW[p]??1;if(w>=.995)return s;
+function dotStyle(m){if(m.plain)return plainStyle(m.o.id);if(cur==='mylist')return markerStyle(m.o.id);/* マイリストでは県の点灯に関係なく元の色 */if(query||place||famousOnly||centralOnly||stationOnly||shapeOnly)return markerStyle(m.o.id);/* 検索・絞り込み中：出ている点はすべて命中なので、暗い県でも元の色（GPT ZZ22） */const p=m.pref||curPref;if(m.pref&&!LIT.has(p))return GHOST;const s=markerStyle(m.o.id),w=FW[p]??1;if(w>=.995)return s;
  const o={...s,fillColor:mixC(DIM,s.fillColor,w)};if(!favOf(m.o.id))o.color=mixC(DIMS,'#ffffff',w);return o}
 /* 県境から内側 FADE_KM までは徐々に明るく、外側 FADE_KM までは徐々に暗く */
 const FADE_KM=5;
@@ -2464,7 +2465,7 @@ function viewLists(keep){
  if(mlSel&&!sh&&!l){selView(lists.filter(x=>x.ids.some(i=>offById(i))).map(x=>({k:x.id,n:x.name,items:x.ids.map(offById).filter(Boolean)})),0,0,false);updMlCnt();return}
  const ids=l?l.ids:[...new Set(lists.flatMap(x=>x.ids))];const offs=ids.map(offById).filter(Boolean);
  offs.forEach(o=>{const m=L.circleMarker([o.la,o.lo],{pane:'pts',radius:6,...markerStyle(o.id)});
-  m.bindPopup(()=>HIST.has(o.id)?haiPop(o):popup(o),{maxWidth:popW(),autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});m.bindTooltip(o.n,{direction:'top',offset:[0,-6]});m.o=o;m.pref=prefOfId(o.id);markers.push(m);layers.addLayer(m)});
+  m.bindPopup(()=>HIST.has(o.id)?haiPop(o):popup(o),{maxWidth:popW(),autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});m.bindTooltip(o.n,{direction:'top',offset:[0,-6]});m.o=o;m.pref=prefOfId(o.id);/* Alice 12-21：リスト一覧（どれも開いていない）では点を大きくしない。開いたリストの局だけ大きく */if(l)m.big=true;else m.plain=true;markers.push(m);layers.addLayer(m)});
  markers.forEach(syncBadge);
  if(!keep){mlFitAt=Date.now();mlFocus=null;
   /* 1局だけ：地図は動かさない（見えていないときだけ縮尺そのままで寄せる）。2局以上：全部が入るように */
