@@ -2,7 +2,7 @@
 #   python3 build.py <県コード>
 # 材料（無いものは空として扱う。★は必須）:
 #   ★pref.json(coords.py) ★kw.json(kwfin.py) ★off.json(offread.py) ★adr.json(adr.py) ★kwread.json(kwread.py)
-#   ★muni_min.json / muni_fine.json(muni.py) label.json(label.py) why.json 定番局の見どころ {id:文} henkei.json(kwgen.py)
+#   ★muni_min.json / muni_fine.json(muni.py) label.json(label.py) why.json 見どころ {id:文}（famous.json [id] が無ければ why の局＝定番局） henkei.json(kwgen.py)
 #   own.json 独自解説 {id:文}  haishi.json(haishi.py)  crop.json(crop.py)  notice.json(notice.py：通知と失効条目を外す)
 #   extra.json 手直し: drop[id] names{id:局名} dclear[id] dcopy{id:元id} coord{id:[la,lo]} addr{id:住所} sdate{id:使用開始日}
 #     rename[id](局名変更) date_fix{id:日付} rito[id](離島) yurai[id](郵頼のみ) key_lbl[市町村名](常に出す名前)
@@ -62,7 +62,8 @@ mnk = mn | {w[0] for w in P.wards}   # KEY_LBL には政令市名（区の親、
 pk = {'pref': P.code, 'offices': out, 'muni': muni, 'muni_fine': opt('muni_fine.json', None),
       'near': NEAR, 'own': sel({str(k): v for k, v in opt('own.json', {}).items()}), 'kw': sel(kw), 'why': sel(why),
       'crop': sel(opt('crop.json', {})), 'read_off': sel(off), 'read_adr': sel(adr['address']),
-      'famous': [int(k) for k in why if k in ids], 'henkei': [x for x in opt('henkei.json', []) if str(x) in ids],
+      'famous': [int(k) for k in (opt('famous.json', None) or why) if str(k) in ids],  # famous.json があれば定番はその一覧（見どころ why は定番以外にも付けられる：ZZ51）
+      'henkei': [x for x in opt('henkei.json', []) if str(x) in ids],
       'rename': [x for x in E.get('rename', []) if str(x) in ids], 'unknown': UNK,
       'rito': [x for x in E.get('rito', []) if str(x) in ids], 'yurai': [x for x in E.get('yurai', []) if str(x) in ids],
       'date_fix': {str(k): v for k, v in E.get('date_fix', {}).items()},
