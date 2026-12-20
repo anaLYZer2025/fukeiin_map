@@ -792,6 +792,7 @@ details.note ul.bul,.bcard ul.bul{margin:2px 0 4px;padding-inline-start:1.3em}ul
 .b2lg .nw{white-space:nowrap}.bkb .b2r{display:flex;flex-wrap:wrap;gap:8px}.bkb .b2r .toggle{margin:0!important}.bkb .b2lg{margin:0 0 8px;font-size:13px;line-height:20px;color:var(--mute)}.bk2 .b2lg{margin:14px 0 0;font-size:13px;line-height:20px;color:var(--mute)}.bk2 .b2r{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bk2 .b2r .b2c{margin:0!important}.bk2 .pill.b2o{background:transparent!important;color:var(--acc)!important;font-weight:600!important}
 .mkt .tbw{display:flex;align-items:flex-end;border-bottom:1px solid var(--line)}.mkt .tbw .tb{flex:1;min-width:0;border-bottom:0}.mkt .tbx{display:flex;align-items:center;gap:2px;padding:0 0 4px 8px}.mkt .tbx .menu{margin:0}.mkt .tbx .mlcl{margin-right:-8px}.hbk{all:unset;cursor:pointer;margin-inline-start:auto;align-self:center;display:inline-flex;align-items:center;gap:5px;color:#fff;font-size:14px;font-weight:600;padding:6px 12px;border:1px solid rgba(255,255,255,.45);white-space:nowrap;border-radius:999px}.hbk:hover{background:rgba(255,255,255,.15)}.hbk+.mlbtn{margin-inline-start:6px}@media (max-width:820px){header{position:relative}header #crumbs{padding-inline-end:110px;box-sizing:border-box}header .hbk{position:absolute;right:16px;top:54px;box-sizing:border-box;height:28px;padding:0 10px;font-size:12px;border:1px solid rgba(255,255,255,.5)}header .hbk+.mlbtn{margin-inline-start:0}}
 .mz-lo path.fk-muni{stroke-opacity:0}
+/* 地方ページの太い県の輪郭（粗い形）は、細かい市区町村界が出てきたら消す（二重に見える：Alice 12-21） */path.rg-ol{stroke-opacity:var(--rgo,1);transition:stroke-opacity .3s}
 /* Alice 12-19：長い局名はタグを2行目に落とさず、局名を…で省略して1行に */#list li button>b{flex-wrap:nowrap!important;min-width:0}#list li button>b>.rn{flex:0 1 auto;min-width:3em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#list li button>b>.tgs{flex:0 0 auto;max-width:70%}
 .mzh{position:absolute;top:36px;left:50%;transform:translateX(-50%);z-index:1000;pointer-events:none;background:rgba(24,32,43,.88);color:#fff;font-size:13px;line-height:1.3;padding:10px 16px;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap;transition:opacity .4s}.mzh.out{opacity:0}@media(prefers-color-scheme:dark){.mzh{background:rgba(232,236,242,.92);color:#0e1420}}
 .psel2{position:relative;display:inline-flex;align-items:center;min-width:0}.psel2 select{all:unset;box-sizing:border-box;cursor:pointer;font:inherit;font-weight:700;color:var(--ink);padding:2px 18px 2px 0;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.psel2::after{content:'';position:absolute;right:4px;top:50%;width:6px;height:6px;border-right:1.6px solid var(--mute);border-bottom:1.6px solid var(--mute);transform:translateY(-70%) rotate(45deg);pointer-events:none}.psel2 select:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
@@ -1298,8 +1299,9 @@ function fitMinZ(){map.setMinZoom(Math.max(3,map.getBoundsZoom(MAXB,false)))}fit
  function apply(){raf=0;if(!acc)return;const z=map.getZoom()-acc*SPEED;acc=0;map.setZoomAround(pt,Math.max(map.getMinZoom(),Math.min(map.getMaxZoom(),z)),{animate:false})}
  el.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();e.stopPropagation();
   acc+=e.deltaY*(e.deltaMode===1?16:1);pt=map.mouseEventToContainerPoint(e);if(!raf)raf=requestAnimationFrame(apply)},{passive:false,capture:true});
- let gz=null;
- el.addEventListener('gesturestart',e=>{e.preventDefault();gz=map.getZoom()});
+ /* gesture* は Mac の Safari（トラックパッド）用。iPhone でも発火するが、そちらは Leaflet のピンチに任せる（両方動くと地図が1歩遅れる：Alice 12-21） */
+ let gz=null,tch=0;el.addEventListener('touchstart',e=>{tch=e.touches.length},{capture:true,passive:true});el.addEventListener('touchend',e=>{tch=e.touches.length},{capture:true,passive:true});el.addEventListener('touchcancel',()=>{tch=0},{capture:true,passive:true});
+ el.addEventListener('gesturestart',e=>{e.preventDefault();gz=tch||matchMedia('(pointer:coarse)').matches?null:map.getZoom()});
  el.addEventListener('gesturechange',e=>{e.preventDefault();if(gz===null)return;const z=gz+Math.log2(e.scale)*1.6;
   map.setZoomAround(map.mouseEventToContainerPoint(e),Math.max(map.getMinZoom(),Math.min(map.getMaxZoom(),z)),{animate:false})});
  el.addEventListener('gestureend',e=>{e.preventDefault();gz=null});
@@ -1330,6 +1332,8 @@ function vecBlock(){if(!VGL||!VGL.getSource('fkb'))return;const fs=[];
      layout:{'text-field':['concat','▲ ',JA],'text-font':['Noto Sans Regular'],'text-size':11,'text-anchor':'top','text-offset':[0,.2]},
      paint:{'text-color':'#7a5c3a','text-halo-color':'#fff','text-halo-width':1.2}});
     st.layers.forEach(l=>{if(l.type==='symbol'&&l.layout&&/name/.test(JSON.stringify(l.layout['text-field']||'')))l.layout['text-field']=JA});
+    /* 地図側の県名（class=province、灰色の小さい字）は消す。こちらの県名と二重になり、色も違って見える（Alice 12-20：地名の色が不統一） */
+    st.layers.forEach(l=>{if(l.id==='label_other')l.filter=['all',l.filter||true,['!=',['get','class'],'province']]});
     /* 境界線は地図側のもの（OSM、正確）を使う：県境は実線、市区町村界は細線。こちらの粗い県境・市町村線は描かない */
     /* 境界線：地図側の市町村界は縮尺 12 未満のタイルに入っていないので使わず、こちらの細かい市町村データ（data/muni）を描く。地図側の境界線は消す（二重にしない） */
     st.layers=st.layers.filter(l=>l['source-layer']!=='boundary');
@@ -1339,23 +1343,27 @@ function vecBlock(){if(!VGL||!VGL.getSource('fkb'))return;const fs=[];
     st.layers.push({id:'fk-block',type:'symbol',source:'fkb',layout:{'text-field':['get','t'],'text-size':['get','s'],'text-font':['Noto Sans Regular'],'text-allow-overlap':true,'text-ignore-placement':false,'text-padding':3},paint:{'text-opacity':0}});
     {let f=0;Object.values(st.sources).forEach(x=>{if(typeof x.attribution!=='string')return;if(f++)delete x.attribution;else x.attribution='<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'})}window._vecStyle=st;const vl=L.maplibreGL({style:st,attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'});{const A=vl.options.attribution;vl.getAttribution=()=>A}
     /* ピンチ中も地図（GL）の位置を点と合わせる（Alice 12-20：ゆっくり縮尺を変えると地図と点がずれる）。元の実装はピンチ中に地図の位置を更新しない */
-    {/* 拡大縮小の途中は、点・線の層と同じ式で地図（GL）の入れ物ごと拡大・移動し、止まってから描き直す。
-        元の実装は途中で地図だけ新しい縮尺に描き直すので、点・線（拡大された絵）と大きさ・位置が合わない */
-     const zs0=vl._zoomStart,ze0=vl._zoomEnd,az0=vl._animateZoom;let pend=null;
-     const fin=()=>{if(!pend)return;const f=pend;pend=null;f()};
+    {/* 拡大縮小の途中は、点・線の層と同じ式で地図（GL）の入れ物ごと拡大・移動し、新しい縮尺の絵が描けた瞬間に入れ物を戻す。
+        元の実装は途中で地図だけ新しい縮尺に描き直すので、点・線（拡大された絵）と大きさ・位置が合わない。
+        _c0/_z0 = いま GL の画布に描かれている絵の中心と縮尺。描き直し（rebase）は1つずつ、描けたら _c0/_z0 を更新 */
+     const zs0=vl._zoomStart,ze0=vl._zoomEnd,az0=vl._animateZoom,up0=vl._update;let fly=false,tm=0;
+     const apply=()=>{const m=vl._map;if(!m||vl._z0==null)return;const z=m.getZoom(),sc=m.getZoomScale(z,vl._z0),vh=m.getSize().multiplyBy(.5+vl.options.padding),tl=vh.multiplyBy(-sc).add(m.project(vl._c0,z)).subtract(m._getNewPixelOrigin(m.getCenter(),z));
+      vl._container.style.transformOrigin='0 0';L.DomUtil.setTransform(vl._container,tl,sc)};
+     const rebase=()=>{const m=vl._map,gl=vl._glMap;if(fly||!m||!gl)return;fly=true;const c=m.getCenter(),z=m.getZoom();
+      const ok=()=>{if(!fly)return;gl.off('render',ok);clearTimeout(tm);fly=false;vl._c0=c;vl._z0=z;if(!vl._map)return;
+       if(vl._zooming){apply();if(Math.abs(vl._map.getZoom()-z)>.3)rebase()}
+       else if(Math.abs(vl._map.getZoom()-z)>1e-6){apply();rebase()}
+       else{vl._pz=false;up0.call(vl)}};
+      tm=setTimeout(ok,250);gl.once('render',ok);gl.jumpTo({center:[c.lng,c.lat],zoom:z-1})};
+     vl._update=function(e){if(fly||this._pz){if(this._map){this._offset=this._map.containerPointToLayerPoint([0,0]);if(!this._zooming)apply()}return}return up0.call(this,e)};
+     vl._throttledUpdate=L.Util.throttle(vl._update,vl.options.updateInterval,vl);
      vl._animateZoom=function(e){this._az=true;return az0.call(this,e)};
-     vl._zoomStart=function(e){fin();this._rb=false;if(this._map&&!this._az){this._update();this._c0=this._map.getCenter();this._z0=this._map.getZoom()}return zs0.call(this,e)};
-     vl._pinchZoom=function(){const m=this._map;if(!m||!this._glMap||this._az||this._z0==null)return;const z=m.getZoom(),sc=m.getZoomScale(z,this._z0),vh=m.getSize().multiplyBy(.5+this.options.padding),tl=vh.multiplyBy(-sc).add(m.project(this._c0,z)).subtract(m._getNewPixelOrigin(m.getCenter(),z));
-      this._container.style.transformOrigin='0 0';L.DomUtil.setTransform(this._container,tl,sc);this._pz=true;
-      /* 指を離さず大きく拡大・縮小したとき：0.3 段ごとに、点・線（viewreset）と地図をその縮尺で描き直す。
-         拡大した絵のままだと点・線が太り、縮小では描いた範囲の端（四角）が見える */
-      if(!this._rb&&Math.abs(z-this._z0)>.3){this._rb=true;const gl=this._glMap,c=m.getCenter(),jz=z;try{dotRad()}catch(e){}m.fire('viewreset');m.fire('viewreset');/* 2回：1回目で描画範囲が更新され、2回目で点がその範囲で描かれる（moveend 相当） */try{pinchRe()}catch(e){}
-       const ok=()=>{gl.off('render',ok);clearTimeout(t);if(!this._rb)return;this._rb=false;this._c0=c;this._z0=jz;if(this._map&&this._zooming)this._pinchZoom()};const t=setTimeout(ok,200);gl.once('render',ok);gl.jumpTo({center:[c.lng,c.lat],zoom:jz-1})}};
-     vl._zoomEnd=function(){this._rb=false;map.getPane('muniLbl').style.opacity='';if(this._az||!this._pz){this._az=false;this._pz=false;return ze0.call(this)}
-      this._pz=false;this._zooming=false;const m=this._map,gl=this._glMap,c=m.getCenter();
-      /* 新しい縮尺の絵が描けた瞬間に入れ物を元の大きさへ戻す（先に戻すと1コマだけ古い絵が等倍で見えて跳ねる） */
-      const done=()=>{if(pend!==done&&pend)return;pend=null;gl.off('render',done);clearTimeout(t);if(this._map)this._update()};const t=setTimeout(done,250);pend=done;gl.once('render',done);
-      gl.jumpTo({center:[c.lng,c.lat],zoom:m.getZoom()-1})}}
+     vl._zoomStart=function(e){if(this._map&&!this._az&&!fly&&!this._pz){up0.call(this);this._c0=this._map.getCenter();this._z0=this._map.getZoom()}return zs0.call(this,e)};
+     vl._pinchZoom=function(){const m=this._map;if(!m||!this._glMap||this._az||this._z0==null)return;apply();this._pz=true;
+      /* 指を離さず大きく拡大・縮小したとき：0.3 段ごとに、点・線と地図をその縮尺で描き直す（拡大した絵のままだと点・線が太り、縮小では描いた範囲の端が四角に見える） */
+      if(!fly&&Math.abs(m.getZoom()-this._z0)>.3){if(m.touchZoom&&m.touchZoom._zooming){try{dotRad()}catch(e){}m.fire('viewreset');m.fire('viewreset');/* 2回：1回目で描画範囲が更新され、2回目で点がその範囲で描かれる（moveend 相当） */try{pinchRe()}catch(e){}}rebase()}};
+     vl._zoomEnd=function(){map.getPane('muniLbl').style.opacity='';if(this._az||!this._pz){this._az=false;this._pz=false;return ze0.call(this)}
+      this._zooming=false;apply();rebase()}}
     vl.addTo(map);
     /* 地図の中心がまだ決まっていない（マイリストを直接開いた）ときは、決まってから */map.whenReady(()=>{const g=vl.getMaplibreMap();if(!g)return;g.on('load',()=>{VGL=g;clearTimeout(fb);vecLbl();map.getContainer().classList.add('vec-on');prefLnZ();vecBlock();g.once('idle',()=>{if(base)map.removeLayer(base)})})});
    }).catch(e=>{console.warn('vector map failed',e);clearTimeout(fb);if(!base)base=osm()})}
@@ -1432,7 +1440,7 @@ function viewRegion(k){
  cur='region';fltReset();vecLbl();layers.clearLayers();markers=[];
  setCrumbs([['日本全国','japan'],[r.n,'region-'+k]]);
  const fs=JAPAN.features.filter(f=>r.p.includes(f.properties.id));
- L.geoJSON(JAPAN,{style:f=>r.p.includes(f.properties.id)?(DATA[f.properties.id]?{color:'#1f3a5f',weight:2,fillColor:'#1f3a5f',fillOpacity:.12}:{color:'#8a93a3',weight:1,dashArray:'4 4',fillColor:'#8a93a3',fillOpacity:.18}):{color:'#fff',weight:.5,fillColor:'#b8c0cc',fillOpacity:.3},
+ L.geoJSON(JAPAN,{style:f=>r.p.includes(f.properties.id)?(DATA[f.properties.id]?{className:'rg-ol',color:'#1f3a5f',weight:2,fillColor:'#1f3a5f',fillOpacity:.12}:{color:'#8a93a3',weight:1,dashArray:'4 4',fillColor:'#8a93a3',fillOpacity:.18}):{color:'#fff',weight:.5,fillColor:'#b8c0cc',fillOpacity:.3},
   onEachFeature:(f,l)=>{const id=f.properties.id;if(r.p.includes(id)){l.on('click',e=>{if(rgTap(e))return;location.hash='pref-'+id});/* 県の面・県名を押すとその県へ。ただし点が出ていて近く（スマホ22px・PC12px）に点があれば点を優先（Alice 12-19） */l.bindTooltip(f.properties.nam_ja+(DATA[id]?`（${DATA[id].length}局）`:'（準備中）'),{sticky:true})}
    else l.on('click',()=>location.hash='region-'+regionOf[id].k)}}).addTo(layers);
  const g=L.geoJSON({type:'FeatureCollection',features:fs});
@@ -2216,8 +2224,8 @@ const ML_XZ=7,ML_LZ=8;
 map.createPane('muniLn').style.zIndex=399;{const P=map.getPane('muniLn');P.style.pointerEvents='none';P.style.transition='opacity .3s';P.style.opacity=0}
 const MLN={},muniLn=L.layerGroup().addTo(map);
 function mlnMk(p){if(MLN[p])muniLn.removeLayer(MLN[p]);MLN[p]=L.geoJSON(MUNI[p],{pane:'muniLn',style:{color:'#4a5d78',weight:1.2,opacity:.8,fill:false},interactive:false}).addTo(muniLn)}
-function mlnZ(){const z0=cur==='region'?Math.max(7.4,regionFitZoom(location.hash.slice(8))+.6):7.4;/* 地方ページは全体表示では出さず、拡大したら */const o=Math.max(0,Math.min(1,(map.getZoom()-z0)/1.2));map.getPane('muniLn').style.opacity=o.toFixed(2)}
-function mlnSync(){if(map.getZoom()<7.2)return;const bp=map.getBounds().pad(.2);Object.keys(DATA).map(Number).forEach(p=>{if(!prefBC(p).intersects(bp))return;if(!MUNI[p]){/* 分割版：県ファイルが届いてから */if(typeof lzPrefLoad==='function')lzPrefLoad(p).then(()=>{if(MUNI[p]&&!MLN[p])mlnMk(p)});return}if(!MLN[p])mlnMk(p);if(map.getZoom()>=8.5)loadFine(p)})}
+function mlnZ(){const z0=cur==='region'?Math.max(7.4,regionFitZoom(location.hash.slice(8))+.6):7.4;/* 地方ページは全体表示では出さず、拡大したら */const o=Math.max(0,Math.min(1,(map.getZoom()-z0)/1.2));map.getPane('muniLn').style.opacity=o.toFixed(2);map.getContainer().style.setProperty('--rgo',(1-o).toFixed(2))}
+function mlnSync(){if(!(+map.getPane('muniLn').style.opacity>0))return;const bp=map.getBounds().pad(.2);Object.keys(DATA).map(Number).forEach(p=>{if(!prefBC(p).intersects(bp))return;if(!MUNI[p]){/* 分割版：県ファイルが届いてから */if(typeof lzPrefLoad==='function')lzPrefLoad(p).then(()=>{if(MUNI[p]&&!MLN[p])mlnMk(p)});return}if(!MLN[p])mlnMk(p);/* 線が見える縮尺では細かい境界を使う（粗い線ととなりの県の細かい線が二重になる） */loadFine(p)})}
 map.on('zoom',mlnZ);map.on('zoomend moveend',()=>{mlnZ();mlnSync()});map.whenReady(()=>{mlnZ();mlnSync()});
 function mlExtra(){if(cur!=='mylist'||!map._loaded)return;if(!mlX||!layers.hasLayer(mlX)){mlX=L.layerGroup().addTo(layers);mlXdots=[];mlXm=new Set()}
  const z=map.getZoom();mlXdots.forEach(d=>mlX.removeLayer(d));mlXdots=[];if(z<5.5){mlX.clearLayers();mlXm=new Set();return}
