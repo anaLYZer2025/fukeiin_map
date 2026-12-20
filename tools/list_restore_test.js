@@ -5,7 +5,7 @@ async function env(b,lists){const c=await b.newContext({permissions:['clipboard-
  if(lists)await c.addInitScript(([l])=>{if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('fukeiin-lists-v1',JSON.stringify({lists:l}));localStorage.setItem('fukeiin-mylist-v1',JSON.stringify({want:[],been:[]}))}},[lists]);
  const p=await c.newPage();await p.goto(U+'#mylist');await p.waitForTimeout(1500);return {c,p}}
 const get=async p=>JSON.parse(await p.evaluate(()=>localStorage.getItem('fukeiin-lists-v1'))).lists.filter(l=>l.id!=='ex-kyoto10').map(l=>l.name+':'+l.ids.join('.')+':'+(l.memo||''));
-async function openBk(p){await p.evaluate(()=>{location.hash='#mylist'});await p.waitForTimeout(500);await p.evaluate(()=>document.querySelector('[data-bkt]').click());await p.waitForTimeout(300)}
+async function openBk(p){await p.evaluate(()=>{location.hash='#mylist'});await p.waitForTimeout(500);await p.evaluate(()=>openBackup());await p.waitForTimeout(300)}
 async function imp(p,file){await openBk(p);await p.evaluate(()=>{HTMLInputElement.prototype.click=function(){}});await p.click('.bk2 [data-bk="imp"]');await p.setInputFiles('#bkfile',file);await p.waitForTimeout(700);await p.evaluate(()=>document.querySelector('.bsheet')?.remove())}
 async function link(p){await openBk(p);await p.click('.bk2 [data-bk="link"]');await p.waitForTimeout(400);const t=await p.evaluate(()=>navigator.clipboard.readText());await p.evaluate(()=>document.querySelector('.bsheet')?.remove());return (t.match(/https?:\/\/\S+/)||[])[0]}
 (async()=>{const b=await chromium.launch();const out=[];const ok=(n,c)=>{out.push((c?'PASS ':'FAIL ')+n)};
