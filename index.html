@@ -2213,8 +2213,8 @@ function toast(t,ms){document.querySelector('.toast')?.remove();const d=document
 /* 現在地ボタン（ズームの下）：青い点と精度の円。県の地図では一覧を「現在地から近い順」に（Alice 12-19：自分がどこにいるかわからない） */
 const meLayer=L.layerGroup().addTo(map);
 const LOC_SVG='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-L.Control.Loc=L.Control.extend({options:{position:'topleft'},onAdd(){const d=L.DomUtil.create('div','leaflet-bar locb'),a=L.DomUtil.create('a','',d);a.href='#';a.setAttribute('role','button');a.setAttribute('aria-label','現在地');a.innerHTML=LOC_SVG;L.DomEvent.disableClickPropagation(d);a.addEventListener('click',e=>{e.preventDefault();locateMe(a)});return d}});
-new L.Control.Loc().addTo(map);
+L.Control.Loc=L.Control.extend({options:{position:'bottomleft'}/* 左下（左上は戻る。Alice 12-20） */,onAdd(){const d=L.DomUtil.create('div','leaflet-bar locb'),a=L.DomUtil.create('a','',d);a.href='#';a.setAttribute('role','button');a.setAttribute('aria-label','現在地');a.innerHTML=LOC_SVG;L.DomEvent.disableClickPropagation(d);a.addEventListener('click',e=>{e.preventDefault();locateMe(a)});return d}});
+new L.Control.Loc().addTo(map);if(map.zoomControl._map)map.zoomControl.setPosition('bottomleft');/* ＋−を現在地の上に */
 function locateMe(a){if(!navigator.geolocation)return toast('この端末では現在地を使えません');if(a.classList.contains('busy'))return;a.classList.add('busy');
  navigator.geolocation.getCurrentPosition(p=>{a.classList.remove('busy');a.classList.add('on');const ll=L.latLng(p.coords.latitude,p.coords.longitude),acc=p.coords.accuracy||0;meLayer.clearLayers();
   if(acc>30&&acc<3000)L.circle(ll,{radius:acc,color:'#2b7de9',weight:1,opacity:.5,fillColor:'#2b7de9',fillOpacity:.1,interactive:false}).addTo(meLayer);
