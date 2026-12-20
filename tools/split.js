@@ -40,13 +40,15 @@ const DATA = {};
   const m = /const DATA=\{([^}]*)\}/.exec(src);
   m[1].split(',').forEach(x => { const [k, v] = x.split(':'); DATA[+k] = v.trim(); });
 }
+/* 県を読む前から要る局（画像表示の案内の見本＝京都清水）は、局の項目をページに残す */
+const PIN = new Set([11966]);
 const KEYS = ['id', 'n', 'la', 'lo', 'a', 's', 'au', 'd', 'im'];
 const offs = {}, prefOf = new Map();
 for (const k in DATA) {
   const f = find(DATA[k]);
   f.v.forEach(o => { const ks = Object.keys(o); if (ks.length !== KEYS.length || ks.some((x, i) => x !== KEYS[i])) throw new Error('局の項目が想定と違います: ' + JSON.stringify(o).slice(0, 200)); prefOf.set(o.id, +k); });
   offs[k] = f.v;
-  edits.push([f.s, f.e, '_lz(' + JSON.stringify(f.v.map(o => [o.id, o.n, o.la, o.lo])) + ')']);
+  edits.push([f.s, f.e, '_lz(' + JSON.stringify(f.v.map(o => PIN.has(o.id) ? KEYS.map(k => o[k]) : [o.id, o.n, o.la, o.lo])) + ')']);
 }
 /* 市区町村の粗い形 */
 const MUNI = {};
@@ -59,7 +61,8 @@ const MUNI = {};
 const per = {}; for (const k in DATA) per[k] = { o: offs[k].map(o => [o.id, o.a, o.s, o.au, o.d, o.im]), near: {}, own: {}, why: {}, crop: {}, ro: {}, ra: {}, muni: MUNI[k] || null };
 for (const [name, key] of [['NEAR', 'near'], ['OWN_DESC', 'own'], ['WHY', 'why'], ['IMG_CROP', 'crop'], ['READ_OFF', 'ro'], ['READ_ADR', 'ra']]) {
   const f = find(name), rest = {};
-  for (const id in f.v) { const k = prefOf.get(+id); if (k) per[k][key][id] = f.v[id]; else rest[id] = f.v[id]; }
+  for (const id in f.v) { const k = prefOf.get(+id); if (k) per[k][key][id] = f.v[id]; else rest[id] = f.v[id];
+    if (PIN.has(+id) && (key === 'own' || key === 'crop')) rest[id] = f.v[id]; }
   edits.push([f.s, f.e, JSON.stringify(rest)]);
 }
 const NEAR = {}; for (const k in per) Object.assign(NEAR, per[k].near);
@@ -87,8 +90,8 @@ for (const k in per) files['data/pref/' + String(k).padStart(2, '0') + '.json'] 
 const h = crypto.createHash('sha1'); Object.keys(files).sort().forEach(f => h.update(f).update(files[f]));
 const LAZY = { v: h.digest('hex').slice(0, 10), cen: [...ctx.CENTRAL], sta: [...ctx.STATION], eki, bb };
 const lz = DEBUG
-  ? "const _lz=a=>a.map(r=>{const o={id:r[0],n:r[1],la:r[2],lo:r[3]};['a','s','au','d','im'].forEach(k=>Object.defineProperty(o,k,{configurable:true,enumerable:true,get(){(window.__miss=window.__miss||[]).push(k+' '+r[0]+' '+(new Error().stack||'').split('\\n').slice(2,5).map(x=>x.trim().split(' ')[1]).join('<'));return undefined},set(v){Object.defineProperty(o,k,{value:v,writable:true,configurable:true,enumerable:true})}}));return o});"
-  : 'const _lz=a=>a.map(r=>({id:r[0],n:r[1],la:r[2],lo:r[3]}));';
+  ? "const _lz=a=>a.map(r=>{const o={id:r[0],n:r[1],la:r[2],lo:r[3]};if(r.length>4){['a','s','au','d','im'].forEach((k,i)=>o[k]=r[4+i]);return o}['a','s','au','d','im'].forEach(k=>Object.defineProperty(o,k,{configurable:true,enumerable:true,get(){(window.__miss=window.__miss||[]).push(k+' '+r[0]+' '+(new Error().stack||'').split('\\n').slice(2,5).map(x=>x.trim().split(' ')[1]).join('<'));return undefined},set(v){Object.defineProperty(o,k,{value:v,writable:true,configurable:true,enumerable:true})}}));return o});"
+  : 'const _lz=a=>a.map(r=>r.length>4?{id:r[0],n:r[1],la:r[2],lo:r[3],a:r[4],s:r[5],au:r[6],d:r[7],im:r[8]}:{id:r[0],n:r[1],la:r[2],lo:r[3]});';
 {
   const first = Math.min(...edits.map(e => e[0]));
   const ls = src.lastIndexOf('\n', src.lastIndexOf('const ', first)) + 1;   // 最初のデータ行の頭
