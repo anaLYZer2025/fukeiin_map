@@ -2433,7 +2433,7 @@ function viewMylist(keep,asSel){
  setCrumbs([['日本全国','japan'],['マイリスト','mylist']]);
  L.geoJSON(JAPAN,{style:{color:'#8a93a3',weight:1,fillColor:'#f7f4ec',fillOpacity:.25},interactive:false}).addTo(layers);
  if(mlTab==='list'){viewLists(keep);return}
- const prefsWith=Object.keys(DATA).map(Number).filter(k=>favIn('want',k)+favIn('been',k)>0);[...mlPrefs].forEach(k=>{if(!prefsWith.includes(k))mlPrefs.delete(k)});
+ /* Alice 12-21：今のタブ（お気に入り／行った）に0件の県は出さない */const prefsWith=Object.keys(DATA).map(Number).filter(k=>favIn(mlTab,k)>0);[...mlPrefs].forEach(k=>{if(!prefsWith.includes(k))mlPrefs.delete(k)});
  const groups=Object.keys(DATA).map(k=>({k:+k,items:mlPool(+k).filter(o=>favs[mlTab].has(o.id)&&!(mlTab==='want'&&mlUnv&&favs.been.has(o.id)))})).filter(g=>g.items.length&&(!mlPrefs.size||mlPrefs.has(g.k)));if(!mlOpen)mlOpen=new Set(Object.keys(DATA).map(Number));
  groups.forEach(g=>g.items.forEach(o=>{const m=L.circleMarker([o.la,o.lo],{pane:'pts',radius:6,...markerStyle(o.id)});
   m.bindPopup(()=>HIST.has(o.id)?haiPop(o):popup(o),{maxWidth:popW(),autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});m.bindTooltip(o.n,{direction:'top',offset:[0,-6]});m.o=o;m.pref=g.k;markers.push(m);layers.addLayer(m)}));
