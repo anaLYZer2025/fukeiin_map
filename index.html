@@ -1654,8 +1654,8 @@ const _admRe=new Map();function admRe(q){let r=_admRe.get(q);if(r===undefined){c
 /* 住所は都道府県名の途中から始まる一致を数えない（東京都中央区 に 京都中央 が含まれるため） */
 function adrHas(a,q){const pl=(a.match(/^.{2,3}?[都道府県]/)||[''])[0].length;for(let i=a.indexOf(q);i>=0;i=a.indexOf(q,i+1))if(i===0||i>=pl)return true;return false}
 /* 地名で探す＝局名・住所だけ（図案説明は見ない。図案は「図案で探す」。Alice 12-19） */
-function placeMatch(o,q){const t=o.n+'郵便局\n'+o.a,ar=admRe(q);if(ar)return ar.test(t);const u=o.n+'郵便局';if(u.includes(q)||synN(u).includes(synN(q))||adrHas(o.a,q)||adrHas(synN(o.a),synN(q)))return true;if(!hasKana(q))return false;
- const runs=q.match(/[\u3041-\u3096\u30a1-\u30faー]+|[^\u3041-\u3096\u30a1-\u30faー]+/g);if(runs.length===1)return kanaPlace(o,q);
+function placeMatch(o,q,part){const t=o.n+'郵便局\n'+o.a,ar=admRe(q);if(ar)return ar.test(t);const u=o.n+'郵便局';if(u.includes(q)||synN(u).includes(synN(q))||adrHas(o.a,q)||adrHas(synN(o.a),synN(q)))return true;if(!hasKana(q))return false;
+ const runs=q.match(/[\u3041-\u3096\u30a1-\u30faー]+|[^\u3041-\u3096\u30a1-\u30faー]+/g);if(runs.length===1)return kanaPlace(o,q,part);
  const on=READ_OFF[o.id]?kf(READ_OFF[o.id]):'',ad=(READ_ADR[o.id]||'').split('|').slice(1).map(kf).join(''),oa=o.a.replace(/^.{2,3}?[都道府県]/,'');
  return runs.every(r=>isKana(r)?on.includes(kf(r)):o.n.includes(r))||runs.every(r=>isKana(r)?ad.includes(kf(r)):oa.includes(r))}
 let _pp={key:null};
@@ -1663,7 +1663,7 @@ function placePlan(q){if(_pp.key===q)return _pp;KL=false;let loose=false;if(hasK
 /* 地名で探す：局名・住所で当たった局の中では、局名が検索語そのもの・「〇〇中央」の局を先、局名が検索語で始まる局、局名に入っている局、住所だけの局の順（「大阪」で大阪中央が先頭） */
 function nRank(o){if(!query||!searchAll||chipQuery)return 0;const q=qNorm(query,true),n=o.n.replace(/(郵便局|分室)$/,'');return n===q||n===q+'中央'?0:n.startsWith(q)?1:n.includes(q)?2:3}
 /* 地名で探す の並び順：局名・住所で当たった局を先、図案説明の中だけで当たった局を後に（「大阪」で大阪府の局が先） */
-function pRank(o){if(!query)return 0;if(!searchAll||chipQuery)return mRank(o);const q=qNorm(query,true),t=o.n+'郵便局\n'+o.a,ar=admRe(q);if(ar)return ar.test(t)?0:1;if(t.includes(q)||synN(t).includes(synN(q)))return 0;const d=protMask(desc(o),q);return d.includes(q)||synN(d).includes(synN(q))?1:0}
+function pRank(o){if(!query)return 0;if(!searchAll||chipQuery)return mRank(o);/* 局名・住所（読みを含む）で当たった局は 0、図案の言葉の読みだけで当たった局（かな3字以上の検索）は 1。図案説明の本文は見ない（公開版ではまだ読んでいない県があり、読んだ後で順番が変わってしまうため） */const q=qNorm(query,true);return placeMatch(o,q,true)?0:1}
 function matchQ(o){if(!query)return true;
  if(!searchAll||chipQuery){const q=kstrict(qNorm(query)),ks=kwOf(o.id);if(ks){const P=motifPlan(q);KL=P.KL;return ks.length>0&&P.fn(ks,cpOf(o.id))}KL=false;const d=protMask(desc(o),q);return d.includes(q)||synN(d).includes(synN(q))}
  const q=qNorm(query,true),P=placePlan(q);KL=P.KL;return placeMatch(o,q)}
@@ -2259,7 +2259,7 @@ map.createPane('muniLn').style.zIndex=399;{const P=map.getPane('muniLn');P.style
 const MLN={},muniLn=L.layerGroup().addTo(map);
 function mlnMk(p){if(MLN[p])muniLn.removeLayer(MLN[p]);MLN[p]=L.geoJSON(MUNI[p],{pane:'muniLn',style:{color:'#4a5d78',weight:1.2,opacity:.8,fill:false},interactive:false}).addTo(muniLn)}
 function mlnZ(){const z0=cur==='region'?Math.max(7.4,regionFitZoom(location.hash.slice(8))+.6):7.4;/* 地方ページは全体表示では出さず、拡大したら */const o=Math.max(0,Math.min(1,(map.getZoom()-z0)/1.2));map.getPane('muniLn').style.opacity=o.toFixed(2);map.getContainer().style.setProperty('--rgo',(1-o).toFixed(2))}
-function mlnSync(){if(!(+map.getPane('muniLn').style.opacity>0))return;const bp=map.getBounds().pad(.2);Object.keys(DATA).map(Number).forEach(p=>{if(!prefBC(p).intersects(bp))return;if(!MUNI[p]){/* 分割版：県ファイルが届いてから */if(typeof lzPrefLoad==='function')lzPrefLoad(p).then(()=>{if(MUNI[p]&&!MLN[p])mlnMk(p)});return}if(!MLN[p])mlnMk(p);/* 線が見える縮尺では細かい境界を使う（粗い線ととなりの県の細かい線が二重になる） */loadFine(p)})}
+function mlnSync(){if(!(+map.getPane('muniLn').style.opacity>0))return;const bp=map.getBounds().pad(.2);Object.keys(DATA).map(Number).forEach(p=>{if(!prefBC(p).intersects(bp))return;if(!MUNI[p]){/* 分割版：県ファイルが届いてから */if(typeof lzPrefLoad==='function')lzPrefLoad(p).then(()=>{if(MUNI[p]&&!MLN[p])mlnMk(p)},()=>{});return}if(!MLN[p])mlnMk(p);/* 線が見える縮尺では細かい境界を使う（粗い線ととなりの県の細かい線が二重になる） */loadFine(p)})}
 map.on('zoom',mlnZ);map.on('zoomend moveend',()=>{mlnZ();mlnSync()});map.whenReady(()=>{mlnZ();mlnSync()});
 function mlExtra(){if(cur!=='mylist'||!map._loaded)return;if(!mlX||!layers.hasLayer(mlX)){mlX=L.layerGroup().addTo(layers);mlXdots=[];mlXm=new Set()}
  const z=map.getZoom();mlXdots.forEach(d=>mlX.removeLayer(d));mlXdots=[];if(z<5.5){mlX.clearLayers();mlXm=new Set();return}
@@ -2744,11 +2744,11 @@ function lzPrefLoad(k){k=+k;if(lzHas(k))return Promise.resolve();return _lzP[k]|
   Object.assign(NEAR,j.near);Object.assign(OWN_DESC,j.own);Object.assign(WHY,j.why);Object.assign(IMG_CROP,j.crop);Object.assign(READ_OFF,j.ro);Object.assign(READ_ADR,j.ra);
   if(!MUNI[k]&&j.muni)MUNI[k]=j.muni;RMAP=null;_lzOk.add(k)}).catch(e=>{delete _lzP[k];throw e}))}
 function lzKwLoad(){if(!LZ||_lzKwOk)return Promise.resolve();return _lzKwP||(_lzKwP=lzGet('kw.json').then(j=>{if(!j||!j.kw||!j.cp||!j.rk)throw new Error('kw format');Object.assign(MOTIF_KW,j.kw);Object.assign(MOTIF_CP,j.cp);Object.assign(READ_KW,j.rk);
-  /* キーワードのない数局は図案説明で探すので、その説明だけ一緒に持つ */for(const id in j.d0){const o=offById(+id);if(o&&o.d===undefined)o.d=j.d0[id][0];if(j.d0[id][1])OWN_DESC[id]=j.d0[id][1]}
+  /* キーワードのない数局は図案説明で探すので、その説明だけ一緒に持つ */for(const id in j.d0){const o=offById(+id);if(o&&!lzHas(lzPref(+id)))Object.defineProperty(o,'d',{value:j.d0[id][0],writable:true,enumerable:true,configurable:true});if(j.d0[id][1])OWN_DESC[id]=j.d0[id][1]}
   _kwC.clear();_cpC.clear();_rdC[0].clear();_rdC[1].clear();_lex[0]=_lex[1]=null;_mp={key:null};_lzKwOk=true}).catch(e=>{_lzKwP=null;throw e}))}
 function lzSLoad(){if(!LZ||_lzSOk)return Promise.resolve();return _lzSP||(_lzSP=lzGet('sp.json').then(j=>{if(!j||!j.ro||!j.ra||!j.mu)throw new Error('sp format');
   Object.assign(READ_OFF,j.ro);Object.assign(READ_ADR,j.ra);Object.assign(READ_KW,j.rk);_lzMu=j.mu;_rdC[0].clear();_rdC[1].clear();RMAP=null;_pp={key:null};_lzSOk=true}).catch(e=>{_lzSP=null;throw e}))}
-/* 全局の住所（地名検索で探す対象。図案検索でも結果の並び順に使う） */let _lzAP=null,_lzAOk=false;function lzALoad(){if(!LZ||_lzAOk)return Promise.resolve();return _lzAP||(_lzAP=lzGet('adr.json').then(j=>{if(!j||typeof j!=='object')throw new Error('adr format');for(const k in DATA)DATA[k].forEach(o=>{if(o.a===undefined&&j[o.id]!==undefined)o.a=j[o.id]});RMAP=null;_pp={key:null};_lzAOk=true}).catch(e=>{_lzAP=null;throw e}))}
+/* 全局の住所（地名検索で探す対象。図案検索でも結果の並び順に使う） */let _lzAP=null,_lzAOk=false;function lzALoad(){if(!LZ||_lzAOk)return Promise.resolve();return _lzAP||(_lzAP=lzGet('adr.json').then(j=>{if(!j||typeof j!=='object')throw new Error('adr format');for(const k in DATA){if(!lzHas(+k))DATA[k].forEach(o=>{if(j[o.id]!==undefined)Object.defineProperty(o,'a',{value:j[o.id],writable:true,enumerable:true,configurable:true})})};RMAP=null;_pp={key:null};_lzAOk=true}).catch(e=>{_lzAP=null;throw e}))}
 function lzPlLoad(){return PLACES?Promise.resolve():Promise.resolve(loadPlaces()).then(()=>{if(!PLACES)throw new Error('places')})}
 /* 読み込みが 0.3 秒を超えたら短い表示を出す。失敗したら知らせる（次の操作でもう一度読む） */
 function lzBusy(p,quietFail){_lzN++;if(_lzN===1)_lzT=setTimeout(()=>{if(_lzN>0&&!document.getElementById('lzh')){const d=document.createElement('div');d.id='lzh';d.className='lzh';d.setAttribute('role','status');d.textContent='読み込み中…';(document.getElementById('map')||document.body).appendChild(d)}},300);
@@ -2760,15 +2760,17 @@ function lzAllOk(){return !LZ||(_lzKwOk&&_lzSOk&&_lzAOk&&!!PLACES&&Object.keys(D
 function lzAll(){if(lzAllOk())return Promise.resolve();return Promise.all([lzKwLoad(),lzALoad(),lzSLoad(),lzPlLoad(),...Object.keys(DATA).map(lzPrefLoad)])}
 /* 検索：地名タブ（'p'）は住所・読みの索引と駅・名所、図案タブ（'m'）はキーワード。そろうまで結果は出さない（途中のデータで「0件」と出さない） */
 function lzMode(){return (!searchAll||chipQuery)?'m':'p'}
-function lzSOk(m){m=m||lzMode();return !LZ||_lzAOk&&(m==='m'?_lzKwOk:_lzSOk)}
+/* 地名タブでも、かな3字以上の検索は図案の言葉の読みも探す（kanaPlace）ので、キーワードがそろってから結果を出す */
+function lzKq(){const e=document.getElementById('q'),v=qNorm((e&&e.value||query||'').trim(),true);return [...v].length>=3&&/^[\u3041-\u3096\u30a1-\u30faー]+$/.test(v)}
+function lzSOk(m){m=m||lzMode();return !LZ||_lzAOk&&(m==='m'?_lzKwOk:_lzSOk&&(_lzKwOk||!lzKq()))}
 /* 駅・名所の候補（約570KB）は局の検索を待たせない：住所・読みの索引の後に読み、届いたら描き直す（全部入り版と同じ動き）。読めなかったら知らせる */
 let _lzPlB=false;function lzPlBg(){if(!LZ||PLACES||_lzPlB)return;_lzPlB=true;lzPlLoad().then(()=>{_lzPlB=false;if(query&&lzMode()==='p')lzRefresh()},e=>{_lzPlB=false;if(Date.now()-_lzFailAt>3000){_lzFailAt=Date.now();toast('地名の候補を読み込めませんでした。通信状況を確認して、もう一度お試しください。',4000)}})}
-function lzS(m,quiet){m=m||lzMode();if(lzSOk(m)){if(m==='p')lzPlBg();return Promise.resolve()}const p=m==='m'?Promise.all([lzALoad(),lzKwLoad()]):Promise.all([lzALoad(),lzSLoad()]).then(()=>{lzPlBg()});if(quiet){p.catch(()=>{});return p}return lzBusy(p,true)}
+function lzS(m,quiet){m=m||lzMode();if(lzSOk(m)){if(m==='p')lzPlBg();return Promise.resolve()}const p=m==='m'?Promise.all([lzALoad(),lzKwLoad()]):Promise.all([lzALoad(),lzSLoad()].concat(lzKq()?[lzKwLoad()]:[])).then(()=>{lzPlBg()});if(quiet){p.catch(()=>{});return p}return lzBusy(p,true)}
 let _lzW=null,_lzRetry=null;
 /* 🔍（正式な検索）は駅・名所の候補もそろってから（候補の有無で行き先が変わるため）。入力中の候補は待たない */
 function lzGoOk(){return lzSOk()&&(lzMode()!=='p'||!!PLACES)}
 function lzWaitS(fn,pl){const first=!_lzW;_lzW={fn,h:location.hash,cur,pl:pl||(_lzW&&_lzW.pl)};if(!first)return;const m=lzMode();lzS(m).then(()=>_lzW&&_lzW.pl&&m==='p'&&!PLACES?lzBusy(lzPlLoad(),true):0).then(()=>{const w=_lzW;_lzW=null;if(w.h!==location.hash||w.cur!==cur)return;w.fn();
-  /* 地名タブの「図案では N 件」用：キーワードは裏で読み、届いたら描き直す */if(m==='p'&&!_lzKwOk)lzKwLoad().then(()=>{if(query&&lzMode()==='p')lzRefresh()},()=>{})},e=>{const w=_lzW;_lzW=null;if(w.h!==location.hash||w.cur!==cur)return;lzFail(w.fn,e)})}
+  /* 地名タブの「図案では N 件」用：キーワードは裏で読み、届いたら描き直す */if(m==='p'&&!_lzKwOk)lzKwLoad().then(()=>{if(query&&lzMode()==='p')lzRefresh()},()=>{})},e=>{const w=_lzW;_lzW=null;if(w.h!==location.hash||w.cur!==cur)return;/* 待っている間にタブを替えた・語を変えた：今の状態でやり直す（前のタブの失敗を今の結果として出さない） */if(lzMode()!==m||lzSOk())return w.fn();lzFail(w.fn,e)})}
 function lzFail(fn,e){_lzRetry=fn;const ul=document.getElementById('list'),hit=document.getElementById('hit');if(hit)hit.textContent='';if(ul){ul.hidden=false;ul.innerHTML=`<li class="lzerr"><span>${e&&e.stale?'新しいデータが公開されています。ページを再読み込みしてください。':'検索用のデータを読み込めませんでした。通信状況を確認してください。'}</span><button type="button" data-lzretry>${e&&e.stale?'再読み込み':'もう一度読み込む'}</button></li>`;ul.querySelector('[data-lzretry]').addEventListener('click',()=>{if(e&&e.stale)return location.reload();const f=_lzRetry;_lzRetry=null;if(f)f()})}}
 function lzIds(ids){const s=new Set();ids.forEach(i=>{const k=lzPref(+i);if(k)s.add(k)});return [...s]}
 function lzRouteNeed(){const h=location.hash.slice(1)||'japan';if(h.startsWith('pref-')){const k=+h.slice(5);return DATA[k]?[k]:[]}
