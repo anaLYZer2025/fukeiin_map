@@ -1756,11 +1756,11 @@ function updateMuniLabels(){
     g.sort((u,v)=>Math.hypot(...u)-Math.hypot(...v));cand.push(...g.slice(0,key?480:240))}
    /* 拡大・縮小で地名が跳ねないよう、前回の位置がまだ空いていればそこを使う */
    if(faint){const k=cand.filter(c=>Math.hypot(c[0],c[1])<=220);cand.length=0;cand.push(...k)}/* 淡い市名は市役所から 120px 以内だけ。区名や点とぶつかれば出さない */
-   let sticky=null;if(mk.pll&&!faint&&!mk.np){const q=map.latLngToContainerPoint(mk.pll);sticky=[q.x-pt.x,q.y-pt.y];cand.unshift(sticky)}
+   let sticky=null;if(mk.pll&&!faint){const q=map.latLngToContainerPoint(mk.pll);sticky=[q.x-pt.x,q.y-pt.y];cand.unshift(sticky)}
    let best=null,bs=1e9;for(const c of cand){const [ox,oy]=c;if(bs<0&&Math.hypot(ox,oy)/100>bs)break;const bx=[pt.x+ox-bw,pt.y+oy-bh,pt.x+ox+bw,pt.y+oy+bh];
     if(mk.np){const S=map.getSize();if(bx[0]<4||bx[1]<4||bx[2]>S.x-4||bx[3]>S.y-4)continue}if(boxes.some(o=>bx[0]<o[2]&&o[0]<bx[2]&&bx[1]<o[3]&&o[1]<bx[3]))continue;if(mk.g&&!mk.np&&![[0,0],[-bw/2,0],[bw/2,0],[0,-bh/2],[0,bh/2]].every(([u,v])=>inGeoms(map.containerPointToLatLng([pt.x+ox+u,pt.y+oy+v]),mk.g)))continue;let sc=0;
     for(const d of dots){if(d[4]._lh)continue;if(d[0]+d[2]>bx[0]&&d[0]-d[2]<bx[2]&&d[1]+d[2]>bx[1]&&d[1]-d[2]<bx[3])sc+=faint?.6:mk.np&&d[4].pref===mk.p&&!favOf(d[4].o.id)&&d[4]!==pop?(d[5]?.02:.5):key&&d[5]&&d[4]!==pop?(z<10?0:.5):yield_&&d[5]&&d[4]!==pop?4:d[3]?1000:100}
-    sc+=c===sticky?(sc?0:-1):Math.hypot(ox-T[0],oy-T[1])/100;if(sc<bs){bs=sc;best=[ox,oy,bx]}}
+    sc+=c===sticky?(mk.np?(sc<100?-1e3:0):sc?0:-1):Math.hypot(ox-T[0],oy-T[1])/100;if(sc<bs){bs=sc;best=[ox,oy,bx]}}
    if(!best||bs>=(faint?1e9:key?100:yield_?13:100))on=false;else{boxes.push(best[2]);if(key||yield_||mk.np){const bx=best[2];dots.forEach(d=>{if((mk.np?d[4].pref===mk.p&&!favOf(d[4].o.id):d[5])&&d[4]!==pop&&d[0]+d[2]>bx[0]&&d[0]-d[2]<bx[2]&&d[1]+d[2]>bx[1]&&d[1]-d[2]<bx[3]){d[4]._lh=true;layers.removeLayer(d[4])}})}mk.lo=[best[0],best[1]];mk.pll=map.containerPointToLatLng([pt.x+best[0],pt.y+best[1]])}}
   if(on&&!layers.hasLayer(mk))layers.addLayer(mk);
   if(!on&&layers.hasLayer(mk))layers.removeLayer(mk);
