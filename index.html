@@ -871,7 +871,7 @@ aside details.note>summary{min-height:32px;box-sizing:border-box;padding:7px 16p
 #list li.lsr .lt{flex:1;min-width:0;display:flex;flex-direction:column}
 #list li.lsr .lt b{font-size:15px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #list li.lsr .lt small{font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#list li.lsr .chev{color:var(--mute);font-size:18px}
+#list li.lsr .chev{color:var(--mute);font-size:18px}/* 行は画面外を描かない設定（content-visibility）で、はみ出した赤い削除ボタンが切れる→スワイプ中の行だけ解除 */#list li:has(>.swd){content-visibility:visible}#list li.lsr button.swd{position:absolute;top:0;bottom:0;right:-84px;width:84px;flex:none;padding:0;gap:0;justify-content:center;border:0;background:#d64534;color:#fff;font-size:14px;font-weight:600}
 .lvh .lback{all:unset;cursor:pointer;font-size:13px;color:var(--mute);display:inline-block;margin-bottom:4px}
 .lvh h2{margin:0;font-size:17px;line-height:1.35;color:var(--ink)}
 .lvh .leh{font-size:15px;color:var(--ink)}
