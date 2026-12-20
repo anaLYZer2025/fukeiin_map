@@ -1336,7 +1336,10 @@ function vecBlock(){if(!VGL||!VGL.getSource('fkb'))return;const fs=[];
     st.layers.forEach(l=>{if(l.id==='water')l.paint['fill-color']='#aad3df';else if(/^waterway/.test(l.id)&&l.type==='line')l.paint['line-color']='#aad3df';else if(l.id==='background')l.paint['background-color']='#f2efe9'});
     st.sources.fkb={type:'geojson',data:{type:'FeatureCollection',features:[]}};
     st.layers.push({id:'fk-block',type:'symbol',source:'fkb',layout:{'text-field':['get','t'],'text-size':['get','s'],'text-font':['Noto Sans Regular'],'text-allow-overlap':true,'text-ignore-placement':false,'text-padding':3},paint:{'text-opacity':0}});
-    {let f=0;Object.values(st.sources).forEach(x=>{if(typeof x.attribution!=='string')return;if(f++)delete x.attribution;else x.attribution='<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'})}window._vecStyle=st;const vl=L.maplibreGL({style:st,attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'});{const A=vl.options.attribution;vl.getAttribution=()=>A}vl.addTo(map);
+    {let f=0;Object.values(st.sources).forEach(x=>{if(typeof x.attribution!=='string')return;if(f++)delete x.attribution;else x.attribution='<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'})}window._vecStyle=st;const vl=L.maplibreGL({style:st,attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'});{const A=vl.options.attribution;vl.getAttribution=()=>A}
+    /* ピンチ中も地図（GL）の位置を点と合わせる（Alice 12-20：ゆっくり縮尺を変えると地図と点がずれる）。元の実装はピンチ中に地図の位置を更新しない */
+    vl._pinchZoom=function(){if(!this._map||!this._glMap)return;const off=this._map.getSize().multiplyBy(this.options.padding),tl=this._map.containerPointToLayerPoint([0,0]).subtract(off);L.DomUtil.setPosition(this._container,this._roundPoint(tl));L.DomUtil.setTransform(this._glMap._actualCanvas,null,1);const c=this._map.getCenter();this._glMap.jumpTo({center:[c.lng,c.lat],zoom:this._map.getZoom()-1})};
+    vl.addTo(map);
     /* 地図の中心がまだ決まっていない（マイリストを直接開いた）ときは、決まってから */map.whenReady(()=>{const g=vl.getMaplibreMap();if(!g)return;g.on('load',()=>{VGL=g;clearTimeout(fb);vecLbl();map.getContainer().classList.add('vec-on');prefLnZ();vecBlock();g.once('idle',()=>{if(base)map.removeLayer(base)})})});
    }).catch(e=>{console.warn('vector map failed',e);clearTimeout(fb);if(!base)base=osm()})}
  else{const probe=new Image();probe.onload=()=>(NL?L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'Tiles © Esri'}).addTo(map).bringToBack():osm());probe.src=NL?'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/0/0/0':'https://tile.openstreetmap.org/0/0/0.png';}}
@@ -1676,7 +1679,11 @@ let _muniG=null;function addMuni(fc,pid){
  updateMuniLabels();
 }
 /* 点の大きさは縮尺で決める（広域では小さく）。描き直したときも同じ大きさにする */
-function dotR(){const z=map.getZoom();return z<8.5?3:z<9.5?4:z<11?5:z<13?6:7}
+/* 点の大きさは縮尺に応じて連続に（段階だと、拡大中は小さいまま・止めたときに急に大きくなる：Alice 12-20） */
+function dotR(){const z=map.getZoom();return Math.round(10*Math.max(3,Math.min(7,3+(z-8)*.9)))/10}
+{let fr=0;map.on('zoom',()=>{cancelAnimationFrame(fr);fr=requestAnimationFrame(()=>{const r=dotR();
+  markers.forEach(m=>{if(m._map&&!favOf(m.o.id)&&m.getRadius()!==r)m.setRadius(r)});ghosts.forEach(g=>{if(!g._map||favOf(g.o.id))return;const q=LIT.has(g.pref)?r:Math.max(2.5,r-1);if(g.getRadius()!==q)g.setRadius(q)});
+  if(typeof rgLayer!=='undefined'&&rgLayer)rgLayer.eachLayer(m=>{if(m.o&&!favOf(m.o.id)&&m.getRadius()!==r)m.setRadius(r)});if(typeof mlXdots!=='undefined')mlXdots.forEach(m=>{if(m._map&&m.getRadius()!==r)m.setRadius(r)})})})}
 /* 縮小時の「目印になる地名」：県庁所在地・政令市・観光で位置の手がかりになる市町村。点を間引く縮尺では、この地名を先に置き、下に来る点（定番局・マイリスト以外。本局も間引く）を間引く（Alice 12-19：外県の灰点→普通の点の順に減らす。拡大すれば戻る） */
 const KEY_LBL=new Set(['1:札幌市','1:函館市','1:小樽市','1:旭川市','1:釧路市','4:仙台市','4:宮城郡松島町','11:さいたま市','11:川越市','11:秩父市','12:千葉市','12:成田市','12:銚子市','13:新宿区','13:渋谷区','13:台東区','13:千代田区','13:八王子市','14:横浜市','14:川崎市','14:相模原市','14:鎌倉市','14:小田原市','14:足柄下郡箱根町','14:横須賀市','25:大津市','25:彦根市','25:近江八幡市','25:長浜市','26:京都市','26:宇治市','26:舞鶴市','26:宮津市','26:福知山市','27:大阪市','27:堺市','28:神戸市','28:姫路市','28:豊岡市','28:洲本市','29:奈良市','29:吉野郡吉野町','29:橿原市','37:高松市','37:仲多度郡琴平町','37:小豆郡小豆島町','37:丸亀市','43:熊本市','43:阿蘇市','43:天草市','40:福岡市','40:北九州市','40:太宰府市','40:久留米市','47:那覇市','47:名護市','47:宮古島市','47:石垣市']);
 /* 「市」は省かない（Alice・GPT 12-19：市か町か分からなくなる） */
