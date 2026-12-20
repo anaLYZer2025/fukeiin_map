@@ -2838,7 +2838,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shar
  document.addEventListener('click',e=>{if(!R.classList.contains('xphd')||!e.target.closest('#mapback'))return;e.stopImmediatePropagation();e.preventDefault();acc=0;hdSet(false)},true);
  // 地図で開いたその局のカードを閉じる → 一覧へ戻る
  map.on('popupclose',e=>{const s=e.popup&&e.popup._source;if(!xpPop||!R.classList.contains('xpv')||!s||!s.o||s.o.id!==xpPop)return;xpPop=null;setTimeout(()=>{if(map._popup&&map.hasLayer(map._popup))return;setF(.8,true);setTimeout(()=>{const li=document.querySelector(`#list > li > button[data-id="${xpId}"]`)?.closest('li');if(li){rowTop(li);li.classList.remove('flash');void li.offsetWidth;li.classList.add('flash');setTimeout(()=>li.classList.remove('flash'),1800)}},260)},0)});
- map.on('popupopen',e=>{const s=e.popup&&e.popup._source;if(xpPop&&s&&s.o&&s.o.id!==xpPop)xpPop=null});
+ map.on('popupopen',e=>{const s=e.popup&&e.popup._source;if(xpPop&&s&&s.o&&s.o.id!==xpPop)xpPop=null;/* 地図で別の局のカードを開いたら、一覧の展開はたたむ（カードと展開が同時に二つ出ない。友人テスト 12-21） */if(xpId&&s&&s.o&&s.o.id!==xpId&&R.classList.contains('xpv'))collapseA()});
  // 横棒：ドラッグで高さ、押すと一覧が下がる
  function dragH(h){let st=null;h.addEventListener('pointerdown',e=>{h.setPointerCapture(e.pointerId);st={y:e.clientY,mh:parseFloat(getComputedStyle(R).getPropertyValue('--xmh'))||0,mv:false}});
   h.addEventListener('pointermove',e=>{if(!st)return;const dy=e.clientY-st.y;if(Math.abs(dy)>5)st.mv=true;if(!st.mv)return;const a=avail(),mh=Math.max(a*.2,Math.min(a*.8,st.mh+dy));R.style.setProperty('--xmh',Math.round(mh)+'px');R.classList.toggle('xps',mh<a*.5);map.invalidateSize({pan:false})});
