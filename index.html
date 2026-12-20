@@ -1497,7 +1497,7 @@ function regionDotsInit(r){rgZ=Math.min(9,regionFitZoom(r.k)+.7);rgLayer=L.layer
 function regionDots(){if(cur!=='region'||!rgLayer)return;if(map._popup&&map.hasLayer(map._popup)&&rgLayer.getLayers().some(m=>m.getPopup()===map._popup))return;rgLayer.clearLayers();const z=map.getZoom();if(query||z<rgZ)return;
  const b=map.getBounds().pad(.2),mob=matchMedia('(max-width:820px)').matches,r=dotR(),cell={},pri=o=>favOf(o.id)?0:FAMOUS.has(o.id)?1:2;
  let vis=rgAll.filter(([o])=>b.contains([o.la,o.lo]));
- if(z<10){vis.sort((a,b)=>pri(a[0])-pri(b[0]));vis=vis.filter(([o])=>{const pt=map.latLngToContainerPoint([o.la,o.lo]),c=Math.floor(pt.x/13)+','+Math.floor(pt.y/13);if(cell[c])return false;cell[c]=1;return true})}
+ if(z<10){vis.sort((a,b)=>pri(a[0])-pri(b[0])||(a[0].id>b[0].id?1:-1));const Z=map.getZoom();vis=vis.filter(([o])=>{const pt=map.project([o.la,o.lo],Z),c=Math.floor(pt.x/13)+','+Math.floor(pt.y/13);if(cell[c])return false;cell[c]=1;return true})}
  vis.forEach(([o,k])=>{rgR=rgR||L.canvas({pane:'pts',tolerance:6});/* 少しずれて押しても点が反応（面には渡さない） */const m=L.circleMarker([o.la,o.lo],{renderer:rgR,radius:favOf(o.id)?FAVR:r,...markerStyle(o.id)});m.bindPopup(()=>popup(o,k),{maxWidth:popW(),autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});if(!matchMedia('(hover:none)').matches)m.bindTooltip(o.n,{direction:'top',offset:[0,-6]});m.o=o;rgLayer.addLayer(m)});
  rgLayer.eachLayer(m=>{if(FAMOUS.has(m.o.id))m.bringToFront()})}
 map.on('moveend',()=>{if(cur==='region')regionDots()});
@@ -1779,6 +1779,7 @@ let _lzp={};function covS(){const S=map.getSize(),cnt={};let land=0;const fs=JAP
  const NX=S.x>S.y?16:10,NY=S.x>S.y?10:16;for(let i=0;i<NX;i++)for(let j=0;j<NY;j++){const ll=map.containerPointToLatLng([(i+.5)*S.x/NX,(j+.5)*S.y/NY]),pt=[ll.lat,ll.lng];
   for(const f of fs){const id=f.properties.id;if(!_fbb[id].contains(ll))continue;const g=f.geometry,ps=g.type==='Polygon'?[g.coordinates]:g.coordinates;if(ps.some(q=>inRing(pt,q[0]))){land++;cnt[id]=(cnt[id]||0)+1;break}}}
  const sh={};for(const k in cnt)sh[k]=cnt[k]/land;return sh}
+let _fin=0,_finR=0;const FIN_MS=700;
 function fadeW(){if(cur!=='pref'||!LIT.size)return;const c=map.getCenter(),old=FW;FW={};
  /* 拡大率による明るさは下（Zc）。中心の位置で連続に変わるので、県が切り替わっても跳ばない */
  const z=map.getZoom();
@@ -1795,6 +1796,8 @@ function fadeW(){if(cur!=='pref'||!LIT.size)return;const c=map.getCenter(),old=F
     中心の県が画面の 85% 以上を占めるまでは、ほかの県が大きく見えている限り明るいまま（Alice 12-19：画面の 8 割以上はいつも明るく）。
     点の数え方の揺れで行き来しないよう、0.12 未満の変化は前の値のまま */
  {const sh=covS();LIT.forEach(p=>{let l=Math.max(0,Math.min(1,((sh[p]||0)-.03)/.12));const q=_lzp[p];if(q!=null&&Math.abs(l-q)<.12&&l>0&&l<1)l=q;_lzp[p]=l;FW[p]=Math.round(10*Math.max(FW[p]??0,l))/10})}
+ /* 地方ページから入った直後：全部明るい状態から目標の明るさへゆっくり（Alice 12-20：一気に色が変わる） */
+ if(_fin){const t=Math.min(1,(performance.now()-_fin)/FIN_MS),e=t*t*(3-2*t);LIT.forEach(p=>{FW[p]=Math.round(10*(1-(1-(FW[p]??0))*e))/10});if(t<1){cancelAnimationFrame(_finR);_finR=requestAnimationFrame(fadeW)}else _fin=0}
  LIT.forEach(p=>{if(_fov[p])_fov[p].setStyle({fillOpacity:.28*(1-FW[p])})});
  const ch=new Set([...LIT].filter(p=>old[p]!==FW[p]));if(!ch.size){FW=Object.assign(old,FW);return}
  markers.concat(ghosts).forEach(m=>{if(m._map&&ch.has(m.pref||curPref))m.setStyle(dotStyle(m))})}
@@ -1838,6 +1841,7 @@ map.on('moveend',()=>{if(cur!=='pref'||!_maskSet||!MUNI[curPref])return;const ne
 function viewPref(id){
  id=+id;const r=regionOf[id];if(!r)return viewJapan();
  islArea=null;islSaved=null;{const lp=map.getPane('muniLbl');if(lp)lp.style.display=''}
+ if(cur==='region'||cur==='japan'){_fin=performance.now();const P=map.getPane('overlayPane');P.style.transition='none';P.style.opacity=0;requestAnimationFrame(()=>requestAnimationFrame(()=>{P.style.transition='opacity .7s';P.style.opacity=1}))}/* 県の面（薄いクリーム色）と暗い覆いもゆっくり出す *//* 地方・全国（全部明るい）から入ったら、0.7 秒かけて暗くする */
  cur='pref';vecLbl();curPref=id;layers.clearLayers();_mask=null;_maskSet=null;markers=[];ghosts=[];muniLabels=[];
  setCrumbs(r.p.length===1?[['日本全国','japan'],[prefName[id],'pref-'+id]]:[['日本全国','japan'],[r.n,'region-'+r.k],[prefName[id],'pref-'+id]]);/* 北海道のように1地方=1道県なら地方を飛ばす */
  const pf=JAPAN.features.find(f=>f.properties.id===id);
@@ -1906,7 +1910,7 @@ function cull(all){if(cur!=='pref')return;const b=map.getBounds().pad(.5),add=[]
  const pop=map._popup&&map._popup._source;
  /* 縮小して点が混み合うときは間引く：画面を 13px の格子に分け、1マスに1点（マイリスト＞定番局＞今の県＞点灯中の県＞ほか）。検索・絞り込み中は間引かない */
  let keep=null;if(map.getZoom()<10&&!query&&!place&&!famousOnly&&!centralOnly&&!stationOnly&&!shapeOnly&&!favFilter){keep=new Set();const occ=new Set(),C=13,pr=m=>(favOf(m.o.id)?8:0)+(FAMOUS.has(m.o.id)?4:0)+(!m.pref?2:LIT.has(m.pref)?1:0);
-  markers.concat(ghosts).filter(m=>m._want&&b.contains(m.getLatLng())).sort((x,y)=>pr(y)-pr(x)).forEach(m=>{const q=map.latLngToContainerPoint(m.getLatLng()),k=Math.floor(q.x/C)+','+Math.floor(q.y/C);if(!occ.has(k)||favOf(m.o.id)){occ.add(k);keep.add(m)}})}
+  markers.concat(ghosts).filter(m=>m._want&&b.contains(m.getLatLng())).sort((x,y)=>pr(y)-pr(x)||(x.o.id>y.o.id?1:-1)).forEach(m=>{const q=map.project(m.getLatLng(),map.getZoom()),k=Math.floor(q.x/C)+','+Math.floor(q.y/C);if(!occ.has(k)||favOf(m.o.id)){occ.add(k);keep.add(m)}})}
  const f=m=>{const on=m._want&&(m===pop||b.contains(m.getLatLng())&&(!keep||keep.has(m)));const has=layers.hasLayer(m);if(on&&!has){layers.addLayer(m);add.push(m);m.setStyle(dotStyle(m))}else if(!on&&has)layers.removeLayer(m);return on!==has};
  ghosts.forEach(g=>{if(f(g)&&layers.hasLayer(g))g.bringToBack()});
  markers.forEach(m=>{if(f(m)||all)syncBadge(m)});
@@ -2142,7 +2146,7 @@ map.on('moveend',()=>{clearTimeout(_swT);if(Date.now()<_autoUntil)return;_swT=se
 function rgHere(id,z){const k=location.hash.slice(8);document.querySelectorAll('.grid button.here').forEach(b=>b.classList.remove('here'));
  if(id&&regionOf[id].k===k)document.querySelector(`.grid button[data-h="pref-${id}"]`)?.classList.add('here');
  /* 県が画面の主役になるくらい拡大したら「〇〇県で探す」、別の地方へ動かしたら「〇〇地方で探す」。地図の右上、「日本全国に戻る」の下（Alice 12-20） */
- let t=null,h=null;if(id&&DATA[id]&&z>=prefFitZoom(id)-.3){t=prefName[id]+'で探す';h='pref-'+id}else if(id&&regionOf[id].k!==k){t=regionOf[id].n+'地方で探す';h='region-'+regionOf[id].k}
+ let t=null,h=null;if(id&&DATA[id]&&z>=Math.min(prefFitZoom(id)-.3,regionFitZoom(k)+.5)){/* 地方全体より少し拡大したら出す（Alice 12-20：かなり拡大しないと出なかった） */t=prefName[id]+'で探す';h='pref-'+id}else if(id&&regionOf[id].k!==k){t=regionOf[id].n+'地方で探す';h='region-'+regionOf[id].k}
  let b=document.getElementById('mapgo');if(!t){b?.remove();return}
  if(!b){b=document.createElement('button');b.type='button';b.className='mapgo';b.id='mapgo';map.getContainer().appendChild(b);L.DomEvent.disableClickPropagation(b);b.addEventListener('click',()=>goKeep(b.dataset.h))}
  b.textContent=t+' ›';b.dataset.h=h}
@@ -2194,9 +2198,9 @@ function mlExtra(){if(cur!=='mylist'||!map._loaded)return;if(!mlX||!layers.hasLa
  /* 県ごと：その県のページに入るくらいの縮尺（県全体が見える縮尺の少し手前）から境界とほかの局を出す */
  /* Alice 12-19：県の大きさに関係なく、同じ縮尺（ML_XZ）で全県いっせいに出す。縮尺10未満は県ページと同じ 13px 升目で間引く（定番局優先） */
  if(z<ML_XZ||(z<ML_LZ&&mlXm.size)){mlX.clearLayers();mlXm=new Set();if(z<ML_XZ)return}
- const thin=z<10,cell={},keep=new Set();if(thin){const all=[];Object.keys(DATA).map(Number).filter(p=>MUNI[p]&&prefBC(p).intersects(bp)).forEach(p=>DATA[p].forEach(o=>{if(!shown.has(o.id)&&bp.contains([o.la,o.lo]))all.push(o)}));all.sort((x,y)=>(FAMOUS.has(y.id)?1:0)-(FAMOUS.has(x.id)?1:0));
-  /* 保存した局のまわりは空けておく */markers.forEach(m=>{const q=map.latLngToContainerPoint(m.getLatLng());cell[Math.floor(q.x/13)+','+Math.floor(q.y/13)]=1});
-  all.forEach(o=>{const q=map.latLngToContainerPoint([o.la,o.lo]),k=Math.floor(q.x/13)+','+Math.floor(q.y/13);if(cell[k])return;cell[k]=1;keep.add(o.id)})}
+ const thin=z<10,cell={},keep=new Set();if(thin){const all=[];Object.keys(DATA).map(Number).filter(p=>MUNI[p]&&prefBC(p).intersects(bp)).forEach(p=>DATA[p].forEach(o=>{if(!shown.has(o.id)&&bp.contains([o.la,o.lo]))all.push(o)}));all.sort((x,y)=>(FAMOUS.has(y.id)?1:0)-(FAMOUS.has(x.id)?1:0)||(x.id>y.id?1:-1));
+  /* 保存した局のまわりは空けておく */markers.forEach(m=>{const q=map.project(m.getLatLng(),map.getZoom());cell[Math.floor(q.x/13)+','+Math.floor(q.y/13)]=1});
+  all.forEach(o=>{const q=map.project([o.la,o.lo],map.getZoom()),k=Math.floor(q.x/13)+','+Math.floor(q.y/13);if(cell[k])return;cell[k]=1;keep.add(o.id)})}
  Object.keys(DATA).map(Number).filter(p=>MUNI[p]&&prefBC(p).intersects(bp)).forEach(p=>{
   if(z>=ML_LZ)mlXm.add(p);
   DATA[p].forEach(o=>{if(shown.has(o.id)||!bp.contains([o.la,o.lo])||(thin&&!keep.has(o.id)))return;const d=L.circleMarker([o.la,o.lo],{pane:'pts',radius:r,...markerStyle(o.id)});
