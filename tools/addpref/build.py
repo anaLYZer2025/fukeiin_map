@@ -16,8 +16,12 @@ why = opt('why.json', None)
 if why is None and os.path.exists(P.f('why.py')):          # 旧形式 WHY={...}
     why = ast.literal_eval(open(P.f('why.py'), encoding='utf-8').read().split('=', 1)[1].strip())
 why = {str(k): v for k, v in (why or {}).items()}
-# 定番局は teiban.json（id の配列）。無ければ従来どおり why.json の局。見どころ（why）は定番でない局にも付けられる（ZZ51）
-TEIBAN = [str(x) for x in opt('teiban.json', list(why))]
+# 定番局は teiban.json（id の配列）。見どころ（why）とは独立（ZZ51/ZZ57：見どころから定番を推さない）。
+#   作業フォルダの teiban.json → 無ければ tools/addpref/teiban/NN.json（公開中の名単を凍結したもの）→ どちらも無ければ止める。
+#   定番ゼロの県は [] を明示して置く。
+_tb = P.f('teiban.json') if os.path.exists(P.f('teiban.json')) else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'teiban', P.p2 + '.json')
+if not os.path.exists(_tb): sys.exit(f'定番の名単がありません：{P.f("teiban.json")} を作る（定番ゼロなら [] と書く）')
+TEIBAN = [str(x) for x in json.load(open(_tb, encoding='utf-8'))]
 # --- 最寄駅（1km 以内・徒歩 = 距離×1.25/80m/分 切り上げ、2駅まで）---
 ST = []
 for g in json.load(open(SHARED + '/stations.json', encoding='utf-8')):
