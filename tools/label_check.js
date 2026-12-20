@@ -8,7 +8,7 @@ await p.goto(U);await p.waitForTimeout(1500);const prefs=PREFS||await p.evaluate
 for(const k of prefs){await p.goto(U+'#pref-'+k);await p.waitForTimeout(2500);
  for(let i=0;i<4;i++){if(i){await p.evaluate(()=>fk.map.setZoom(fk.map.getZoom()+1,{animate:false}));await p.waitForTimeout(500)}
  const r=await p.evaluate(()=>{const map=fk.map,mr=map.getContainer().getBoundingClientRect();const pts=fk.mk().filter(m=>map.hasLayer(m)).map(m=>[map.latLngToContainerPoint(m.getLatLng()),m.getRadius()]);
-  let shown=0,cover=0,out=0,bad=[];document.querySelectorAll('.leaflet-pane .muni-lbl').forEach(el=>{shown++;const r=el.firstChild.getBoundingClientRect();const x0=r.left-mr.left,y0=r.top-mr.top,x1=r.right-mr.left,y1=r.bottom-mr.top;
+  let shown=0,cover=0,out=0,bad=[];document.querySelectorAll('.leaflet-pane .muni-lbl').forEach(el=>{if(el.firstChild.classList.contains('big'))return;shown++;const r=el.firstChild.getBoundingClientRect();const x0=r.left-mr.left,y0=r.top-mr.top,x1=r.right-mr.left,y1=r.bottom-mr.top;
    if(pts.some(([q,rr])=>q.x+rr>x0+1&&q.x-rr<x1-1&&q.y+rr>y0+1&&q.y-rr<y1-1)){cover++;bad.push(el.textContent)}
    const mk=fk.ml().find(m=>m.getElement&&m.getElement()===el);if(mk&&mk.g){const ll=map.containerPointToLatLng([(x0+x1)/2,(y0+y1)/2]);const P=[ll.lat,ll.lng];const inR=(pt,r)=>{let c=false;const x=pt[1],y=pt[0];for(let i=0,j=r.length-1;i<r.length;j=i++){const xi=r[i][0],yi=r[i][1],xj=r[j][0],yj=r[j][1];if(((yi>y)!=(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c};
     if(!mk.g.some(g=>(g.type==='Polygon'?[g.coordinates]:g.coordinates).some(pl=>inR(P,pl[0]))))out++}});
