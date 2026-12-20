@@ -17,7 +17,7 @@ const canon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Ar
   await B.p.evaluate(() => fk.lzAll());
   const [da, db] = await Promise.all([A.p.evaluate(() => fk.data()), B.p.evaluate(() => fk.data())]);
   for (const k of Object.keys(da)) {
-    if (k === 'DATA') { for (const p in da.DATA) { const x = da.DATA[p], y = (db.DATA[p] || []); if (x.length !== y.length) { bad.push(`DATA[${p}] 局数 ${x.length} ≠ ${y.length}`); continue } x.forEach((o, i) => { if (JSON.stringify(o) !== JSON.stringify(y[i])) bad.push(`DATA[${p}] ${o.id} ${o.n}`) }) } if (Object.keys(db.DATA).length !== Object.keys(da.DATA).length) bad.push('DATA の県の数'); continue }
+    if (k === 'DATA') { for (const p in da.DATA) { const x = da.DATA[p], y = (db.DATA[p] || []); if (x.length !== y.length) { bad.push(`DATA[${p}] 局数 ${x.length} ≠ ${y.length}`); continue } x.forEach((o, i) => { if (canon(o) !== canon(y[i])) bad.push(`DATA[${p}] ${o.id} ${o.n}`) }) } if (Object.keys(db.DATA).length !== Object.keys(da.DATA).length) bad.push('DATA の県の数'); continue }
     const x = da[k], y = db[k]; if (canon(x) === canon(y)) continue;
     if (Array.isArray(x)) { bad.push(k + ' が違う'); continue }
     const ks = new Set([...Object.keys(x), ...Object.keys(y || {})]); let n = 0; for (const i of ks) if (canon(x[i]) !== canon((y || {})[i])) { if (n++ < 5) bad.push(`${k}[${i}]`) } if (n > 5) bad.push(`${k} ほか ${n - 5} 件`);

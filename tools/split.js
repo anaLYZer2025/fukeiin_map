@@ -66,7 +66,18 @@ for (const [name, key] of [['NEAR', 'near'], ['OWN_DESC', 'own'], ['WHY', 'why']
   edits.push([f.s, f.e, JSON.stringify(rest)]);
 }
 const NEAR = {}; for (const k in per) Object.assign(NEAR, per[k].near);
-const kw = { kw: take('MOTIF_KW', '{}'), cp: take('MOTIF_CP', '{}'), rk: take('READ_KW', '{}') };
+const kw = { kw: take('MOTIF_KW', '{}'), cp: take('MOTIF_CP', '{}'), rk: take('READ_KW', '{}'), d0: {} };
+/* キーワードのない局は図案説明で探すので、その説明だけ図案検索のファイルに入れる */
+for (const k in per) { offs[k].forEach(o => { if (kw.kw[o.id] === undefined) kw.d0[o.id] = [o.d, per[k].own[o.id] || '']; }); }
+/* 地名検索の索引：全局の住所と読み、市区町村の名前と範囲、駅・名所の読み（県のファイルを読まずに全国を探せるように） */
+const places = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/places.json'), 'utf8'));
+const sp = { a: {}, ro: {}, ra: {}, mu: {}, rk: {} };
+for (const k in per) { offs[k].forEach(o => { sp.a[o.id] = o.a; }); Object.assign(sp.ro, per[k].ro); Object.assign(sp.ra, per[k].ra); }
+for (const k in MUNI) sp.mu[k] = MUNI[k].features.filter(f => f.properties && f.properties.name).map(f => {
+  let a = 90, b = 180, c = -90, d = -180; const walk = x => { if (typeof x[0] === 'number') { if (x[1] < a) a = x[1]; if (x[1] > c) c = x[1]; if (x[0] < b) b = x[0]; if (x[0] > d) d = x[0]; } else x.forEach(walk); }; walk(f.geometry.coordinates);
+  return [f.properties.name, a, b, c, d];
+});
+(places.l || []).forEach(x => { if (kw.rk[x[0]] !== undefined) sp.rk[x[0]] = kw.rk[x[0]]; });
 
 /* 本局・駅前局：ページと同じ式をそのまま動かして先に計算しておく（住所と市区町村名が要るため） */
 const ctx = { DATA: offs, MUNI, CENTRAL: new Set(), STATION: new Set() };
@@ -85,10 +96,12 @@ for (const k in MUNI) {
 
 /* 書き出し */
 const J = x => JSON.stringify(x);
-const files = { 'data/kw.json': J(kw) };
-for (const k in per) files['data/pref/' + String(k).padStart(2, '0') + '.json'] = J(per[k]);
+const files = { 'kw.json': J(kw), 'sp.json': J(sp), 'places.json': fs.readFileSync(path.join(ROOT, 'data/places.json'), 'utf8') };
+for (const k in per) files['pref/' + String(k).padStart(2, '0') + '.json'] = J(per[k]);
 const h = crypto.createHash('sha1'); Object.keys(files).sort().forEach(f => h.update(f).update(files[f]));
-const LAZY = { v: h.digest('hex').slice(0, 10), cen: [...ctx.CENTRAL], sta: [...ctx.STATION], eki, bb };
+const VER = h.digest('hex').slice(0, 10), BASE = 'data/v/' + VER + '/';
+/* データは中身から決まる版の名前のフォルダに置く（古いページが新しいデータを混ぜて読まないように） */
+const LAZY = { v: VER, b: BASE, cen: [...ctx.CENTRAL], sta: [...ctx.STATION], eki, bb };
 const lz = DEBUG
   ? "const _lz=a=>a.map(r=>{const o={id:r[0],n:r[1],la:r[2],lo:r[3]};if(r.length>4){['a','s','au','d','im'].forEach((k,i)=>o[k]=r[4+i]);return o}['a','s','au','d','im'].forEach(k=>Object.defineProperty(o,k,{configurable:true,enumerable:true,get(){(window.__miss=window.__miss||[]).push(k+' '+r[0]+' '+(new Error().stack||'').split('\\n').slice(2,5).map(x=>x.trim().split(' ')[1]).join('<'));return undefined},set(v){Object.defineProperty(o,k,{value:v,writable:true,configurable:true,enumerable:true})}}));return o});"
   : 'const _lz=a=>a.map(r=>r.length>4?{id:r[0],n:r[1],la:r[2],lo:r[3],a:r[4],s:r[5],au:r[6],d:r[7],im:r[8]}:{id:r[0],n:r[1],la:r[2],lo:r[3]});';
@@ -101,27 +114,27 @@ edits.sort((a, b) => b[0] - a[0] || b[1] - a[1]);
 let html = src; for (const [s, e, t] of edits) html = html.slice(0, s) + t + html.slice(e);
 /* ページ本体（約300KB）を受け取っている間に、県境と（県ページを直接開いたときは）その県のデータを並行して読み始める */
 {
-  const pre = "<script>!function(){var P=window.__pre={},f=function(u){var p=fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()});p.catch(function(){});P[u]=p};f('data/japan_pref.json?v=1');var m=/^#pref-(\\d+)$/.exec(location.hash);if(m&&" + J(Object.keys(per).map(Number)) + ".indexOf(+m[1])>=0)f('data/pref/'+('0'+m[1]).slice(-2)+'.json?v=" + LAZY.v + "')}()</script>";
+  const pre = "<script>!function(){var P=window.__pre={},f=function(u){var p=fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()});p.catch(function(){});P[u]=p};f('data/japan_pref.json?v=1');var m=/^#pref-(\\d+)$/.exec(location.hash);if(m&&" + J(Object.keys(per).map(Number)) + ".indexOf(+m[1])>=0)f('" + BASE + "pref/'+('0'+m[1]).slice(-2)+'.json')}()</script>";
   if (!/<meta charset[^>]*>/i.test(html)) throw new Error('<meta charset> が見つかりません');
   html = html.replace(/<meta charset[^>]*>/i, m => m + '\n' + pre);
 }
 html = html.replace('<!DOCTYPE html>', '<!DOCTYPE html>\n<!-- 公開版（tools/split.js が index.html から作成）。編集はリポジトリの index.html で -->');
-files['index.html'] = html;
+const site = { 'index.html': html }; for (const f in files) site[BASE + f] = files[f];
 
 fs.mkdirSync(out, { recursive: true });
 let tracked = [];
 try { tracked = cp.execSync('git ls-files', { cwd: ROOT, maxBuffer: 1 << 26 }).toString().split('\n').filter(Boolean); } catch (e) { }
 for (const f of tracked) {
-  if (/^(tools|\.github)\//.test(f) || f === 'index.html' || /\.md$/.test(f)) continue;
+  if (/^(tools|\.github)\//.test(f) || f === 'index.html' || f === 'data/places.json' || /\.md$/.test(f)) continue;
   const to = path.join(out, f); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(ROOT, f), to);
 }
-for (const f in files) { const to = path.join(out, f); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, files[f]); }
+for (const f in site) { const to = path.join(out, f); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, site[f]); }
 
 const gz = s => zlib.gzipSync(Buffer.from(s), { level: 9 }).length, kb = n => (n / 1024).toFixed(0);
-const pf = Object.keys(files).filter(f => f.startsWith('data/pref/'));
+const pf = Object.keys(files).filter(f => f.startsWith('pref/'));
 console.log('版 ' + LAZY.v + '　局 ' + prefOf.size + '　県 ' + pf.length + (DEBUG ? '　（点検用）' : ''));
 console.log('元の index.html      ' + kb(Buffer.byteLength(src)) + ' KB / gzip ' + kb(gz(src)) + ' KB');
 console.log('公開版 index.html    ' + kb(Buffer.byteLength(html)) + ' KB / gzip ' + kb(gz(html)) + ' KB');
-console.log('data/kw.json         ' + kb(Buffer.byteLength(files['data/kw.json'])) + ' KB / gzip ' + kb(gz(files['data/kw.json'])) + ' KB');
+for (const f of ['sp.json', 'places.json', 'kw.json']) console.log((f + '              ').slice(0, 21) + kb(Buffer.byteLength(files[f])) + ' KB / gzip ' + kb(gz(files[f])) + ' KB');
 const ps = pf.map(f => [f, gz(files[f])]).sort((a, b) => b[1] - a[1]);
-console.log('data/pref/*.json     合計 gzip ' + kb(ps.reduce((s, x) => s + x[1], 0)) + ' KB、平均 ' + kb(ps.reduce((s, x) => s + x[1], 0) / ps.length) + ' KB、最大 ' + ps[0][0] + ' ' + kb(ps[0][1]) + ' KB、最小 ' + ps[ps.length - 1][0] + ' ' + kb(ps[ps.length - 1][1]) + ' KB');
+console.log('pref/*.json          合計 gzip ' + kb(ps.reduce((s, x) => s + x[1], 0)) + ' KB、平均 ' + kb(ps.reduce((s, x) => s + x[1], 0) / ps.length) + ' KB、最大 ' + ps[0][0] + ' ' + kb(ps[0][1]) + ' KB、最小 ' + ps[ps.length - 1][0] + ' ' + kb(ps[ps.length - 1][1]) + ' KB');
