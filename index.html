@@ -1825,7 +1825,7 @@ let _lzp={};function covS(){const S=map.getSize(),cnt={};let land=0;const fs=JAP
  const NX=S.x>S.y?16:10,NY=S.x>S.y?10:16;for(let i=0;i<NX;i++)for(let j=0;j<NY;j++){const ll=map.containerPointToLatLng([(i+.5)*S.x/NX,(j+.5)*S.y/NY]),pt=[ll.lat,ll.lng];
   for(const f of fs){const id=f.properties.id;if(!_fbb[id].contains(ll))continue;const g=f.geometry,ps=g.type==='Polygon'?[g.coordinates]:g.coordinates;if(ps.some(q=>inRing(pt,q[0]))){land++;cnt[id]=(cnt[id]||0)+1;break}}}
  const sh={};for(const k in cnt)sh[k]=cnt[k]/land;return sh}
-let _fin=0,_finR=0;const FIN_MS=700;
+let _fin=0,_finR=0,_fw0=null,_finP=0;const FIN_MS=700;
 function fadeW(){if(cur!=='pref'||!LIT.size)return;const c=map.getCenter(),old=FW;FW={};
  /* 拡大率による明るさは下（Zc）。中心の位置で連続に変わるので、県が切り替わっても跳ばない */
  const z=map.getZoom();
@@ -1845,7 +1845,8 @@ function fadeW(){if(cur!=='pref'||!LIT.size)return;const c=map.getCenter(),old=F
  /* 今の県だけいつも明るく、ほかの県（データあり）は一段暗く（Alice 12-21：県境の近くでどの県のページか分からない） */
  LIT.forEach(p=>{FW[p]=+p===curPref?1:Math.min(FW[p]??0,NB_W)});
  /* 地方ページから入った直後：全部明るい状態から目標の明るさへゆっくり（Alice 12-20：一気に色が変わる） */
- if(_fin){const t=Math.min(1,(performance.now()-_fin)/FIN_MS),e=t*t*(3-2*t);LIT.forEach(p=>{FW[p]=Math.round(10*(1-(1-(FW[p]??0))*e))/10});if(t<1){cancelAnimationFrame(_finR);_finR=requestAnimationFrame(fadeW)}else _fin=0}
+ if(_fin&&_finP){/* 切り替えの重い処理が終わってから数え始める（最初の描画の後） */_finP--;_fin=performance.now()}
+ if(_fin){const t=Math.min(1,(performance.now()-_fin)/FIN_MS),e=t*t*(3-2*t);LIT.forEach(p=>{const s0=_fw0?(_fw0[p]??0):1,g=FW[p]??0;FW[p]=Math.round(20*(s0+(g-s0)*e))/20});if(t<1){cancelAnimationFrame(_finR);_finR=requestAnimationFrame(fadeW)}else _fin=0}
  LIT.forEach(p=>{if(_fov[p])_fov[p].setStyle({fillOpacity:.28*(1-FW[p])})});
  const ch=new Set([...LIT].filter(p=>old[p]!==FW[p]));if(!ch.size){FW=Object.assign(old,FW);return}
  markers.concat(ghosts).forEach(m=>{if(m._map&&ch.has(m.pref||curPref))m.setStyle(dotStyle(m))})}
@@ -1889,7 +1890,8 @@ map.on('moveend',()=>{if(cur!=='pref'||!_maskSet||!MUNI[curPref])return;const ne
 function viewPref(id){
  id=+id;const r=regionOf[id];if(!r)return viewJapan();
  islArea=null;islSaved=null;{const lp=map.getPane('muniLbl');if(lp)lp.style.display=''}
- if(cur==='region'||cur==='japan'){_fin=performance.now();const P=map.getPane('overlayPane');P.style.transition='none';P.style.opacity=0;requestAnimationFrame(()=>requestAnimationFrame(()=>{P.style.transition='opacity .7s';P.style.opacity=1}))}/* 県の面（薄いクリーム色）と暗い覆いもゆっくり出す *//* 地方・全国（全部明るい）から入ったら、0.7 秒かけて暗くする */
+ if(cur==='pref'&&curPref&&curPref!==id&&Object.keys(FW).length){/* 県→県：前の明るさから新しい明るさへ 0.7 秒で（Alice 12-21） */_fw0=Object.assign({},FW);_fin=performance.now();_finP=2}
+ if(cur==='region'||cur==='japan'){_fw0=null;_fin=performance.now();_finP=2;const P=map.getPane('overlayPane');P.style.transition='none';P.style.opacity=0;requestAnimationFrame(()=>requestAnimationFrame(()=>{P.style.transition='opacity .7s';P.style.opacity=1}))}/* 県の面（薄いクリーム色）と暗い覆いもゆっくり出す *//* 地方・全国（全部明るい）から入ったら、0.7 秒かけて暗くする */
  cur='pref';vecLbl();curPref=id;layers.clearLayers();_mask=null;_maskSet=null;markers=[];ghosts=[];muniLabels=[];
  setCrumbs(r.p.length===1?[['日本全国','japan'],[prefName[id],'pref-'+id]]:[['日本全国','japan'],[r.n,'region-'+r.k],[prefName[id],'pref-'+id]]);/* 北海道のように1地方=1道県なら地方を飛ばす */
  const pf=JAPAN.features.find(f=>f.properties.id===id);
