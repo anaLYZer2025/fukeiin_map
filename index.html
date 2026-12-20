@@ -1794,7 +1794,8 @@ function fadeW(){if(cur!=='pref'||!LIT.size)return;const c=map.getCenter(),old=F
  const ch=new Set([...LIT].filter(p=>old[p]!==FW[p]));if(!ch.size){FW=Object.assign(old,FW);return}
  markers.concat(ghosts).forEach(m=>{if(m._map&&ch.has(m.pref||curPref))m.setStyle(dotStyle(m))})}
 {let fr=0;map.on('move',()=>{if(cur!=='pref')return;cancelAnimationFrame(fr);fr=requestAnimationFrame(fadeW)})}
-function dotOf(o,k,pw){let m=_dots.get(o.id);if(m&&m.o===o)return m;
+/* 性能点検用の数（tools/perf_check.js）：own=表示中の県、oth=ほかの県の灰点。[新しく作った数, 使い回した数] */const _dc={own:[0,0],oth:[0,0]};
+function dotOf(o,k,pw){let m=_dots.get(o.id);const g=k===curPref?_dc.own:_dc.oth;if(m&&m.o===o){g[1]++;return m}g[0]++;
  m=L.circleMarker([o.la,o.lo],{pane:'pts',radius:3,...GHOST});m.o=o;
  /* カード・名前のツールチップは地図に載せるか開くときに付ける（全国 5,000 局余りを最初に全部用意すると、スマホで最初の県ページが重い） */
  m._bindLazy=()=>{m._bindLazy=null;m.off('add',m._bindLazy0);
@@ -2114,7 +2115,7 @@ function notes(){return `<details class="note"><summary>このデータについ
 
 side.addEventListener('click',e=>{const b=e.target.closest('button[data-h]');if(b)location.hash=b.dataset.h});
 /* 拡大・移動に合わせて県を自動で切り替える（地図の中心がある県）。点が出るのはデータのある県 */
-let keepView=false;window.fk={map,vgl:()=>VGL,img:o=>o.im?imgUrl(o):null,st:()=>({cur,curPref,n:markers.length}),/* 点検用（tools/label_check.js） */mk:()=>markers,ml:()=>muniLabels,prefs:()=>Object.keys(DATA).map(Number),hai:()=>haiL,dots:()=>_dots.size};
+let keepView=false;window.fk={map,vgl:()=>VGL,img:o=>o.im?imgUrl(o):null,st:()=>({cur,curPref,n:markers.length}),/* 点検用（tools/label_check.js） */mk:()=>markers,ml:()=>muniLabels,prefs:()=>Object.keys(DATA).map(Number),hai:()=>haiL,dots:()=>_dots.size,dc:()=>JSON.parse(JSON.stringify(_dc))};
 function prefAt(ll){const pt=[ll.lat,ll.lng];for(const f of JAPAN.features){const g=f.geometry,polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;if(polys.some(p=>inRing(pt,p[0])))return f.properties.id}return null}
 function goKeep(h){if(location.hash.slice(1)===h)return;keepView=true;location.hash=h}
 const _pb={};function prefFitZoom(id){if(!_pb[id])_pb[id]=prefB(id);return map.getBoundsZoom(_pb[id],false,L.point(20,20))}
