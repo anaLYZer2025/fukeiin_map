@@ -2133,7 +2133,7 @@ function showShot(blob){const url=URL.createObjectURL(blob),name='fukeiin-mylist
  const fr=new FileReader();fr.onload=()=>{d.querySelector('.sc img').src=fr.result};fr.readAsDataURL(blob);
  d.addEventListener('click',e=>{const a=e.target.dataset.a;if(a==='close'||e.target===d){URL.revokeObjectURL(url);d.remove()}if(a==='save'){if(canShare&&matchMedia('(pointer:coarse)').matches)navigator.share({files:[file]}).catch(err=>{if(err&&err.name!=='AbortError')dl()});else dl()}});
  document.body.appendChild(d)}
-side.addEventListener('click',e=>{const k=e.target.closest('#mkimg')?'img':e.target.closest('#mkkml')?'link':null;if(!k||cur!=='mylist')return;const ids=mlTab==='list'?new Set(lists.flatMap(x=>x.ids).filter(i=>offById(i))):new Set(Object.keys(DATA).filter(p=>!mlPrefs.size||mlPrefs.has(+p)).flatMap(p=>DATA[p].filter(o=>favs[mlTab].has(o.id)&&!(mlTab==='want'&&mlUnv&&favs.been.has(o.id))).map(o=>o.id)));mlSel={mode:k,ids};viewMylist(true);side.querySelector('.slh')?.scrollIntoView({block:'start'})});
+side.addEventListener('click',e=>{const k=e.target.closest('#mkimg')?'img':e.target.closest('#mkkml')?'link':e.target.closest('#mklst')?'lst':null;if(!k||cur!=='mylist')return;const ids=mlTab==='list'?new Set(lists.flatMap(x=>x.ids).filter(i=>offById(i))):new Set(Object.keys(DATA).filter(p=>!mlPrefs.size||mlPrefs.has(+p)).flatMap(p=>DATA[p].filter(o=>favs[mlTab].has(o.id)&&!(mlTab==='want'&&mlUnv&&favs.been.has(o.id))).map(o=>o.id)));mlSel={mode:k,ids};viewMylist(true);side.querySelector('.slh')?.scrollIntoView({block:'start'})});
 /* Google Maps：1局を開くリンク、お気に入りリストを Google マイマップに読み込める KML にする */
 function gmUrl(o){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(fullName(o)+' '+o.a)}
 /* Google Maps のナビ（目的地）リンク */
@@ -2298,9 +2298,9 @@ function updMlCnt(){updPml();const e=document.getElementById('mlcnt');if(e)e.tex
  const b=document.querySelector('.mlbtn');if(b){if(cur==='mylist')seenSet();const sn=seenGet();b.classList.toggle('new',cur!=='mylist'&&favKeys().some(k=>!sn.has(k)))}}
 /* マイリスト：画像・URLにする局を選ぶ画面（両方で共通） */
 function selView(groups,w,b,one){
- const S=mlSel,img=S.mode==='img';
+ const S=mlSel,img=S.mode==='img',lst=S.mode==='lst';
  const ck=()=>`<span class="ck" aria-hidden="true"></span>`;
- side.innerHTML=`<div class="pane slh"><div class="row" style="margin:0"><h3>${img?'画像にする郵便局を選択':'URLをコピーする郵便局を選択'}</h3><button type="button" class="slx" id="slx">キャンセル</button></div></div>
+ side.innerHTML=`<div class="pane slh"><div class="row" style="margin:0"><h3>${img?'画像にする郵便局を選択':lst?'リンクで共有する郵便局を選択':'URLをコピーする郵便局を選択'}</h3><button type="button" class="slx mlcl" id="slx" aria-label="やめる"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button></div></div>
  ${mlTab==='list'?'':`<div class="pane"><div class="row mylist" style="margin:0"><button type="button" class="toggle fw" data-tab="want" aria-pressed="${mlTab==='want'}"><i class="sw want">★</i>お気に入り <b class="stc" data-t="want"></b></button><button type="button" class="toggle fw" data-tab="been" aria-pressed="${mlTab==='been'}"><i class="sw been">✓</i>行った <b class="stc" data-t="been"></b></button></div></div>`}
  <ul id="list" class="sel">${groups.map(g=>(one?'':`<li class="ohd gh"><button type="button" data-sg="${g.k}">${ck()}${esc(g.n||prefName[g.k])}<span class="gn"></span></button></li>`)+g.items.map(o=>`<li data-g="${g.k}"><button type="button" class="sk" data-sid="${o.id}">${ck()}<span class="st"><b>${esc(fullName(o))}</b><small>${desc(o)?esc(desc(o)):esc(o.a)}</small></span></button></li>`).join('')).join('')||`<li class="note">まだありません。</li>`}</ul>
  <div class="slbar"><button type="button" id="slall"></button><button type="button" class="pri" id="slgo"></button></div>`;
@@ -2309,7 +2309,7 @@ function selView(groups,w,b,one){
   groups.forEach(g=>{const h=side.querySelector(`[data-sg="${CSS.escape(String(g.k))}"]`);if(!h)return;const c=g.items.filter(o=>S.ids.has(o.id)).length;h.firstElementChild.className='ck'+(c===g.items.length?' on':c?' part':'');h.querySelector('.gn').textContent=c+'/'+g.items.length});
   side.querySelectorAll('.stc').forEach(e=>{const t=e.dataset.t,ids=Object.keys(DATA).filter(p=>!mlPrefs.size||mlPrefs.has(+p)).flatMap(p=>DATA[p].filter(o=>favs[t].has(o.id)).map(o=>o.id));e.textContent=ids.filter(i=>S.ids.has(i)).length+'/'+ids.length});
   document.getElementById('slall').textContent=n?'すべて解除':'すべて選択';
-  const go=document.getElementById('slgo');go.textContent=(img?'画像を作成':'URLをコピー')+`（${n}局）`;go.disabled=!n};
+  const go=document.getElementById('slgo');go.textContent=(img?'画像を作成':lst?'リンクを作成':'URLをコピー')+`（${n}局）`;go.disabled=!n};
  paint();
  const exit=()=>{mlSel=null;viewMylist(true)};
  document.getElementById('slx').addEventListener('click',exit);
@@ -2318,6 +2318,7 @@ function selView(groups,w,b,one){
   const h=e.target.closest('[data-sg]');if(h){const g=groups.find(x=>String(x.k)===h.dataset.sg),all=g.items.every(o=>S.ids.has(o.id));g.items.forEach(o=>all?S.ids.delete(o.id):S.ids.add(o.id));paint()}});
  document.getElementById('slall').addEventListener('click',()=>{if(S.ids.size)S.ids.clear();else groups.forEach(g=>g.items.forEach(o=>S.ids.add(o.id)));paint()});
  document.getElementById('slgo').addEventListener('click',async e=>{const bt=e.currentTarget;if(!S.ids.size)return;
+  if(lst){shareList({name:mlTab==='been'?'行った':'お気に入り',memo:'',ids:[...S.ids]});return}
   if(img){const t=bt.textContent;bt.textContent='画像を作成中…';bt.disabled=true;try{await makeListImage(new Set(S.ids));exit()}catch(err){alert('画像を作れませんでした。');bt.textContent=t;bt.disabled=false}}
   else if(await copyLinks(new Set(S.ids))){toast('コピーしました');exit()}});
 }
@@ -2446,7 +2447,7 @@ async function shareCopy(l,url,d0){d0&&d0.remove();
  if(await copyText(url)){toast('リストのリンクをコピーしました');return}
  const d=sheet(`<button type="button" class="bx" data-a="close" aria-label="閉じる">✕</button><h3>リストのリンク</h3><p class="rnote">自動でコピーできませんでした。下の文字を長押ししてコピーしてください。</p><textarea class="lin" readonly rows="4" style="width:100%;box-sizing:border-box">${esc(url)}</textarea>`);d.querySelector('textarea').select()}
 /* Alice 12-20：共有は何を共有するのか分かるよう、灰色の見出し行の右端にアイコンで */
-function mlShare(lb){return `<details class="menu gshr"><summary class="gsv" aria-label="${lb}を共有" title="${lb}を共有">${SHARE_SVG}</summary><div class="mbox"><button type="button" id="mkimg">画像で保存</button><button type="button" id="mkkml">Google MapsのURLをコピー</button></div></details>`}
+function mlShare(lb){return `<details class="menu gshr"><summary class="gsv" aria-label="${lb}を共有" title="${lb}を共有">${SHARE_SVG}</summary><div class="mbox"><button type="button" id="mklst">リストのリンクで共有</button><button type="button" id="mkimg">画像で保存</button><button type="button" id="mkkml">Google MapsのURLをコピー</button></div></details>`}
 function mlTbx(sh){return '<button type="button" class="thtg mlth" data-mlth role="switch" aria-pressed="'+thOn+'" aria-label="一覧に風景印の画像を表示"><span class="mltx">画像を表示</span><span class="sw" aria-hidden="true"></span></button><button type="button" class="mlcl" data-mlclose aria-label="マイリストを閉じる"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>'}
 function mlTabs(x,n){return `<div class="pane mkt"><div class="tbw"><div class="tb">${[['want','お気に入り'],['been','行った'],['list','リスト']].map(([k,l])=>`<button type="button" data-tab="${k}" aria-pressed="${mlTab===k}">${l}${mlTab===k&&n!=null?`<span class="tcn">${n}</span>`:''}</button>`).join('')}</div>${x?`<div class="tbx">${x}</div>`:''}</div></div>`}
 /* Alice 12-19：マイリストの地図には「〇〇へ」ボタンを出さない。閉じる（✕）と地図の中心の県・地方・全国へ */
