@@ -29,7 +29,9 @@ python3 tools/addpref/inputs.py 22
 ```
 python3 tools/addpref/check_coords.py 22   # 坐标在不在住所的市町村内、离町丁目代表点 >1.5km、非 jp 来源
 python3 tools/addpref/dups.py 22           # 同名局、120m 内两局、备考里的 図案改正/移転 → 旧条目
+python3 tools/addpref/notice.py 22         # 「お知らせ」通知条目（廃止/休止）和被它作废的原条目 → notice.json
 ```
+**「お知らせ」条目**：官网废止/休止时不改原条目，而是另加一条通知（新 detail id），原条目看起来还在用。`notice.py` 找出通知和被作废的原条目，`build.py` 把两者都从局列表去掉；`haishi.py` 把作废的原条目做成灰点（废止：300m 内没有现役局才显示；休止：一律显示，`st:"休止"`，卡片「休止中」，公式ページ链到通知 `di`）。一览上标「廃止」的条目（移转・改称常这样，如 仙台上杉六・東佐沼）也算通知；只有通知、找不到原条目的（如 稲井(使用停止)）通知本身当作失效条目，3 年以上前的默认不显示。规则详见 `/mnt/project-files/fukeiin/tools/notice/README.md`（千叶线程 2026-12-20）。
 结论写进 `extra.json`：`drop`（旧条目、移转前的局）、`coord`（修正坐标）、`names` / `addr` / `sdate` / `dclear` / `dcopy` / `rename` / `date_fix`。
 
 ## 3. 地名与读音

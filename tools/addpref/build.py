@@ -3,7 +3,7 @@
 # 材料（無いものは空として扱う。★は必須）:
 #   ★pref.json(coords.py) ★kw.json(kwfin.py) ★off.json(offread.py) ★adr.json(adr.py) ★kwread.json(kwread.py)
 #   ★muni_min.json / muni_fine.json(muni.py) label.json(label.py) why.json 定番局の見どころ {id:文} henkei.json(kwgen.py)
-#   own.json 独自解説 {id:文}  haishi.json(haishi.py)  crop.json(crop.py)
+#   own.json 独自解説 {id:文}  haishi.json(haishi.py)  crop.json(crop.py)  notice.json(notice.py：通知と失効条目を外す)
 #   extra.json 手直し: drop[id] names{id:局名} dclear[id] dcopy{id:元id} coord{id:[la,lo]} addr{id:住所} sdate{id:使用開始日}
 #     rename[id](局名変更) date_fix{id:日付} rito[id](離島) yurai[id](郵頼のみ) key_lbl[市町村名](常に出す名前)
 #     islands[{k,n,b}](離島ボタン) isl_main(本島の名前) fit_box[[s,w],[n,e]](初期表示の範囲) extra_mun{} haishi_drop[] haishi_keep[]
@@ -33,7 +33,8 @@ def near(la, lo):
 def nm(s):   # （旧…）を消し、互換漢字を通常の字に
     s = re.sub(r'（旧[^）]*）', '', s)
     return ''.join(unicodedata.normalize('NFKC', c) if 0xF900 <= ord(c) <= 0xFAFF else c for c in s).strip()
-drop = set(map(str, E.get('drop', []))); BY = {str(o['id']): o for o in offs}
+NT = opt('notice.json', {'notices': [], 'stale': []})
+drop = set(map(str, E.get('drop', []))) | set(map(str, NT['notices'])) | {str(x['id']) for x in NT['stale']}; BY = {str(o['id']): o for o in offs}
 out = []; NEAR = {}; UNK = []
 for o in offs:
     i = str(o['id'])
