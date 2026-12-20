@@ -2205,8 +2205,8 @@ function autoSwitch(){if(cur==='pref'&&!curPref)return;const z=map.getZoom(),c=m
  if(pop)return;
  if(cur==='region')rgHere(id,z);/* 地方ページ：拡大しても県には自動で入らず、右の一覧も切り替えない（Alice 12-20）。「〇〇県で探す」「〇〇地方で探す」ボタンを出すだけ */
 /* 県ページ：ドラッグでは県を切り替えない（Alice 12-20：大阪のまま、兵庫県の名前を押したら兵庫へ）。縮小しても地方へは戻らず「〇〇で探す ›」（Alice 12-21） */
- else if(cur==='japan'&&id&&DATA[id]&&z>=prefFitZoom(id)-.3)goKeep('pref-'+id);
- else if(cur==='japan'&&id&&z>=regionFitZoom(regionOf[id].k)-.3)goKeep('region-'+regionOf[id].k)}
+ /* 全国ページ：拡大しても自動で地方・県に入らず、ボタンだけ（Alice 12-21：右は左に連動しない） */
+ else if(cur==='japan'){if(id&&DATA[id]&&z>=prefFitZoom(id)-.3)upGo(prefName[id],'pref-'+id);else if(id&&z>=regionFitZoom(regionOf[id].k)-.3)upGo(regionOf[id].k==='hokkaido'?'北海道':regionOf[id].n+'地方','region-'+regionOf[id].k);else document.getElementById('mapgo')?.remove()}}
 
 /* マイリスト（全体）：全県のお気に入り・行ったを1つの画面で */
 function gallBtn(open){return `<button type="button" class="gtg" id="gall">${open?'すべて閉じる':'すべて開く'}</button>`}
