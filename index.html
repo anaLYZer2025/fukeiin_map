@@ -1654,12 +1654,13 @@ function dotTap(e){const p=e&&e.containerPoint;if(!p)return false;let best=null,
 function inGeoms(ll,gs){const p=[ll.lat,ll.lng];return gs.some(g=>(g.type==='Polygon'?[g.coordinates]:g.coordinates).some(pl=>inRing(p,pl[0])))}
 /* 市区町村の境界は、表示する県の細かい版を別ファイルで後から読む（index.html を軽く保つ）。読めたら同じ位置のまま描き直す */
 const MUNI_FINE={};function loadFine(id){id=+id;if(id in MUNI_FINE)return;MUNI_FINE[id]=null;
- fetch('data/muni/'+String(id).padStart(2,'0')+'.json?v=1').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.features)return;MUNI_FINE[id]=j;MUNI[id]=j;
-  const go=()=>{if(cur==='pref'&&+curPref===id){keepView=true;route();keepView=false}};if(map._popup&&map.hasLayer(map._popup))map.once('popupclose',()=>setTimeout(go,60));else go()}).catch(()=>{})}
+ fetch('data/muni/'+String(id).padStart(2,'0')+'.json?v=1').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.features)return;MUNI_FINE[id]=j;MUNI[id]=j;delete _rg[id];
+  /* 県ページ全体を作り直さず、市町村の線・地名と覆いの穴だけ細かい版に替える（全体を作り直すと最初の表示で全国の点を2回なめて重い） */
+  const go=()=>{if(cur!=='pref'||+curPref!==id)return;muniLabels.forEach(m=>layers.removeLayer(m));if(_muniG)layers.removeLayer(_muniG);if(_maskSet){buildMask(id,_maskSet);FW={};fadeW()}addMuni(MUNI[id],id);cull(true);updateMuniLabels()};if(map._popup&&map.hasLayer(map._popup))map.once('popupclose',()=>setTimeout(go,60));else go()}).catch(()=>{})}
 function shortName(n){return n.replace(/^.+?郡(?=.+[町村]$)/,'').replace(WARD_RE,'$2')}
-function addMuni(fc,pid){
+let _muniG=null;function addMuni(fc,pid){
  muniLabels=[];
- L.geoJSON(fc,{style:{className:'fk-muni',color:'#4a5d78',weight:1.2,opacity:.8,fillColor:'#fffdf6',fillOpacity:.12},
+ _muniG=L.geoJSON(fc,{style:{className:'fk-muni',color:'#4a5d78',weight:1.2,opacity:.8,fillColor:'#fffdf6',fillOpacity:.12},
   onEachFeature:(f,l)=>{if(!matchMedia('(hover:none)').matches)l.bindTooltip(f.properties.name,{sticky:true,opacity:.9});/* 面のクリック・タップでは何もしない（点の押し間違いで区に入ってしまうため）。パソコンもスマホも名前を押すと入る */
    const ward=WARD_RE.test(f.properties.name);const b=l.getBounds();
    const mk=L.marker(LABEL_POS[pid+':'+f.properties.name]||labelPoint(f.geometry),{pane:'muniLbl',interactive:true,bubblingMouseEvents:false,keyboard:false,
