@@ -1882,11 +1882,16 @@ function thSync(){const m=thM();document.querySelectorAll('.thtg').forEach(x=>{x
 /* 一覧の画像の表示／非表示（Alice 12-20：名前だけで早く探したい時用）。ブラウザに覚える */
 function thBtn(){return `<button type="button" class="thtg" role="switch" aria-pressed="${thM()?thmOn:thOn}" aria-label="風景印の画像を一覧に表示"><span>画像を表示</span><span class="sw" aria-hidden="true"></span></button>`}
 /* 初めての時だけ、画像ボタンの下に小さな案内（見本の1行つき）。OK か画像ボタンで消える */
-function thHint(){try{if(thOn||thM()||localStorage.getItem('fukeiin-thhint-v1'))return}catch(e){return}if(document.getElementById('thhint'))return;const b=document.querySelector('.qtabs .thtg');if(!b)return;
+function thHint(){try{if(_thFold||thOn||thM()||localStorage.getItem('fukeiin-thhint-v1')||+(localStorage.getItem('fukeiin-thhint-n')||0)>=3)return}catch(e){return}if(document.getElementById('thhint'))return;const b=document.querySelector('.qtabs .thtg');if(!b)return;
  const all=markers.concat(ghosts),o=(all.find(m=>m.o.id===11966&&m.o.im)||markers.find(m=>m.o.im&&FAMOUS.has(m.o.id))||markers.find(m=>m.o.im)||{}).o;/* 見本は京都清水（Alice 12-20） */if(!o)return;
  b.closest('.qtabs').insertAdjacentHTML('afterend',`<div id="thhint" class="thhint" role="note"><p>風景印の画像を一覧に表示できます。</p><div class="thx"><img src="${thUrl(o)}" alt="" referrerpolicy="no-referrer"><span><b>${esc(fullName(o))}${FAMOUS.has(o.id)?'<em class="fb tg-tb">定番</em>':''}${CENTRAL.has(o.id)?'<em class="fb tg-cen">本局</em>':''}${HENKEI.has(o.id)?'<em class="fb hk">変形</em>':''}</b><small>${esc(desc(o)||'')}</small></span></div><button type="button" class="thok" aria-label="閉じる"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>`)}
-function thHintOff(){try{localStorage.setItem('fukeiin-thhint-v1','1')}catch(e){}document.getElementById('thhint')?.remove()}
-document.addEventListener('click',e=>{if(e.target.closest('.thok'))thHintOff()});
+/* 提示は ✕・スイッチで消すと二度と出ない。ほかの所を押した・検索を始めた時は折りたたむだけで、次に開いた時にまた出す（3回まで。誤って消しても見直せる。Alice 12-21） */
+var _thFold=false;
+function thFoldAnim(el){if(!el)return;if(calm()){el.remove();return}el.style.overflow='hidden';el.style.height=el.offsetHeight+'px';el.style.transition='height .22s ease,opacity .18s ease,margin .22s ease,padding .22s ease';void el.offsetHeight;el.style.height='0px';el.style.opacity='0';el.style.marginTop=el.style.marginBottom='0px';el.style.paddingTop=el.style.paddingBottom='0px';el.style.borderWidth='0';setTimeout(()=>el.remove(),240)}
+function thHintOff(){try{localStorage.setItem('fukeiin-thhint-v1','1')}catch(e){}_thFold=true;thFoldAnim(document.getElementById('thhint'))}
+function thHintFold(){const el=document.getElementById('thhint');if(!el||_thFold)return;_thFold=true;try{localStorage.setItem('fukeiin-thhint-n',String(+(localStorage.getItem('fukeiin-thhint-n')||0)+1))}catch(e){}thFoldAnim(el)}
+document.addEventListener('click',e=>{if(e.target.closest('.thok')){thHintOff();return}if(e.target.closest('#thhint,.thtg'))return;thHintFold()});
+document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='q')thHintFold()});
 document.addEventListener('click',e=>{const b=e.target.closest('.thtg');if(!b)return;thHintOff();if(thM()){thmOn=!thmOn;try{localStorage.setItem('fukeiin-thm-v1',thmOn?'1':'0')}catch(e){}document.documentElement.classList.toggle('nothm',!thmOn)}else{thOn=!thOn;try{localStorage.setItem('fukeiin-th-v1',thOn?'1':'0')}catch(e){}document.documentElement.classList.toggle('noth',!thOn)}thSync()});
 function thUrl(o){return 'https://wsrv.nl/?url='+encodeURIComponent(imgUrl(o,true).replace(/^https:\/\//,''))+'&trim=12&w=112&h=112&fit=contain&cbg=white&bg=white'}
 function rowHtml(o,pk,noTag){const th=!!o.im,thf=query&&(!searchAll||chipQuery);let h=rowHtml0(o,pk,noTag||th);if(!th)return h;
