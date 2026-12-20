@@ -5,7 +5,7 @@ async function env(b,lists){const c=await b.newContext({permissions:['clipboard-
  if(lists)await c.addInitScript(([l])=>{if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('fukeiin-lists-v1',JSON.stringify({lists:l}));localStorage.setItem('fukeiin-mylist-v1',JSON.stringify({want:[],been:[]}))}},[lists]);
  const p=await c.newPage();await p.goto(U+'#mylist');await p.waitForTimeout(1500);return {c,p}}
 const get=async p=>JSON.parse(await p.evaluate(()=>localStorage.getItem('fukeiin-lists-v1'))).lists.filter(l=>l.id!=='ex-kyoto10').map(l=>l.name+':'+l.ids.join('.')+':'+(l.memo||''));
-async function openBk(p){await p.evaluate(()=>{location.hash='#mylist'});await p.waitForTimeout(500);await p.evaluate(()=>document.querySelector('.bkt').click());await p.waitForTimeout(300)}
+async function openBk(p){await p.evaluate(()=>{location.hash='#mylist'});await p.waitForTimeout(500);await p.evaluate(()=>document.querySelector('[data-bkt]').click());await p.waitForTimeout(300)}
 async function imp(p,file){await openBk(p);await p.evaluate(()=>{HTMLInputElement.prototype.click=function(){}});await p.click('.bk2 [data-bk="imp"]');await p.setInputFiles('#bkfile',file);await p.waitForTimeout(700);await p.evaluate(()=>document.querySelector('.bsheet')?.remove())}
 async function link(p){await openBk(p);await p.click('.bk2 [data-bk="link"]');await p.waitForTimeout(400);const t=await p.evaluate(()=>navigator.clipboard.readText());await p.evaluate(()=>document.querySelector('.bsheet')?.remove());return (t.match(/https?:\/\/\S+/)||[])[0]}
 (async()=>{const b=await chromium.launch();const out=[];const ok=(n,c)=>{out.push((c?'PASS ':'FAIL ')+n)};
@@ -21,7 +21,7 @@ async function link(p){await openBk(p);await p.click('.bk2 [data-bk="link"]');aw
   // link from source env
   ({c,p}=await env(b,ls));const url=await link(p);await c.close();
   ({c,p}=await env(b,[]));await p.goto(url);await p.waitForTimeout(1200);
-  await p.evaluate(()=>{const b=[...document.querySelectorAll('.bsheet button')].find(x=>/復元|読み込|OK|はい/.test(x.textContent));b&&b.click()});await p.waitForTimeout(800);
+  await p.evaluate(()=>{const b=[...document.querySelectorAll('.bsheet button')].find(x=>/復元|読み込|OK|はい|追加する/.test(x.textContent));b&&b.click()});await p.waitForTimeout(800);
   g=await get(p);ok(k+' link → '+g.join(' | '),JSON.stringify(g)===JSON.stringify(want));await c.close();
  }
  // same name diff content → 京都2; then rename clears on
@@ -34,11 +34,11 @@ async function link(p){await openBk(p);await p.click('.bk2 [data-bk="link"]');aw
  for(const [k,ls] of Object.entries({legacy21:[L(T,[399]),L(T+'2',[399])],emoji:[L(E,[399]),L(E,[399])],many:Array.from({length:12},(_,i)=>L(T,[399+i],{memo:'m'+i}))})){
   ({c,p}=await env(b,ls));const url=await link(p);await c.close();
   ({c,p}=await env(b,[]));await p.goto(url);await p.waitForTimeout(1200);
-  await p.evaluate(()=>{const b=[...document.querySelectorAll('.bsheet button')].find(x=>/復元|読み込|OK|はい/.test(x.textContent));b&&b.click()});await p.waitForTimeout(800);
+  await p.evaluate(()=>{const b=[...document.querySelectorAll('.bsheet button')].find(x=>/復元|読み込|OK|はい|追加する/.test(x.textContent));b&&b.click()});await p.waitForTimeout(800);
   g=await get(p);const nm=g.map(x=>x.split(':')[0]);
   ok(k+' link → '+g.length+' '+nm.slice(0,3).join('|')+'…'+nm.slice(-1),g.length===ls.length&&new Set(nm).size===nm.length&&nm.every(n=>seg(n)<=20)&&g.map(x=>x.split(':').slice(1).join(':')).join()===ls.map(l=>l.ids.join('.')+':'+l.memo).join());
   await p.goto(url);await p.waitForTimeout(1200);
-  await p.evaluate(()=>{const b=[...document.querySelectorAll('.bsheet button')].find(x=>/復元|読み込|OK|はい/.test(x.textContent));b&&b.click()});await p.waitForTimeout(800);
+  await p.evaluate(()=>{const b=[...document.querySelectorAll('.bsheet button')].find(x=>/復元|読み込|OK|はい|追加する/.test(x.textContent));b&&b.click()});await p.waitForTimeout(800);
   g=await get(p);ok(k+' link twice → '+g.length,g.length===ls.length);
   fs.writeFileSync('/tmp/rt/'+k+'.json',JSON.stringify({app:'fukeiin-map',want:[],been:[],lists:ls}));await imp(p,'/tmp/rt/'+k+'.json');g=await get(p);ok(k+' + file → '+g.length,g.length===ls.length);
   await c.close()}
@@ -46,7 +46,7 @@ async function link(p){await openBk(p);await p.click('.bk2 [data-bk="link"]');aw
  {const old=[L(T,[399]),L(T+'2',[399])];fs.writeFileSync('/tmp/rt/old.json',JSON.stringify({app:'fukeiin-map',want:[],been:[],lists:old}));
   ({c,p}=await env(b,[]));await imp(p,'/tmp/rt/old.json');const url=await link(p);await c.close();
   ({c,p}=await env(b,[]));await p.goto(url);await p.waitForTimeout(1200);
-  await p.evaluate(()=>{const b=[...document.querySelectorAll('.bsheet button')].find(x=>/復元|読み込|OK|はい/.test(x.textContent));b&&b.click()});await p.waitForTimeout(800);
+  await p.evaluate(()=>{const b=[...document.querySelectorAll('.bsheet button')].find(x=>/復元|読み込|OK|はい|追加する/.test(x.textContent));b&&b.click()});await p.waitForTimeout(800);
   g=await get(p);ok('mixed new link → '+g.length,g.length===2);await imp(p,'/tmp/rt/old.json');g=await get(p);ok('mixed + old file → '+g.length,g.length===2);
   // 内容が違う「京都2」は別物のまま
   await c.close()}
