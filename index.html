@@ -1802,7 +1802,7 @@ function neighborLayer(l,cp){const hov=!matchMedia('(hover:none)').matches;let t
   l.on('remove',()=>{if(tip&&map.hasLayer(tip))map.removeLayer(tip)})}
  l.on('click',e=>{const id=at(e);if(id){if(tip&&map.hasLayer(tip))map.removeLayer(tip);goNeighbor(id)}});return l}
 const DIM=DARK?'#3d4552':'#8a93a3',DIMS=DARK?'#222a35':'#ffffff';
-const GHOST={color:DIMS,weight:1,opacity:.9,fillColor:DIM,fillOpacity:DARK?.75:.8};/* 開いたリストの外の局（Alice 12-21：濃色では明るめの灰色、縁なし） */const MLGHOST={color:'#fff',weight:1,opacity:DARK?.5:.9,fillColor:DARK?'#7d8595':DIM,fillOpacity:DARK?.55:.8};const mlGh=()=>mlTab==='list'&&!!(mlList||mlShared);const _dots=new Map();
+const GHOST={color:DIMS,weight:1,opacity:.9,fillColor:DIM,fillOpacity:DARK?.75:.8};/* 開いたリストの外の局（Alice 12-21：濃色では明るめの灰色、縁なし） */const MLGHOST={color:'#fff',weight:1,opacity:DARK?.5:.9,fillColor:DARK?'#7d8595':DIM,fillOpacity:DARK?.55:.8};/* GPT ZZ93回答・Alice 12-21：マイリストではどのタブでも、表示中の局以外は灰色 */const mlGh=()=>cur==='mylist';const _dots=new Map();
 /* 点灯：同じ地方のデータのある県はすべて明るく（LIT）。地図の中心からの距離で県ごとに明るさ FW（0〜1）を変える */
 let LIT=new Set(),FW={},_fov={},prefLn=null;const NB_W=.45;
 function prefLnZ(){if(prefLn&&layers.hasLayer(prefLn))prefLn.setStyle({opacity:VGL||map.getZoom()>=11?0:.6})}
