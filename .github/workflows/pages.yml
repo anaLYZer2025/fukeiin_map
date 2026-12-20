@@ -1,27 +1,66 @@
 # 公開版を作って GitHub Pages に出す。
 # リポジトリの index.html は全部入り（編集するのはこれ）。公開するのは tools/split.js が作る分割版。
 # 有効にするには Settings → Pages → Source を「GitHub Actions」にする（それまでは今までどおりブランチの中身がそのまま公開される）。
+#
+# 出す前に、これから出すもの（_site）そのものを点検する。1つでも失敗したら公開しない（今の公開版はそのまま残る）。
+#   1) tools/split_check.js _site        … 分割版を全部読んだ後のデータが index.html と一字一句同じ
+#   2) tools/regress/core.js              … 検索・お気に入り・共有リンク・復元の4つの流れが、全部入り版と分割版で同じ結果
+#
+# 戻すとき：Actions → pages → Run workflow で ref に「最後に正常だったコミット」を入れて実行（その版を作り直して出す）。
+#   その後 main に次の push があると main の内容でまた公開されるので、原因のコミットは main で revert しておく。
+#   Actions での公開そのものをやめるとき：Settings → Pages → Source を「Deploy from a branch」（gh-pages）に戻す。
 name: pages
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      ref:
+        description: 公開するコミット（空なら main の最新）。戻すときは最後に正常だったコミットの SHA
+        required: false
+        default: ''
 permissions:
   contents: read
   pages: write
   id-token: write
+# 公開は1つずつ順番に（途中の公開を打ち切らない。後から始まったものが最後に公開される）
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: node tools/split.js _site
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 公開版を作る
+        run: node tools/split.js _site
+      - name: 点検の道具（Playwright）
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 点検1 データが同じか
+        run: node tools/split_check.js _site
+      - name: 点検2 4つの流れが同じ結果か
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          python3 -m http.server 8766 --directory _site >/dev/null 2>&1 &
+          sleep 2
+          node tools/regress/core.js http://localhost:8765/ /tmp/full.json
+          node tools/regress/core.js http://localhost:8766/ /tmp/split.json
+          node tools/regress/core.js --diff /tmp/full.json /tmp/split.json
+      - name: 版の確認
+        run: |
+          V=$(node -e "console.log(require('./_site/data/version.json').v)")
+          test -d "_site/data/v/$V" && grep -q "data/v/$V/" _site/index.html && echo "版 $V"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

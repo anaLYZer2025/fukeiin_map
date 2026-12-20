@@ -119,7 +119,8 @@ let html = src; for (const [s, e, t] of edits) html = html.slice(0, s) + t + htm
   html = html.replace(/<meta charset[^>]*>/i, m => m + '\n' + pre);
 }
 html = html.replace('<!DOCTYPE html>', '<!DOCTYPE html>\n<!-- 公開版（tools/split.js が index.html から作成）。編集はリポジトリの index.html で -->');
-const site = { 'index.html': html }; for (const f in files) site[BASE + f] = files[f];
+// data/version.json：今公開している版。古いページがファイルを読めなかったとき、版が替わったのか通信の失敗かを見分ける
+const site = { 'index.html': html, 'data/version.json': JSON.stringify({ v: VER }) }; for (const f in files) site[BASE + f] = files[f];
 
 fs.mkdirSync(out, { recursive: true });
 let tracked = [];
