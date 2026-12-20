@@ -1719,7 +1719,7 @@ function dotR(){const z=map.getZoom();return Math.round(10*Math.max(3,Math.min(7
 function pinchRe(){map.getPane('muniLbl').style.opacity=0;if(cur==='pref')cull();else if(cur==='region')regionDots();else if(cur==='mylist')mlExtra()}
 function dotRad(){const r=dotR();
   markers.forEach(m=>{if(!m._map)return;const q=m.big?r+3:r;if((m.big||m.plain||!favOf(m.o.id))&&m.getRadius()!==q)m.setRadius(q)});ghosts.forEach(g=>{if(!g._map||favOf(g.o.id))return;const q=LIT.has(g.pref)?r:Math.max(2.5,r-1);if(g.getRadius()!==q)g.setRadius(q)});
-  if(typeof rgLayer!=='undefined'&&rgLayer)rgLayer.eachLayer(m=>{if(m.o&&!favOf(m.o.id)&&m.getRadius()!==r)m.setRadius(r)});if(typeof mlXdots!=='undefined'){const q=cur==='mylist'&&mlGh()?Math.max(2.5,r-1.5):r;mlXdots.forEach(m=>{if(m._map&&m.getRadius()!==q)m.setRadius(q)})}}
+  if(typeof rgLayer!=='undefined'&&rgLayer)rgLayer.eachLayer(m=>{if(m.o&&!favOf(m.o.id)&&m.getRadius()!==r)m.setRadius(r)});if(typeof mlXdots!=='undefined'){const q=cur==='mylist'&&mlGh()?Math.max(2.5,r-1):r;mlXdots.forEach(m=>{if(m._map&&m.getRadius()!==q)m.setRadius(q)})}}
 {let fr=0;map.on('zoom',()=>{cancelAnimationFrame(fr);fr=requestAnimationFrame(()=>{/* ピンチ・ズームのアニメ中は点の層ごと拡大されているので、半径は変えない（二重に大きくなる）。ピンチ中は描き直しのとき（rebase）に合わせる */if(map._animatingZoom||(map.touchZoom&&map.touchZoom._zooming))return;dotRad()})})}
 /* 縮小時の「目印になる地名」：県庁所在地・政令市・観光で位置の手がかりになる市町村。点を間引く縮尺では、この地名を先に置き、下に来る点（定番局・マイリスト以外。本局も間引く）を間引く（Alice 12-19：外県の灰点→普通の点の順に減らす。拡大すれば戻る） */
 const KEY_LBL=new Set(['1:札幌市','1:函館市','1:小樽市','1:旭川市','1:釧路市','4:仙台市','4:宮城郡松島町','11:さいたま市','11:川越市','11:秩父市','12:千葉市','12:成田市','12:銚子市','13:新宿区','13:渋谷区','13:台東区','13:千代田区','13:八王子市','14:横浜市','14:川崎市','14:相模原市','14:鎌倉市','14:小田原市','14:足柄下郡箱根町','14:横須賀市','25:大津市','25:彦根市','25:近江八幡市','25:長浜市','26:京都市','26:宇治市','26:舞鶴市','26:宮津市','26:福知山市','27:大阪市','27:堺市','28:神戸市','28:姫路市','28:豊岡市','28:洲本市','29:奈良市','29:吉野郡吉野町','29:橿原市','37:高松市','37:仲多度郡琴平町','37:小豆郡小豆島町','37:丸亀市','43:熊本市','43:阿蘇市','43:天草市','40:福岡市','40:北九州市','40:太宰府市','40:久留米市','47:那覇市','47:名護市','47:宮古島市','47:石垣市']);
@@ -2265,7 +2265,7 @@ function mlExtra(){if(cur!=='mylist'||!map._loaded)return;if(!mlX||!layers.hasLa
   all.forEach(o=>{const q=map.project([o.la,o.lo],map.getZoom()),k=Math.floor(q.x/13)+','+Math.floor(q.y/13);if(cell[k])return;cell[k]=1;keep.add(o.id)})}
  Object.keys(DATA).map(Number).filter(p=>MUNI[p]&&prefBC(p).intersects(bp)).forEach(p=>{
   if(z>=ML_LZ)mlXm.add(p);
-  DATA[p].forEach(o=>{if(shown.has(o.id)||!bp.contains([o.la,o.lo])||(thin&&!keep.has(o.id)))return;const d=L.circleMarker([o.la,o.lo],{pane:'pts',radius:mlGh()?Math.max(2.5,r-1.5):r,...(mlGh()?MLGHOST:markerStyle(o.id))});
+  DATA[p].forEach(o=>{if(shown.has(o.id)||!bp.contains([o.la,o.lo])||(thin&&!keep.has(o.id)))return;const d=L.circleMarker([o.la,o.lo],{pane:'pts',radius:mlGh()?Math.max(2.5,r-1):r,...(mlGh()?MLGHOST:markerStyle(o.id))});
    d.bindPopup(()=>popup(o,p),{maxWidth:popW(),autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});d.bindTooltip(o.n,{direction:'top',offset:[0,-6]});d.o=o;d.pref=p;mlXdots.push(d);mlX.addLayer(d)})});
  markers.forEach(m=>m.bringToFront())}
 map.on('moveend',()=>{if(cur==='mylist'&&!(map._popup&&map.hasLayer(map._popup)&&mlXdots.includes(map._popup._source)))mlExtra()});
