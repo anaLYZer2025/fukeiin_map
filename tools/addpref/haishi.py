@@ -1,0 +1,34 @@
+# 廃止印（灰色の点）→ haishi.json（index.html の HAISHI、p=県コード）
+#   python3 haishi.py <県コード>   abolished.json（fetch・coords が作る）と pref.json を読む
+# 規則（Alice / GPT ZZ22, 2026-12-19）：
+#   落とす：使用中の局が 120m 以内（＝図案改正・移転・同じ局）／備考が図案改正・改称で使用中の局が 1km 以内／成田国際空港*
+#   残す：改称の疑いだけのもの（公式の改称・移転記録が出るまで残す）
+#   手直し：extra.json の haishi_drop [id] / haishi_keep [id] / coord {id:[la,lo]}（廃止局の座標は GSI の住所なので必ず住所と見比べる）
+import math, re
+from fk import *
+P = pref(); act = P.load('pref.json'); abo = P.load('abolished.json', [])
+X = Index()
+others = [o for k in re.findall(r'const OFFICES_(\d+)=', X.h) if int(k) != P.code for o in X.get(f'const OFFICES_{k}=')]
+allact = [o for o in act if 'la' in o] + others
+def km(a, b): return 6371 * math.hypot(math.radians(b['la'] - a['la']), math.radians(b['lo'] - a['lo']) * math.cos(math.radians(a['la'])))
+def nm(s): return re.sub(r'（旧[^）]*）', '', s).strip()
+fix = P.extra.get('coord', {}); kd = set(map(str, P.extra.get('haishi_drop', []))); kk = set(map(str, P.extra.get('haishi_keep', [])))
+out = []
+for o in abo:
+    i = str(o['id'])
+    if i in fix: o['la'], o['lo'] = fix[i]
+    if 'la' not in o: print('NOCOORD', i, o['n'], o['a']); continue
+    near = sorted(((km(o, a), a) for a in allact if abs(a['la'] - o['la']) < .02), key=lambda x: x[0])
+    d0 = near[0] if near else (99, None)
+    why = ''
+    if d0[0] < .12: why = f'使用中 {d0[1]["n"]} {round(d0[0]*1000)}m'
+    elif re.search(r'図案改正|改称|名称変更|局名変更|移転', o.get('bk', '')) and d0[0] < 1: why = f'備考 {o["bk"][:20]} / {d0[1]["n"]} {round(d0[0]*1000)}m'
+    elif o['n'].startswith('成田国際空港'): why = '成田国際空港'
+    if i in kd: why = why or '手動 drop'
+    if i in kk: why = ''
+    m = re.match(r'(\d{4})/(\d{1,2})/(\d{1,2})', o.get('ab', ''))
+    ab = f'{m.group(1)}年{int(m.group(2))}月{int(m.group(3))}日' if m else o.get('ab', '')
+    print('DROP' if why else 'KEEP', i, o['n'], ab, why or (f'最寄りの使用中 {d0[1]["n"]} {round(d0[0]*1000)}m' if d0[1] else ''))
+    if not why:
+        out.append({'p': P.code, 'id': o['id'], 'n': nm(o['n']), 'la': o['la'], 'lo': o['lo'], 'a': P.addr(o), 'ab': ab, 'im': o['im'], 'd': o['d']})
+P.save('haishi.json', out); print('HAISHI', len(out), 'of', len(abo))
