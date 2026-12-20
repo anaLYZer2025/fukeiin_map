@@ -84,3 +84,8 @@
 - [ ] ★ TEST_CHECKLIST：`fukeiin_review/<日期>/TEST_CHECKLIST.md`（最新在上、注日期）加手动测试项（「做什么 → 应该看到什么」，中文，★=重点），复制到 `/mnt/project-files/fukeiin/notes/`。
 - [ ] 人工判断文件（extra.json、*_fix.txt、imgnotes/henkei/why/own）复制到 `/mnt/project-files/fukeiin/data/<slug>/`。
 - [ ] commit 作者 anaLYZer2025，无 Claude 署名行。
+
+## 自動チェック qa.py（2026-12-21）
+- [ ] ★ build 後に `python3 qa.py N`（複数県可、`--out REPORT.md`）。ERROR 0 でなければ保存・統合しない。WARN は一件ずつ見て、問題なしなら理由をメモ。
+- 見るもの：局名・id 重複（旧支店の重複条目 → drop）、座標（県の陸地・住所の市町村）、図案説明/独自解説、画像名、定番・変形・離島 id、島の住所の離島漏れ、読み（漢字・カタカナ残り、送り仮名の重複 火祭り→ひまつりり）、検索語なし・文の断片、廃止印（同 id、日付、同名局が近い、住所の市町村の外）、ラベル。
+- 廃止印：同名・同住所の使用中局がある廃止条目は図案改正なので `haishi.py` が自動で落とす（GSI 座標が局地図と数 km ずれることがあり、120m ルールだけでは漏れた。29 県で 26 件）。
