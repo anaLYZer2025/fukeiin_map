@@ -17,7 +17,7 @@ jobs:
           python3 - <<'PY'
           import json,urllib.request,urllib.parse,time
           P=json.load(open('tools/addpref/prefs.json'))
-          for k in [2,3,5,6,7,9,16,17,19,21,24,30,32,33,34,35,36,38,39,41,42,44,45,46]:
+          for k in [2]:
               s,w,n,e=P[str(k)]['bbox']
               q=f'[out:json][timeout:120];(node["place"~"city|town|village|suburb|quarter"]({s},{w},{n},{e}););out body;'
               for t in range(6):
