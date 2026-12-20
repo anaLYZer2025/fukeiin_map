@@ -71,8 +71,8 @@ const kw = { kw: take('MOTIF_KW', '{}'), cp: take('MOTIF_CP', '{}'), rk: take('R
 for (const k in per) { offs[k].forEach(o => { if (kw.kw[o.id] === undefined) kw.d0[o.id] = [o.d, per[k].own[o.id] || '']; }); }
 /* 地名検索の索引：全局の住所と読み、市区町村の名前と範囲、駅・名所の読み（県のファイルを読まずに全国を探せるように） */
 const places = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/places.json'), 'utf8'));
-const sp = { a: {}, ro: {}, ra: {}, mu: {}, rk: {} };
-for (const k in per) { offs[k].forEach(o => { sp.a[o.id] = o.a; }); Object.assign(sp.ro, per[k].ro); Object.assign(sp.ra, per[k].ra); }
+const adr = {}, sp = { ro: {}, ra: {}, mu: {}, rk: {} };
+for (const k in per) { offs[k].forEach(o => { adr[o.id] = o.a; }); Object.assign(sp.ro, per[k].ro); Object.assign(sp.ra, per[k].ra); }
 for (const k in MUNI) sp.mu[k] = MUNI[k].features.filter(f => f.properties && f.properties.name).map(f => {
   let a = 90, b = 180, c = -90, d = -180; const walk = x => { if (typeof x[0] === 'number') { if (x[1] < a) a = x[1]; if (x[1] > c) c = x[1]; if (x[0] < b) b = x[0]; if (x[0] > d) d = x[0]; } else x.forEach(walk); }; walk(f.geometry.coordinates);
   return [f.properties.name, a, b, c, d];
@@ -96,7 +96,7 @@ for (const k in MUNI) {
 
 /* 書き出し */
 const J = x => JSON.stringify(x);
-const files = { 'kw.json': J(kw), 'sp.json': J(sp), 'places.json': fs.readFileSync(path.join(ROOT, 'data/places.json'), 'utf8') };
+const files = { 'kw.json': J(kw), 'adr.json': J(adr), 'sp.json': J(sp), 'places.json': fs.readFileSync(path.join(ROOT, 'data/places.json'), 'utf8') };
 for (const k in per) files['pref/' + String(k).padStart(2, '0') + '.json'] = J(per[k]);
 const h = crypto.createHash('sha1'); Object.keys(files).sort().forEach(f => h.update(f).update(files[f]));
 const VER = h.digest('hex').slice(0, 10), BASE = 'data/v/' + VER + '/';
@@ -135,6 +135,6 @@ const pf = Object.keys(files).filter(f => f.startsWith('pref/'));
 console.log('版 ' + LAZY.v + '　局 ' + prefOf.size + '　県 ' + pf.length + (DEBUG ? '　（点検用）' : ''));
 console.log('元の index.html      ' + kb(Buffer.byteLength(src)) + ' KB / gzip ' + kb(gz(src)) + ' KB');
 console.log('公開版 index.html    ' + kb(Buffer.byteLength(html)) + ' KB / gzip ' + kb(gz(html)) + ' KB');
-for (const f of ['sp.json', 'places.json', 'kw.json']) console.log((f + '              ').slice(0, 21) + kb(Buffer.byteLength(files[f])) + ' KB / gzip ' + kb(gz(files[f])) + ' KB');
+for (const f of ['adr.json', 'sp.json', 'places.json', 'kw.json']) console.log((f + '              ').slice(0, 21) + kb(Buffer.byteLength(files[f])) + ' KB / gzip ' + kb(gz(files[f])) + ' KB');
 const ps = pf.map(f => [f, gz(files[f])]).sort((a, b) => b[1] - a[1]);
 console.log('pref/*.json          合計 gzip ' + kb(ps.reduce((s, x) => s + x[1], 0)) + ' KB、平均 ' + kb(ps.reduce((s, x) => s + x[1], 0) / ps.length) + ' KB、最大 ' + ps[0][0] + ' ' + kb(ps[0][1]) + ' KB、最小 ' + ps[ps.length - 1][0] + ' ' + kb(ps[ps.length - 1][1]) + ' KB');
