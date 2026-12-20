@@ -767,7 +767,7 @@ aside details.note>summary{min-height:36px;box-sizing:border-box;padding:8px 16p
 @media (max-width:820px){.slbar{position:fixed;left:0;right:0;bottom:0;box-shadow:0 -2px 10px rgba(0,0,0,.06)}#list.sel{padding-bottom:72px}}
 .slbar #slall{all:unset;cursor:pointer;font-size:14px;color:var(--ink);padding:8px 4px;white-space:nowrap}
 .slbar .pri{all:unset;box-sizing:border-box;cursor:pointer;flex:1;text-align:center;height:44px;line-height:44px;border-radius:8px;background:var(--acc);color:var(--bg);font-size:15px;font-weight:700}.slbar .pri:disabled{opacity:.35;cursor:default}
-.lzh{position:fixed;left:50%;top:calc(var(--hh,48px) + 10px);transform:translateX(-50%);z-index:3000;background:rgba(31,42,58,.88);color:#fff;font-size:12px;line-height:1;padding:7px 12px;border-radius:999px;pointer-events:none}
+.lzh{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:1200;white-space:nowrap;background:rgba(31,42,58,.88);color:#fff;font-size:12px;line-height:1;padding:7px 12px;border-radius:999px;pointer-events:none}
 .toast.stk{pointer-events:auto;text-align:left;width:auto;max-width:440px;padding:12px 40px 12px 16px;line-height:1.6}.toast.stk b{font-weight:700}
 .toast .tx{all:unset;position:absolute;top:6px;right:6px;width:30px;height:30px;text-align:center;line-height:30px;cursor:pointer;opacity:.75;font-size:14px}
 .toast.stk .tlr{text-align:right;margin:4px -24px 0 0}.toast.stk .tlk{margin:0}
@@ -2645,7 +2645,7 @@ function lzPrefLoad(k){k=+k;if(lzHas(k))return Promise.resolve();return _lzP[k]|
 function lzKwLoad(){if(!LZ||_lzKwOk)return Promise.resolve();return _lzKwP||(_lzKwP=lzGet('data/kw.json').then(j=>{Object.assign(MOTIF_KW,j.kw);Object.assign(MOTIF_CP,j.cp);Object.assign(READ_KW,j.rk);
   _kwC.clear();_cpC.clear();_rdC[0].clear();_rdC[1].clear();_lex[0]=_lex[1]=null;_lzKwOk=true},e=>{_lzKwP=null;throw e}))}
 /* 読み込みが 0.3 秒を超えたら短い表示を出す。失敗したら知らせる（次の操作でもう一度読む） */
-function lzBusy(p){_lzN++;if(_lzN===1)_lzT=setTimeout(()=>{if(_lzN>0&&!document.getElementById('lzh')){const d=document.createElement('div');d.id='lzh';d.className='lzh';d.setAttribute('role','status');d.textContent='読み込み中…';document.body.appendChild(d)}},300);
+function lzBusy(p){_lzN++;if(_lzN===1)_lzT=setTimeout(()=>{if(_lzN>0&&!document.getElementById('lzh')){const d=document.createElement('div');d.id='lzh';d.className='lzh';d.setAttribute('role','status');d.textContent='読み込み中…';(document.getElementById('map')||document.body).appendChild(d)}},300);
  const end=()=>{if(--_lzN<=0){_lzN=0;clearTimeout(_lzT);document.getElementById('lzh')?.remove()}};
  p.then(end,()=>{end();if(Date.now()-_lzFailAt>3000){_lzFailAt=Date.now();toast('データを読み込めませんでした。通信状況を確認して、もう一度お試しください。',4000)}});return p}
 function lzNeed(ks){ks=[...new Set(ks.map(Number))].filter(k=>!lzHas(k));if(!ks.length)return Promise.resolve();return lzBusy(Promise.all(ks.map(lzPrefLoad)))}

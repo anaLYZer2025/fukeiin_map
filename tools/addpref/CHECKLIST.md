@@ -84,3 +84,12 @@
 - [ ] ★ TEST_CHECKLIST：`fukeiin_review/<日期>/TEST_CHECKLIST.md`（最新在上、注日期）加手动测试项（「做什么 → 应该看到什么」，中文，★=重点），复制到 `/mnt/project-files/fukeiin/notes/`。
 - [ ] 人工判断文件（extra.json、*_fix.txt、imgnotes/henkei/why/own）复制到 `/mnt/project-files/fukeiin/data/<slug>/`。
 - [ ] commit 作者 anaLYZer2025，无 Claude 署名行。
+
+## 公开版的数据拆分（2026-12-20）
+
+- 仓库里的 `index.html` 仍然是「全部数据都在里面」的版本，加县、改数据、所有脚本都照旧改它。**不要手改拆分后的文件**，它们不进仓库。
+- 公开版由 `node tools/split.js <输出目录>` 生成：页面里只留每个局的 ID・名字・位置（加本局／駅前局／駅近的名单和各县范围），住所・图案说明・图片名・最寄駅・見どころ・读音・市区町村形状进 `data/pref/NN.json`，图案关键词进 `data/kw.json`。
+- 页面什么时候读什么：进县页读该县和周围要点亮的县；マイリスト／分享链接读存了局的县；一碰搜索框就读全部县＋关键词＋地名候选；点到没读过的县的局，读完再开卡片。超过 0.3 秒显示「読み込み中…」，失败显示提示，下次操作重试。
+- 新加的「按局 ID 存」的数据表：如果卡片或列表要用，必须在 `tools/split.js` 的表（NEAR / OWN_DESC / WHY / IMG_CROP / READ_OFF / READ_ADR）和 index.html 的 `lzPrefLoad` 里各加一行；只是小名单（Set）就留在页面里。局的字段（id,n,la,lo,a,s,au,d,im）有增减时 split.js 会报错停下。
+- 每次加县或改数据后跑：`node tools/split_check.js`（拆分版读完后的数据和全量版逐字比较，「違いなし」才算过）和 `tools/regress/core.js`（对拆分版的输出目录起服务再跑，四个流程）。
+- 县页切换的性能点检 `tools/perf_check.js` 也要对拆分版跑一次。
