@@ -1,0 +1,41 @@
+# GitHub Actions 用のひな形（map.japanpost.jp / 国土地理院はコンテナから届かないため）。
+# 使い方（README「1. 取得」）:
+#   1) 作業ブランチ tmp-addpref-<slug> を main から作る
+#   2) このファイルを .github/workflows/tmp-addpref.yml にコピーし、matrix の pref を書き換えて push
+#   3) 終わると tmp-work/<slug>/ に raw.json pref.json abolished.json shops.json sheets/ がコミットされる
+#   4) それを ~/work/<slug>/ に取り込み、tmp ブランチは消す（main には入れない）
+name: tmp-addpref
+on:
+  push:
+    branches: ['tmp-addpref-*']
+    paths: ['.github/workflows/tmp-addpref.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        pref: [2,3,5,6,7,8,9,10,15,16,17,18,19,20,21,24,30,32,33,34,35,36,38,39,41,42,44,45,46]
+      max-parallel: 6
+    env:
+      FK_WORK: ${{ github.workspace }}/tmp-work
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow
+      - name: fetch (list + detail + shape)
+        run: python3 tools/addpref/fetch.py ${{ matrix.pref }}
+      - name: coords (map.japanpost.jp, GSI)
+        run: python3 tools/addpref/coords.py ${{ matrix.pref }}
+      - name: sheets
+        continue-on-error: true
+        run: python3 tools/addpref/sheet.py ${{ matrix.pref }}
+      - name: commit
+        if: always()
+        run: |
+          git config user.name anaLYZer2025; git config user.email 207042597+anaLYZer2025@users.noreply.github.com
+          git add -f tmp-work/ || true
+          git commit -qm "tmp addpref data ${{ matrix.pref }}" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep $((i*7)); done
