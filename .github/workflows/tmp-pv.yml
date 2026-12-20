@@ -1,0 +1,17 @@
+name: tmp-pageviews
+on:
+  push:
+    branches: [claude/project-thread-i26dwa]
+    paths: ['.github/workflows/tmp-pv.yml','tmp_pv/**']
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch
+        run: python3 tmp_pv/pv.py tmp_pv/titles.json pv1.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pv
+          path: pv1.json

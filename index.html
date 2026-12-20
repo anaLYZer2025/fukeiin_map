@@ -1885,14 +1885,16 @@ function cands(q0,all){const q=q0.normalize('NFKC').replace(/\s/g,'').replace(/�
   if(w){r=kq?rr(R[w[2]+'@'+w[1]]):n===q?0:rk(w[2],w[2].replace(/区$/,''));const b0=L.geoJSON(f).getBounds();cityB[w[1]]=cityB[w[1]]?cityB[w[1]].extend(b0):b0}else{const nn=n.replace(/^.+?郡/,'');r=kq?Math.min(rr(R[n]),rr(R[nn+'@'+(prefName[k]||'')])):rk(nn,nn.replace(/(市|区|町|村)$/,''))}
   if(r<9){const b=L.geoJSON(f).getBounds(),c=b.getCenter();const g=!w&&n.match(/^(.+?郡)(.+)$/);out.push({t:'muni',n:w?w[2]:g?g[2]:n,full:n,sub:(prefName[k]||'')+(w?w[1]:g?g[1]:''),r,d:D(c.lat,c.lng),b,k:+k})}});
  Object.entries(cityB).forEach(([n,b])=>{const r=kq?rr(R[n]):rk(n,n.replace(/市$/,''));if(r<9){const c=b.getCenter();out.push({t:'muni',n,sub:prefName[k]||'',r,d:D(c.lat,c.lng),b,k:+k})}})}
- if(PLACES){PLACES.s.forEach(([n,pk,la,lo])=>{const r=kq?9:rk(n,n+'駅');if(r<9)out.push({t:'sta',n:n+'駅',sub:prefName[pk]||'',r,d:D(la,lo),la,lo})});
-  PLACES.l.forEach(([n,ct,la,lo])=>{const r=kq?rr(READ_KW[n]):rk(n);if(r<9)out.push({t:'lm',n,sub:ct,r,d:D(la,lo),la,lo})})}
+ /* 駅・名所は人気（日本語版ウィキペディアの閲覧数を 0〜99 にしたもの、画面には出さない）を持つ。Alice 12-20 */
+ if(PLACES){PLACES.s.forEach(([n,pk,la,lo,p])=>{const r=kq?9:rk(n,n+'駅');if(r<9)out.push({t:'sta',n:n+'駅',sub:prefName[pk]||'',r,d:D(la,lo),la,lo,p:p||0})});
+  PLACES.l.forEach(([n,ct,la,lo,p,ok])=>{const r=kq?rr(READ_KW[n]):rk(n);if(r<9)out.push({t:'lm',n,sub:ct,r,d:D(la,lo),la,lo,p:p||0,ok:!!ok})})}
  const seen=new Set();candOffs().forEach(o=>{if(seen.has(o.id))return;seen.add(o.id);const r=kq?rr(READ_OFF[o.id]):rk(o.n,fullName(o).normalize('NFKC'));if(r<9)out.push({t:'off',n:fullName(o),sub:cityOf(o.a),r,d:D(o.la,o.lo),id:o.id})});
  /* 同じ名前の市区町村が重なるもの（政令市の区など）は1つに */
  /* 短すぎる入力（漢字1字・かな2字まで）は完全一致だけ（「大」で全国の候補が出ないように。Alice 12-20） */
  const short=q.length<2;
  /* 1字：都道府県・市区町村の完全一致だけ（駅・名所・局・町丁目は出さない）。同じ段なら行政の単位を先に、次に地図の中心に近い順 */
- const TR={pref:0,muni:1,lm:2,sta:2,off:3};out.sort((a,b)=>a.r-b.r||TR[a.t]-TR[b.t]||a.d-b.d);const u=[],ks=new Set();for(const c of out){if(short&&(c.r>0||!(c.t==='pref'||c.t==='muni')))continue;const k=c.t+c.n+c.sub;if(ks.has(k))continue;ks.add(k);u.push(c);if(u.length>=(all?200:30))break}_candMore=Math.max(0,u.length-5);const r=all?u:u.slice(0,5);r.forEach(c=>{if(c.t==='sta'&&!c.c2){c.c2=1;let b=null,bd=1e9;candOffs().forEach(o=>{const d=distKm({la:c.la,lo:c.lo},o);if(d<bd){bd=d;b=o}});const ct=b&&cityOf(b.a);if(ct&&bd<15)c.sub=ct}});return r}
+ /* 同じ一致の段では：都道府県・市区町村 → 駅・名所は人気の高い順（差が小さければ近い順）→ 郵便局 */
+ const TR={pref:0,muni:1,lm:2,sta:2,off:3},pq=c=>Math.round((c.p||0)/8);out.sort((a,b)=>a.r-b.r||TR[a.t]-TR[b.t]||pq(b)-pq(a)||a.d-b.d);const u=[],ks=new Set();for(const c of out){if(short&&(c.r>0||!(c.t==='pref'||c.t==='muni')))continue;const k=c.t+c.n+c.sub;if(ks.has(k))continue;ks.add(k);u.push(c);if(u.length>=(all?200:30))break}_candMore=Math.max(0,u.length-5);const r=all?u:u.slice(0,5);r.forEach(c=>{if(c.t==='sta'&&!c.c2){c.c2=1;let b=null,bd=1e9;candOffs().forEach(o=>{const d=distKm({la:c.la,lo:c.lo},o);if(d<bd){bd=d;b=o}});const ct=b&&cityOf(b.a);if(ct&&bd<15)c.sub=ct}});return r}
 /* 候補に出す郵便局：県ページはその県＋周りの県、全国・地方ページは掲載中の全局 */
 let _allOffs=null;function candOffs(){if(cur==='pref')return markers.concat(ghosts).map(m=>m.o);if(!_allOffs)_allOffs=Object.values(DATA).flat();return _allOffs}
 function candHtml(cs){return cs.map((c,i)=>c.t==='off'?`<li class="cand"><button type="button" data-id="${c.id}">${OFF_SVG}<span class="pt"><b>${esc(c.n)}</b><small>${esc(c.sub)}</small></span></button></li>`
@@ -1903,7 +1905,7 @@ async function pickCand(i){const c=_cands[i];if(!c)return;const qi=document.getE
  if(c.t==='muni'){placeCommit=true;placeLocal=null;if(qi){qi.value=c.full||c.n;qi.blur()}return muniGo(c.full||c.n,c.b)}
  let la=c.la,lo=c.lo;
  /* 名所は手元の位置がおおよそなので、押した時だけ1回 Nominatim で正確な位置に（押す操作ごとに1回） */
- if(c.t==='lm'){try{const ac=new AbortController();setTimeout(()=>ac.abort(),2500);const j=await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&countrycodes=jp&accept-language=ja&q='+encodeURIComponent(c.n+' '+c.sub),{signal:ac.signal})).json();if(j[0]&&distKm({la,lo},{la:+j[0].lat,lo:+j[0].lon})<15){la=+j[0].lat;lo=+j[0].lon;c.sub=placeAddr(j[0].address)||c.sub}}catch(e){}}
+ if(c.t==='lm'&&!c.ok){try{const ac=new AbortController();setTimeout(()=>ac.abort(),2500);const j=await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&countrycodes=jp&accept-language=ja&q='+encodeURIComponent(c.n+' '+c.sub),{signal:ac.signal})).json();if(j[0]&&distKm({la,lo},{la:+j[0].lat,lo:+j[0].lon})<15){la=+j[0].lat;lo=+j[0].lon;c.sub=placeAddr(j[0].address)||c.sub}}catch(e){}}
  if(qi){qi.value=c.n;qi.blur();const qc=document.getElementById('qclr');if(qc)qc.hidden=false}query=c.n;chipQuery=false;placeCommit=true;placeCommitT=Date.now();placeClear();placeHit={n:c.n,a:c.sub,la,lo};placeShow()}
 document.addEventListener('click',e=>{const m=e.target.closest('#list button[data-cmore]');{const tx=e.target.closest('#list button[data-txt]');if(tx){e.stopPropagation();txtOpen=true;render(false);return}}if(m){e.stopPropagation();placeLocalAll=true;_candAll=query;render(false);return}const b=e.target.closest('#list button[data-cand2]');if(!b)return;e.stopPropagation();pickCand(+b.dataset.cand2)},true);
 function _render(fit){
