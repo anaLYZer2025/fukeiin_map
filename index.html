@@ -2364,12 +2364,13 @@ function listGo(m,z){const t=++_lg;window._noBack=1;map.closePopup();window._noB
  const d=map.latLngToContainerPoint(c).distanceTo(sz.divideBy(2)),dz=Math.abs(map.getZoom()-z);
  if(d<2&&dz<.01)return open();
  /* 近い局（同じ縮尺で画面3つ分まで）は縮尺を変えずに滑らせる：画面内 0.8秒、それより遠い 1.2秒。もっと遠い局だけ飛ぶ */
- if(dz<.01&&d<3*Math.max(sz.x,sz.y)){const du=d<Math.max(sz.x,sz.y)?PAN.duration:PAN_FAR;autoMove(du);smoothPan(c,du,map)}
- else if(map.latLngToContainerPoint(ll).distanceTo(sz.divideBy(2))>1.5*Math.max(sz.x,sz.y)){
-  /* 遠い局（いまの縮尺で画面1.5個分より遠い）は飛ばずに、地図をふわっと薄くして切り替え、また表示する（高速で地図が流れて目が疲れるため） */
+ /* Alice 12-20：動き方は2種類だけ。局が今の画面に見えていて縮尺も同じなら滑らせる、それ以外はふわっと切り替え（飛ぶ動きは使わない） */
+ const vis=map.getBounds().contains(ll);
+ if(dz<.01&&vis){autoMove(PAN.duration);smoothPan(c,PAN.duration,map)}
+ else{
+  /* 画面外・縮尺が変わる局は飛ばずに、地図をふわっと薄くして切り替え、また表示する（高速で地図が流れて目が疲れるため） */
   const el=map.getContainer();el.classList.add('mfade');autoMove(1);
   setTimeout(()=>{if(t!==_lg){el.classList.remove('mfade');return}map.setView(c,z,{animate:false});requestAnimationFrame(()=>{el.classList.remove('mfade');setTimeout(open,260)})},220);return}
- else{autoMove();map.flyTo(c,z,FLY)}
  map.once('moveend',open)}
 /* カードの「〇〇県の地図へ」：いったんその局へゆっくり寄ってから県の地図に切り替え、同じ局のカードを開き直す（全体表示に飛ばない） */
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-pgo]');if(!a)return;e.preventDefault();
