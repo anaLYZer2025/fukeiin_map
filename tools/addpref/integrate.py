@@ -28,18 +28,26 @@ haishi = X.obj('HAISHI')
 own_ids = {str(o['id']) for o in old_offs} | {str(o['id']) for o in pk['offices']} \
     | {str(h['id']) for h in haishi if h['p'] == P.code} | {str(h['id']) for h in pk.get('haishi', [])}
 new_ids = {str(o['id']) for o in pk['offices']}
-mn_new = [f['properties']['name'] for f in pk['muni']['features']]
-own_names = {f['properties']['name'] for f in old_muni['features']} | set(mn_new)
 
-# 他県と同じ市町村名（府中市・伊達市…）は LABEL_POS / KEY_LBL が名前だけで引くので衝突する → 止める
-other = {}
-for m in re.finditer(r'^MUNI\[(\d+)\]=', X.h, re.M):
-    if int(m.group(1)) != P.code:
-        for f in X.get(m.group(0))['features']:
-            other[f['properties']['name']] = int(m.group(1))
-clash = sorted(n for n in mn_new if n in other)
-if clash:
-    print('WARN 他県と同名の市町村（LABEL_POS/KEY_LBL が衝突、県コード付きキーへの改修が必要）:', [(n, other[n]) for n in clash])
+# ---- 消える局の記録（マイリストの履歴を守る：ZZ37）----
+# 旧データにあって新データに無い局は data/archive/NN.json に全項目を残す（元の ID で引ける。灰点の有無と無関係）
+import datetime
+gone = [o for o in old_offs if str(o['id']) not in new_ids]
+back = [str(o['id']) for o in pk['offices']]
+ap = os.path.join(REPO, 'data/archive', P.p2 + '.json')
+arch = json.load(open(ap, encoding='utf-8')) if os.path.exists(ap) else {}
+arch0 = json.dumps(arch, sort_keys=True)
+for o in gone:
+    arch.setdefault(str(o['id']), {**o, 'removed': datetime.date.today().isoformat()})
+for i in back:
+    arch.pop(i, None)          # 戻ってきた局は記録から外す
+if gone:
+    print('REMOVED（局一覧から消える局。data/archive に記録、マイリストの履歴は残す）:', [(o['id'], o['n']) for o in gone])
+if json.dumps(arch, sort_keys=True) != arch0:
+    changes.append(f'data/archive/{P.p2}.json')
+    if not CHECK:
+        os.makedirs(os.path.dirname(ap), exist_ok=True)
+        open(ap, 'w', encoding='utf-8').write(json.dumps(arch, ensure_ascii=False, indent=0))
 
 # ---- 局データ ----
 line = cdump(pk['offices'])
@@ -82,12 +90,13 @@ if old != pk.get('date_fix', {}):
   note('DATE_FIX', old, pk.get('date_fix', {}))
   X.put_obj('DATE_FIX', {**{k: v for k, v in df.items() if k not in own_ids}, **pk.get('date_fix', {})}, js=True)
 
-# ---- 市町村名がキー ----
-put_id_obj('LABEL_POS', pk.get('label', {}), own_names)
-kl = X.set('KEY_LBL'); old = [n for n in kl if n in own_names]
-if sorted(old) != sorted(pk.get('key_lbl', [])):
+# ---- 市町村名がキー（「県コード:名前」なので他県の同名市町村とぶつからない）----
+PFXK = f'{P.code}:'
+put_id_obj('LABEL_POS', {PFXK + n: v for n, v in pk.get('label', {}).items()}, {k for k in X.obj('LABEL_POS') if k.startswith(PFXK)})
+kl = X.set('KEY_LBL'); old = [n for n in kl if n.startswith(PFXK)]; add = [PFXK + n for n in pk.get('key_lbl', [])]
+if sorted(old) != sorted(add):
   note('KEY_LBL', old, 1)
-  X.put_set('KEY_LBL', [n for n in kl if n not in own_names] + pk.get('key_lbl', []))
+  X.put_set('KEY_LBL', [n for n in kl if not n.startswith(PFXK)] + add)
 
 # ---- 廃止印 ----
 old = [h for h in haishi if h['p'] == P.code]

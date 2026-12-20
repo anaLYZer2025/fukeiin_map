@@ -5,8 +5,7 @@ import csv, re
 from fk import *
 P = pref(); S = SHARED + '/'
 mun = {}; towns = {}
-for r in csv.reader(open(S + 'latest.csv', encoding='utf-8')):
-    if r[0] != P.p2: continue
+for r in latest_rows(P):
     m = r[5]; mun[m] = hira(r[6]); k = r[9].split(' ')[0]
     base = re.sub(r'[一二三四五六七八九十]+丁目$', '', r[8])
     if base and k: towns.setdefault(m, {})[base] = hira(k)

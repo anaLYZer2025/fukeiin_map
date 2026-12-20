@@ -1,4 +1,5 @@
-# 局名の読み → off.json。自動（町名・市名＋接尾語・pykakasi）に off_fix.txt（局名=よみ）を当てる。
+# 局名の読み → off.json。優先：off_fix.txt（局名=よみ）＞ 公式読み yomi（局所検索、coords.py）＞ 自動（町名・市名＋接尾語・pykakasi）。
+# 鳥取で比べた結果（12-20）：公式読みは 125局中 122 にあり、手で直した読みのうち 11 が公式と違った（散岐さんき・豊実とよみ・生山しょうやま…）→ 公式を正とする。
 #   python3 offread.py <県コード>   出力の auto 行を目で見て、違うものを off_fix.txt に書いて再実行
 # pykakasi は寺じ・城じょう・宿しゅく・園えん などをよく間違える（愛知は約300件手直し）。
 import csv, re, pykakasi
@@ -7,8 +8,7 @@ P = pref(); S = SHARED + '/'
 kk = pykakasi.kakasi()
 def pk(s): return ''.join(x['hira'] for x in kk.convert(s))
 towns = {}; CITY = {}
-for r in csv.reader(open(S + 'latest.csv', encoding='utf-8')):
-    if r[0] != P.p2: continue
+for r in latest_rows(P):
     t = re.sub(r'[一二三四五六七八九十]+丁目$', '', r[8]); k = hira(r[9].split(' ')[0])
     if t and k: towns.setdefault(t, k)
     m = strip_gun(r[5]); mk = hira(r[6]); mk = re.sub(r'^.*?ぐん', '', mk) if gun_split(r[5]) else mk
@@ -37,11 +37,14 @@ def reading(n):
         if n.endswith(s) and town(n[:-len(s)]): return town(n[:-len(s)]) + r, 'town+suf'
     return pk(n), 'auto'
 fix = dict(l.strip().split('=', 1) for l in P.lines('off_fix.txt'))
-out = {}
+out = {}; SRC = []
 for x in P.load('pref.json'):
     n = re.sub(r'（.*?）|【.*?】|\(.*?\)', '', x['n']); r, src = reading(n)
+    if x.get('yomi'): r, src = x['yomi'], 'JP'          # 日本郵便 局所検索の公式読み（coords.py が取る）を優先
     if n in fix: r, src = fix[n], 'FIX'
-    out[str(x['id'])] = r.replace('ゖ', 'が')
+    out[str(x['id'])] = r.replace('ゖ', 'が'); SRC.append(src)
     print(x['id'], n, out[str(x['id'])], src)
+from collections import Counter
+print('読みの出どころ', dict(Counter(SRC)), '（auto は全部目で確認）')
 bad = [(k, v) for k, v in out.items() if re.search(r'[^ぁ-んー]', v)]
 P.save('off.json', out); print(len(out), 'ひらがな以外を含む:', bad)

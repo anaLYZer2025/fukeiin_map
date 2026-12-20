@@ -10,11 +10,7 @@ from fk import *
 P = pref(); S = SHARED + '/'
 TOL = float(sys.argv[2]) if len(sys.argv) > 2 else (0.0015 if P.code == 1 else 0.0005)
 ov = P.f('N03_override.geojson')
-def name_of(p):
-    if not p.get('N03_004') or p['N03_004'] == '所属未定地': return None
-    n = p.get('N03_003') or ''
-    if n.endswith('支庁') or n.endswith('振興局'): n = ''
-    return n + p['N03_004']
+name_of = n03_name
 def fc(feats):
     out = {'type': 'FeatureCollection', 'features': []}
     for n, ps in feats.items():
@@ -29,7 +25,7 @@ def ring(q, grid=None):
     if r[0] != r[-1]: r.append(r[0])
     return r if len(r) >= 4 else None
 # 粗い版
-src = json.load(open(ov if os.path.exists(ov) else S + f'N03_{P.p2}.json', encoding='utf-8'))
+src = json.load(open(n03_path(P), encoding='utf-8'))
 feats = {}
 for f in src['features']:
     n = name_of(f['properties'])

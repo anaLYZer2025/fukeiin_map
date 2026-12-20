@@ -5,13 +5,15 @@ import csv, json, re, math
 from shapely.geometry import shape, Point
 from fk import *
 P = pref(); S = SHARED + '/'
-d = json.load(open(S + f'N03_{P.p2}.json', encoding='utf-8')); Pm = {}
+d = json.load(open(n03_path(P), encoding='utf-8')); Pm = {}
 for f in d['features']:
-    p = f['properties']; n = (p['N03_003'] or '') + p['N03_004']; g = shape(f['geometry'])
+    n = n03_name(f['properties'])
+    if not n: continue
+    g = shape(f['geometry'])
     Pm[n] = Pm[n].union(g) if n in Pm else g
 towns = {}
-for r in csv.reader(open(S + 'latest.csv', encoding='utf-8')):
-    if r[0] != P.p2 or not r[12]: continue
+for r in latest_rows(P):
+    if not r[12]: continue
     towns.setdefault(r[5], {}).setdefault(re.sub(r'[一二三四五六七八九十]+丁目$', '', r[8]), []).append((float(r[12]), float(r[13])))
 def norm(s): return re.sub('^(' + P.name + ')+', '', s).replace('ヶ', 'ケ')
 def dk(a, b, c, e): return 6371 * math.hypot(math.radians(c - a), math.radians(e - b) * math.cos(math.radians(a)))

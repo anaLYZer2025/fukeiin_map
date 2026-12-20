@@ -49,9 +49,12 @@ for o in offs:
         a, b = float(m.group(1)), float(m.group(2)); la, lo = (a, b) if a < b else (b, a)
         if la > 1000: la, lo = la / 3600000, lo / 3600000
         zipok = bool(o.get('zip')) and o['zip'].replace('-', '') in h.replace('-', '')
-        if best is None or zipok: best = (la, lo, zipok)
+        ym = re.search(r'\(\s*([ぁ-んー・]+?)ゆうびんきょく\s*\)', re.sub(r'<[^>]+>|&nbsp;', ' ', h))   # 公式の局名読み（いわみいわいゆうびんきょく）
+        if best is None or zipok: best = (la, lo, zipok, ym.group(1) if ym else '')
         if zipok: break
-    if best: o['la'], o['lo'], o['src'] = round(best[0], 5), round(best[1], 5), 'jp' if best[2] else 'jp?'
+    if best:
+        o['la'], o['lo'], o['src'] = round(best[0], 5), round(best[1], 5), 'jp' if best[2] else 'jp?'
+        if best[3]: o['yomi'] = best[3]
     else: miss.append(o); gsi(o)
 for o in abo: gsi(o)          # 廃止局は局所検索に無いので住所から
 print('jp', len(offs) - len(miss), 'of', len(offs), 'gsi', [o['n'] for o in miss])

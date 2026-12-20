@@ -58,6 +58,36 @@ def pref():
     return Pref(sys.argv[1])
 
 
+def latest_rows(P):
+    """latest.csv（geolonia）のこの県の行。区割り変更は extra.json の ward_remap {旧区:[新区…]} と ward_kana {新区:カナ} で読み替える
+    （例 浜松市 2024-01-01：中/東/西/南区→中央区、北区→中央区＋浜名区、浜北区→浜名区。北区の町は両方の新区の行として出す）"""
+    import csv
+    rm = P.extra.get('ward_remap', {}); wk = P.extra.get('ward_kana', {})
+    for r in csv.reader(open(os.path.join(SHARED, 'latest.csv'), encoding='utf-8')):
+        if r[0] != P.p2:
+            continue
+        if r[5] in rm:
+            for nw in rm[r[5]]:
+                x = list(r); x[5] = nw; x[6] = wk.get(nw, x[6]); yield x
+        else:
+            yield r
+
+
+def n03_name(p):
+    """国土数値情報 N03 の属性 → 市区町村名。支庁・振興局は付けない。N03 2023 年版以降は政令市の区が N03_005 にある"""
+    if not p.get('N03_004') or p['N03_004'] == '所属未定地':
+        return None
+    n = p.get('N03_003') or ''
+    if n.endswith('支庁') or n.endswith('振興局'):
+        n = ''
+    return n + p['N03_004'] + (p.get('N03_005') or '')
+
+
+def n03_path(P):
+    ov = P.f('N03_override.geojson')
+    return ov if os.path.exists(ov) else os.path.join(SHARED, f'N03_{P.p2}.json')
+
+
 def hira(s):
     return ''.join(chr(ord(c) - 96) if 'ァ' <= c <= 'ヶ' else c for c in s)
 

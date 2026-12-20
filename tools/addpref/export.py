@@ -18,8 +18,9 @@ for k, c in ID_OBJ.items():
 for k, c in ID_SET.items():
     pk[k] = [i for i in X.set(c) if str(i) in ids]
 pk['date_fix'] = {i: v for i, v in X.obj('DATE_FIX').items() if i in ids}
-pk['label'] = {n: v for n, v in X.obj('LABEL_POS').items() if n in mnames}
-pk['key_lbl'] = [n for n in X.set('KEY_LBL') if n in mnames]
+K = f'{P.code}:'
+pk['label'] = {n[len(K):]: v for n, v in X.obj('LABEL_POS').items() if n.startswith(K)}
+pk['key_lbl'] = [n[len(K):] for n in X.set('KEY_LBL') if n.startswith(K)]
 pk['haishi'] = [h for h in X.obj('HAISHI') if h['p'] == P.code]
 for k, c in PER_PREF_JS.items():
     pk[k] = X.obj(c).get(str(P.code))
