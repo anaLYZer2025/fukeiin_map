@@ -6,12 +6,17 @@ on:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        k: [0,1,2,3,4,5]
     steps:
       - uses: actions/checkout@v4
       - name: fetch
-        run: python3 tmp_pv/pv.py tmp_pv/titles.json pv1.json
+        timeout-minutes: 40
+        run: python3 tmp_pv/pv.py tmp_pv/titles.json pv_${{ matrix.k }}.json ${{ matrix.k }} 6
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: pv
-          path: pv1.json
+          name: pv${{ matrix.k }}
+          path: pv_${{ matrix.k }}.json

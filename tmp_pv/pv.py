@@ -1,13 +1,15 @@
-import json,urllib.request,urllib.parse,time,sys
+import json,urllib.request,urllib.error,urllib.parse,time,sys
 UA={'User-Agent':'fukeiin-map place popularity (github.com/anaLYZer2025/fukeiin_map)'}
 def api(titles):
     q={'action':'query','format':'json','formatversion':'2','redirects':'1','prop':'pageviews|pageprops','ppprop':'disambiguation','pvipdays':'60','titles':'|'.join(titles),'maxlag':'5'}
-    for t in range(5):
+    for t in range(8):
         try:
             r=urllib.request.urlopen(urllib.request.Request('https://ja.wikipedia.org/w/api.php?'+urllib.parse.urlencode(q),headers=UA),timeout=60)
             return json.load(r)
+        except urllib.error.HTTPError as e:
+            ra=int(e.headers.get('Retry-After') or 10);print('retry',e.code,ra,file=sys.stderr,flush=True);time.sleep(min(ra,60)+1)
         except Exception as e:
-            print('retry',e,file=sys.stderr);time.sleep(5*(t+1))
+            print('retry',e,file=sys.stderr,flush=True);time.sleep(5*(t+1))
     return {}
 def views(titles):
     out={}
@@ -27,8 +29,10 @@ def views(titles):
             dis='pageprops' in p and 'disambiguation' in p['pageprops']
             v=sum(x or 0 for x in (p.get('pageviews') or {}).values())
             out[t]={'v':v,'dis':dis,'to':u}
-        time.sleep(0.2)
-        if i%1000==0:print(i,file=sys.stderr)
+        time.sleep(1.0)
+        if i%500==0:print(i,file=sys.stderr,flush=True);json.dump(out,open(OUT,'w'),ensure_ascii=False)
     return out
+OUT='pv_part.json'
 if __name__=='__main__':
-    ts=json.load(open(sys.argv[1]));json.dump(views(ts),open(sys.argv[2],'w'),ensure_ascii=False)
+    ts=json.load(open(sys.argv[1]));k,n=int(sys.argv[3]),int(sys.argv[4]);ts=ts[k::n];OUT=sys.argv[2]
+    json.dump(views(ts),open(OUT,'w'),ensure_ascii=False)
