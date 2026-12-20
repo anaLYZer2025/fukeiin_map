@@ -1397,7 +1397,7 @@ function viewJapan(){
   onEachFeature:(f,l)=>{const r=regionOf[f.properties.id];l.on('click',()=>location.hash='region-'+r.k);
    l.on('mouseover',()=>l.setStyle({fillOpacity:1}));l.on('mouseout',()=>l.setStyle({fillOpacity:.85}));
    l.bindTooltip(r.n+' › '+f.properties.nam_ja,{sticky:true})}}).addTo(layers);
- REGIONS.forEach(r=>{const fs=JAPAN.features.filter(f=>r.p.includes(f.properties.id));const b=fBounds(fs);
+ REGIONS.forEach(r=>{/* 九州・沖縄の名前は九州本土の上に（沖縄まで含めた範囲の中心だと海の上・画面の左下の端に出て、現在地ボタンに隠れた。新手テスト 12-20） */const fs=JAPAN.features.filter(f=>r.p.includes(f.properties.id)&&!(r.k==='kyushu'&&f.properties.id===47));const b=fBounds(fs);
   L.tooltip({permanent:true,direction:'center',className:'rg'}).setLatLng(b.getCenter()).setContent(r.n).addTo(layers)});
  if(!keepView)map.fitBounds([[30.5,128.5],[45.6,146]]);
  side.innerHTML=`<div class="pane"><h2>地方をえらぶ</h2><p>地図か下の一覧から地方を選ぶと、都道府県に進みます。</p></div>
