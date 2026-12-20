@@ -2150,11 +2150,13 @@ function rgHere(id,z){const k=location.hash.slice(8);document.querySelectorAll('
  let b=document.getElementById('mapgo');if(!t){b?.remove();return}
  if(!b){b=document.createElement('button');b.type='button';b.className='mapgo';b.id='mapgo';map.getContainer().appendChild(b);L.DomEvent.disableClickPropagation(b);b.addEventListener('click',()=>goKeep(b.dataset.h))}
  b.textContent=t+' ›';b.dataset.h=h}
+function upGo(n,h){let b=document.getElementById('mapgo');if(!b){b=document.createElement('button');b.type='button';b.className='mapgo';b.id='mapgo';map.getContainer().appendChild(b);L.DomEvent.disableClickPropagation(b);b.addEventListener('click',()=>goKeep(b.dataset.h))}b.textContent=n+'で探す ›';b.dataset.h=h}
 function autoSwitch(){if(cur==='pref'&&!curPref)return;const z=map.getZoom(),c=map.getCenter(),id=prefAt(c)||(cur==='pref'?nearPref(c,40):null);/* 海の上なら近くの島の県へ */
  const pop=map._popup&&map.hasLayer(map._popup)&&map.getBounds().contains(map._popup.getLatLng());
  /* 縮小したら上の階層へ（ポップアップが開いていても戻る） */
- if(cur==='pref'&&z<prefFitZoom(curPref)-1.2){window._noBack=1;map.closePopup();window._noBack=0;const r=regionOf[curPref];if(r){keepView=true;location.hash=r.p.length===1?'japan':'region-'+r.k}return}
- if(cur==='region'){const k=location.hash.slice(8);if(z<regionFitZoom(k)-1.2){keepView=true;location.hash='japan';return}}
+ /* 縮小しても右の一覧は替えない（Alice 12-21）。地図に「〇〇で探す ›」を出すだけ */if(cur==='pref'&&z<prefFitZoom(curPref)-1.2){const r=regionOf[curPref];if(r){const all=r.p.length===1||z<regionFitZoom(r.k)-1.2;upGo(all?'日本全国':r.n+'地方',all?'japan':'region-'+r.k);return}}
+ if(cur==='region'){const k=location.hash.slice(8);if(z<regionFitZoom(k)-1.2){upGo('日本全国','japan');return}}
+ if(cur==='pref')document.getElementById('mapgo')?.remove();
  if(pop)return;
  if(cur==='region')rgHere(id,z);/* 地方ページ：拡大しても県には自動で入らず、右の一覧も切り替えない（Alice 12-20）。「〇〇県で探す」「〇〇地方で探す」ボタンを出すだけ */
  else if(cur==='pref'&&id&&DATA[id]&&id!==curPref&&z>=prefFitZoom(id)-1)goKeep('pref-'+id);
