@@ -2811,7 +2811,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shar
  function collapse(){xpId=null;unmark();document.querySelectorAll('#list li.xp').forEach(x=>x.remove());document.querySelectorAll('#list li.xpo').forEach(li=>{li.classList.remove('xpo');const b=li.querySelector('button[data-id]');const o=b&&offById(+b.dataset.id);const sm=b&&b.querySelector('small');if(o&&sm&&desc(o))sm.innerHTML=hl(snip(desc(o)))})}
  let quiet=0;function rowTop(li){const s=side();quiet=Date.now()+500;s.scrollTop+=li.getBoundingClientRect().top-s.getBoundingClientRect().top-6}
  function expand(id,li){const o=offById(id);if(!o)return;const wasTop=li.getBoundingClientRect().top;collapse();enter();xpId=id;anim1=!matchMedia('(prefers-reduced-motion:reduce)').matches;inject();const nli=document.querySelector(`#list > li > button[data-id="${id}"]`)?.closest('li');
-  map.setView([o.la,o.lo],Math.max(map.getZoom(),14),{animate:false});mark(o);if(nli)requestAnimationFrame(()=>rowTop(nli))}
+  map.setView([o.la,o.lo],Math.max(map.getZoom(),14),{animate:false});mark(o);if(nli)requestAnimationFrame(()=>keepAt(nli,wasTop))}
+ /* その場で開く（Alice 12-21：行を上へ寄せない）。押した行は画面の同じ高さに残す。地図の帯に隠れるときだけ一覧の先頭へ */
+ function keepAt(li,y){const s=side(),st=s.getBoundingClientRect().top;quiet=Date.now()+500;const t=Math.max(st+4,Math.min(y,innerHeight-80));s.scrollTop+=li.getBoundingClientRect().top-t}
  function toMap(){const o=xpId&&offById(xpId);if(!o)return;setF(.2,true);setTimeout(()=>{map.setView([o.la,o.lo],Math.max(map.getZoom(),15),{animate:false});const m=mkFind(o.id);if(m){if(!map.hasLayer(m)&&typeof layers!=='undefined')layers.addLayer(m);xpPop=o.id;m.openPopup()}},260)}
  // 行のクリック（キャプチャで先取り。PC は素通り）
  document.addEventListener('click',e=>{if(!PH())return;
