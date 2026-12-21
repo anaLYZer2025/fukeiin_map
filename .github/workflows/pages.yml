@@ -1,43 +1,53 @@
 # 公開版を作って GitHub Pages に出す。
 # リポジトリの index.html は全部入り（編集するのはこれ）。公開するのは tools/split.js が作る分割版。
-# 有効にするには Settings → Pages → Source を「GitHub Actions」にする（それまでは今までどおりブランチの中身がそのまま公開される）。
 #
-# 出す前に、これから出すもの（_site）そのものを点検する。1つでも失敗したら公開しない（今の公開版はそのまま残る）。
-#   1) tools/split_check.js _site        … 分割版を全部読んだ後のデータが index.html と一字一句同じ
-#   2) tools/regress/core.js              … 検索・お気に入り・共有リンク・復元の4つの流れが、全部入り版と分割版で同じ結果
+# 2つの仕事：
+#   build  … 公開版（_site）を作り、これから出すものそのものを点検する。1つでも失敗したら deploy は動かない（今の公開版はそのまま残る）。
+#            1) tools/split_check.js _site  … 分割版を全部読んだ後のデータが index.html と一字一句同じ
+#            2) tools/regress/core.js        … 検索・お気に入り・共有リンク・復元の4つの流れが、全部入り版と分割版で同じ結果
+#            3) 版の確認                      … data/version.json・data/v/<版>/・ページの中の版が一致
+#   deploy … 公開する。次の全部がそろった時だけ動く：main である／「作るだけ」（dry_run）ではない／
+#            Settings → Pages → Source が「GitHub Actions」になっている（「Deploy from a branch」の間は自動で飛ばす＝今までどおり gh-pages が公開される）。
 #
-# 戻すとき：Actions → pages → Run workflow で ref に「最後に正常だったコミット」を入れて実行（その版を作り直して出す）。
-#   その後 main に次の push があると main の内容でまた公開されるので、原因のコミットは main で revert しておく。
-#   Actions での公開そのものをやめるとき：Settings → Pages → Source を「Deploy from a branch」（gh-pages）に戻す。
+# 作るだけの確認（公開しない）：Actions → pages → Run workflow で dry_run にチェック。
+# 戻すとき：Run workflow の ref に「最後に正常だったコミット」を入れて実行（その版を作り直し、点検してから出す）。
+#   その版に tools/split.js が無い（分割より前の版）ときは作れないので止まる → Source を「Deploy from a branch」（gh-pages）に戻す。
+#   戻した後、main に次の push があると main の内容でまた公開されるので、原因のコミットは main で revert しておく。
 name: pages
 on:
   push:
-    branches: [main]
+    branches: [main, claude/project-thread-jmzuxa]   # jmzuxa は分割版の作業ブランチ（作って点検するだけ。公開はしない）
   workflow_dispatch:
     inputs:
       ref:
-        description: 公開するコミット（空なら main の最新）。戻すときは最後に正常だったコミットの SHA
+        description: 公開するコミット（空なら選んだブランチの最新）。戻すときは最後に正常だったコミットの SHA
         required: false
         default: ''
+      dry_run:
+        description: 作って点検するだけ（公開しない）
+        type: boolean
+        default: false
 permissions:
   contents: read
   pages: write
   id-token: write
 # 公開は1つずつ順番に（途中の公開を打ち切らない。後から始まったものが最後に公開される）
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      source: ${{ steps.src.outputs.source }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref || github.sha }}
+      - name: 分割の道具があるか
+        run: |
+          test -f tools/split.js && test -f tools/split_check.js && test -f tools/regress/core.js || { echo "::error::この版には分割の道具がありません（分割より前の版）。Settings → Pages → Source を Deploy from a branch（gh-pages）に戻してください。"; exit 1; }
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -57,12 +67,28 @@ jobs:
           node tools/regress/core.js http://localhost:8765/ /tmp/full.json
           node tools/regress/core.js http://localhost:8766/ /tmp/split.json
           node tools/regress/core.js --diff /tmp/full.json /tmp/split.json
-      - name: 版の確認
+      - name: 点検3 版の確認
         run: |
           V=$(node -e "console.log(require('./_site/data/version.json').v)")
           test -d "_site/data/v/$V" && grep -q "data/v/$V/" _site/index.html && echo "版 $V"
+      - name: Pages の公開元を調べる
+        id: src
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          S=$(gh api "repos/${{ github.repository }}/pages" --jq .build_type 2>/dev/null || echo unknown)
+          echo "source=$S" >> "$GITHUB_OUTPUT"
+          echo "Pages の公開元: $S（workflow の時だけ公開する）" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+  deploy:
+    needs: build
+    if: ${{ github.ref == 'refs/heads/main' && !inputs.dry_run && needs.build.outputs.source == 'workflow' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
