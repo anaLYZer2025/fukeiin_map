@@ -15,6 +15,8 @@ for w in words:
     if w in fix: out[w] = fix[w]; continue
     if w in RK: out[w] = RK[w]; continue
     r = pk(w).replace('ゖ', 'が')
+    t = re.search(r'[ぁ-ゖ]+$', w)   # pykakasi doubles okurigana sometimes: 火祭り → ひまつりり
+    if t and r.endswith(t.group() * 2) and not w.endswith(t.group() * 2): r = r[:-len(t.group())]
     if w != '湖' and '湖' in w: r = r.replace('みずうみ', 'こ')
     if '岳' in w: r = r.replace('がく', 'だけ')
     if w.endswith('形') and len(w) > 1: r = re.sub(r'(かたち|けい|がた)$', 'がた', r)
