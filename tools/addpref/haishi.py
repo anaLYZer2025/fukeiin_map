@@ -4,7 +4,7 @@
 #   落とす：使用中の局が 120m 以内（＝図案改正・移転・同じ局）／備考が図案改正・改称で使用中の局が 1km 以内／成田国際空港*
 #   残す：改称の疑いだけのもの（公式の改称・移転記録が出るまで残す）
 #   手直し：extra.json の haishi_drop [id] / haishi_keep [id] / coord {id:[la,lo]}（廃止局の座標は GSI の住所なので必ず住所と見比べる）
-import math, re
+import unicodedata, math, re
 from fk import *
 P = pref(); act = P.load('pref.json'); abo = P.load('abolished.json', [])
 X = Index()
@@ -15,6 +15,11 @@ allact = [o for o in act if 'la' in o and str(o['id']) not in skip] + others   #
 def km(a, b): return 6371 * math.hypot(math.radians(b['la'] - a['la']), math.radians(b['lo'] - a['lo']) * math.cos(math.radians(a['la'])))
 def nm(s): return re.sub(r'（旧[^）]*）', '', s).strip()
 fix = P.extra.get('coord', {}); kd = set(map(str, P.extra.get('haishi_drop', []))); kk = set(map(str, P.extra.get('haishi_keep', [])))
+def adrkey(a):   # 住所の末尾で比べる（全角/ハイフン/空白の差と、県名の重複などは無視）
+    a = unicodedata.normalize('NFKC', a or '')
+    a = re.sub(r'[\s‐－―ー−-]', '-', a)
+    return a[-10:]
+
 out = []
 NDI = {str(x['di']) for x in NT['stale']}
 for o in abo:
@@ -29,6 +34,8 @@ for o in abo:
     if d0[0] < .12: why = f'使用中 {d0[1]["n"]} {round(d0[0]*1000)}m'
     elif re.search(r'図案改正|改称|名称変更|局名変更|移転', o.get('bk', '')) and d0[0] < 1: why = f'備考 {re.sub("<[^>]+>", "", o["bk"])[:20]} / {d0[1]["n"]} {round(d0[0]*1000)}m'
     elif o['n'].startswith('成田国際空港'): why = '成田国際空港'
+    elif any(a['n'] == o['n'] and adrkey(a.get('a')) == adrkey(o.get('a')) for a in allact):
+        why = '同名・同住所の使用中局（図案改正。座標は GSI と局地図の差）'
     if i in kd: why = why or '手動 drop'
     if i in kk: why = ''
     m = re.match(r'(\d{4})/(\d{1,2})/(\d{1,2})', o.get('ab', ''))
