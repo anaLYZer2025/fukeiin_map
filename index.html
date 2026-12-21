@@ -939,7 +939,7 @@ aside details.note>summary{min-height:32px;box-sizing:border-box;padding:7px 16p
 .gseg button{position:relative;flex:1 1 0;min-width:90px;white-space:nowrap;font:inherit;font-weight:600;font-size:12px;line-height:1;padding:5px 9px;border:0;background:transparent;color:#6b7686;cursor:pointer}
 .gseg button[aria-pressed=true]{color:#1f2a3a}
 @media(prefers-color-scheme:dark){.gseg{background:#2a323d}.gseg:before{background:#4a5568;box-shadow:none}.gseg button{color:#9aa6b5}.gseg button[aria-pressed=true]{color:#fff}}
-/* 画像を表示：足あとマップでもリストは見えるので消さない（Alice 12-22） */.ash.ashpop .ashtip{display:none}/* スマホの足あとマップ：一覧はたたみ、地図を広く（Alice 12-22：地図を見るためのモード） */@media (max-width:820px){body.ashon #side #list,body.ashon #side #list~*{display:none!important}}/* 深色・地方以下：浅色の下地を反転して暗い地図にする（Alice 12-22：泥色が変） */.ash.ashz .leaflet-gl-layer{filter:invert(1) hue-rotate(180deg) grayscale(1) brightness(.75)}
+/* 画像を表示：足あとマップでもリストは見えるので消さない（Alice 12-22） */.ash.ashpop .ashtip{display:none}/* スマホの足あとマップ：一覧はたたみ、地図を広く（Alice 12-22：地図を見るためのモード） */@media (max-width:820px){body.ashon:not(.ashx) #side #list,body.ashon:not(.ashx) #side #list~*{display:none!important}body.ashon .ashh{display:flex}}.ashh{display:none;justify-content:center;align-items:center;height:20px;margin-bottom:-6px;cursor:pointer;touch-action:none}.ashh i{width:36px;height:4px;border-radius:2px;background:#c4cad3}@media(prefers-color-scheme:dark){.ashh i{background:#4a5263}}/* 絞り込み行と件数行は同じ高さ（Alice 12-22） */.ashcnt{box-sizing:border-box;min-height:47px;padding:0 16px}/* 深色・地方以下：浅色の下地を反転して暗い地図にする（Alice 12-22：泥色が変） */.ash.ashz .leaflet-gl-layer{filter:invert(1) hue-rotate(180deg) grayscale(1) brightness(.75)}
 .ash .leaflet-pts-pane,.ash .leaflet-badge-pane,.ash .leaflet-muniLn-pane{display:none}
 .ashg3{filter:drop-shadow(0 0 2px rgba(255,200,60,.8))}
 .ashlg{position:absolute;z-index:800;left:56px;bottom:24px;background:rgba(255,255,255,.94);border-radius:6px;padding:5px 8px 4px;box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:11px;line-height:1.2;color:#4a5566;pointer-events:none}
@@ -2863,9 +2863,16 @@ function ashMuniOf(k,o){if(_ashMuni.has(o.id))return _ashMuni.get(o.id);const fs
  if(o.a)_ashMuni.set(o.id,best);return best}
 function ashMuniCnt(k){const c={},t={},a={};(DATA[k]||[]).forEach(o=>{const m=ashMuniOf(k,o);if(!m)return;t[m]=(t[m]||0)+1;if(favs.been.has(o.id)){c[m]=(c[m]||0)+1;a[m]=(a[m]||0)+1}});HIST.forEach(h=>{if(h.p===k&&favs.been.has(h.id)){const m=ashMuniOf(k,h);if(m)c[m]=(c[m]||0)+1}});return {c,t,a}}
 function ashTipHtml(name,n,t){return `${esc(name)}　<b>${n}</b> / ${t}局`}
-function ashClear(){if(ashL){ashL.remove();ashL=null}if(typeof ashSelClr==='function')ashSelClr();document.querySelectorAll('.ashlg,.ashoki').forEach(e=>e.remove());{const mc=map.getContainer();mc.classList.remove('ash','ashz');if(mc.style.height){mc.style.height='';map.invalidateSize()}}document.body.classList.remove('ashon')}
-function ashFill(){const mc=map.getContainer(),sd=document.getElementById('side');if(innerWidth>820||!sd){if(mc.style.height){mc.style.height='';map.invalidateSize()}return}
+function ashClear(){if(ashL){ashL.remove();ashL=null}if(typeof ashSelClr==='function')ashSelClr();document.querySelectorAll('.ashlg,.ashoki').forEach(e=>e.remove());document.body.classList.remove('ashx');document.querySelectorAll('.ashh').forEach(e=>e.remove());{const mc=map.getContainer();mc.classList.remove('ash','ashz');if(mc.style.height){mc.style.height='';map.invalidateSize()}}document.body.classList.remove('ashon')}
+/* スマホ：下の一覧は「たたんだ面」。上の取っ手を押すか上へ引くと開き、もう一度押すか下へ引くとたたむ。地図の拡大縮小では変わらない（Alice 12-22） */
+function ashSheet(open){document.body.classList.toggle('ashx',open);ashFill();if(!open)scrollTo(0,0);else{const l=document.getElementById('list');l&&scrollTo({top:Math.max(0,l.getBoundingClientRect().top+scrollY-innerHeight*.45),behavior:'smooth'})}}
+function ashFill(){const mc=map.getContainer(),sd=document.getElementById('side');if(innerWidth>820||!sd||document.body.classList.contains('ashx')){if(mc.style.height){mc.style.height='';map.invalidateSize()}if(sd&&innerWidth<=820&&!sd.querySelector('.ashh'))ashHandle(sd);return}
+ if(!sd.querySelector('.ashh'))ashHandle(sd);
  document.body.classList.add('ashon');const top=mc.getBoundingClientRect().top+scrollY,h=Math.max(240,Math.round(innerHeight-top-sd.offsetHeight+18))+'px';if(mc.style.height!==h){mc.style.height=h;map.invalidateSize()}}
+function ashHandle(sd){const h=document.createElement('div');h.className='ashh';h.setAttribute('role','button');h.setAttribute('aria-label','一覧を開く・たたむ');h.innerHTML='<i></i>';sd.prepend(h);
+ let y0=null;h.addEventListener('click',()=>ashSheet(!document.body.classList.contains('ashx')));
+ h.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});
+ h.addEventListener('touchend',e=>{if(y0==null)return;const d=e.changedTouches[0].clientY-y0;y0=null;if(Math.abs(d)<20)return;e.preventDefault();ashSheet(d<0)})}
 function ashFit(){const b=L.latLngBounds([[31.0,129.3],[45.6,146.0]]);calm()||!map._loaded?map.fitBounds(b,{padding:[10,10]}):map.flyToBounds(b,{padding:[10,10],...FLY})}
 function ashRender(){if(!ashActive()){ashClear();return}
  const mc=map.getContainer();mc.classList.add('ash');ashFill();mc.classList.toggle('ashz',DARK&&map.getZoom()>=7);document.body.classList.add('ashon');if(mlX){mlX.clearLayers();mlXdots=[];mlXm=new Set()}
