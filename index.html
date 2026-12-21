@@ -2807,6 +2807,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shar
 (function(){
  const PH=()=>matchMedia('(max-width:820px)').matches,R=document.documentElement;
  let anim1=false,xpId=null,xpF=.8,ring=null,tt=null,xpPop=null,mo=null;
+ /* 選択の世代（ZZ104）：対象を替える・閉じる・ページを替えるたびに進め、遅れて走る古い「地図へ」や戻りを無効にする */
+ let gen=0;
  const side=()=>document.getElementById('side');
  const avail=()=>innerHeight-document.querySelector('header').offsetHeight-22;
  function ensH(){if(document.getElementById('xph'))return;const h=document.createElement('div');h.id='xph';h.setAttribute('role','separator');h.setAttribute('aria-label','一覧の高さ');h.innerHTML='<i></i>';side().before(h);dragH(h)}
@@ -2818,7 +2820,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shar
  /* 地図の上端は見出しの下に隠れているので、見えている部分の真ん中に局を置く */
  function ctr(o,z){const hh=R.classList.contains('xphd')?0:(parseFloat(getComputedStyle(R).getPropertyValue('--xhd0'))||0);map.setView([o.la,o.lo],z,{animate:false});if(hh)map.panBy([0,-hh/2],{animate:false})}
  function enter(){if(R.classList.contains('xpv'))return;ensH();R.classList.add('xpv');scrollTo(0,0);setF(.8)}
- function exit(){collapse();xpPop=null;R.classList.remove('xpv','xps','xpan','xphd');document.getElementById('xph')?.remove();setTimeout(()=>map.invalidateSize({pan:false}),0)}
+ function exit(){collapse();xpPop=null;gen++;R.classList.remove('xpv','xps','xpan','xphd');document.getElementById('xph')?.remove();setTimeout(()=>map.invalidateSize({pan:false}),0)}
  window.xpExit=exit;
  function mark(o){unmark();const bl=/[?&]xr=b/.test(location.search);if(!map.getPane('xpP')){map.createPane('xpP').style.zIndex=615}ring=L.marker([o.la,o.lo],{pane:'xpP',interactive:false,keyboard:false,icon:L.divIcon({className:'xpic'+(bl?' xpb':''),iconSize:[0,0],html:`<i class="xpring"></i><b class="xplb">${esc(fullName(o))}</b>`})}).addTo(map)}
  function unmark(){ring&&map.removeLayer(ring);tt&&map.removeLayer(tt);ring=tt=null}
@@ -2834,13 +2836,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shar
   x.querySelectorAll('.xn p span').forEach(s=>s.style.marginRight='0');return x}
  function inject(){if(!xpId)return;if(document.querySelector('#list li.xp'))return;const b=document.querySelector(`#list > li > button[data-id="${xpId}"]`);if(!b)return;const li=b.closest('li'),o=offById(xpId);if(!o)return;li.classList.add('xpo');const sm=b.querySelector('small'),fd=fullDesc(o);if(sm&&fd)sm.innerHTML=fd;const x=build(o);li.after(x);if(anim1){anim1=false;const h=x.scrollHeight;x.style.height='0px';x.classList.add('xpa');requestAnimationFrame(()=>requestAnimationFrame(()=>{x.style.height=h+'px';setTimeout(()=>{x.style.height='';x.classList.remove('xpa')},280)}))}}
  function collapseA(){const x=document.querySelector('#list li.xp');if(!x||matchMedia('(prefers-reduced-motion:reduce)').matches)return collapse();const id=xpId;x.style.height=x.offsetHeight+'px';x.classList.add('xpa');requestAnimationFrame(()=>requestAnimationFrame(()=>{x.style.height='0px'}));unmark();setTimeout(()=>{if(xpId===id)collapse()},270)}
- function collapse(){xpId=null;unmark();document.querySelectorAll('#list li.xp').forEach(x=>x.remove());document.querySelectorAll('#list li.xpo').forEach(li=>{li.classList.remove('xpo');const b=li.querySelector('button[data-id]');const o=b&&offById(+b.dataset.id);const sm=b&&b.querySelector('small');if(o&&sm&&desc(o))sm.innerHTML=hl(snip(desc(o)))})}
+ function collapse(){gen++;xpId=null;unmark();document.querySelectorAll('#list li.xp').forEach(x=>x.remove());document.querySelectorAll('#list li.xpo').forEach(li=>{li.classList.remove('xpo');const b=li.querySelector('button[data-id]');const o=b&&offById(+b.dataset.id);const sm=b&&b.querySelector('small');if(o&&sm&&desc(o))sm.innerHTML=hl(snip(desc(o)))})}
  let quiet=0;function rowTop(li){const s=side();quiet=Date.now()+500;s.scrollTop+=li.getBoundingClientRect().top-s.getBoundingClientRect().top-6}
- function expand(id,li){const o=offById(id);if(!o)return;const wasTop=li.getBoundingClientRect().top;collapse();enter();xpId=id;anim1=!matchMedia('(prefers-reduced-motion:reduce)').matches;inject();const nli=document.querySelector(`#list > li > button[data-id="${id}"]`)?.closest('li');
+ function expand(id,li){const o=offById(id);if(!o)return;const wasTop=li.getBoundingClientRect().top;xpPop=null;if(map._popup&&map.hasLayer(map._popup)){window._noBack=1;map.closePopup();window._noBack=0}collapse();enter();xpId=id;anim1=!matchMedia('(prefers-reduced-motion:reduce)').matches;inject();const nli=document.querySelector(`#list > li > button[data-id="${id}"]`)?.closest('li');
   ctr(o,Math.max(map.getZoom(),14));mark(o);if(nli)requestAnimationFrame(()=>keepAt(nli,wasTop))}
  /* その場で開く（Alice 12-21：行を上へ寄せない）。押した行は画面の同じ高さに残す。地図の帯に隠れるときだけ一覧の先頭へ */
  function keepAt(li,y){const s=side(),st=s.getBoundingClientRect().top;quiet=Date.now()+500;const t=Math.max(st+4,Math.min(y,innerHeight-80));s.scrollTop+=li.getBoundingClientRect().top-t}
- function toMap(){const o=xpId&&offById(xpId);if(!o)return;if(!R.classList.contains('xphd'))R.classList.add('xphd');setF(.2,true);setTimeout(()=>{map.setView([o.la,o.lo],Math.max(map.getZoom(),15),{animate:false});const m=mkFind(o.id);if(m){if(!map.hasLayer(m)&&typeof layers!=='undefined')layers.addLayer(m);xpPop=o.id;m.openPopup()}},260)}
+ function toMap(){const o=xpId&&offById(xpId);if(!o)return;const g=++gen;if(!R.classList.contains('xphd'))R.classList.add('xphd');setF(.2,true);setTimeout(()=>{if(g!==gen||xpId!==o.id)return;map.setView([o.la,o.lo],Math.max(map.getZoom(),15),{animate:false});const m=mkFind(o.id);if(m){if(!map.hasLayer(m)&&typeof layers!=='undefined')layers.addLayer(m);xpPop=o.id;m.openPopup()}},260)}
  // 行のクリック（キャプチャで先取り。PC は素通り）
  document.addEventListener('click',e=>{if(!PH())return;
   const xb=e.target.closest('#list li.xp');if(xb){const fb=e.target.closest('[data-xfav]');
@@ -2864,15 +2866,15 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shar
  mc.addEventListener('click',e=>{if(!R.classList.contains('xpv')||xpF<.5)return;if(e.target.closest('.leaflet-control,.leaflet-popup,.mapback,.mapgo,button,a'))return;if(pd&&pd.mv)return;
   const pm=e.target.closest('.leaflet-pts-pane,.leaflet-ptsAb-pane')&&[...markers,...ghosts].find(x=>x._path===e.target);
   e.stopImmediatePropagation();e.preventDefault();
-  if(pm&&pm.o){if(pm.o.id===xpId){toMap();return}collapseA();setF(.2,true,false);setTimeout(()=>{map.setView(pm.getLatLng(),map.getZoom(),{animate:false});if(!map.hasLayer(pm)&&typeof layers!=='undefined')layers.addLayer(pm);pm.openPopup()},260);return}
+  if(pm&&pm.o){if(pm.o.id===xpId){toMap();return}xpPop=null;collapseA();setF(.2,true,false);const g=++gen;setTimeout(()=>{if(g!==gen)return;map.setView(pm.getLatLng(),map.getZoom(),{animate:false});if(!map.hasLayer(pm)&&typeof layers!=='undefined')layers.addLayer(pm);pm.openPopup()},260);return}
   setF(.2,true)},true);
  // 見出しをしまっているときは、左上の ‹ を押すとまず見出しを戻す（Alice 12-21）。もう一度押すと戻る
  document.addEventListener('click',e=>{if(!R.classList.contains('xphd')||!e.target.closest('#mapback'))return;e.stopImmediatePropagation();e.preventDefault();acc=0;hdSet(false)},true);
  // 地図で開いたその局のカードを閉じる → 一覧へ戻る
  /* Alice 12-21：「地図へ」の後、カードを見る以外の操作（地図を動かす・拡大縮小）をしたら、閉じても一覧の元の行には戻らない */
  map.on('dragstart zoomstart',()=>{if(xpPop)xpPop=null});
- map.on('popupclose',e=>{const s=e.popup&&e.popup._source;if(!xpPop||!R.classList.contains('xpv')||!s||!s.o||s.o.id!==xpPop)return;xpPop=null;setTimeout(()=>{if(map._popup&&map.hasLayer(map._popup))return;setF(.8,true);setTimeout(()=>{const li=document.querySelector(`#list > li > button[data-id="${xpId}"]`)?.closest('li');if(li){rowTop(li);li.classList.remove('flash');void li.offsetWidth;li.classList.add('flash');setTimeout(()=>li.classList.remove('flash'),1800)}},260)},0)});
- map.on('popupopen',e=>{const s=e.popup&&e.popup._source;if(xpPop&&s&&s.o&&s.o.id!==xpPop)xpPop=null;/* 地図で別の局のカードを開いたら、一覧の展開はたたむ（カードと展開が同時に二つ出ない。友人テスト 12-21） */if(xpId&&s&&s.o&&s.o.id!==xpId&&R.classList.contains('xpv'))collapseA()});
+ map.on('popupclose',e=>{const s=e.popup&&e.popup._source;if(!xpPop||!R.classList.contains('xpv')||!s||!s.o||s.o.id!==xpPop)return;xpPop=null;const g=gen,rid=xpId;setTimeout(()=>{if(g!==gen||xpId!==rid)return;if(map._popup&&map.hasLayer(map._popup))return;setF(.8,true);setTimeout(()=>{if(g!==gen||xpId!==rid)return;const li=document.querySelector(`#list > li > button[data-id="${xpId}"]`)?.closest('li');if(li){rowTop(li);li.classList.remove('flash');void li.offsetWidth;li.classList.add('flash');setTimeout(()=>li.classList.remove('flash'),1800)}},260)},0)});
+ map.on('popupopen',e=>{const s=e.popup&&e.popup._source;if(xpPop&&s&&s.o&&s.o.id!==xpPop){xpPop=null;gen++}/* 地図で別の局のカードを開いたら、一覧の展開はたたむ（カードと展開が同時に二つ出ない。友人テスト 12-21） */if(xpId&&s&&s.o&&s.o.id!==xpId&&R.classList.contains('xpv'))collapseA()});
  // 横棒：ドラッグで高さ、押すと一覧が下がる
  function dragH(h){let st=null;h.addEventListener('pointerdown',e=>{h.setPointerCapture(e.pointerId);st={y:e.clientY,mh:parseFloat(getComputedStyle(R).getPropertyValue('--xmh'))||0,mv:false}});
   h.addEventListener('pointermove',e=>{if(!st)return;const dy=e.clientY-st.y;if(Math.abs(dy)>5)st.mv=true;if(!st.mv)return;const a=avail(),mh=Math.max(a*.2,Math.min(a*.8,st.mh+dy));R.style.setProperty('--xmh',Math.round(mh)+'px');R.classList.toggle('xps',mh<a*.5);map.invalidateSize({pan:false})});
