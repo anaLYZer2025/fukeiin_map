@@ -84,7 +84,9 @@ jobs:
           set -o pipefail
           mkdir -p out
           B=""; [ -d prev ] && ls prev/shard_*.meta.json >/dev/null 2>&1 && B="--baseline prev"
-          node tools/regress/search_report.js out $B | tee -a "$GITHUB_STEP_SUMMARY"
+          rc=0; node tools/regress/search_report.js out $B > /dev/null || rc=$?
+          cat out/REPORT.md >> "$GITHUB_STEP_SUMMARY"; cat out/REPORT.md   # ログにも全文（成果物を落とせない環境でも読める）
+          exit $rc
       - uses: actions/upload-artifact@v4
         if: always()
         with:
