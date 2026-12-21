@@ -2371,14 +2371,22 @@ function toast(t,ms){document.querySelector('.toast')?.remove();const d=document
 
 /* 現在地ボタン（ズームの下）：青い点と精度の円。県の地図では一覧を「現在地から近い順」に（Alice 12-19：自分がどこにいるかわからない） */
 const meLayer=L.layerGroup().addTo(map);
+/* 現在地の印を描く・動かす。一度押したあとは watchPosition で歩くと青い点・精度の円・1km の円がついてくる（Alice 12-21：実時間で動かない）。
+   地図と一覧は動かさない（右の一覧は勝手に変わらない）。画面を離れている間は止め、戻ったら再開 */
+let _meAcc=null,_meR=null,_meMk=null,_meW=null;
+function meDraw(ll,acc){const showAcc=acc>30&&acc<3000;
+ if(!_meMk||!meLayer.hasLayer(_meMk)){meLayer.clearLayers();_meAcc=L.circle(ll,{radius:showAcc?acc:0,color:'#2b7de9',weight:1,opacity:showAcc?.5:0,fillColor:'#2b7de9',fillOpacity:showAcc?.1:0,interactive:false}).addTo(meLayer);
+  /* 現在地の印：青い点＋光る輪＋「現在地」の札（Alice 12-19：小さい点だけでは分からない） */
+  /* 半径1kmの円（地名検索の📍と同じ点線、色は現在地の青。Alice 12-21） */_meR=L.circle(ll,{radius:1000,color:'#2b7de9',weight:1.5,dashArray:'5 5',fill:false,interactive:false}).addTo(meLayer);_meMk=L.marker(ll,{pane:'badge',interactive:false,keyboard:false,icon:L.divIcon({className:'meic',html:'<span class="mering"></span><span class="medot"></span><span class="melb">現在地</span>',iconSize:[0,0]})}).addTo(meLayer);return}
+ _meAcc.setLatLng(ll).setRadius(showAcc?acc:0).setStyle({opacity:showAcc?.5:0,fillOpacity:showAcc?.1:0});_meR.setLatLng(ll);_meMk.setLatLng(ll)}
+function meWatch(){if(_meW!==null||!navigator.geolocation||document.hidden)return;_meW=navigator.geolocation.watchPosition(p=>{if(!_meMk||!meLayer.hasLayer(_meMk))return meStop();meDraw(L.latLng(p.coords.latitude,p.coords.longitude),p.coords.accuracy||0)},()=>{},{enableHighAccuracy:true,maximumAge:5000})}
+function meStop(){if(_meW!==null){navigator.geolocation.clearWatch(_meW);_meW=null}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)meStop();else if(_meMk&&meLayer.hasLayer(_meMk))meWatch()});
 const LOC_SVG='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 L.Control.Loc=L.Control.extend({options:{position:'bottomleft'}/* 左下（左上は戻る。Alice 12-20） */,onAdd(){const d=L.DomUtil.create('div','leaflet-bar locb'),a=L.DomUtil.create('a','',d);a.href='#';a.setAttribute('role','button');a.setAttribute('aria-label','現在地');a.innerHTML=LOC_SVG;L.DomEvent.disableClickPropagation(d);a.addEventListener('click',e=>{e.preventDefault();locateMe(a)});return d}});
 new L.Control.Loc().addTo(map);if(map.zoomControl._map)map.zoomControl.setPosition('bottomleft');/* ＋−を現在地の上に */
 function locateMe(a){if(!navigator.geolocation)return toast('この端末では現在地を使えません');if(a.classList.contains('busy'))return;a.classList.add('busy');const q0=query,h0=location.hash;
- navigator.geolocation.getCurrentPosition(p=>{a.classList.remove('busy');a.classList.add('on');const ll=L.latLng(p.coords.latitude,p.coords.longitude),acc=p.coords.accuracy||0;meLayer.clearLayers();
-  if(acc>30&&acc<3000)L.circle(ll,{radius:acc,color:'#2b7de9',weight:1,opacity:.5,fillColor:'#2b7de9',fillOpacity:.1,interactive:false}).addTo(meLayer);
-  /* 現在地の印：青い点＋光る輪＋「現在地」の札（Alice 12-19：小さい点だけでは分からない） */
-  /* 半径1kmの円（地名検索の📍と同じ点線、色は現在地の青。Alice 12-21） */L.circle(ll,{radius:1000,color:'#2b7de9',weight:1.5,dashArray:'5 5',fill:false,interactive:false}).addTo(meLayer);L.marker(ll,{pane:'badge',interactive:false,keyboard:false,icon:L.divIcon({className:'meic',html:'<span class="mering"></span><span class="medot"></span><span class="melb">現在地</span>',iconSize:[0,0]})}).addTo(meLayer);
+ navigator.geolocation.getCurrentPosition(p=>{a.classList.remove('busy');a.classList.add('on');const ll=L.latLng(p.coords.latitude,p.coords.longitude),acc=p.coords.accuracy||0;_meMk=null;meDraw(ll,acc);meWatch();
   /* どの階層（全国・地方・県・マイリスト）から押しても同じ：30km 以内に掲載局があれば「現在地から近い順」（県境をまたぐ）。県ページ以外ならその県へ移ってから（Alice・GPT ZZ35） */
   const me={la:ll.lat,lo:ll.lng};let nb=null,nd=1e9;for(const k in DATA)for(const o of DATA[k]){const d=distKm(me,o);if(d<nd){nd=d;nb=+k}}const near=nd<30;
   /* 待っている間に別の検索・ページ移動をしていたら、青い点だけ出して一覧は奪わない（GPT ZZ34） */if(query!==q0||location.hash!==h0)return;
@@ -2386,7 +2394,7 @@ function locateMe(a){if(!navigator.geolocation)return toast('この端末では�
   /* 県ページでも、現在地が別の掲載県なら（全国・地方から押したときと同じく）その県へ移る（GPT ZZ39） */const pk=(k=>DATA[k]?k:nb)(prefAt(ll));if(cur!=='pref'||+pk!==+curPref){window._pend={me:1,la:ll.lat,lo:ll.lng};if(location.hash==='#pref-'+pk)route();else location.hash='pref-'+pk;return}
   if(cur==='pref'&&near){const q=document.getElementById('q');if(q&&q.value){q.value='';const qc=document.getElementById('qclr');if(qc)qc.hidden=true}query='';chipQuery=false;syncChips();placeClear();place={n:'現在地',la:ll.lat,lo:ll.lng,me:1,q:''};render(false)}
   glide(ll,Math.max(map.getZoom(),14.3))},
-  e=>{a.classList.remove('busy');toast(e&&e.code===1?'位置情報の利用が許可されていません':'現在地を取得できませんでした')},{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}
+  e=>{a.classList.remove('busy');toast(e&&e.code===1?'位置情報の利用が許可されていません':'現在地を取得できませんでした')},{enableHighAccuracy:true,timeout:12000,maximumAge:10000})}
 /* 選んだ局を「局名＋Google MapsのURL」の一覧にしてコピー。コピーできないブラウザでは文字を表示して長押しでコピー */
 async function copyLinks(ids){const all=Object.values(DATA).flat(),byId=new Map(all.map(o=>[o.id,o]));
  const order=[...new Set([...favs.want,...favs.been])].filter(i=>ids.has(i)).map(i=>byId.get(i)).filter(Boolean);
