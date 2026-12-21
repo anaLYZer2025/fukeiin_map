@@ -1044,11 +1044,11 @@ details.note ul.bul,.bcard ul.bul{margin:2px 0 0}
 <style id="xpcss">/* 手機：一覧の行をその場で展開（Alice 12-21 item 14、PC は従来どおり地図カード） */
 @media(max-width:820px){
 html.xpv,html.xpv body{overflow:hidden;height:100%;overscroll-behavior:none}html.xpv body{position:fixed;inset:0;width:100%}
-html.xpv #map{height:var(--xmh)!important;min-height:0!important}
+html.xpv #map{height:calc(var(--xhd0) + var(--xmh))!important;min-height:0!important}
 html.xpv.xpan #map,html.xpv.xpan #side{transition:height .22s ease}
-html.xpv #side{height:calc(100svh - var(--xhd) - var(--xmh) - 22px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html.xpv #side{height:calc(100svh - var(--xhd0) - var(--xmh) - 22px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 html.xpv body.mlv #side{margin-top:0;border-radius:0}
-html.xpv header{transition:margin-top .22s ease}html.xpv.xphd header{margin-top:calc(-1 * var(--xhd0))}
+html.xpv header{position:fixed;top:0;left:0;right:0;z-index:1200;transition:transform .22s ease}html.xpv.xphd header{transform:translateY(-100%)}html.xpv #map .mapback,html.xpv #map .leaflet-top,html.xpv #map .mapgo{margin-top:var(--xhd0)}
 html.xpv.xps .mapgo,html.xpv.xps .leaflet-control-container .leaflet-top,html.xpv.xps .leaflet-control-container .leaflet-bottom.leaflet-left{display:none!important}
 #xph{display:none}
 html.xpv #xph{display:flex;align-items:center;justify-content:center;height:22px;background:var(--bg);border-top:1px solid var(--line);touch-action:none;cursor:grab;position:relative;z-index:5;box-shadow:0 -3px 8px rgba(0,0,0,.08)}
@@ -1076,7 +1076,7 @@ html.xpv #xph{display:flex;align-items:center;justify-content:center;height:22px
 #list li.flash>a.nav,#list li.flash>span.nav{animation:lflash 1.8s ease-out}
 #list li.xp .xpf{display:flex;justify-content:space-between;margin-top:4px}
 #list li.xp .xpf button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:700;color:#2a6fd6;padding:8px 2px}
-.xpic{position:relative}.xpic .xpring{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:rgba(224,48,30,.28);animation:mepl 2s ease-out infinite}.xpic .xplb{position:absolute;left:50%;top:-36px;transform:translateX(-50%);white-space:nowrap;background:#d93a2b;color:#fff;font-size:11px;font-weight:700;line-height:1;padding:4px 7px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.3)}.xpic.xpb .xpring{background:rgba(43,125,233,.28)}.xpic.xpb .xplb{background:#2b7de9}@media(prefers-reduced-motion:reduce){.xpic .xpring{animation:none;opacity:.7}}
+.xpic{position:relative}.xpic .xpring{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:rgba(224,48,30,.28);animation:mepl 2s ease-out infinite;border:2px solid rgba(255,255,255,.95);box-sizing:border-box}/*Alice 12-21：赤い輪に白い縁（青い現在地・定番の赤い点と見分ける）*/.xpic .xplb{position:absolute;left:50%;top:-36px;transform:translateX(-50%);white-space:nowrap;background:#d93a2b;color:#fff;font-size:11px;font-weight:700;line-height:1;padding:4px 7px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.3)}.xpic.xpb .xpring{background:rgba(43,125,233,.28)}.xpic.xpb .xplb{background:#2b7de9}@media(prefers-reduced-motion:reduce){.xpic .xpring{animation:none;opacity:.7}}
 @media(prefers-color-scheme:dark){#list li.xpo,#list li.xp{background:#1a2433}#list li.xp .xpf button,#list li.xp .xn p a{color:#7fb0ff}#list li.xp .xi,#list li.xp .xi .im,#list li.xp .xi .imc{background:#e9e6df}}
 .fv.shr{flex:0 0 40px;display:flex;align-items:center;justify-content:center;border-color:var(--line);color:var(--ink);padding:0}
 </style>
@@ -2808,13 +2808,15 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shar
  const PH=()=>matchMedia('(max-width:820px)').matches,R=document.documentElement;
  let anim1=false,xpId=null,xpF=.8,ring=null,tt=null,xpPop=null,mo=null;
  const side=()=>document.getElementById('side');
- const avail=()=>innerHeight-(R.classList.contains('xphd')?0:document.querySelector('header').offsetHeight)-22;
+ const avail=()=>innerHeight-document.querySelector('header').offsetHeight-22;
  function ensH(){if(document.getElementById('xph'))return;const h=document.createElement('div');h.id='xph';h.setAttribute('role','separator');h.setAttribute('aria-label','一覧の高さ');h.innerHTML='<i></i>';side().before(h);dragH(h)}
  function mkFind(id){return markers.find(x=>x.o.id===id)||ghosts.find(x=>x.o.id===id)||(typeof mlXdots!=='undefined'&&mlXdots.find(x=>x.o.id===id))||(()=>{let m=null;areaLayer&&areaLayer.eachLayer(x=>{if(x.o&&x.o.id===id)m=x});return m})()}
- function setF(f,anim,keep){xpF=f;const a=avail(),mh=Math.round(a*(1-f));const hh=Math.round(document.querySelector('header').offsetHeight);R.style.setProperty('--xhd0',hh+'px');R.style.setProperty('--xhd',(R.classList.contains('xphd')?0:hh)+'px');
+ function setF(f,anim,keep){xpF=f;const a=avail(),mh=Math.round(a*(1-f));const hh=Math.round(document.querySelector('header').offsetHeight);R.style.setProperty('--xhd0',hh+'px');
   R.classList.toggle('xpan',!!anim);R.style.setProperty('--xmh',mh+'px');R.classList.toggle('xps',f>=.5);
-  const fin=()=>{map.invalidateSize({pan:false});const o=xpId&&offById(xpId);if(o&&keep!==false){map.stop();map.setView([o.la,o.lo],map.getZoom(),{animate:false});requestAnimationFrame(()=>{map.invalidateSize({pan:false});map.setView([o.la,o.lo],map.getZoom(),{animate:false})})}};
+  const fin=()=>{map.invalidateSize({pan:false});const o=xpId&&offById(xpId);if(o&&keep!==false){map.stop();ctr(o,map.getZoom());requestAnimationFrame(()=>{map.invalidateSize({pan:false});ctr(o,map.getZoom())})}};
   if(anim)setTimeout(()=>{fin();R.classList.remove('xpan')},240);else fin()}
+ /* 地図の上端は見出しの下に隠れているので、見えている部分の真ん中に局を置く */
+ function ctr(o,z){const hh=R.classList.contains('xphd')?0:(parseFloat(getComputedStyle(R).getPropertyValue('--xhd0'))||0);map.setView([o.la,o.lo],z,{animate:false});if(hh)map.panBy([0,-hh/2],{animate:false})}
  function enter(){if(R.classList.contains('xpv'))return;ensH();R.classList.add('xpv');scrollTo(0,0);setF(.8)}
  function exit(){collapse();xpPop=null;R.classList.remove('xpv','xps','xpan','xphd');document.getElementById('xph')?.remove();setTimeout(()=>map.invalidateSize({pan:false}),0)}
  window.xpExit=exit;
@@ -2835,10 +2837,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shar
  function collapse(){xpId=null;unmark();document.querySelectorAll('#list li.xp').forEach(x=>x.remove());document.querySelectorAll('#list li.xpo').forEach(li=>{li.classList.remove('xpo');const b=li.querySelector('button[data-id]');const o=b&&offById(+b.dataset.id);const sm=b&&b.querySelector('small');if(o&&sm&&desc(o))sm.innerHTML=hl(snip(desc(o)))})}
  let quiet=0;function rowTop(li){const s=side();quiet=Date.now()+500;s.scrollTop+=li.getBoundingClientRect().top-s.getBoundingClientRect().top-6}
  function expand(id,li){const o=offById(id);if(!o)return;const wasTop=li.getBoundingClientRect().top;collapse();enter();xpId=id;anim1=!matchMedia('(prefers-reduced-motion:reduce)').matches;inject();const nli=document.querySelector(`#list > li > button[data-id="${id}"]`)?.closest('li');
-  map.setView([o.la,o.lo],Math.max(map.getZoom(),14),{animate:false});mark(o);if(nli)requestAnimationFrame(()=>keepAt(nli,wasTop))}
+  ctr(o,Math.max(map.getZoom(),14));mark(o);if(nli)requestAnimationFrame(()=>keepAt(nli,wasTop))}
  /* その場で開く（Alice 12-21：行を上へ寄せない）。押した行は画面の同じ高さに残す。地図の帯に隠れるときだけ一覧の先頭へ */
  function keepAt(li,y){const s=side(),st=s.getBoundingClientRect().top;quiet=Date.now()+500;const t=Math.max(st+4,Math.min(y,innerHeight-80));s.scrollTop+=li.getBoundingClientRect().top-t}
- function toMap(){const o=xpId&&offById(xpId);if(!o)return;setF(.2,true);setTimeout(()=>{map.setView([o.la,o.lo],Math.max(map.getZoom(),15),{animate:false});const m=mkFind(o.id);if(m){if(!map.hasLayer(m)&&typeof layers!=='undefined')layers.addLayer(m);xpPop=o.id;m.openPopup()}},260)}
+ function toMap(){const o=xpId&&offById(xpId);if(!o)return;if(!R.classList.contains('xphd'))R.classList.add('xphd');setF(.2,true);setTimeout(()=>{map.setView([o.la,o.lo],Math.max(map.getZoom(),15),{animate:false});const m=mkFind(o.id);if(m){if(!map.hasLayer(m)&&typeof layers!=='undefined')layers.addLayer(m);xpPop=o.id;m.openPopup()}},260)}
  // 行のクリック（キャプチャで先取り。PC は素通り）
  document.addEventListener('click',e=>{if(!PH())return;
   const xb=e.target.closest('#list li.xp');if(xb){const fb=e.target.closest('[data-xfav]');
@@ -2857,10 +2859,18 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shar
  mc.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY,n:(pd&&pd.n||0)+1,mv:false}},true);
  mc.addEventListener('pointermove',e=>{if(pd&&Math.hypot(e.clientX-pd.x,e.clientY-pd.y)>8)pd.mv=true},true);
  mc.addEventListener('pointerup',()=>{setTimeout(()=>{pd=null},0)},true);
- mc.addEventListener('click',e=>{if(!R.classList.contains('xpv')||xpF<.5)return;if(e.target.closest('.leaflet-control,.leaflet-popup,.mapback,.mapgo,button,a'))return;if(pd&&pd.mv)return;e.stopImmediatePropagation();e.preventDefault();if(xpId)toMap();else setF(.2,true)},true);
+ /* Alice 12-21 午後：帯の空いた所を押す → 一覧が20%に下がるだけ（縮尺そのまま、局は見える地図の真ん中、赤い輪＋局名、カードは出さない）。
+    局の点を直接押したときだけカード（地図を広げてから） */
+ mc.addEventListener('click',e=>{if(!R.classList.contains('xpv')||xpF<.5)return;if(e.target.closest('.leaflet-control,.leaflet-popup,.mapback,.mapgo,button,a'))return;if(pd&&pd.mv)return;
+  const pm=e.target.closest('.leaflet-pts-pane,.leaflet-ptsAb-pane')&&[...markers,...ghosts].find(x=>x._path===e.target);
+  e.stopImmediatePropagation();e.preventDefault();
+  if(pm&&pm.o){if(pm.o.id===xpId){toMap();return}collapseA();setF(.2,true,false);setTimeout(()=>{map.setView(pm.getLatLng(),map.getZoom(),{animate:false});if(!map.hasLayer(pm)&&typeof layers!=='undefined')layers.addLayer(pm);pm.openPopup()},260);return}
+  setF(.2,true)},true);
  // 見出しをしまっているときは、左上の ‹ を押すとまず見出しを戻す（Alice 12-21）。もう一度押すと戻る
  document.addEventListener('click',e=>{if(!R.classList.contains('xphd')||!e.target.closest('#mapback'))return;e.stopImmediatePropagation();e.preventDefault();acc=0;hdSet(false)},true);
  // 地図で開いたその局のカードを閉じる → 一覧へ戻る
+ /* Alice 12-21：「地図へ」の後、カードを見る以外の操作（地図を動かす・拡大縮小）をしたら、閉じても一覧の元の行には戻らない */
+ map.on('dragstart zoomstart',()=>{if(xpPop)xpPop=null});
  map.on('popupclose',e=>{const s=e.popup&&e.popup._source;if(!xpPop||!R.classList.contains('xpv')||!s||!s.o||s.o.id!==xpPop)return;xpPop=null;setTimeout(()=>{if(map._popup&&map.hasLayer(map._popup))return;setF(.8,true);setTimeout(()=>{const li=document.querySelector(`#list > li > button[data-id="${xpId}"]`)?.closest('li');if(li){rowTop(li);li.classList.remove('flash');void li.offsetWidth;li.classList.add('flash');setTimeout(()=>li.classList.remove('flash'),1800)}},260)},0)});
  map.on('popupopen',e=>{const s=e.popup&&e.popup._source;if(xpPop&&s&&s.o&&s.o.id!==xpPop)xpPop=null;/* 地図で別の局のカードを開いたら、一覧の展開はたたむ（カードと展開が同時に二つ出ない。友人テスト 12-21） */if(xpId&&s&&s.o&&s.o.id!==xpId&&R.classList.contains('xpv'))collapseA()});
  // 横棒：ドラッグで高さ、押すと一覧が下がる
@@ -2870,7 +2880,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shar
   h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
  /* 一覧を下へ読むあいだは上の見出し2行を一時的にしまい、上へ戻すと出す（GPT ZZ90。?xh=0 で無効） */
  /* 見出しの出し入れでは地図の高さを変えない（中心を合わせ直すと地図が一度跳ねる。Alice 12-21 iPhone）。一覧の高さだけ変える */
- function hdSet(n){R.classList.add('xpan');R.classList.toggle('xphd',n);R.style.setProperty('--xhd',(n?0:document.querySelector('header').offsetHeight)+'px');xpF=1-(parseFloat(getComputedStyle(R).getPropertyValue('--xmh'))||0)/avail();setTimeout(()=>R.classList.remove('xpan'),260)}
+ function hdSet(n){R.classList.toggle('xphd',n)}
  let lastS=0,acc=0;const noHd=/[?&]xh=0/.test(location.search);document.getElementById('side')?.addEventListener('scroll',()=>{if(noHd||!R.classList.contains('xpv'))return;const s=side(),y=s.scrollTop,d=y-lastS;lastS=y;if(Date.now()<quiet)return;const hd=R.classList.contains('xphd');acc=(Math.sign(d)===Math.sign(acc)?acc:0)+d;let n=hd;if(y<=0)n=false;else if(!hd&&acc>60&&y>80)n=true;else if(hd&&acc<-60)n=false;if(n!==hd)acc=0;if(n!==hd)hdSet(n)},{passive:true});
  addEventListener('hashchange',()=>{if(R.classList.contains('xpv'))exit()});
  let lastW=innerWidth;addEventListener('resize',()=>{if(!R.classList.contains('xpv'))return;if(!PH())return exit();if(innerWidth===lastW)return;lastW=innerWidth;setF(xpF)});
