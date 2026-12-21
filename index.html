@@ -2786,8 +2786,8 @@ function ashRender(){if(!ashActive()){ashClear();return}
    MUNI[k].features.forEach(g=>{const nm=g.properties.name,lv=ashGlow(ma[nm]||0,mt[nm]||0);if(lv)glows.push([g,lv])});
    if(z<9)L.geoJSON(f,{pane:'ashG',interactive:false,style:{color:DARK?'#9fb2c8':'#4a5d78',weight:1.6,fill:false}}).addTo(ashL)}
   else{const ly=L.geoJSON(f,{pane:'ashF',style:{color:ASH_LINE,weight:1,opacity:.9,fillColor:t>=0?ASH_PAL[t]:ASH_ZERO,fillOpacity:t>=0?(muniLv?.85:1):(DARK?.9:.6)}}).addTo(ashL);tip(ly,ashTipHtml(prefName[k],n,tot));
-   if(!muniLv&&ashGlow(ashPrefAct(k),tot)===3)natG.push([f,t>=0?ASH_PAL[t]:ASH_ZERO])}});
- /* 全国：100%の県だけ。金を太く引いてから同じ色の面で覆う → 隣り合う県の境は消え、まとまった外周だけが金（GPT ZZ133） */
+   if(!muniLv&&ashGlow(ashPrefAct(k),tot)>=2)natG.push([f,t>=0?ASH_PAL[t]:ASH_ZERO])}});
+ /* 全国：90%以上の県（Alice 12-22）。金を太く引いてから同じ色の面で覆う → 隣り合う県の境は消え、まとまった外周だけが金（GPT ZZ133） */
  natG.forEach(([f])=>L.geoJSON(f,{pane:'ashG',interactive:false,style:{color:ASH_GOLD,weight:ASH_GW[3]*2,opacity:1,fill:false,lineJoin:'round'}}).addTo(ashL));
  natG.forEach(([f,cl])=>L.geoJSON(f,{pane:'ashGc',interactive:false,style:{color:ASH_LINE,weight:1,opacity:.9,fillColor:cl,fillOpacity:1}}).addTo(ashL));
  /* 金の縁：画面で小さすぎる区域には付けない（Alice：小さい所が光るのはきれいでない） */
