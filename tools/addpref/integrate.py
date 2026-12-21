@@ -77,6 +77,8 @@ def put_id_obj(const, add, keys):
 for k, c in ID_OBJ.items():
     if k == 'cp' and 'cp' not in pk:
         continue          # MOTIF_CP は tools/motif_cp.js で作り直す
+    if k == 'kyuin' and 'kyuin' not in pk:
+        print('WARN package に kyuin が無い（古い package）→ KYUIN はそのまま。kyuin.py → build.py をやり直すこと'); continue
     put_id_obj(c, {str(i): v for i, v in pk.get(k, {}).items()}, own_ids)
 for k, c in ID_SET.items():
     s = X.set(c); old = sorted(i for i in s if str(i) in own_ids); add = [int(i) for i in pk.get(k, [])]
