@@ -931,6 +931,22 @@ aside details.note>summary{min-height:32px;box-sizing:border-box;padding:7px 16p
 /* 版権表示：小さい文字1行（Alice 12-20） */.leaflet-container .leaflet-control-attribution{font-size:10.5px;line-height:15px;padding:0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
 @media(max-width:820px){.leaflet-container .leaflet-control-attribution{font-size:9.5px;line-height:14px;padding:0 4px;max-width:calc(100vw - 12px);-webkit-text-size-adjust:100%;text-size-adjust:100%}}
 #list li.pna button{opacity:.55;cursor:default}/* 画像の表示は検索の種類と見分けがつくようにスイッチの形（Alice 12-20） */.thtg,.qtabs .thtg{border:0!important;background:none!important;color:var(--mute)!important;padding:0 2px!important;gap:6px!important;height:26px}.thtg .sw{position:relative;flex:none;width:28px;height:16px;border-radius:8px;background:#c4cad3;transition:background .15s}.thtg .sw:after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}.thtg[aria-pressed=true] .sw{background:var(--acc)}.thtg[aria-pressed=true] .sw:after{left:14px}@media(prefers-color-scheme:dark){.thtg .sw{background:#4a5263}.thtg .sw:after{background:#e8ecf2}}
+.ashcnt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 16px 6px;font-size:12.5px;color:var(--mute);border-bottom:1px solid var(--line)}
+.gseg{position:relative;display:inline-flex;margin-left:auto;padding:2px;border-radius:15px;background:#e3e7ed;flex:none}
+.gseg:before{content:"";position:absolute;top:2px;bottom:2px;left:2px;width:calc(50% - 2px);border-radius:13px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:transform .2s}
+.gseg.r:before{transform:translateX(100%)}
+.gseg button{position:relative;flex:1 1 0;min-width:76px;white-space:nowrap;font:inherit;font-weight:600;font-size:12px;line-height:1;padding:5px 10px;border:0;background:transparent;color:#6b7686;cursor:pointer}
+.gseg button[aria-pressed=true]{color:#1f2a3a}
+@media(prefers-color-scheme:dark){.gseg{background:#2a323d}.gseg:before{background:#4a5568;box-shadow:none}.gseg button{color:#9aa6b5}.gseg button[aria-pressed=true]{color:#fff}}
+body.ashon .mlth{visibility:hidden}
+.ash .leaflet-pts-pane,.ash .leaflet-badge-pane,.ash .leaflet-muniLn-pane{display:none}
+.ashg3{filter:drop-shadow(0 0 2px rgba(255,200,60,.8))}
+.ashlg{position:absolute;z-index:800;left:56px;bottom:24px;background:rgba(255,255,255,.94);border-radius:6px;padding:5px 8px 4px;box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:11px;line-height:1.2;color:#4a5566;pointer-events:none}
+.ashlg .t{margin-bottom:3px}.ashlg .sw,.ashlg .nm{display:flex}.ashlg .sw i{display:block;width:22px;height:8px}.ashlg .sw i:first-child{border-radius:2px 0 0 2px}.ashlg .sw i:last-child{border-radius:0 2px 2px 0}.ashlg .nm span{width:22px;font-size:10px;margin-top:2px}
+.ashoki{position:absolute;z-index:800;right:24px;bottom:40px;padding:0;border:1px solid #c9ced6;border-radius:4px;background:rgba(255,255,255,.7);overflow:hidden;cursor:pointer;line-height:0}
+.leaflet-tooltip.ashtip{padding:2px 7px;border:0;border-radius:4px;background:#fff;color:#1f2a3a;box-shadow:0 1px 3px rgba(0,0,0,.2);white-space:nowrap}
+@media(max-width:820px){.ashlg{left:auto;right:8px;bottom:auto;top:10px}.ashlg .sw i,.ashlg .nm span{width:19px}.ashoki{right:10px;bottom:34px}}
+@media(prefers-color-scheme:dark){.ashlg{background:rgba(22,27,34,.92);color:#c9d3df}.ashoki{border-color:#3a4350;background:#121820}.leaflet-tooltip.ashtip{background:#e9edf2}.leaflet-tooltip.ashtip:before{border-top-color:#e9edf2}}
 </style>
 <style>
 :root{color-scheme:light dark;--acc:#1f3a5f;--bg:#ffffff;--ink:#18202b;--mute:#5a6472;--ai:#1f3a5f;--ai2:#e9eef5;--line:#d6dde6;--sea:#dfe9f3;--land:#f7f4ec;--land2:#efe9da;--shu:#d23b24;--mark:#ffe1a8}
@@ -2336,6 +2352,7 @@ function gmUrl(o){return 'https://www.google.com/maps/search/?api=1&query='+enco
 /* Google Maps のナビ（目的地）リンク */
 function gmNav(o){return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(fullName(o)+' '+o.a)}
 side.addEventListener('click',e=>{if(e.target.closest('.mbox'))e.target.closest('details').open=false});
+side.addEventListener('click',e=>{if(cur!=='mylist')return;if(e.target.closest('#mkash')){ashShot().then(b=>{if(b)showShot(b)});return}if(e.target.closest('#mksite')){copyText(location.origin+location.pathname).then(ok=>toast(ok?'サイトのリンクをコピーしました':'コピーできませんでした'))}});
 document.addEventListener('click',e=>{document.querySelectorAll('details.menu[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
 /* バックアップ用リンク：収藏の番号を # の後ろに入れた本サイトのURL。開くと今のマイリストに追加（同じ局が両方なら「行った」） */
 const b36=a=>a.map(i=>(+i).toString(36)).join('-');
@@ -2443,7 +2460,7 @@ map.on('zoom',mlnZ);map.on('zoomend moveend',()=>{mlnZ();mlnSync()});map.whenRea
 /* マイリストを見ながらカードで★／✓を押したら、一覧をすぐ更新し、同じ局のカードを開き直す（友人の指摘 12-21：閉じるまで一覧が変わらなかった） */
 function mlLive(id){const sd=document.getElementById('side'),st=sd.scrollTop,ws=scrollY,lst=document.getElementById('list'),ls=lst?lst.scrollTop:0;mlDirty=false;viewMylist(true);sd.scrollTop=st;const l2=document.getElementById('list');if(l2)l2.scrollTop=ls;scrollTo(0,ws);
  const t=markers.find(x=>x.o.id===id)||(mlXdots||[]).find(x=>x.o.id===id);if(!t)return;const pp=t.getPopup();if(!pp)return;const ap=pp.options.autoPan;pp.options.autoPan=false;t.openPopup();pp.options.autoPan=ap}
-function mlExtra(){if(cur!=='mylist'||!map._loaded)return;if(!mlX||!layers.hasLayer(mlX)){mlX=L.layerGroup().addTo(layers);mlXdots=[];mlXm=new Set()}
+function mlExtra(){if(cur!=='mylist'||!map._loaded||ashActive())return;if(!mlX||!layers.hasLayer(mlX)){mlX=L.layerGroup().addTo(layers);mlXdots=[];mlXm=new Set()}
  const z=map.getZoom();mlXdots.forEach(d=>mlX.removeLayer(d));mlXdots=[];if(z<5.5){mlX.clearLayers();mlXm=new Set();return}
  const b=map.getBounds(),bp=b.pad(.3),shown=new Set(markers.map(m=>m.o.id)),r=dotR();
  /* 県ごと：その県のページに入るくらいの縮尺（県全体が見える縮尺の少し手前）から境界とほかの局を出す */
@@ -2665,7 +2682,7 @@ async function shareCopy(l,url,d0){d0&&d0.remove();
  if(await copyText(url)){toast('リストのリンクをコピーしました');return}
  const d=sheet(`<button type="button" class="bx" data-a="close" aria-label="閉じる">✕</button><h3>リストのリンク</h3><p class="rnote">自動でコピーできませんでした。下の文字を長押ししてコピーしてください。</p><textarea class="lin" readonly rows="4" style="width:100%;box-sizing:border-box">${esc(url)}</textarea>`);d.querySelector('textarea').select()}
 /* Alice 12-20：共有は何を共有するのか分かるよう、灰色の見出し行の右端にアイコンで */
-function mlShare(lb){return `<details class="menu gshr"><summary class="gsv" aria-label="${lb}を共有" title="${lb}を共有">${SHARE_SVG}</summary><div class="mbox"><button type="button" id="mklst">リストのリンクで共有</button><button type="button" id="mkimg">画像で保存</button><button type="button" id="mkkml">Google MapsのURLをコピー</button></div></details>`}
+function mlShare(lb){return `<details class="menu gshr"><summary class="gsv" aria-label="${lb}を共有" title="${lb}を共有">${SHARE_SVG}</summary><div class="mbox">${ashActive()?'<button type="button" id="mkash">地図を画像で保存</button><button type="button" id="mksite">サイトのリンクをコピー</button>':'<button type="button" id="mklst">リストのリンクで共有</button><button type="button" id="mkimg">一覧を画像で保存</button><button type="button" id="mkkml">Google MapsのURLをコピー</button>'}</div></details>`}
 function mlTbx(sh){return '<button type="button" class="thtg mlth" data-mlth role="switch" aria-pressed="'+thOn+'" aria-label="一覧に風景印の画像を表示"><span class="mltx">画像を表示</span><span class="sw" aria-hidden="true"></span></button><button type="button" class="mlcl" data-mlclose aria-label="マイリストを閉じる"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>'}
 function mlTabs(x,n){return `<div class="pane mkt"><div class="tbw"><div class="tb">${[['want','お気に入り'],['been','行った'],['list','リスト']].map(([k,l])=>`<button type="button" data-tab="${k}" aria-pressed="${mlTab===k}">${l}${mlTab===k&&n!=null?`<span class="tcn">${n}</span>`:''}</button>`).join('')}</div>${x?`<div class="tbx">${x}</div>`:''}</div></div>`}
 /* Alice 12-19：マイリストの地図には「〇〇へ」ボタンを出さない。閉じる（✕）と地図の中心の県・地方・全国へ */
@@ -2719,7 +2736,99 @@ function viewLists(keep){
  side.querySelectorAll('[data-tab]').forEach(bt=>bt.addEventListener('click',()=>{mlTab=bt.dataset.tab;mlList=null;mlEdit=null;if(mlShared)shExit();viewMylist()}));
  /* 共有リンクを受け取った人には「〇〇に戻る」を出さない（行ったことのない県名になるため）。✕で全国へ */
  updMlCnt();mlExtra();swipeHint();zoomHint()}
+/* 足あとマップ（Alice 12-21、GPT ZZ120–123）：マイリスト「行った」の件数行に「リスト｜足あとマップ」。
+   行った局の数で塗る：縮尺7未満は都道府県、7以上は市区町村（政令市は区）、12以上は行った局＝緑の小点・まだの局＝白抜きの丸。
+   色は局数の8段階（割合ではない）。その区域の現役局の8割以上に行くと金の縁、9割・全局で濃く。廃止局の記録も数に入れる。
+   深色モードは地図の下絵を隠し、自前の県・市区町村の形だけ。沖縄は全国表示のとき右下の小窓に（行っていなくても出す）。 */
+let ashOn=(()=>{try{return localStorage.getItem('fukeiin-ash-v1')==='1'}catch(e){return false}})();
+const ASH_TH=[1,5,10,30,50,100,200,300],ASH_THM=[1,2,5,10,20,30,50,100];
+const ASH_PAL_L=['#b8e6dd','#9edcd2','#6cc6bc','#3ea8a6','#2b8796','#236a88','#1f4e78','#1a3462'];
+const ASH_PAL=DARK?['#1d4d4a','#1f625d','#237870','#2a8f84','#36a698','#4dbdad','#74d3c3','#aeeadf']:ASH_PAL_L;
+const ASH_ZERO=DARK?'#2c333d':'#e3e6eb',ASH_LINE=DARK?'#3a4350':'#ffffff',ASH_GOLD='#f3bf45',ASH_GW=[0,2.2,2.6,3],ASH_GO=[0,.75,.9,1];
+let ashL=null,ashT=0,_ashMuni=new Map();
+['ashV','ashF','ashG','ashD'].forEach((n,i)=>{const p=map.createPane(n);p.style.zIndex=[440,450,455,630][i];if(i!==1&&i!==3)p.style.pointerEvents='none'});
+function ashActive(){return ashOn&&cur==='mylist'&&mlTab==='been'}
+const ashTier=(n,t)=>{let i=-1;t.forEach((v,k)=>{if(n>=v)i=k});return i};
+const ashGlow=(n,t)=>!t?0:n>=t?3:n>=t*.9?2:n>=t*.8?1:0;
+function ashPrefCnt(k){return favIn('been',k)}
+/* 金の縁は現役局を1局ずつ数える（廃止局の記録で割合を水増ししない） */
+function ashPrefAct(k){return (DATA[k]||[]).filter(o=>favs.been.has(o.id)).length}
+/* 局の市区町村：住所の頭（県名の後）で探す。住所がまだ届いていないときは粗い形の中かどうかで */
+function ashPip(pt,g){const polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;let inside=false;for(const pl of polys){let a=false;pl.forEach((r,ri)=>{for(let i=0,j=r.length-1;i<r.length;j=i++){const [xi,yi]=r[i],[xj,yj]=r[j];if(((yi>pt[1])!==(yj>pt[1]))&&(pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi))a=!a}});if(a)inside=true}return inside}
+function ashMuniOf(k,o){if(_ashMuni.has(o.id))return _ashMuni.get(o.id);const fs=MUNI[k]?.features;if(!fs)return null;let best=null;
+ if(o.a){const a=o.a.replace(prefName[k]||'','');for(const f of fs){const nm=f.properties.name;if((a.startsWith(nm)||a.startsWith(nm.replace(/^.+?郡/,'')))&&(!best||nm.length>best.length))best=nm}}
+ if(!best){const f=fs.find(f=>ashPip([o.lo,o.la],f.geometry));best=f?f.properties.name:null}
+ if(o.a)_ashMuni.set(o.id,best);return best}
+function ashMuniCnt(k){const c={},t={},a={};(DATA[k]||[]).forEach(o=>{const m=ashMuniOf(k,o);if(!m)return;t[m]=(t[m]||0)+1;if(favs.been.has(o.id)){c[m]=(c[m]||0)+1;a[m]=(a[m]||0)+1}});HIST.forEach(h=>{if(h.p===k&&favs.been.has(h.id)){const m=ashMuniOf(k,h);if(m)c[m]=(c[m]||0)+1}});return {c,t,a}}
+function ashTipHtml(name,n,t){return `${esc(name)}　<b>${n}</b> / ${t}局`}
+function ashClear(){if(ashL){ashL.remove();ashL=null}document.querySelectorAll('.ashlg,.ashoki').forEach(e=>e.remove());map.getContainer().classList.remove('ash');document.body.classList.remove('ashon')}
+function ashFit(){const b=L.latLngBounds([[31.0,129.3],[45.6,146.0]]);calm()||!map._loaded?map.fitBounds(b,{padding:[10,10]}):map.flyToBounds(b,{padding:[10,10],...FLY})}
+function ashRender(){if(!ashActive()){ashClear();return}
+ const mc=map.getContainer();mc.classList.add('ash');document.body.classList.add('ashon');if(mlX){mlX.clearLayers();mlXdots=[];mlXm=new Set()}
+ if(ashL)ashL.remove();ashL=L.layerGroup().addTo(layers);
+ L.rectangle([[-85,-180],[85,180]],{pane:'ashV',stroke:false,fillColor:DARK?'#121820':'#ffffff',fillOpacity:DARK?1:.35,interactive:false}).addTo(ashL);
+ const z=map.getZoom(),muniLv=z>=7,vb=map.getBounds().pad(.2);
+ const tip=(ly,h)=>{ly.bindTooltip(h,{direction:'top',className:'ashtip',sticky:true});ly.on('click',e=>{ly.openTooltip(e.latlng)})};
+ const glows=[];
+ JAPAN.features.forEach(f=>{const k=f.properties.id,tot=(DATA[k]||[]).length,n=ashPrefCnt(k),t=ashTier(n,ASH_TH);
+  const useMuni=muniLv&&n>0&&prefBC(k).intersects(vb);
+  if(useMuni&&!lzHas(k)){lzPrefLoad(k).then(()=>{if(ashActive())ashRender()}).catch(()=>{})}
+  if(useMuni&&MUNI[k]&&lzHas(k)){const {c,t:mt,a:ma}=ashMuniCnt(k);
+   L.geoJSON(MUNI[k],{pane:'ashF',style:g=>{const m=c[g.properties.name]||0,ti=ashTier(m,ASH_THM);return{color:ASH_LINE,weight:1,opacity:1,fillColor:ti>=0?ASH_PAL[ti]:ASH_ZERO,fillOpacity:z>=12?(ti>=0?.5:.35):(ti>=0?.9:(DARK?.9:.6))}},onEachFeature:(g,ly)=>tip(ly,ashTipHtml(g.properties.name,c[g.properties.name]||0,mt[g.properties.name]||0))}).addTo(ashL);
+   MUNI[k].features.forEach(g=>{const nm=g.properties.name,lv=ashGlow(ma[nm]||0,mt[nm]||0);if(lv)glows.push([g,lv])});
+   if(z<9)L.geoJSON(f,{pane:'ashG',interactive:false,style:{color:DARK?'#9fb2c8':'#4a5d78',weight:1.6,fill:false}}).addTo(ashL)}
+  else{const ly=L.geoJSON(f,{pane:'ashF',style:{color:ASH_LINE,weight:1,opacity:.9,fillColor:t>=0?ASH_PAL[t]:ASH_ZERO,fillOpacity:t>=0?(muniLv?.55:.85):(DARK?.9:.6)}}).addTo(ashL);tip(ly,ashTipHtml(prefName[k],n,tot));
+   if(!muniLv){const lv=ashGlow(ashPrefAct(k),tot);if(lv)glows.push([f,lv])}}});
+ /* 金の縁：画面で小さすぎる区域には付けない（Alice：小さい所が光るのはきれいでない） */
+ glows.forEach(([g,lv])=>{const ly=L.geoJSON(g);const b=ly.getBounds(),p1=map.latLngToContainerPoint(b.getNorthWest()),p2=map.latLngToContainerPoint(b.getSouthEast());if(Math.max(p2.x-p1.x,p2.y-p1.y)<56)return;
+  L.geoJSON(g,{pane:'ashG',interactive:false,className:'ashg'+lv,style:{color:ASH_GOLD,weight:ASH_GW[lv],opacity:ASH_GO[lv],fill:false,lineJoin:'round'}}).addTo(ashL)});
+ /* 縮尺12以上：行った局＝緑の小点、まだの局＝白抜きの丸。押すとカード */
+ if(z>=12){const b=map.getBounds().pad(.1);Object.keys(DATA).forEach(k=>{if(!prefBC(+k).intersects(b))return;DATA[k].forEach(o=>{if(!b.contains([o.la,o.lo]))return;const bn=favs.been.has(o.id);
+  const m=L.circleMarker([o.la,o.lo],bn?{pane:'ashD',radius:4,color:'#fff',weight:1,fillColor:COL.been,fillOpacity:1}:{pane:'ashD',radius:4.2,color:DARK?'#e6ebf2':'#1f3a5f',weight:1.6,fillColor:DARK?'#1b222c':'#fff',fillOpacity:1}).addTo(ashL);
+  m.bindTooltip(o.n,{direction:'top',offset:[0,-5]});m.on('click',()=>{lzPrefLoad(+k).then(()=>{m.bindPopup(()=>popup(o),{maxWidth:popW(),autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]}).openPopup()}).catch(()=>{})})})})}
+ /* 凡例と沖縄の小窓 */
+ document.querySelectorAll('.ashlg,.ashoki').forEach(e=>e.remove());
+ const th=muniLv?ASH_THM:ASH_TH,lg=document.createElement('div');lg.className='ashlg';
+ lg.innerHTML=`<div class="t">訪れた局数（${muniLv?'市区町村':'都道府県'}）</div><div class="sw">${ASH_PAL.map(c=>`<i style="background:${c}"></i>`).join('')}</div><div class="nm">${th.map((v,i)=>`<span>${i===th.length-1?v+'+':v}</span>`).join('')}</div>`;mc.appendChild(lg);
+ if(!muniLv){const f=JAPAN.features.find(x=>x.properties.id===47);if(f){const ph=innerWidth<=820,W=ph?96:130,H=ph?64:86,bb=[126.6,25.95,128.4,26.95],pr=(lo,la)=>[(lo-bb[0])/(bb[2]-bb[0])*W,(bb[3]-la)/(bb[3]-bb[1])*H];
+  let d='';(f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates).forEach(pl=>pl.forEach(r=>{d+='M'+r.map(([lo,la])=>pr(lo,la).map(v=>v.toFixed(1)).join(',')).join('L')+'Z'}));
+  const n=ashPrefCnt(47),t=ashTier(n,ASH_TH),bx=document.createElement('button');bx.type='button';bx.className='ashoki';bx.setAttribute('aria-label',`沖縄県 ${n}局`);
+  bx.innerHTML=`<svg width="${W}" height="${H}" aria-hidden="true"><path d="${d}" fill="${t>=0?ASH_PAL[t]:ASH_ZERO}" stroke="${ASH_LINE}" stroke-width=".8"/></svg>`;
+  bx.addEventListener('click',e=>{e.stopPropagation();map.flyToBounds(prefBC(47),{padding:[20,20],...FLY})});L.DomEvent.disableClickPropagation(bx);mc.appendChild(bx)}}}
+map.on('zoomend moveend',()=>{if(!ashActive())return;clearTimeout(ashT);ashT=setTimeout(ashRender,60)});
+/* 件数行と「リスト｜足あとマップ」（図案で探すの「リスト｜ギャラリー」と同じ形の滑る切り替え） */
+function ashRow(n,np){return `<div class="ashcnt"><span>${n}件${np>1?`（${np}都道府県）`:''}</span><span class="gseg${ashOn?' r':''}" role="group" aria-label="表示"><button type="button" data-ash="0" aria-pressed="${!ashOn}">リスト</button><button type="button" data-ash="1" aria-pressed="${ashOn}">足あとマップ</button></span></div>`}
+function ashSet(on){if(ashOn===on)return;ashOn=on;try{localStorage.setItem('fukeiin-ash-v1',on?'1':'0')}catch(e){}viewMylist(true);if(on)ashFit()}
+/* 地図を画像で保存：自前の県の形で描く（下絵なし・いつも浅色）。真ん中は消印ふうの局数 */
+function ashShot(){return new Promise(res=>{const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const ink='#1f2a3a',mute='#6b7686',bg='#f6f4ee',font=(w,s)=>`${w} ${s}px "Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic",sans-serif`;
+ g.fillStyle=bg;g.fillRect(0,0,W,H);let nP=0,nO=0;const cnt={};JAPAN.features.forEach(f=>{const k=f.properties.id,n=ashPrefCnt(k);cnt[k]=n;if(n){nP++;nO+=n}});
+ g.fillStyle=mute;g.font=font(500,34);g.fillText('これまでに訪れた郵便局',72,110);
+ const now=new Date(),ds=`${now.getFullYear()}.${now.getMonth()+1}.${now.getDate()}`;
+ {const cx=190,cy=262,R=106,red='#c8402a';g.save();g.translate(cx,cy);g.rotate(-0.08);g.strokeStyle=red;g.fillStyle=red;g.globalAlpha=.92;
+  g.lineWidth=5;g.beginPath();g.arc(0,0,R,0,7);g.stroke();g.lineWidth=1.8;g.beginPath();g.arc(0,0,R-10,0,7);g.stroke();
+  g.lineWidth=2.5;g.beginPath();g.moveTo(-R+12,-34);g.lineTo(R-12,-34);g.moveTo(-R+12,38);g.lineTo(R-12,38);g.stroke();
+  g.textAlign='center';g.font=font(700,24);g.fillText('風景印マップ',0,-52);
+  const ns=nO.toLocaleString(),fs=nO>=1000?56:64;g.font=font(800,fs);const nw=g.measureText(ns).width;g.font=font(700,28);const kw=g.measureText('局').width;
+  g.textAlign='left';g.font=font(800,fs);g.fillText(ns,-(nw+kw+4)/2,24);g.font=font(700,28);g.fillText('局',-(nw+kw+4)/2+nw+4,24);
+  g.textAlign='center';g.font=font(600,21);g.fillText(ds,0,72);g.restore();g.textAlign='left'}
+ g.fillStyle=ink;g.font=font(700,40);g.fillText(String(nP),330,282);const w2=g.measureText(String(nP)).width;g.font=font(500,26);g.fillStyle=mute;g.fillText('都道府県',330+w2+6,282);
+ const proj=(b,box)=>{const [lo0,la0,lo1,la1]=b,k=Math.min(box.w/(lo1-lo0),box.h/((la1-la0)*1.22)),ox=box.x+(box.w-(lo1-lo0)*k)/2,oy=box.y+(box.h-(la1-la0)*1.22*k)/2;return (lo,la)=>[ox+(lo-lo0)*k,oy+(la1-la)*1.22*k]};
+ const MB={x:40,y:330,w:1000,h:860},OB={x:700,y:1000,w:320,h:170},main=proj([129.2,30.9,146.0,45.6],MB),oki=proj([126.5,25.9,128.5,27.0],OB);
+ const path=(f,pr)=>{const gm=f.geometry;g.beginPath();(gm.type==='Polygon'?[gm.coordinates]:gm.coordinates).forEach(pl=>pl.forEach(r=>{r.forEach(([lo,la],i)=>{const [X,Y]=pr(lo,la);i?g.lineTo(X,Y):g.moveTo(X,Y)});g.closePath()}))};
+ for(const mode of ['fill','glow','refill'])JAPAN.features.forEach(f=>{const k=f.properties.id,n=cnt[k],t=ashTier(n,ASH_TH),lv=ashGlow(ashPrefAct(k),(DATA[k]||[]).length),ok=k===47,B=ok?OB:MB,pr=ok?oki:main;
+  g.save();g.beginPath();g.rect(B.x,B.y,B.w,B.h);g.clip();path(f,pr);
+  if(mode==='fill'){g.fillStyle=t>=0?ASH_PAL_L[t]:'#dfe3e8';g.fill('evenodd');g.strokeStyle='#fff';g.lineWidth=1.2;g.stroke()}
+  else if(lv&&mode==='glow'){g.strokeStyle=ASH_GOLD;g.globalAlpha=ASH_GO[lv];g.lineWidth=[0,2,2.6,3.2][lv];g.shadowColor='rgba(255,196,60,.8)';g.shadowBlur=lv===3?5:0;g.stroke()}
+  else if(lv&&mode==='refill'){g.fillStyle=ASH_PAL_L[t];g.fill('evenodd');g.strokeStyle=ASH_GOLD;g.globalAlpha=ASH_GO[lv];g.lineWidth=[0,2,2.6,3.2][lv];g.stroke()}
+  g.restore()});
+ g.strokeStyle='#c9ced6';g.lineWidth=1.5;g.strokeRect(OB.x,OB.y,OB.w,OB.h);
+ const ly=1215;g.font=font(500,24);g.fillStyle=mute;g.fillText('訪れた局数',72,ly);
+ ASH_PAL_L.forEach((cl,i)=>{g.fillStyle=cl;g.fillRect(72+i*62,ly+14,62,16);g.fillStyle=mute;g.font=font(500,20);g.fillText(i===7?'300+':String(ASH_TH[i]),72+i*62,ly+56)});
+ g.textAlign='right';g.fillStyle=ink;g.font=font(700,30);g.fillText('風景印マップ',W-72,ly+44);g.fillStyle=mute;g.font=font(500,22);g.fillText('analyzer2025.github.io/fukeiin_map',W-72,ly+78);g.textAlign='left';
+ c.toBlob(res,'image/png')})}
 function viewMylist(keep,asSel){
+ ashClear();
  cur='mylist';vecLbl();seenSet();document.querySelector('.mlbtn')?.classList.remove('new');curPref=null;layers.clearLayers();markers=[];ghosts=[];document.getElementById('mapback')?.remove();mlUpBack();
  setCrumbs([['日本全国','japan'],['マイリスト','mylist']]);
  L.geoJSON(JAPAN,{style:{color:'#8a93a3',weight:1,fillColor:'#f7f4ec',fillOpacity:.25},interactive:false}).addTo(layers);
@@ -2729,7 +2838,7 @@ function viewMylist(keep,asSel){
  groups.forEach(g=>g.items.forEach(o=>{const m=L.circleMarker([o.la,o.lo],{pane:'pts',radius:6,...markerStyle(o.id)});
   m.bindPopup(()=>HIST.has(o.id)?haiPop(o):popup(o),{maxWidth:popW(),autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});m.bindTooltip(o.n,{direction:'top',offset:[0,-6]});m.o=o;m.pref=g.k;markers.push(m);layers.addLayer(m)}));
  markers.forEach(syncBadge);
- if(!keep){mlFitAt=Date.now();mlFocus=null;if(markers.length)mlFit(L.featureGroup(markers).getBounds());/* 空のときは地図を動かさない（今いる県・地方のまま） */}
+ if(!keep){mlFitAt=Date.now();mlFocus=null;if(ashActive())ashFit();else if(markers.length)mlFit(L.featureGroup(markers).getBounds());/* 空のときは地図を動かさない（今いる県・地方のまま） */}
  const one=groups.length<2;
  const sum=t=>mlPrefs.size?[...mlPrefs].reduce((a,k)=>a+favIn(t,k),0):favTotal(t);const w=sum('want'),b=sum('been'),n=mlTab==='want'?w:b;
  const useSel=!!asSel&&prefsWith.length>1;const unvBtn=mlTab==='want'?`<button type="button" class="fch" id="unv" aria-pressed="${mlUnv}">未訪問</button>`:'';const prow0=!useSel?(prefsWith.length>1||unvBtn?`<div class="mr prr">${prefsWith.length>1?`<div class="prow" role="group" aria-label="県でしぼる"><button type="button" data-mp="" aria-pressed="${!mlPrefs.size}">すべて</button>${prefsWith.map(k=>`<button type="button" data-mp="${k}" aria-pressed="${mlPrefs.has(k)}">${esc(prefName[k])}</button>`).join('')}</div>`:'<span></span>'}${unvBtn}${groups.length>1?gallBtn(groups.every(g=>mlOpen.has(g.k))):''}</div>`:''):`<div class="mr prr psr"><button type="button" class="selb" id="selb" aria-expanded="false" aria-haspopup="true"><span class="sl">${esc(selLabel([...mlPrefs]))}</span><span class="chev" aria-hidden="true"></span></button>${unvBtn}${groups.length>1?gallBtn(groups.every(g=>mlOpen.has(g.k))):''}<div class="pp" id="pp" hidden><div class="sb"><div class="pc pall"><button type="button" id="pclr" aria-pressed="false">すべて</button></div>${REGIONS.map(r=>{const ps=r.p.filter(k=>prefsWith.includes(k));return ps.length?`<div class="rgn">${esc(r.n)}</div><div class="pc">${ps.map(k=>{const c=favIn(mlTab,k);return `<button type="button" data-pk="${k}" aria-pressed="false">${esc(prefName[k])}${c?` <span class="pn">${c}</span>`:''}</button>`}).join('')}</div>`:''}).join('')}</div><div class="sf"><button type="button" class="ok" id="pok">決定</button></div></div></div>`;
@@ -2742,6 +2851,8 @@ function viewMylist(keep,asSel){
  side.innerHTML=`
  ${mlTabs(mlTbx())}
  ${(groups.length||mlPrefs.size||mlUnv)?`<div class="frow">${psel2||unvBtn?'<span class="fl">絞り込み</span>':''}${psel2}${unvBtn}<span class="frr">${groups.length?mlShare(mlTab==='want'?'お気に入り':'行った局'):''}${groups.length?`<button type="button" class="glk edb" data-edb>${document.body.classList.contains('mled')?'完了':'編集'}</button>`:''}</span></div>`:''}<ul id="list" class="mlg">${groups.map(g=>{const op=one||mlOpen.has(g.k);return (one?'':`<li class="ohd gh"><button type="button" data-gk="${g.k}" aria-expanded="${op}"><span class="car" aria-hidden="true"></span>${esc(prefName[g.k])}<span class="gn">${g.items.length}</span></button></li>`)+g.items.map(o=>rowHtml(o,g.k,true).replace(/<\/li>$/,`<button type="button" class="lrx" data-rm="${o.id}" aria-label="${esc(fullName(o))}を「${mlTab==='want'?'お気に入り':'行った'}」から外す">${X_SVG}</button></li>`).replace(/^<li/,`<li data-g="${g.k}"${op?'':' hidden'}`)).join('')}).join('')||((mlPrefs.size||mlUnv)?`<li class="note">条件に合う局はありません。<button type="button" class="glk" data-mlclr>絞り込みをクリア</button></li>`:`<li class="note">まだありません。地図の点を押して「${mlTab==='want'?'お気に入り':'行った'}」を付けてください。</li>`)}</ul>${fkAbout()}${backup()}${notes()}`;
+ if(mlTab==='been'&&groups.length){const fr=side.querySelector('.frow')||side.querySelector('.mkt');fr.insertAdjacentHTML('afterend',ashRow(gtot,groups.length));side.querySelectorAll('[data-ash]').forEach(b=>b.addEventListener('click',()=>ashSet(b.dataset.ash==='1')))}
+ ashRender();
  /* 戻るボタンは地図の右上に1つ。来た画面がわからないとき（開き直したなど）は全国へ */
  document.getElementById('list').addEventListener('click',e=>{const r=e.target.closest('button[data-rm]');if(r){
   /* リストの × と同じ：すぐ外して「元に戻す」付きの通知（Alice 12-19） */
@@ -2996,7 +3107,7 @@ if(LZ){document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='q')lz
 function route(){if(LZ){const nd=lzRouteNeed().filter(k=>!lzHas(k));if(nd.length){const kv=keepView,h0=location.hash,again=()=>{if(location.hash!==h0)return;keepView=kv;try{route()}finally{keepView=false}};lzNeed(nd,true).then(again,e=>{if(location.hash!==h0)return;/* 読めなかったときは途中のデータで描かない：知らせて、もう一度読めるようにする */if(e&&e.stale)document.querySelector('.toast.lzs')?.remove();side.innerHTML=`<div class="pane lzep"><p>${e&&e.stale?'データが更新されました。ページを再読み込みしてください。':'データを読み込めませんでした。通信状況を確認して、もう一度お試しください。'}</p><p><button type="button" id="lzre">${e&&e.stale?'再読み込み':'もう一度読み込む'}</button></p></div>`;document.getElementById('lzre').addEventListener('click',()=>{if(e&&e.stale)return location.reload();keepView=kv;try{route()}finally{keepView=false}});_fkFirstR()});return}}setTimeout(mlnZ,0);document.getElementById('mapgo')?.remove();const _wm=document.body.classList.contains('mlv'),_oh=side.innerHTML,_ot=side.scrollTop;try{route0()}finally{const nm=document.body.classList.contains('mlv');if(_routed&&_wm!==nm)slideSide(_oh,_ot,nm?1:-1);_routed=true;_fkFirstR();haiSync()}}
 /* Alice 12-19：マイリストは横から重なって入ってくる／出ていく（前の画面は下に残る） */
 let _routed=false,_slT=0;function slideSide(oh,ot,dir){if(calm()||!oh)return;side.querySelectorAll(':scope>.slo').forEach(x=>x.remove());const nw=document.createElement('div');nw.className='sln';while(side.firstChild)nw.appendChild(side.firstChild);const o=document.createElement('div');o.className='slo';o.setAttribute('aria-hidden','true');o.style.top=side.scrollTop+'px';o.style.height=Math.max(side.clientHeight,innerHeight-Math.max(0,side.getBoundingClientRect().top),80)+'px';const oi=document.createElement('div');oi.innerHTML=oh;oi.style.marginTop=(-ot)+'px';o.appendChild(oi);side.appendChild(nw);side.appendChild(o);side.classList.add('slanim',dir>0?'sl-push':'sl-pop');clearTimeout(_slT);const done=()=>{side.classList.remove('slanim','sl-push','sl-pop');o.remove();if(nw.parentNode===side){while(nw.firstChild)side.insertBefore(nw.firstChild,nw);nw.remove()}};_slT=setTimeout(done,340)}
-function route0(){let h=location.hash.slice(1)||'japan';{/* 1局の共有リンク #o-<id>（Alice 12-21）：その局の県ページを開いてカードを出す */const mo=/^o-(\d+)$/.exec(h);if(mo){const id=+mo[1];offById(id);const k=_opf.get(id);if(k){window._oOpen=id;location.replace('#pref-'+k);return}h='japan'}}/* 地方ページの点の canvas は点を消しても地図に残り、全国ページで地方の面への押下を全部吸っていた（Alice 12-21：全国→地方→県→戻ると押せない）。ページを変えるたびに外す */if(rgR){map.removeLayer(rgR);rgR=null}{const w=/^l1=/.test(h);if(document.body.classList.contains('shm')!==w){document.body.classList.toggle('shm',w);map.invalidateSize({pan:false})}}if(/^r[123]=/.test(h)){restoreFromHash(h);h='mylist'}if(/^l1=/.test(h)){mlShared=decList(h)||{bad:1};mlTab='list';mlList=null;mlEdit=null;mlSel=null;h='mylist'}{const w0=document.body.classList.contains('mlv');document.body.classList.toggle('mlv',h==='mylist');if(w0!==(h==='mylist')&&matchMedia('(max-width:820px)').matches)map.invalidateSize({pan:false})}if(h!=='mylist'){window._mlHi=null;window._mlRet=null}document.getElementById('mapback')?.remove();if(!keepView||h==='mylist')placeClear();
+function route0(){ashClear();let h=location.hash.slice(1)||'japan';{/* 1局の共有リンク #o-<id>（Alice 12-21）：その局の県ページを開いてカードを出す */const mo=/^o-(\d+)$/.exec(h);if(mo){const id=+mo[1];offById(id);const k=_opf.get(id);if(k){window._oOpen=id;location.replace('#pref-'+k);return}h='japan'}}/* 地方ページの点の canvas は点を消しても地図に残り、全国ページで地方の面への押下を全部吸っていた（Alice 12-21：全国→地方→県→戻ると押せない）。ページを変えるたびに外す */if(rgR){map.removeLayer(rgR);rgR=null}{const w=/^l1=/.test(h);if(document.body.classList.contains('shm')!==w){document.body.classList.toggle('shm',w);map.invalidateSize({pan:false})}}if(/^r[123]=/.test(h)){restoreFromHash(h);h='mylist'}if(/^l1=/.test(h)){mlShared=decList(h)||{bad:1};mlTab='list';mlList=null;mlEdit=null;mlSel=null;h='mylist'}{const w0=document.body.classList.contains('mlv');document.body.classList.toggle('mlv',h==='mylist');if(w0!==(h==='mylist')&&matchMedia('(max-width:820px)').matches)map.invalidateSize({pan:false})}if(h!=='mylist'){window._mlHi=null;window._mlRet=null}document.getElementById('mapback')?.remove();if(!keepView||h==='mylist')placeClear();
  updMlCnt();if(h==='mylist')viewMylist(keepView);else if(h.startsWith('region-')&&REGIONS.find(x=>x.k===h.slice(7))?.p.length===1){location.replace('#pref-'+REGIONS.find(x=>x.k===h.slice(7)).p[0]);return}else if(h.startsWith('region-')){viewRegion(h.slice(7));upBack('japan','日本全国')}else if(h.startsWith('pref-')){viewPref(h.slice(5));loadFine(h.slice(5));const r=regionOf[+h.slice(5)];if(r)r.p.length===1?upBack('japan','日本全国'):upBack('region-'+r.k,r.n);if(srchRet&&h===srchRet.to)retBack();if(window._oOpen){const id=window._oOpen;window._oOpen=null;setTimeout(()=>{const m=markers.find(x=>x.o.id===id);if(!m)return;if(!layers.hasLayer(m))layers.addLayer(m);map.setView(m.getLatLng(),Math.max(map.getZoom(),15),{animate:false});m.openPopup()},500)}}else viewJapan();if(srchRet&&h!==srchRet.to&&h!==srchRet.h)srchRet=null;islPlace();if(!keepView&&cur==='pref')clearFit()}
 /* 検索から別の県へ移った後の「戻る」：左上の戻るボタンもブラウザの戻るも、元の県の検索結果・地図・一覧の位置へ */
 var srchRet=null,_lastH=location.hash;
