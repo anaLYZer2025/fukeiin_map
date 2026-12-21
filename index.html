@@ -2385,9 +2385,9 @@ function mlExtra(){if(cur!=='mylist'||!map._loaded)return;if(!mlX||!layers.hasLa
  /* 県ごと：その県のページに入るくらいの縮尺（県全体が見える縮尺の少し手前）から境界とほかの局を出す */
  /* Alice 12-19：県の大きさに関係なく、同じ縮尺（ML_XZ）で全県いっせいに出す。縮尺10未満は県ページと同じ 13px 升目で間引く（定番局優先） */
  if(z<ML_XZ||(z<ML_LZ&&mlXm.size)){mlX.clearLayers();mlXm=new Set();if(z<ML_XZ)return}
- const thin=z<10,cell={},keep=new Set();if(thin){const all=[];Object.keys(DATA).map(Number).filter(p=>(LZ||MUNI[p])&&prefBC(p).intersects(bp)).forEach(p=>DATA[p].forEach(o=>{if(!shown.has(o.id)&&bp.contains([o.la,o.lo]))all.push(o)}));all.sort((x,y)=>(FAMOUS.has(y.id)?1:0)-(FAMOUS.has(x.id)?1:0)||(x.id>y.id?1:-1));
-  /* 保存した局のまわりは空けておく */markers.forEach(m=>{const q=map.project(m.getLatLng(),map.getZoom());cell[Math.floor(q.x/13)+','+Math.floor(q.y/13)]=1});
-  all.forEach(o=>{const q=map.project([o.la,o.lo],map.getZoom()),k=Math.floor(q.x/13)+','+Math.floor(q.y/13);if(cell[k])return;cell[k]=1;keep.add(o.id)})}
+ /* GPT ZZ102：マイリストでは灰色の点を縮尺13未満で20px升目に間引く（白い縁が地名を隠さない） */const gh=mlGh(),thin=gh?z<13:z<10,cs=gh&&z>=10?20:13,cell={},keep=new Set();if(thin){const all=[];Object.keys(DATA).map(Number).filter(p=>(LZ||MUNI[p])&&prefBC(p).intersects(bp)).forEach(p=>DATA[p].forEach(o=>{if(!shown.has(o.id)&&bp.contains([o.la,o.lo]))all.push(o)}));all.sort((x,y)=>(FAMOUS.has(y.id)?1:0)-(FAMOUS.has(x.id)?1:0)||(x.id>y.id?1:-1));
+  /* 保存した局のまわりは空けておく */markers.forEach(m=>{const q=map.project(m.getLatLng(),map.getZoom());cell[Math.floor(q.x/cs)+','+Math.floor(q.y/cs)]=1});
+  all.forEach(o=>{const q=map.project([o.la,o.lo],map.getZoom()),k=Math.floor(q.x/cs)+','+Math.floor(q.y/cs);if(cell[k])return;cell[k]=1;keep.add(o.id)})}
  Object.keys(DATA).map(Number).filter(p=>(LZ||MUNI[p])&&prefBC(p).intersects(bp)).forEach(p=>{
   if(z>=ML_LZ)mlXm.add(p);
   DATA[p].forEach(o=>{if(shown.has(o.id)||!bp.contains([o.la,o.lo])||(thin&&!keep.has(o.id)))return;const d=L.circleMarker([o.la,o.lo],{pane:'pts',radius:mlGh()?Math.max(2.5,r-1):r,...(mlGh()?MLGHOST:markerStyle(o.id))});
