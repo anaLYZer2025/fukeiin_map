@@ -18,6 +18,7 @@ const PAGE=function(){
  const han=t=>{const M={'ア':'ｱ','イ':'ｲ','ウ':'ｳ','エ':'ｴ','オ':'ｵ','カ':'ｶ','キ':'ｷ','ク':'ｸ','ケ':'ｹ','コ':'ｺ','サ':'ｻ','シ':'ｼ','ス':'ｽ','セ':'ｾ','ソ':'ｿ','タ':'ﾀ','チ':'ﾁ','ツ':'ﾂ','テ':'ﾃ','ト':'ﾄ','ナ':'ﾅ','ニ':'ﾆ','ヌ':'ﾇ','ネ':'ﾈ','ノ':'ﾉ','ハ':'ﾊ','ヒ':'ﾋ','フ':'ﾌ','ヘ':'ﾍ','ホ':'ﾎ','マ':'ﾏ','ミ':'ﾐ','ム':'ﾑ','メ':'ﾒ','モ':'ﾓ','ヤ':'ﾔ','ユ':'ﾕ','ヨ':'ﾖ','ラ':'ﾗ','リ':'ﾘ','ル':'ﾙ','レ':'ﾚ','ロ':'ﾛ','ワ':'ﾜ','ヲ':'ｦ','ン':'ﾝ','ァ':'ｧ','ィ':'ｨ','ゥ':'ｩ','ェ':'ｪ','ォ':'ｫ','ッ':'ｯ','ャ':'ｬ','ュ':'ｭ','ョ':'ｮ','ー':'ｰ'};return kata(t).normalize('NFD').split('').map(c=>c==='\u3099'?'ﾞ':c==='\u309a'?'ﾟ':(M[c]||c)).join('')};
  /* サイトの検索そのもの：query／searchAll をセットして全国の全局に matchQ（県ごとに分けても全国を検索＝他県の同名も残る） */
  const S=(q,pl)=>{query=q;searchAll=!!pl;chipQuery=false;const r=[];for(const k in DATA)DATA[k].forEach(o=>{if(matchQ(o))r.push(o.id)});return r};
+ const EQ_MIX=[['雪だるま','雪達磨','ゆき達磨','雪ダルマ','ゆきだるま'],['こいのぼり','鯉のぼり','鯉幟','コイノボリ','こい幟'],['達磨','だるま','ダルマ'],['蜜柑','みかん','ミカン'],['玩具','おもちゃ','オモチャ'],['甘藷','さつまいも','サツマイモ','さつま芋','薩摩芋']];
  const byId={};for(const k in DATA)DATA[k].forEach(o=>byId[o.id]=Object.assign({p:+k},o));
  const eq=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
  const fnv=a=>{let h=2166136261;for(const x of a){h^=x;h=Math.imul(h,16777619)>>>0}return a.length+':'+h.toString(36)};
@@ -32,6 +33,8 @@ const PAGE=function(){
   Object.keys(byId).map(Number).sort((a,b)=>a-b).forEach(id=>{if(READ_OFF[id])C.push({t:'o',k:String(id),p:[byId[id].p]})});
   const offs=Object.values(byId);Object.keys(ADMIN).sort().forEach(kj=>{if(!ADMIN[kj])return;const ps=new Set();offs.forEach(o=>{if(o.a.includes(kj))ps.add(o.p)});C.push({t:'a',k:kj,p:[...ps].sort((a,b)=>a-b)})});
   CASES.forEach(([q,pl])=>C.push({t:'c',k:q+(pl?'\t1':''),p:[]}));
+  /* 表記ゆれ（MOTIF_EQ）：同じ組の書き方はどれでも同じ局が出る。漢字かな混じり（ゆき達磨＝雪だるま）も */
+  MOTIF_EQ.forEach(g=>C.push({t:'e',k:g.join('/'),p:[]}));EQ_MIX.forEach(g=>C.push({t:'e',k:g.join('/'),p:[]}));
   return C};
  window.__RUN=(checks,ADMIN)=>checks.map(c=>{const iss=[];let h='',n=0;try{
   if(c.t==='m'){const k=c.k,K=S(k);h=fnv(K);n=K.length;const rs=readOf(k).filter(r=>isKana(r));const U=new Set();rs.forEach(r=>S(hira(r)).forEach(i=>U.add(i)));
@@ -50,6 +53,7 @@ const PAGE=function(){
   else if(c.t==='a'){const kj=c.k,rd=ADMIN[kj];const K=S(kj,true),H=S(rd,true),T=S(kata(rd),true);h=fnv(K);n=K.length;
    const miss=K.filter(i=>!H.includes(i)),realMiss=miss.filter(i=>{const o=byId[i],t=(READ_ADR[i]||'').split('|');return (o.n+o.a).includes(kj)&&(t.some(x=>x&&x.startsWith(rd))||o.a.match(new RegExp('(^|[都道府県郡])'+kj))||/区$/.test(kj)&&o.a.match(new RegExp('市'+kj)))});
    if(realMiss.length)iss.push('漢字でしか出ない局 '+realMiss.length+'（'+realMiss.slice(0,3).map(i=>byId[i].n).join('・')+'）');if(!eq(H,T))iss.push('ひらがな≠カタカナ')}
+  else if(c.t==='e'){/* 漢字・混じりの書き方はすべて同じ結果。かなだけの書き方は同音の別の語（ビワ＝琵琶、カシ＝菓子）も出るので、漢字の結果を全部含めば可 */const ws=c.k.split('/'),rs=ws.map(w=>S(w)),kn=ws.map(w=>isKana(w)),b0=ws.findIndex((w,i)=>!kn[i]),base=rs[b0<0?0:b0];h=fnv(base);n=base.length;if(!rs.every((r,i)=>kn[i]&&b0>=0?base.every(x=>r.includes(x)):eq(r,base)))iss.push('書き方で結果が違う：'+ws.map((w,i)=>w+' '+rs[i].length).join('・'))}
   else if(c.t==='c'){const [q,pl]=c.k.split('\t');const r=S(q,!!pl);h=fnv(r);n=r.length;if(/[\u3041-\u3096]/.test(q)){const r2=S(kata(q),!!pl),r3=S(han(q),!!pl);if(!eq(r,r2)||!eq(r2,r3))iss.push('カタカナ'+r2.length+'・半角'+r3.length+'（ひらがな'+r.length+'）')}}
  }catch(e){iss.push('例外 '+e.message)}return{t:c.t,k:c.k,h,n,iss}});
 };
@@ -61,7 +65,7 @@ const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.i
  const ADMIN=JSON.parse(fs.readFileSync(path.join(REPO,'data/readings.json'),'utf8')).admin;
  let C=await p.evaluate(a=>__PLAN(a),ADMIN);
  // 選ぶ：--prefs の県に関わるもの全部 ＋ 個別ケース ＋ ほかの県から 1 県 n 個（図案・局名それぞれ）
- if(PREFS.length||SAMPLE){const R=rnd(SEED),keep=new Set();C.forEach((c,i)=>{if(c.t==='c'||c.p.some(x=>PREFS.includes(x))||(c.t==='a'&&!SAMPLE))keep.add(i)});
+ if(PREFS.length||SAMPLE){const R=rnd(SEED),keep=new Set();C.forEach((c,i)=>{if(c.t==='c'||c.t==='e'||c.p.some(x=>PREFS.includes(x))||(c.t==='a'&&!SAMPLE))keep.add(i)});
   if(SAMPLE)for(let k=1;k<=47;k++){if(PREFS.includes(k))continue;for(const t of ['m','o','a']){const idx=C.map((c,i)=>c.t===t&&c.p.includes(k)?i:-1).filter(i=>i>=0);for(let j=idx.length-1;j>0;j--){const r=Math.floor(R()*(j+1));[idx[j],idx[r]]=[idx[r],idx[j]]}idx.slice(0,t==='a'?Math.ceil(SAMPLE/3):SAMPLE).forEach(i=>keep.add(i))}}
   C=C.filter((c,i)=>keep.has(i))}
  if(KEYS.length)C=C.filter(c=>KEYS.includes(c.t+'|'+c.k));/* --keys m|亀山,a|明和町 ＝ その語だけ（直したかの確認用） */
