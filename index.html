@@ -723,7 +723,7 @@ body .pop a.go{min-height:36px;padding:7px;font-size:13.5px}body .pop a.gm{paddi
 .shot .help textarea{width:100%;height:240px;font:inherit;font-size:13px;border:1px solid #d6dde6;border-radius:8px;padding:8px;color:#18202b;background:#f7f8fa}
 .pop p.opf{margin:0 0 6px;font-size:12px;color:var(--mute)}.pop p.opf a{color:var(--shu)}
 li.ohd small{white-space:normal;font-weight:400;font-size:12px;margin:2px 0 0 1.4em}li.ohd.phd{display:flex!important;align-items:baseline;white-space:nowrap;min-height:29px;box-sizing:border-box;padding:6px 16px;border:0;background:rgba(31,58,95,.04);font-size:12px;font-weight:400;color:var(--mute)}li.ohd.phd .pt{overflow:hidden;text-overflow:ellipsis;min-width:0}li.ohd.phd .pt b{display:inline;font-size:13px;font-weight:600;color:var(--ink);width:auto}li.ohd.phd .pt small{display:inline!important;margin:0;font-size:12px;font-weight:400;white-space:nowrap;color:var(--mute)}li.ohd.phd .pk{flex:none}li.ohd.phd.w{background:transparent;border-bottom:1px solid var(--line)}@media (prefers-color-scheme:dark){li.ohd.phd{background:rgba(169,192,224,.06)}li.ohd.phd.w{background:transparent}}li.ohd{display:block!important;padding:4px 16px;font-size:12px;font-weight:700;color:var(--mute);background:var(--ai2);border-bottom:1px solid var(--line)}
-/* 外県の局：周辺を見るボタン（カード・展開行の一番下、濃紺の塗り） */.pgob{display:block;width:100%;height:40px;margin:8px 0 0;border:0;border-radius:10px;background:#1f3a5f;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}@media(prefers-color-scheme:dark){.pgob{background:#3b6aa8}}@media(hover:hover){.pgob:hover{background:#28497a}}#list .pgob{height:44px;margin:10px 0 4px}
+/* 外県の局：周辺を見るボタン（カード・展開行の一番下、濃紺の塗り） */.pgob{display:block;width:100%;height:40px;margin:8px 0 0;border:0;border-radius:10px;background:#1f3a5f;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}@media(prefers-color-scheme:dark){/* 深色は控えめに（Alice 12-22：大きい帯が目立ちすぎ） */.pgob{background:#2a3d55;color:#d3e2ee}}@media(hover:hover){.pgob:hover{background:#28497a}}#list .pgob{height:44px;margin:10px 0 4px}
 em.fb.opk{color:#5a6472;background:var(--ai2);border-radius:4px;padding:0 5px}
 .toast.tx{pointer-events:auto;display:flex;align-items:center;gap:10px;padding-right:8px}.toast .tre{flex:none;border:0;background:none;color:#7fb0ff;font:inherit;font-weight:700;padding:4px 2px;cursor:pointer}@media(prefers-color-scheme:dark){.toast .tre{color:#1f5fbf}}.toast .tclose{flex:none;border:0;background:none;color:inherit;font-size:18px;line-height:1;width:28px;height:28px;cursor:pointer;opacity:.75}
 /* 深色：県名タグと一覧の2行目が暗すぎた（Alice 12-21） */@media(prefers-color-scheme:dark){em.fb.opk{color:#c3ccd8;background:#2a3850}#list li button[data-id] small{color:#b4bfcc}}
@@ -1078,30 +1078,30 @@ html.xpv.xps .mapgo,html.xpv.xps .leaflet-control-container .leaflet-top,html.xp
 html.xpv #xph{display:flex;align-items:center;justify-content:center;height:22px;background:var(--bg);border-top:1px solid var(--line);touch-action:none;cursor:grab;position:relative;z-index:5;box-shadow:0 -3px 8px rgba(0,0,0,.08)}
 #xph i{display:block;width:40px;height:4px;border-radius:2px;background:var(--mute);opacity:.45}
 }
-#list li.xpo,#list li.xp{background:var(--ai2,#eef3f8)}/*Alice 12-21 iPhone：展開した行の右端「地図」も同じ浅い青に（透明任せにせず色を直接指定）*/#list li.xpo>a.nav,#list li.xpo>.nav,#list li.xpo>button{background:var(--ai2,#eef3f8)!important}
+#list li.xpo,:is(#list,.gxl) li.xp{background:var(--ai2,#eef3f8)}/*Alice 12-21 iPhone：展開した行の右端「地図」も同じ浅い青に（透明任せにせず色を直接指定）*/#list li.xpo>a.nav,#list li.xpo>.nav,#list li.xpo>button{background:var(--ai2,#eef3f8)!important}
 #list li.xpo button{background:transparent}
 #list li.xpo small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block!important;-webkit-line-clamp:unset!important}
-#list li.xp{display:block;padding:10px 16px 4px;border-bottom:1px solid var(--line)}
-#list li.xp .xg{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:start;margin-bottom:8px}
-#list li.xp .xi .im{margin:0}#list li.xp .xi .im span{display:none}
-#list li.xp .xi,#list li.xp .xi .im,#list li.xp .xi .imc{display:block!important;width:112px!important;height:112px!important;max-width:112px!important;padding:0!important;overflow:hidden;background:#fff;border-radius:8px}
-#list li.xp .xi img{width:112px!important;height:112px!important;max-width:none!important;max-height:none!important;object-fit:contain;display:block}
-#list li.xp .xn{min-width:0;font-size:13px}
-#list li.xp .xn b.xl{display:block;font-size:12.5px;line-height:1.25;margin:0 0 3px;color:var(--mute);font-weight:700}
-#list li.xp .xn div.xv{font-size:13px;line-height:1.45;margin:1px 0 6px}
-#list li.xp .xn .ns{display:inline-block;white-space:nowrap;font-size:12px;margin-right:12px}#list li.xp .xn .ns .wk{color:var(--mute);font-size:12px}
-#list li.xp .xn p{font-size:12px;line-height:1.45;margin:0 0 2px;color:var(--mute)}
-#list li.xp .xn p.xm{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}#list li.xp .xn p.xm a{color:#2a6fd6;white-space:nowrap;margin-left:auto}
-#list li.xp .xpfv{padding:0;margin:0}#list li.xp .xpfv .favs{margin:0;gap:6px}
-#list li.xp .xpfv .fv{border-style:solid;border-width:1.5px;text-align:center;display:flex;align-items:center;justify-content:center;min-height:36px;padding:0 4px}
-#list li.xp .xpfv .fv.want,#list li.xp .xpfv .fv.been{flex:1 1 0}
-#list li.xp .xpfv .fv.lsi,#list li.xp .xpfv .fv.shr{flex:0 0 40px}
-#list li.xp{overflow:hidden}#list li.xp.xpa{transition:height .26s ease}
+:is(#list,.gxl) li.xp{display:block;padding:10px 16px 4px;border-bottom:1px solid var(--line)}
+:is(#list,.gxl) li.xp .xg{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:start;margin-bottom:8px}
+:is(#list,.gxl) li.xp .xi .im{margin:0}:is(#list,.gxl) li.xp .xi .im span{display:none}
+:is(#list,.gxl) li.xp .xi,:is(#list,.gxl) li.xp .xi .im,:is(#list,.gxl) li.xp .xi .imc{display:block!important;width:112px!important;height:112px!important;max-width:112px!important;padding:0!important;overflow:hidden;background:#fff;border-radius:8px}
+:is(#list,.gxl) li.xp .xi img{width:112px!important;height:112px!important;max-width:none!important;max-height:none!important;object-fit:contain;display:block}
+:is(#list,.gxl) li.xp .xn{min-width:0;font-size:13px}
+:is(#list,.gxl) li.xp .xn b.xl{display:block;font-size:12.5px;line-height:1.25;margin:0 0 3px;color:var(--mute);font-weight:700}
+:is(#list,.gxl) li.xp .xn div.xv{font-size:13px;line-height:1.45;margin:1px 0 6px}
+:is(#list,.gxl) li.xp .xn .ns{display:inline-block;white-space:nowrap;font-size:12px;margin-right:12px}:is(#list,.gxl) li.xp .xn .ns .wk{color:var(--mute);font-size:12px}
+:is(#list,.gxl) li.xp .xn p{font-size:12px;line-height:1.45;margin:0 0 2px;color:var(--mute)}
+:is(#list,.gxl) li.xp .xn p.xm{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}:is(#list,.gxl) li.xp .xn p.xm a{color:#2a6fd6;white-space:nowrap;margin-left:auto}
+:is(#list,.gxl) li.xp .xpfv{padding:0;margin:0}:is(#list,.gxl) li.xp .xpfv .favs{margin:0;gap:6px}
+:is(#list,.gxl) li.xp .xpfv .fv{border-style:solid;border-width:1.5px;text-align:center;display:flex;align-items:center;justify-content:center;min-height:36px;padding:0 4px}
+:is(#list,.gxl) li.xp .xpfv .fv.want,:is(#list,.gxl) li.xp .xpfv .fv.been{flex:1 1 0}
+:is(#list,.gxl) li.xp .xpfv .fv.lsi,:is(#list,.gxl) li.xp .xpfv .fv.shr{flex:0 0 40px}
+:is(#list,.gxl) li.xp{overflow:hidden}:is(#list,.gxl) li.xp.xpa{transition:height .26s ease}
 #list li.flash>a.nav,#list li.flash>span.nav{animation:lflash 1.8s ease-out}
-#list li.xp .xpf{display:flex;justify-content:space-between;margin-top:4px}
-#list li.xp .xpf button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:700;color:#2a6fd6;padding:8px 2px}
+:is(#list,.gxl) li.xp .xpf{display:flex;justify-content:space-between;margin-top:4px}
+:is(#list,.gxl) li.xp .xpf button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:700;color:#2a6fd6;padding:8px 2px}
 .xpic{position:relative}.xpic .xpring{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:rgba(224,48,30,.28);animation:mepl 2s ease-out infinite;border:2px solid rgba(255,255,255,.95);box-sizing:border-box}/*Alice 12-21：赤い輪に白い縁（青い現在地・定番の赤い点と見分ける）*/.xpic .xplb{position:absolute;left:50%;top:-36px;transform:translateX(-50%);white-space:nowrap;background:#d93a2b;color:#fff;font-size:11px;font-weight:700;line-height:1;padding:4px 7px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.3)}.xpic.xpb .xpring{background:rgba(43,125,233,.28)}.xpic.xpb .xplb{background:#2b7de9}@media(prefers-reduced-motion:reduce){.xpic .xpring{animation:none;opacity:.7}}
-@media(prefers-color-scheme:dark){#list li.xpo,#list li.xp{background:#1a2433}#list li.xpo>a.nav,#list li.xpo>.nav,#list li.xpo>button{background:#1a2433!important}#list li.xp .xpf button,#list li.xp .xn p a{color:#7fb0ff}#list li.xp .xi,#list li.xp .xi .im,#list li.xp .xi .imc{background:#e9e6df}}
+@media(prefers-color-scheme:dark){#list li.xpo,:is(#list,.gxl) li.xp{background:#1a2433}#list li.xpo>a.nav,#list li.xpo>.nav,#list li.xpo>button{background:#1a2433!important}:is(#list,.gxl) li.xp .xpf button,:is(#list,.gxl) li.xp .xn p a{color:#7fb0ff}:is(#list,.gxl) li.xp .xi,:is(#list,.gxl) li.xp .xi .im,:is(#list,.gxl) li.xp .xi .imc{background:#e9e6df}}
 .fv.shr{flex:0 0 40px;display:flex;align-items:center;justify-content:center;border-color:var(--line);color:var(--ink);padding:0}
 </style>
 <style id="landcss">/* 手機の横向き：見出しを1行にし、地図を画面の高さに収め、カードは中でスクロール（12-21 極端テスト：お気に入り/行ったが画面外） */
@@ -1125,13 +1125,80 @@ header .mlbtn{position:static!important;flex:none;order:3;padding-top:4px!import
 .frow .fch.on,.frow .fch[aria-pressed=true]{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
 @media(prefers-color-scheme:dark){.frow .fch.on,.frow .fch[aria-pressed=true]{background:#9db8e0!important;border-color:#9db8e0!important;color:#0f1a2b!important}}
 </style>
+<style id="galcss">.xpf .xpar{vertical-align:-2px;margin-right:2px}/* 図案で探す：ギャラリー（Alice 12-21 item 7、mockup fukeiin_review 2026-12-21/motif_grid/v3〜v9） */
+.gfrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0;border:0}
+.gfrow .fl{font-size:13px;color:var(--mute);margin-right:2px}
+.gfrow .fch{font:inherit;font-size:13px;height:28px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.gfrow .fch .chv{width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translate(-1px,-1px);margin-left:3px}
+.gfrow .fch[aria-pressed=true],.gfrow .fch.on{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--bg)!important;font-weight:600}
+/* 変形印は地図の絞り込みと同じ紫 */.gfrow .fch.hk[aria-pressed=true]{background:#7a4fb8!important;border-color:#7a4fb8!important;color:#fff!important}
+.asr .hrow .gseg{margin-left:auto}
+.gseg{display:inline-flex;flex:none;background:#f5efe2;padding:2px;border-radius:999px}
+.gseg button{font:inherit;font-size:12px;font-weight:600;line-height:18px;min-height:22px;padding:2px 12px;border:0;border-radius:999px;background:transparent;color:#8a7658;cursor:pointer}
+/* 選んでいる側は白地に金の縁と金の字（控えめ、Alice 12-22 00:45 Y2） */.gseg button[aria-pressed=true]{background:#fff;color:#9a6a12;box-shadow:0 0 0 1.5px #d9a23c,0 1px 3px rgba(150,110,30,.25)}
+body.galv .qtabs .thtg{visibility:hidden}
+#gview{background:#f2f5f9;box-sizing:border-box}
+#gview .gg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding:12px 16px 24px;grid-auto-flow:row dense}
+#gview .gt{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;border:1px solid #d6dde6;border-radius:6px;background:#fff;cursor:pointer;overflow:hidden;text-align:left;padding:0;font:inherit;color:#1c2430;min-width:0}
+#gview .gt i{display:block;flex:none;aspect-ratio:1;background:#fff;padding:8px;box-sizing:border-box}
+#gview .gt img{width:100%;height:100%;object-fit:contain;display:block}
+#gview .gt b{display:block;flex:1 1 auto;font-weight:600;font-size:13px;padding:3px 8px 5px;border-top:1px solid #eef1f5}
+#gview .gn1{display:block;line-height:1.35}
+#gview .gtgs{display:inline-block;white-space:nowrap}
+#gview .gn1 em{font-style:normal;font-weight:600;font-size:11px;margin:0 4px 0 0!important;padding:0!important;background:none!important;border:0!important}
+#gview .gt small.ga{display:block;font-weight:400;font-size:11px;color:#7a8594;margin:1px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+/* 選んだ格子：PC・手機・浅色・深色すべて太い枠、色は切替と同じ米黄（Alice 12-21 22:36） */
+#gview .gt.sel{outline:3px solid #e6a940;outline-offset:2px;box-shadow:0 0 16px 2px rgba(230,169,64,.55)}
+#gview .gt.sel b{background:#eef3f8}
+#gview .gxl{grid-column:1/-1;list-style:none;margin:0 -16px;padding:0}
+/* 文字だけの展開（画像は格子にあるので出さない）：カードと同じ「見出し｜内容」の2列 */
+:is(#list,.gxl) li.xpt .xg{display:block!important;grid-template-columns:none!important}
+:is(#list,.gxl) li.xpt .xn{display:grid!important;grid-template-columns:auto 1fr;column-gap:18px;row-gap:4px;align-items:baseline;width:auto!important;max-width:none!important}
+:is(#list,.gxl) li.xpt .xn>b.xl{margin:0!important;color:var(--ink)!important;white-space:nowrap}
+:is(#list,.gxl) li.xpt .xn>.xv{margin:0!important}
+:is(#list,.gxl) li.xpt .xn>p{grid-column:1/-1;margin:2px 0 0!important}
+:is(#list,.gxl) li.xpt .xn>p+p{margin-top:0!important}
+/* 一覧の展開では、その行の小さい画像を隠す（下に大きい画像が出るので重複しない） */
+#list li.xpo .th{display:none!important}
+#list li.xpo button.thr{padding-left:16px}
+/* 展開中の行はマウスを乗せても下の展開と同じ色のまま（行全体＋「地図」が一色） */@media(hover:hover){#list li.xpo:hover{background:var(--ai2,#eef3f8)!important}}@media(hover:hover) and (prefers-color-scheme:dark){#list li.xpo:hover{background:#1a2433!important}}
+/* 一覧の都道府県の灰色の行：マイリストと同じく押すとたたむ */
+#list li.agk[hidden],#list li[data-g][hidden]{display:none!important}
+@media(min-width:821px){
+ body.galv main{position:relative}
+ body.galv main>#map{grid-column:1;grid-row:1}body.galv main>#side{grid-column:2;grid-row:1}
+ body.galv main>#gview{grid-column:1;grid-row:1;z-index:1100;overflow-y:auto;min-height:0;max-height:calc(100vh - 70px)}
+ body.galv #list .th{display:none!important}
+ body.galv #list button.thr{padding-left:16px}
+}
+@media(max-width:820px){
+ body.galv #map,body.galv #xph{display:none!important}
+ body.galv #side{margin-top:0;border-radius:0;box-shadow:none}
+ body.galv #list{display:none!important}
+ #gview{margin:8px 0 0}
+ #gview .gg{grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px 16px}
+ #gview .gxl{margin:0 -12px}
+ #gview .gt b{font-size:12.5px;padding:3px 6px 4px}
+}
+@media(prefers-color-scheme:dark){
+ /* 深色は天藍の系統（Alice 12-21 23:59） */.gseg{background:#1f3346}.gseg button{color:#8fb8d0}.gseg button[aria-pressed=true]{background:#bfdcf2;color:#0e1a26;box-shadow:none}
+ .gfrow .fch.hk[aria-pressed=true]{background:#9b7ad6!important;border-color:#9b7ad6!important;color:#14101e!important}
+ #gview{background:#1a2538}
+ #gview .gt{background:#152033;border-color:#2a3850;color:#e6ebf2}
+ #gview .gt i{background:#ece8df}#gview .gt img{mix-blend-mode:multiply}
+ #gview .gt b{border-color:#2a3850}
+ #gview .gt small.ga{color:#b8c2d0}
+ /* 深色：枠を格子の外側に出し、淡い光を足す（米色の印面と混ざらない。Alice 12-22） */#gview .gt.sel{outline:3px solid #4fc3f7;outline-offset:2px;box-shadow:0 0 16px 2px rgba(79,195,247,.55)}
+ #gview .gt.sel b{background:#1d3550}
+}
+</style>
 <style id="ofred">/* 「公式ページ」はどこでも赤（カードと同じ。Alice 12-21） */
 .bcard.hcf a.hof{color:#c8432b!important;text-decoration:underline;text-underline-offset:2px}
 #list li.xp .xn p a{color:#c8432b!important;text-decoration:underline;text-underline-offset:2px}
 @media(prefers-color-scheme:dark){.bcard.hcf a.hof,#list li.xp .xn p a{color:#ff7a62!important}}
 </style>
 </head>
-<body>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="gmpc"><path d="M12 1.8a7.2 7.2 0 0 0-7.2 7.2c0 5.3 7.2 13.2 7.2 13.2s7.2-7.9 7.2-13.2A7.2 7.2 0 0 0 12 1.8z"/></clipPath></defs></svg>
 <header>
 <h1><i aria-hidden="true"></i>風景印マップ</h1>
 <nav id="crumbs" aria-label="現在地"></nav>
@@ -1617,6 +1684,7 @@ function viewRegion(k){
 
 /* 全国・地方ページの検索：その範囲の掲載中の都道府県から探し、一覧は都道府県ごとにまとめる（地図は動かさない） */
 let areaLayer=null;const aOpen=new Set();
+/* 図案で探すのギャラリー（Alice 12-21 item 7）：表示の選択は端末に記憶。しぼり込みは一覧と共通 */let galOn=false;try{galOn=localStorage.getItem('fukeiin-gal-v1')==='1'}catch(e){}let gPrefs=new Set(),gUnv=false,gHk=false,gSel=null,gRowsC=[];const aShut=new Set();
 function areaPrefs(){if(cur==='region'){const r=REGIONS.find(x=>x.k===location.hash.slice(8));return r?r.p.filter(k=>DATA[k]):[]}return Object.keys(DATA).map(Number).sort((a,b)=>a-b)}
 function areaBox(){if(!areaPrefs().length)return '';return `<div class="pane asr">${qbox()}<div class="row hrow" style="align-items:center"><span id="hit"></span><button type="button" class="qstop" id="qstop" hidden>✕ 条件をクリア</button></div></div><ul id="list" hidden></ul>`}
 /* 地図検索（Nominatim）が0件・失敗のとき：手元の地名候補を見出しつきで5件まで開いて出す（GPT ZZ39） */
@@ -1635,11 +1703,11 @@ function othSec(a,open,k){return candHtml(a.slice(0,5))}
 function fltReset(){famousOnly=centralOnly=stationOnly=shapeOnly=false}
 function areaRender(){/* 分割版：県ページへ移る途中（県のデータを読んでいる間）は、全国・地方の一覧を描かない（一瞬だけ全国の結果が見えるのを防ぐ） */if(LZ&&/^#pref-\d+$/.test(location.hash)&&cur!=='pref')return;if(LZ&&query&&!lzSOk()){lzWaitS(()=>areaRender());return}const ul=document.getElementById('list');if(!ul)return;const grid=side.querySelector('.grid'),hit=document.getElementById('hit');
  areaLayer.clearLayers();document.getElementById('qstop').hidden=!query;
- if(!query){ul.hidden=true;ul.innerHTML='';grid.style.display='';hit.textContent='';return}
+ if(!query){ul.hidden=true;ul.innerHTML='';grid.style.display='';hit.textContent='';galSync([],false);return}
  ul.hidden=false;grid.style.display='none';
  const MQ=`<li class="mapq"><button type="button" data-amapq="1"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>「${esc(query)}」を検索</span></button></li>`;
  /* 入力中（🔍の前）：県ページと同じ候補（手元のデータだけ、最大5件）＋「地図で検索」 */
- if(searchAll&&!chipQuery&&!aCommit){loadPlaces();_cands=cands(query);hit.textContent='';document.getElementById('qstop').hidden=true;ul.innerHTML=candHtml(_cands)+MQ;return}
+ if(searchAll&&!chipQuery&&!aCommit){loadPlaces();_cands=cands(query);hit.textContent='';document.getElementById('qstop').hidden=true;ul.innerHTML=candHtml(_cands)+MQ;galSync([],false);return}
  /* 🔍の後：手元の地点（同名が複数）→ 地図検索の結果 → 局名・住所の一致 */
  let pre='';const ap=searchAll&&!chipQuery&&aPlace&&aPlace.q===query?aPlace:null;
  if(ap&&ap.loc.length){_cands=ap.loc;const sh=aLocAll?ap.loc:ap.loc.slice(0,5),more=ap.loc.length-sh.length;/* 見出しは付けない（左の印で地点とわかる）。5件まで、「ほか」なし、最後に「地図で検索」（Alice 12-21） */pre+=candHtml(ap.loc.slice(0,5))+(ap.nom?'':MQ)}
@@ -1648,15 +1716,21 @@ function areaRender(){/* 分割版：県ページへ移る途中（県のデー�
  if(ap&&!ap.loc.length&&ap.oth&&ap.oth.length&&ap.nom&&!ap.nom.length){_cands=ap.oth;pre+=othSec(ap.oth,aOth,'aoth')}else if(ap&&!ap.loc.length&&ap.oth&&ap.oth.length&&ap.nom){_cands=ap.oth;pre+=`<li class="alt"><button type="button" data-aoth="1"><span class="an">ほかの地名候補（${ap.oth.length}件）</span><span aria-hidden="true">${aOth?'⌃':'›'}</span></button></li>`+(aOth?candHtml(ap.oth.slice(0,30)):'')}
  if(ap&&ap.fail&&!offl())pre+=NOMFAIL;
  if(ap&&ap.both){_cands=ap.both;pre+=`<li class="ohd sct">場所（押すと近い順）</li>`+candHtml(ap.both.slice(0,3))}
- const gs=areaPrefs().map(k=>[k,DATA[k].filter(matchQ)]).filter(g=>g[1].length).map(g=>[g[0],g[1],g[1].some(o=>!pRank(o))?0:1]).sort((a,b)=>a[2]-b[2]),n=gs.reduce((a,g)=>a+g[1].length,0);
- hit.textContent=pre&&!(ap&&ap.both)?'':`${n}件`+(gs.length>1?`（${gs.length}都道府県）`:'');
+ let gs=areaPrefs().map(k=>[k,DATA[k].filter(matchQ)]).filter(g=>g[1].length).map(g=>[g[0],g[1],g[1].some(o=>!pRank(o))?0:1]).sort((a,b)=>a[2]-b[2]);
+ /* 図案で探す（Alice 12-21 item 7）：都道府県・未訪問・変形印でしぼる。件数の行に「リスト｜ギャラリー」 */
+ const gm=!searchAll||chipQuery,gAll=gs,gF=gm&&galFOn();[...gPrefs].forEach(k=>{if(!gAll.some(g=>g[0]===k))gPrefs.delete(k)});
+ if(gm)gs=gs.map(([k,os,r])=>[k,os.filter(o=>(!gPrefs.size||gPrefs.has(k))&&(!gUnv||!favs.been.has(o.id))&&(!gHk||HENKEI.has(o.id))),r]).filter(g=>g[1].length);
+ const n=gs.reduce((a,g)=>a+g[1].length,0);
+ hit.textContent=pre&&!(ap&&ap.both)?'':`${n}件`+(gs.length>1&&!galFOn()?`（${gs.length}都道府県）`:'');
  const so=stationOnly;stationOnly=false;
  const wait=ap&&ap.nom===null&&!ap.loc.length;
  /* 地点が出ている時は、局名・住所の一致を灰色の1行にたたむ（押すと開く） */
- if(pre&&n&&!aTxt&&!(ap&&ap.both)){ul.innerHTML=pre+`<li class="alt"><button type="button" data-atxt="1">${OFF_SVG}局名・住所に「${esc(query)}」がある局 ${n}件<span aria-hidden="true">›</span></button></li>`;stationOnly=so;regionDots();return}
+ if(pre&&n&&!aTxt&&!(ap&&ap.both)){galSync([],false);ul.innerHTML=pre+`<li class="alt"><button type="button" data-atxt="1">${OFF_SVG}局名・住所に「${esc(query)}」がある局 ${n}件<span aria-hidden="true">›</span></button></li>`;stationOnly=so;regionDots();return}
  if(pre&&n)pre+=`<li class="ohd phd"><span class="pt">局名・住所に「<b>${esc(query)}</b>」</span><span class="pk">（${n}件）</span></li>`;
- ul.innerHTML=pre+(n?gs.map(([k,os])=>{os=os.slice().sort((a,b)=>(pRank(a)-pRank(b))||(nRank(a)-nRank(b))||(FAMOUS.has(b.id)-FAMOUS.has(a.id))||a.a.localeCompare(b.a,'ja'));const all=aOpen.has(k)||os.length<=5;
-  return `<li class="ohd agh">${esc(prefName[k])}<span>${os.length}件</span></li>`+(all?os:os.slice(0,3)).map(o=>rowHtml(o,k,true)).join('')+(all?'':`<li class="amore"><button type="button" data-amore="${k}">残り${os.length-3}件を表示</button></li>`)}).join(''):pre||wait?'':`<li class="note">${cur==='region'?'この地方':'掲載中の都道府県'}には該当する郵便局はありません。</li>`);
+ const gRows=[];ul.innerHTML=pre+(n?gs.map(([k,os])=>{os=os.slice().sort((a,b)=>(pRank(a)-pRank(b))||(nRank(a)-nRank(b))||(FAMOUS.has(b.id)-FAMOUS.has(a.id))||a.a.localeCompare(b.a,'ja'));const all=aOpen.has(k)||os.length<=5;
+  /* 図案で探す：3件で折りたたまず全部。灰色の行は2県以上の時だけ、押すとたたむ（マイリストと同じ。GPT ZZ118） */if(gm){os.forEach(o=>gRows.push([o,k]));const op=!aShut.has(k);return (gs.length>1?`<li class="ohd gh agk"><button type="button" data-agk="${k}" aria-expanded="${op}"><span class="car" aria-hidden="true"></span>${esc(prefName[k])}<span class="gn">${os.length}件</span></button></li>`:'')+os.map(o=>rowHtml(o,k,true).replace(/^<li/,`<li data-g="${k}"${op?'':' hidden'}`)).join('')}
+  return `<li class="ohd agh">${esc(prefName[k])}<span>${os.length}件</span></li>`+(all?os:os.slice(0,3)).map(o=>rowHtml(o,k,true)).join('')+(all?'':`<li class="amore"><button type="button" data-amore="${k}">残り${os.length-3}件を表示</button></li>`)}).join(''):pre||wait?'':gF?`<li class="note">条件に合う局はありません。<button type="button" class="glk" data-gclr>絞り込みをクリア</button></li>`:`<li class="note">${cur==='region'?'この地方':'掲載中の都道府県'}には該当する郵便局はありません。</li>`);
+ galSync(gRows,gm&&!pre&&(n>0||gF),gAll);
  offShow(query&&searchAll&&!chipQuery&&aCommit&&offl());
  stationOnly=so;
  const mob=matchMedia('(max-width:820px)').matches;
@@ -1676,7 +1750,7 @@ function areaLook(v,force){const n=++_aq;aPlace={q:v,loc:[],nom:null,oth:[]};aLo
   if(hs.length===1&&norm(hs[0].n)===norm(v)&&DATA[hs[0].k])return areaGo(hs[0]);areaRender()}).catch(()=>{if(n===_aq&&aPlace){aPlace.nom=[];aPlace.fail=1;areaRender()}})}
 function areaOff(id){let k=null,o=null;for(const p in DATA){o=DATA[p].find(x=>x.id===id);if(o){k=+p;break}}if(!o)return;const m=L.circleMarker([o.la,o.lo],{pane:'pts',radius:4,...markerStyle(o.id)});m.bindPopup(()=>popup(o,k),{maxWidth:popW(),autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});m.o=o;areaLayer.addLayer(m);if(matchMedia('(max-width:820px)').matches)document.getElementById('map').scrollIntoView({behavior:'smooth',block:'start'});m.openPopup()}
 function areaInit(){areaLayer=L.layerGroup().addTo(layers);const q=document.getElementById('q');if(!q)return;if(!LZ)loadPlaces();/* 公開版：地名の候補（約600KB）は検索欄に触れたときに読む */const qc=document.getElementById('qclr');let t;aCommit=false;aPlace=null;
- const set=v=>{query=v;chipQuery=false;aOpen.clear();areaRender()};
+ const set=v=>{if(v!==query){gPrefs.clear();aShut.clear()}query=v;chipQuery=false;aOpen.clear();areaRender()};
  qc.addEventListener('click',()=>{q.value='';qc.hidden=true;set('')});
  document.getElementById('qstop').addEventListener('click',()=>{q.value='';qc.hidden=true;set('')});
  q.addEventListener('input',()=>{qc.hidden=!q.value;clearTimeout(t);placeCommit=false;aCommit=false;aPlace=null;_aq++;if(e_comp)return;/* 図案で探すは🔍／改行のときだけ検索（Alice 12-21：「牛」で止まらず「牛乳」まで打てるように）。消したときだけすぐ戻す */if(!searchAll&&q.value.trim()){mPrev(q.value.trim());return}mPrev('');t=setTimeout(()=>set(q.value.trim()),200)});
@@ -1686,7 +1760,7 @@ function areaInit(){areaLayer=L.layerGroup().addTo(layers);const q=document.getE
  const go=(force,nw)=>{clearTimeout(t);if(LZ&&q.value.trim()&&!lzGoOk()){lzWaitS(()=>go(force),true);return}{const v0=q.value.trim();if(v0&&searchAll&&!nw&&!PLACES){const pr=loadPlaces();if(pr){pr.finally(()=>go(force,1));return}}}const v=q.value.trim();aCommit=true;placeCommit=true;if(searchAll&&v&&!/(郵便局|分室)$/.test(v.normalize('NFKC')))areaLook(v,force===true);else aPlace=null;set(v);q.blur()};
  q.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();go()});document.getElementById('qgo').addEventListener('click',()=>go());
  document.querySelectorAll('.qtabs [data-mode]').forEach(tb=>tb.addEventListener('click',()=>{const v=tb.dataset.mode==='place';if(v===searchAll)return;searchAll=v;document.querySelectorAll('.qtabs [data-mode]').forEach(x=>x.setAttribute('aria-selected',(x.dataset.mode==='place')===searchAll));q.placeholder=searchAll?'例：京都中央郵便局、金閣寺':'例：さくら、イヌ、大阪城';if(!searchAll)q.focus();areaRender()}));
- document.getElementById('list').addEventListener('click',e=>{const mo=e.target.closest('[data-amore]');if(mo){aOpen.add(+mo.dataset.amore);const y=side.scrollTop;areaRender();side.scrollTop=y;return}
+ document.getElementById('list').addEventListener('click',e=>{{const gk=e.target.closest('button[data-agk]');if(gk){const k=+gk.dataset.agk,op=aShut.has(k);op?aShut.delete(k):aShut.add(k);gk.setAttribute('aria-expanded',op);document.querySelectorAll(`#list li[data-g="${k}"]`).forEach(li=>{li.hidden=!op;});if(!op&&document.querySelector(`#list li[data-g="${k}"].xpo`))galClose();return}}if(e.target.closest('[data-gclr]')){gPrefs.clear();gUnv=gHk=false;areaRender();return}const mo=e.target.closest('[data-amore]');if(mo){aOpen.add(+mo.dataset.amore);const y=side.scrollTop;areaRender();side.scrollTop=y;return}
   if(e.target.closest('[data-amapq]')){go();return}if(e.target.closest('[data-alall]')){aLocAll=true;areaRender();return}if(e.target.closest('[data-atxt]')){aTxt=true;areaRender();return}if(e.target.closest('[data-aoth]')){aOth=!aOth;areaRender();return}if(e.target.closest('[data-anall]')){aNomAll=true;areaRender();return}
   {const ac=e.target.closest('[data-acand]');if(ac&&aPlace&&aPlace.nom){areaGo(aPlace.nom[+ac.dataset.acand]);return}}
   const b=e.target.closest('button[data-id]');if(!b)return;let m=null;areaLayer.eachLayer(x=>{if(x.o.id===+b.dataset.id)m=x});if(!m)return areaOff(+b.dataset.id);
@@ -2147,7 +2221,7 @@ function rowHtml(o,pk,noTag){const th=!!o.im,thf=query&&(!searchAll||chipQuery);
  h=h.replace('</small></button>','</small></span></button>');if(pk&&!noTag)h=h.replace('<small>',`<small><em class="fb opk">${esc(prefName[pk])}</em> `);return h}
 /* 住所の全角数字・全角ハイフンは表示だけ半角に（Alice 12-21：全角は幅を取って見づらい）。データと検索はそのまま */function hwA(a){return (a||'').replace(/[０-９Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/(?<=[0-9])[－ー‐―−](?=[0-9])/g,'-')}
 /* 県名タグがある行は住所の県名を省く（タグと続けて読める。Alice 12-21 B案）。タグがない時は住所を全部 */function adrT(o,pk,st){const a=hwA(o.a),n=st&&pk&&prefName[pk];return n&&a.startsWith(n)?a.slice(n.length):a}
-function rowHtml0(o,pk,noTag,st){const _lk=LZ&&!lzHas(lzPref(o.id))?lzPref(o.id):0;if(_lk)lzLater();return `<li><button type="button" data-id="${o.id}"${_lk?` data-lz="${_lk}"`:''}${pk?` data-pref="${pk}"`:''}><b><span class="rn">${esc(fullName(o))}</span>${tgs(`${pk&&!noTag?`<em class="fb opk">${esc(prefName[pk])}</em>`:''}${HIST.has(o.id)?`<em class="fb tg-ab">${HIST.get(o.id).st==='休止'?'休止中':'廃止'}</em>`:''}${FAMOUS.has(o.id)?'<em class="fb tg-tb">定番</em>':''}${CENTRAL.has(o.id)?'<em class="fb tg-cen">本局</em>':''}${HENKEI.has(o.id)?'<em class="fb hk">変形</em>':''}${YURAI_OK.has(o.id)?'<em class="fb yr">郵頼のみ</em>':''}${RITO.has(o.id)?'<em class="fb yr">離島</em>':''}${cur==='mylist'?'':(favs.want.has(o.id)?'<em class="fb want">★お気に入り</em>':'')+(favs.been.has(o.id)?'<em class="fb been">✓行った</em>':'')}${stationOnly&&NEAR[o.id]&&ekiNear(o)?`<em class="fb ekc">${esc(NEAR[o.id][0][0])}駅 ${NEAR[o.id][0][1]}分</em>`:''}`)}</b><small>${query&&searchAll&&!chipQuery&&!pRank(o)?hlA(adrT(o,pk,st)):desc(o)?hl(snip(desc(o))):hlA(adrT(o,pk,st))}</small></button>${YURAI.has(o.id)?'<span class="nav" aria-hidden="true"></span>':`<a class="nav" href="${gmUrl(o)}"${HIST.has(o.id)?` data-hid="${o.id}"`:''} target="_blank" rel="noopener" aria-label="${esc(fullName(o))}を Google Mapsで開く"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>地図</span></a>`}</li>`}
+function rowHtml0(o,pk,noTag,st){const _lk=LZ&&!lzHas(lzPref(o.id))?lzPref(o.id):0;if(_lk)lzLater();return `<li><button type="button" data-id="${o.id}"${_lk?` data-lz="${_lk}"`:''}${pk?` data-pref="${pk}"`:''}><b><span class="rn">${esc(fullName(o))}</span>${tgs(`${pk&&!noTag?`<em class="fb opk">${esc(prefName[pk])}</em>`:''}${HIST.has(o.id)?`<em class="fb tg-ab">${HIST.get(o.id).st==='休止'?'休止中':'廃止'}</em>`:''}${FAMOUS.has(o.id)?'<em class="fb tg-tb">定番</em>':''}${CENTRAL.has(o.id)?'<em class="fb tg-cen">本局</em>':''}${HENKEI.has(o.id)?'<em class="fb hk">変形</em>':''}${YURAI_OK.has(o.id)?'<em class="fb yr">郵頼のみ</em>':''}${RITO.has(o.id)?'<em class="fb yr">離島</em>':''}${cur==='mylist'?'':(favs.want.has(o.id)?'<em class="fb want">★お気に入り</em>':'')+(favs.been.has(o.id)?'<em class="fb been">✓行った</em>':'')}${stationOnly&&NEAR[o.id]&&ekiNear(o)?`<em class="fb ekc">${esc(NEAR[o.id][0][0])}駅 ${NEAR[o.id][0][1]}分</em>`:''}`)}</b><small>${query&&searchAll&&!chipQuery&&!pRank(o)?hlA(adrT(o,pk,st)):desc(o)?hl(snip(desc(o))):hlA(adrT(o,pk,st))}</small></button>${YURAI.has(o.id)?'<span class="nav" aria-hidden="true"></span>':`<a class="nav" href="${gmUrl(o)}"${HIST.has(o.id)?` data-hid="${o.id}"`:''} target="_blank" rel="noopener" aria-label="${esc(fullName(o))}を Google Mapsで開く" title="Google Mapsで開く"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><g clip-path="url(#gmpc)"><rect width="12" height="9" fill="#1a73e8"/><rect x="12" width="12" height="9" fill="#ea4335"/><rect y="9" width="12" height="16" fill="#34a853"/><rect x="12" y="9" width="12" height="16" fill="#fbbc04"/></g><circle cx="12" cy="9" r="2.7" fill="#fff"/></svg></a>`}</li>`}
 function fitProw(){document.querySelectorAll('.prow').forEach(r=>{const u=()=>{r.classList.toggle('ov',r.scrollWidth>r.clientWidth+2);r.classList.toggle('end',r.scrollLeft+r.clientWidth>=r.scrollWidth-2)};if(!r._f){r._f=1;r.addEventListener('scroll',u,{passive:true});const a=r.querySelector('[aria-pressed=true]');if(a&&a.offsetLeft+a.offsetWidth>r.clientWidth)r.scrollLeft=a.offsetLeft-24}u()})}
 function fitNst(){fitProw();document.querySelectorAll('#list em.fb.nst').forEach(e=>{e.classList.remove('hid');const b=e.parentElement;if(e.getBoundingClientRect().top>b.getBoundingClientRect().top+6)e.classList.add('hid')})}
 {let _fr=0;new MutationObserver(()=>{cancelAnimationFrame(_fr);_fr=requestAnimationFrame(fitNst)}).observe(document.querySelector('aside')||document.body,{childList:true,subtree:true})}addEventListener('resize',()=>{clearTimeout(window._fn);window._fn=setTimeout(fitNst,150)});
@@ -2447,10 +2521,10 @@ function autoSwitch(){if(cur==='pref'&&!curPref)return;const z=map.getZoom(),c=m
 /* マイリスト（全体）：全県のお気に入り・行ったを1つの画面で */
 function gallBtn(open){return `<button type="button" class="gtg" id="gall">${open?'すべて閉じる':'すべて開く'}</button>`}
 /* Alice 12-20：灰色の行は「都道府県 ▾」と共有だけ。都道府県と「未訪問のみ」はこのカードで選ぶ */
-function openPrefSheet(pw){document.querySelector('.bsheet')?.remove();const sel=new Set(mlPrefs);let unv=mlUnv;const d=document.createElement('div');d.className='bsheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
- const draw=()=>{const st=d.firstElementChild?.getAttribute('style')||'';d.innerHTML=`<div class="bcard pfsh" style="${st}"><div class="pfh"><h3 class="b2h">都道府県</h3><button type="button" class="bx" data-a="close" aria-label="閉じる">✕</button></div>${pw.length<=8?`<div class="pfr2"><button type="button" data-k="" aria-pressed="${!sel.size}">すべて</button>${REGIONS.flatMap(r=>r.p).filter(k=>pw.includes(k)).map(k=>`<button type="button" data-k="${k}" aria-pressed="${sel.has(k)}">${esc(prefName[k])} <span class="pn">${favIn(mlTab,k)}</span></button>`).join('')}</div>`:`<div class="pfr2"><button type="button" data-k="" aria-pressed="${!sel.size}">すべて</button></div>`+REGIONS.map(r=>{const ps=r.p.filter(k=>pw.includes(k));return ps.length?`<div class="rgn">${esc(r.n)}</div><div class="pfr2">${ps.map(k=>`<button type="button" data-k="${k}" aria-pressed="${sel.has(k)}">${esc(prefName[k])} <span class="pn">${favIn(mlTab,k)}</span></button>`).join('')}</div>`:''}).join('')}<div class="pff"><button type="button" class="pill b2c" data-ok>適用</button><button type="button" class="pclr" data-clr${!sel.size?' disabled':''}>クリア</button></div></div>`};
- draw();d.addEventListener('click',e=>{const t=e.target;if(t===d||t.closest('[data-a="close"]')){d.remove();return}if(t.closest('[data-u]')){unv=!unv;draw();return}if(t.closest('[data-clr]')){sel.clear();draw();return}const b=t.closest('[data-k]');if(b){const k=+b.dataset.k;if(!k)sel.clear();else sel.has(k)?sel.delete(k):sel.add(k);draw();return}if(t.closest('[data-ok]')){mlPrefs=new Set(sel);mlUnv=unv;d.remove();viewMylist()}});document.body.appendChild(d);
- /* GPT ZZ30：PCはボタンの真下に出す（手機は下からのシート） */const g=document.getElementById('gsel');if(g&&matchMedia('(min-width:821px)').matches){const r=g.getBoundingClientRect();d.classList.add('pop');const c=d.firstElementChild;c.style.left=Math.max(8,Math.min(r.left-8,innerWidth-c.offsetWidth-8))+'px';c.style.top=(r.bottom+6)+'px';c.style.maxHeight=(innerHeight-r.bottom-20)+'px'}}
+function openPrefSheet(pw,op){document.querySelector('.bsheet')?.remove();const sel=new Set(op?op.sel:mlPrefs);const pc=op?op.cnt:k=>favIn(mlTab,k);let unv=mlUnv;const d=document.createElement('div');d.className='bsheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+ const draw=()=>{const st=d.firstElementChild?.getAttribute('style')||'';d.innerHTML=`<div class="bcard pfsh" style="${st}"><div class="pfh"><h3 class="b2h">都道府県</h3><button type="button" class="bx" data-a="close" aria-label="閉じる">✕</button></div>${pw.length<=8?`<div class="pfr2"><button type="button" data-k="" aria-pressed="${!sel.size}">すべて</button>${REGIONS.flatMap(r=>r.p).filter(k=>pw.includes(k)).map(k=>`<button type="button" data-k="${k}" aria-pressed="${sel.has(k)}">${esc(prefName[k])} <span class="pn">${pc(k)}</span></button>`).join('')}</div>`:`<div class="pfr2"><button type="button" data-k="" aria-pressed="${!sel.size}">すべて</button></div>`+REGIONS.map(r=>{const ps=r.p.filter(k=>pw.includes(k));return ps.length?`<div class="rgn">${esc(r.n)}</div><div class="pfr2">${ps.map(k=>`<button type="button" data-k="${k}" aria-pressed="${sel.has(k)}">${esc(prefName[k])} <span class="pn">${pc(k)}</span></button>`).join('')}</div>`:''}).join('')}<div class="pff"><button type="button" class="pill b2c" data-ok>適用</button><button type="button" class="pclr" data-clr${!sel.size?' disabled':''}>クリア</button></div></div>`};
+ draw();d.addEventListener('click',e=>{const t=e.target;if(t===d||t.closest('[data-a="close"]')){d.remove();return}if(t.closest('[data-u]')){unv=!unv;draw();return}if(t.closest('[data-clr]')){sel.clear();draw();return}const b=t.closest('[data-k]');if(b){const k=+b.dataset.k;if(!k)sel.clear();else sel.has(k)?sel.delete(k):sel.add(k);draw();return}if(t.closest('[data-ok]')){d.remove();if(op){op.ok(new Set(sel));return}mlPrefs=new Set(sel);mlUnv=unv;viewMylist()}});document.body.appendChild(d);
+ /* GPT ZZ30：PCはボタンの真下に出す（手機は下からのシート） */const g=document.getElementById(op?op.gid:'gsel');if(g&&matchMedia('(min-width:821px)').matches){const r=g.getBoundingClientRect();d.classList.add('pop');const c=d.firstElementChild;c.style.left=Math.max(8,Math.min(r.left-8,innerWidth-c.offsetWidth-8))+'px';c.style.top=(r.bottom+6)+'px';c.style.maxHeight=(innerHeight-r.bottom-20)+'px'}}
 function selLabel(a){return a.length?a.length+'件選択中':'すべての都道府県'}
 {let lw=innerWidth;addEventListener('resize',()=>{clearTimeout(window._mlr);window._mlr=setTimeout(()=>{if(cur==='mylist'&&innerWidth!==lw&&!document.querySelector('.psr.open'))viewMylist(true);lw=innerWidth},200)})}
 /* Alice 12-20：マイリストの一覧に風景印の縮小画像を出すか（しぼり込みカードで切り替え、端末に記憶） */
@@ -3184,7 +3258,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shar
  function ctr(o,z){const hh=R.classList.contains('xphd')?0:(parseFloat(getComputedStyle(R).getPropertyValue('--xhd0'))||0);map.setView([o.la,o.lo],z,{animate:false});if(hh)map.panBy([0,-hh/2],{animate:false})}
  function enter(){if(R.classList.contains('xpv'))return;ensH();R.classList.add('xpv');scrollTo(0,0);setF(.8)}
  function exit(){collapse();xpPop=null;gen++;R.classList.remove('xpv','xps','xpan','xphd');document.getElementById('xph')?.remove();setTimeout(()=>map.invalidateSize({pan:false}),0)}
- window.xpExit=exit;window.xpCur=()=>{if(!xpId)return null;const li=document.querySelector(`#list > li > button[data-id="${xpId}"]`)?.closest('li');return {id:xpId,f:xpF,t:li?li.getBoundingClientRect().top:null}};window.xpRe=(x,fin)=>{if(fin){setF(x.f,false,false);const li=document.querySelector(`#list > li > button[data-id="${x.id}"]`)?.closest('li');if(li&&x.t!=null)requestAnimationFrame(()=>keepAt(li,x.t));return}const li=document.querySelector(`#list > li > button[data-id="${x.id}"]`)?.closest('li');if(li)expand(x.id,li)};
+ window.xpExit=exit;window.xpBuild=o=>build(o);window.xpCur=()=>{if(!xpId)return null;const li=document.querySelector(`#list > li > button[data-id="${xpId}"]`)?.closest('li');return {id:xpId,f:xpF,t:li?li.getBoundingClientRect().top:null}};window.xpRe=(x,fin)=>{if(fin){setF(x.f,false,false);const li=document.querySelector(`#list > li > button[data-id="${x.id}"]`)?.closest('li');if(li&&x.t!=null)requestAnimationFrame(()=>keepAt(li,x.t));return}const li=document.querySelector(`#list > li > button[data-id="${x.id}"]`)?.closest('li');if(li)expand(x.id,li)};
  function mark(o){unmark();const bl=/[?&]xr=b/.test(location.search);if(!map.getPane('xpP')){map.createPane('xpP').style.zIndex=615}ring=L.marker([o.la,o.lo],{pane:'xpP',interactive:false,keyboard:false,icon:L.divIcon({className:'xpic'+(bl?' xpb':''),iconSize:[0,0],html:`<i class="xpring"></i><b class="xplb">${esc(fullName(o))}</b>`})}).addTo(map)}
  function unmark(){ring&&map.removeLayer(ring);tt&&map.removeLayer(tt);ring=tt=null}
  function fullDesc(o){return o.d?nwd(hl(o.d)):OWN_DESC[o.id]?nwd(hl(OWN_DESC[o.id])):''}
@@ -3194,7 +3268,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shar
   if(near){[...near.children].forEach(c=>{if(c.tagName==='B')xn+=`<b class="xl">${c.innerHTML}</b>`;else xn+=`<div class="xv">${c.innerHTML}</div>`})}
   /* 右の列を整理（Alice 12-21：右が乱雑、1行に収まるものは1行、駅名だけ大きいのをやめる）：住所1行、使用開始と公式ページを1行 */{const yr=pop.querySelector('p.yrl'),of=pop.querySelector('a.ofl'),ads=[...pop.querySelectorAll('p.ad:not(.yrl)')],mt=pop.querySelector('p.mt span');const adT=ads.map(p=>{const c=p.cloneNode(true);c.querySelectorAll('a').forEach(a=>a.remove());return c.textContent.trim()}).filter(Boolean).join(' ');if(yr)xn+=`<p class="xa">${yr.innerHTML}</p>`;/* 使用開始が無い時は公式ページを住所の行末へ（入らなければ次の行の右端。Alice 12-21） */if(mt||!adT){if(adT)xn+=`<p class="xa">${esc(adT)}</p>`;xn+=`<p class="xm"><span>${mt?mt.innerHTML:''}</span>${of?of.outerHTML:''}</p>`}else xn+=`<p class="xm xam"><span>${esc(adT)}</span>${of?of.outerHTML:''}</p>`}
   const fv=pop.querySelector('.favs');if(fv)fv.querySelectorAll('[data-fav]').forEach(b=>{b.dataset.xfav=b.dataset.fav;b.removeAttribute('data-fav');b.removeAttribute('data-id')});
-  x.innerHTML=`<div class="xg"><div class="xi"></div><div class="xn">${xn}</div></div>${fv?`<div class="pop xpfv">${fv.outerHTML}</div>`:''}${(g=>g?g.outerHTML:'')(pop.querySelector('.pgob'))}<div class="xpf"><button type="button" class="xpm">地図へ</button><button type="button" class="xpc">閉じる<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 10 8 6l4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
+  x.innerHTML=`<div class="xg"><div class="xi"></div><div class="xn">${xn}</div></div>${fv?`<div class="pop xpfv">${fv.outerHTML}</div>`:''}<div class="xpf"><button type="button" class="xpm"><svg class="xpar" viewBox="3 1 10 14" width="10" height="14" aria-hidden="true"><path d="M8 13V3.5M4 7.5 8 3.5l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>地図へ</button><button type="button" class="xpc">閉じる<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 10 8 6l4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
   if(im){const g=im.querySelector('img');if(g)g.removeAttribute('style');x.querySelector('.xi').appendChild(im)}else x.querySelector('.xg').style.gridTemplateColumns='1fr',x.querySelector('.xi').remove();
   x.querySelectorAll('.xn p span').forEach(s=>s.style.marginRight='0');return x}
  function inject(){if(!xpId)return;if(document.querySelector('#list li.xp'))return;const b=document.querySelector(`#list > li > button[data-id="${xpId}"]`);if(!b)return;const li=b.closest('li'),o=offById(xpId);if(!o)return;/* 分割版：その県のデータがまだなら読んでから開く */if(LZ&&!lzHas(lzPref(o.id))){const id0=xpId;lzNeed([lzPref(o.id)]).then(()=>{if(xpId===id0)inject()},()=>{});return}li.classList.add('xpo');const sm=b.querySelector('small'),fd=fullDesc(o);if(sm&&fd)sm.innerHTML=fd;const x=build(o);li.after(x);if(anim1){anim1=false;const h=x.scrollHeight;x.style.height='0px';x.classList.add('xpa');requestAnimationFrame(()=>requestAnimationFrame(()=>{x.style.height=h+'px';setTimeout(()=>{x.style.height='';x.classList.remove('xpa')},280)}))}}
@@ -3250,6 +3324,56 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shar
  addEventListener('hashchange',()=>{if(R.classList.contains('xpv'))exit()});
  let lastW=innerWidth;addEventListener('resize',()=>{if(!R.classList.contains('xpv'))return;if(!PH())return exit();if(innerWidth===lastW)return;lastW=innerWidth;setF(xpF)});
 })();
+
+/* 図案で探す：ギャラリー（Alice 12-21 item 7。全国・地方ページ）。
+   件数の行の「リスト｜ギャラリー」で切り替え（端末に記憶）。手機は地図を隠して2列、PC は地図の場所に5列＋右の一覧はそのまま（画像なし）。
+   格子／一覧の行を押す → 文字だけの展開（手機は格子の行の下、PC は右の一覧の行の下）。「地図へ」はリストに戻して地図のカード */
+function galPh(){return matchMedia('(max-width:820px)').matches}
+function galFOn(){return !!(gPrefs.size||gUnv||gHk)}
+function galPLabel(){const a=REGIONS.flatMap(r=>r.p).filter(k=>gPrefs.has(k));return !a.length?'都道府県':a.length>2?a.length+'都道府県':a.map(k=>prefName[k]).join('・')}
+function galAdr(o){return hwA(o.a).replace(/[0-9０-９].*$/,'').replace(/(字|大字|丁目)$/,'')}
+function galTile(o){const tg=`${HIST.has(o.id)?`<em class="fb tg-ab">${HIST.get(o.id).st==='休止'?'休止中':'廃止'}</em>`:''}${FAMOUS.has(o.id)?'<em class="fb tg-tb">定番</em>':''}${CENTRAL.has(o.id)?'<em class="fb tg-cen">本局</em>':''}${HENKEI.has(o.id)?'<em class="fb hk">変形</em>':''}${YURAI_OK.has(o.id)?'<em class="fb yr">郵頼のみ</em>':''}${RITO.has(o.id)?'<em class="fb yr">離島</em>':''}`;
+ return `<button type="button" class="gt${gSel===o.id?' sel':''}" data-gid="${o.id}" aria-label="${esc(fullName(o))}"><i>${o.im?`<img src="${imgUrl(o)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">`:''}</i><b><span class="gn1">${esc(fullName(o))}${tg?` <span class="gtgs">${tg}</span>`:''}</span><small class="ga">${esc(galAdr(o))}</small></b></button>`}
+function galSync(rows,show,all){gRowsC=rows;const hr=side.querySelector('.asr .hrow');let fr=side.querySelector('.gfrow'),sg=side.querySelector('.gseg');
+ if(!show||!hr){fr&&fr.remove();sg&&sg.remove();galOff();return}
+ const pw=(all||[]).map(g=>g[0]),cnt={};(all||[]).forEach(g=>cnt[g[0]]=g[1].length);fr=fr||Object.assign(document.createElement('div'),{className:'gfrow'});if(!fr.isConnected)hr.before(fr);
+ fr.innerHTML=`<span class="fl">絞り込み</span>${pw.length>1||gPrefs.size?`<button type="button" class="fch gsel${gPrefs.size?' on':''}" id="gpsel" aria-haspopup="dialog">${esc(galPLabel())}<span class="chv" aria-hidden="true"></span></button>`:''}<button type="button" class="fch" data-gf="u" aria-pressed="${gUnv}">未訪問</button><button type="button" class="fch hk" data-gf="h" aria-pressed="${gHk}">変形印</button>`;
+ fr._pw=pw;fr._cnt=cnt;
+ if(!sg){sg=document.createElement('span');sg.className='gseg';sg.setAttribute('role','group');sg.setAttribute('aria-label','表示の切り替え')}if(!sg.isConnected)hr.appendChild(sg);
+ sg.innerHTML=`<button type="button" data-gv="l" aria-pressed="${!galOn}">リスト</button><button type="button" data-gv="g" aria-pressed="${galOn}">ギャラリー</button>`;
+ const qs=document.getElementById('qstop');if(qs)qs.hidden=true;
+ if(gSel&&!rows.some(r=>r[0].id===gSel))gSel=null;
+ if(galOn&&rows.length)galDraw();else{galOff(true);if(gSel)galXpList()}}
+function galDraw(){const ph=galPh();document.body.classList.add('galv');let g=document.getElementById('gview');if(!g){g=document.createElement('div');g.id='gview'}
+ if(ph){const ul=document.getElementById('list');if(g.parentNode!==side||g.previousElementSibling!==ul)ul.after(g)}else{const mn=document.querySelector('main');if(g.parentNode!==mn)mn.appendChild(g)}
+ const st=g.scrollTop;g.innerHTML='<div class="gg">'+gRowsC.map(([o])=>galTile(o)).join('')+'</div>';g.scrollTop=st;
+ document.querySelectorAll('#list li.xp').forEach(x=>x.remove());document.querySelectorAll('#list li.xpo').forEach(li=>li.classList.remove('xpo'));
+ if(gSel)galOpen(gSel,false)}
+function galOff(keepSel){const was=document.body.classList.contains('galv');document.body.classList.remove('galv');document.getElementById('gview')?.remove();if(!keepSel){gSel=null;galXpClear()}if(was)setTimeout(()=>map.invalidateSize({pan:false}),0)}
+function galXpClear(){document.querySelectorAll('#list li.xp.xpt').forEach(x=>x.remove());document.querySelectorAll('#list li.xpo').forEach(li=>li.classList.remove('xpo'));document.querySelectorAll('#gview .gxl').forEach(x=>x.remove());document.querySelectorAll('#gview .gt.sel').forEach(t=>t.classList.remove('sel'))}
+function galXp(o){const x=window.xpBuild(o);x.classList.add('xpt');x.querySelector('.xi')?.remove();/* ギャラリーでは「〇〇に切り替える」を出さない（「地図へ」と役目が重なる。Alice 12-22） */x.querySelector('.pgob')?.remove();return x}
+/* PC：右の一覧の行の下に展開 */function galXpList(){const o=gSel&&offById(gSel);if(!o)return;const b=document.querySelector(`#list > li > button[data-id="${gSel}"]`);if(!b)return;const li=b.closest('li');if(li.hidden){const k=+li.dataset.g;aShut.delete(k);document.querySelectorAll(`#list li[data-g="${k}"]`).forEach(x=>x.hidden=false);document.querySelector(`#list button[data-agk="${k}"]`)?.setAttribute('aria-expanded','true')}li.classList.add('xpo');li.after(galXp(o));return li}
+function galOpen(id,scroll,fromList){const o=offById(id);if(!o)return;galXpClear();gSel=id;const g=document.getElementById('gview'),t=g&&g.querySelector(`.gt[data-gid="${id}"]`);if(t)t.classList.add('sel');
+ if(galPh()){if(!t)return;let after=t;for(let n=t.nextElementSibling;n&&n.classList.contains('gt')&&n.offsetTop===t.offsetTop;n=n.nextElementSibling)after=n;const ul=document.createElement('ul');ul.className='gxl';ul.appendChild(galXp(o));after.after(ul);if(scroll){const r=t.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)t.scrollIntoView({block:'start',behavior:'smooth'})}return}
+ const li=galXpList();if(scroll!==false){if(li&&!fromList){const s=side,r=li.getBoundingClientRect(),sr=s.getBoundingClientRect();if(r.top<sr.top||r.top>sr.bottom-160)s.scrollTop+=r.top-sr.top-80}if(t&&fromList){const gr=g.getBoundingClientRect(),r=t.getBoundingClientRect();if(r.top<gr.top||r.bottom>gr.bottom)g.scrollTop+=r.top-gr.top-12}}}
+function galClose(){gSel=null;galXpClear()}
+/* 「地図へ」：リストに戻して（記憶は変えない）、地図のその局のカード */
+function galMap(id){galOn=false;galOff();const sg=document.querySelector('.gseg');sg&&sg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gv==='l'));setTimeout(()=>{map.invalidateSize({pan:false});let m=null;areaLayer&&areaLayer.eachLayer(x=>{if(x.o&&x.o.id===id)m=x});if(!m)return areaOff(id);if(galPh())document.getElementById('map').scrollIntoView({behavior:'smooth',block:'start'});m.bringToFront();m.openPopup()},30)}
+/* クリック：window の capture で先に受ける（手機の一覧展開・PC の一覧→地図カードより先） */
+addEventListener('click',e=>{const T=e.target;if(!T.closest)return;
+ const gv=T.closest('.gseg [data-gv]');if(gv){const on=gv.dataset.gv==='g';if(on===galOn&&document.body.classList.contains('galv')===on)return;galOn=on;try{localStorage.setItem('fukeiin-gal-v1',on?'1':'0')}catch(e){}if(on){if(galPh()&&window.xpExit&&document.documentElement.classList.contains('xpv'))xpExit();galDraw()}else{galOff(true);if(gSel)galXpList()}gv.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gv===(on?'g':'l')));return}
+ const gf=T.closest('.gfrow [data-gf]');if(gf){if(gf.dataset.gf==='u')gUnv=!gUnv;else gHk=!gHk;areaRender();return}
+ if(T.closest('#gpsel')){const fr=T.closest('.gfrow');openPrefSheet(fr._pw,{sel:gPrefs,cnt:k=>fr._cnt[k]||0,gid:'gpsel',ok:s=>{gPrefs=s.size===fr._pw.length?new Set():s;areaRender()}});return}
+ const tl=T.closest('#gview .gt');if(tl){e.preventDefault();const id=+tl.dataset.gid;if(gSel===id)galClose();else galOpen(id,true);return}
+ const xp=T.closest('.gxl li.xp, body.galv #list li.xp.xpt');if(xp){const id=gSel;
+  const fb=T.closest('[data-xfav]');if(fb){e.preventDefault();e.stopImmediatePropagation();const k=fb.dataset.xfav;if(favs[k].has(id))favs[k].delete(id);else favs[k].add(id);if(!saveFavs()){saveFail();return}updMlCnt();const on=favs[k].has(id);fb.setAttribute('aria-pressed',on);fb.textContent=(k==='want'?(on?'★':'☆')+' お気に入り':(on?'✓':'○')+' 行った');return}
+  if(T.closest('.xpm')){e.preventDefault();e.stopImmediatePropagation();galMap(id);return}
+  if(T.closest('.xpc')){e.preventDefault();e.stopImmediatePropagation();galClose();return}
+  return}
+ /* PC のギャラリー中：右の一覧の行を押すと、格子を選んで一覧の行の下に展開（地図のカードは出さない） */
+ if(document.body.classList.contains('galv')&&!galPh()){const b=T.closest('#list > li > button[data-id]');if(b&&!b.closest('li.cand')){e.preventDefault();e.stopImmediatePropagation();const id=+b.dataset.id;if(gSel===id)galClose();else galOpen(id,true,true)}}},true);
+addEventListener('hashchange',()=>{gPrefs.clear();gUnv=gHk=false;aShut.clear();galOff()});
+{let pw=galPh();addEventListener('resize',()=>{const p=galPh();if(p===pw)return;pw=p;if(document.body.classList.contains('galv'))galDraw()})}
 
 }
 

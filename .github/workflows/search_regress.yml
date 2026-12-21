@@ -1,7 +1,7 @@
 # 検索の回帰テスト（サイトと同じ matchQ で実際に検索する）。公開（pages）とは別に走るので、公開を待たせない。
 #   夜（毎日 03:00 JST）：全部のチェックを 8 分割で並列 → まとめて REPORT。前回の夜の結果と「結果が変わった検索」も比べる。
 #   main への push（index.html・data を変えたとき）：毎回テスト＝ --sample 30（各県 図案語・局名 30 個ずつ、seed は日付で入れ替え）＋個別ケース。
-#   手動：Actions → search_regress → Run workflow（prefs に県コード「24,26」を入れるとその県は全部、sample を空にすると全量）。
+#   手動：Actions → search_regress → Run workflow（prefs に県コード「24,26」を入れるとその県は全部、sample を 0 にすると全量）。
 # 未実行・時間切れの分割が 1 つでもあると「未完了」で赤になる（緑にしない）。
 name: search_regress
 on:
@@ -17,7 +17,7 @@ on:
         required: false
         default: ''
       sample:
-        description: ほかの県から 1 県いくつ（空なら全量）
+        description: ほかの県から 1 県いくつ（0 なら全量）
         required: false
         default: '30'
 permissions:
@@ -81,6 +81,7 @@ jobs:
           if [ -n "$RID" ]; then gh run download "$RID" -n search-report -D prev || true; fi
       - name: まとめ
         run: |
+          set -o pipefail
           mkdir -p out
           B=""; [ -d prev ] && ls prev/shard_*.meta.json >/dev/null 2>&1 && B="--baseline prev"
           node tools/regress/search_report.js out $B | tee -a "$GITHUB_STEP_SUMMARY"

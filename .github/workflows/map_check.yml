@@ -1,0 +1,74 @@
+# 地図の見た目の点検（tools/map_check.js）を公開版（分割版）で。47 県を 8 つに分けて並列。毎晩 04:00 JST と手動。
+#   見るもの：名前と重なる点が実際に押せるか／市町村名の位置／境界の粗さ／端の局のカードが画面からはみ出さないか。
+#   県ごとに失敗したら 1 回やり直し、2 回とも失敗は「未完了」として異常に数える（緑にしない）。
+# 手動：Actions → map_check → Run workflow（prefs に「18,26」のように入れるとその県だけ）。
+name: map_check
+on:
+  schedule:
+    - cron: '0 19 * * *'   # 04:00 JST
+  workflow_dispatch:
+    inputs:
+      prefs:
+        description: 調べる県コード（空なら 47 県）
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: map-check
+  cancel-in-progress: true
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 公開版を作って配る
+        run: |
+          node tools/split.js _site
+          (cd _site && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 2
+      - name: 点検（分割 ${{ matrix.i }}/8）
+        run: |
+          P="${{ inputs.prefs }}"
+          if [ -z "$P" ]; then P=$(seq 1 47 | awk -v i=${{ matrix.i }} '(NR-1)%8==i' | paste -sd,); else P=$(echo "$P" | tr ',' '\n' | awk -v i=${{ matrix.i }} '(NR-1)%8==i' | paste -sd,); fi
+          echo "prefs: $P"
+          if [ -z "$P" ]; then mkdir -p out && echo '**異常 0 件**（この分割は対象なし）' > out/REPORT.md; exit 0; fi
+          MC_P="$P" node tools/map_check.js http://localhost:8765/index.html . out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mapcheck-${{ matrix.i }}
+          path: out/REPORT.md
+          retention-days: 14
+  report:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mapcheck-*
+          path: out
+      - name: まとめ
+        run: |
+          N=0; MISS=0
+          for i in 0 1 2 3 4 5 6 7; do
+            f=out/mapcheck-$i/REPORT.md
+            if [ ! -f "$f" ]; then echo "- 分割 $i：結果なし（未完了）" >> "$GITHUB_STEP_SUMMARY"; MISS=1; continue; fi
+            n=$(grep -o '異常 [0-9]* 件' "$f" | head -1 | grep -o '[0-9]*'); N=$((N+${n:-0}))
+            echo "### 分割 $i" >> "$GITHUB_STEP_SUMMARY"; sed -n '/^\*\*異常/,/^## 記録/p' "$f" | grep -v '^## 記録' >> "$GITHUB_STEP_SUMMARY"
+          done
+          echo "合計 異常 $N 件、未完了の分割 $MISS" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$N" = 0 ] && [ "$MISS" = 0 ]
