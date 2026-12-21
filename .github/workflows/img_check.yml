@@ -1,0 +1,28 @@
+# 画像が読み込み前から大きさを持つかの点検（tools/img_check.js）。main を更新するたびと手動。
+# 高さ0の画像は遅延読み込みで後回しになる（Alice 12-22：裁いた図案だけ遅れて出た）。公開は止めない。
+name: img_check
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'tools/img_check.js', '.github/workflows/img_check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 点検
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 2
+          node tools/img_check.js http://localhost:8765/index.html
