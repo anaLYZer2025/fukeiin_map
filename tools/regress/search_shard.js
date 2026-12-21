@@ -36,11 +36,13 @@ const PAGE=function(){
  window.__RUN=(checks,ADMIN)=>checks.map(c=>{const iss=[];let h='',n=0;try{
   if(c.t==='m'){const k=c.k,K=S(k);h=fnv(K);n=K.length;const rs=readOf(k).filter(r=>isKana(r));const U=new Set();rs.forEach(r=>S(hira(r)).forEach(i=>U.add(i)));
    if(K.length===0)iss.push('漢字で 0 件（その語を持つ局が出ない）');
+   /* 仕様：かなの「あそ」「かめやま」も 〇〇山・〇〇城 などの頭だけで当たる（motifPlan の PSR）。その局は「同音の語がない」に数えない */
+   const PSR={'寺':['じ','てら','でら'],'神社':['じんじゃ'],'神宮':['じんぐう'],'大社':['たいしゃ'],'八幡宮':['はちまんぐう'],'城':['じょう','しろ'],'山':['さん','やま','ざん','せん']},kpsx=(x,r)=>{const sx=Object.keys(PSR).find(s=>x.endsWith(s)&&x.length>s.length);return !!sx&&readOf(x).map(hira).some(y=>y.startsWith(r)&&PSR[sx].includes(y.slice(r.length)))};
    for(const r of rs){const H=S(hira(r)),T=S(kata(r)),Z=S(han(r));
     if(!eq(H,T))iss.push(r+'：ひらがな≠カタカナ');if(!eq(T,Z))iss.push(r+'：半角≠全角');
-    const extra=H.filter(i=>!K.includes(i)),bad=extra.filter(i=>{const ks=(kwOf(i)||[]).concat(typeof cpOf==='function'?cpOf(i):[]);return !ks.some(x=>readOf(x).map(hira).includes(hira(r)))});
+    const extra=H.filter(i=>!K.includes(i)),bad=extra.filter(i=>{const ks=(kwOf(i)||[]).concat(typeof cpOf==='function'?cpOf(i):[]);return !ks.some(x=>readOf(x).map(hira).includes(hira(r))||kpsx(x,hira(r)))});
     if(bad.length)iss.push(r+'：同音の語がない局が混ざる '+bad.length+'（'+bad.slice(0,3).map(i=>byId[i].n).join('・')+'）')}
-   /* 仕様：漢字の「清水」「阿蘇」などは 〇〇寺・〇〇山 などを持つ局も足す（motifPlan の PSX）。かなでは足さないので、その局は「漢字でしか出ない」に数えない */
+   /* 仕様：漢字の「清水」「阿蘇」などは 〇〇寺・〇〇山 などを持つ局も足す（motifPlan の PSX）。かなの方は読みで足すので、ずれる局は「漢字でしか出ない」に数えない */
    const PSX=['寺','神社','神宮','大社','八幡宮','城','山'],kq=kstrict(qNorm(k)),psx=i=>{const ks=kwOf(i)||[];return PSX.some(x=>kwEq(ks,kq+x))};
    const miss0=K.filter(i=>!U.has(i)),miss=miss0.filter(i=>!psx(i));if(rs.length&&miss.length)iss.push('漢字でしか出ない局 '+miss.length+'（'+miss.slice(0,3).map(i=>byId[i].n).join('・')+'）')}
   else if(c.t==='o'){const id=+c.k,o=byId[id],rd=READ_OFF[id];[o.n,o.n+'郵便局',hira(rd),kata(rd),han(rd),hira(rd)+'ゆうびんきょく'].forEach(q=>{if(!S(q,true).includes(id))iss.push('「'+q+'」で自局が出ない')});
