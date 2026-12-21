@@ -2810,7 +2810,7 @@ function ashRender(){if(!ashActive()){ashClear();return}
 map.on('zoomend moveend',()=>{if(!ashActive())return;clearTimeout(ashT);ashT=setTimeout(ashRender,60)});
 /* 件数行と「リスト｜足あとマップ」（図案で探すの「リスト｜ギャラリー」と同じ形の滑る切り替え） */
 /* 行ったを付けたとき：その都道府県で何局目か（GPT ZZ136 Q4、最初の1局は 🎉：Alice 12-22） */
-function ashBeenTip(id){if(!favs.been.has(id))return;offById(id);const k=HIST.has(id)?HIST.get(id).p:_opf.get(id);if(!k||!prefName[k])return;const n=favIn('been',k);toast(n===1?`🎉 ${prefName[k]}で初めての1局`:`${prefName[k]} ${n}局目`)}
+function ashBeenTip(id){if(!favs.been.has(id))return;offById(id);const k=HIST.has(id)?HIST.get(id).p:_opf.get(id);if(!k||!prefName[k])return;const n=favIn('been',k);toast(n===1?`🎉 はじめての${prefName[k]}！`:`${prefName[k]} ${n}局目`)}
 function ashRow(n,np){return `<div class="ashcnt"><span class="ac"><b>${n}件</b>${np>1?`<b>（${np}都道府県）</b>`:''}</span><span class="gseg${ashOn?' r':''}" role="group" aria-label="表示"><button type="button" data-ash="0" aria-pressed="${!ashOn}">リスト</button><button type="button" data-ash="1" aria-pressed="${ashOn}">足あとマップ</button></span></div>`}
 function ashSet(on){if(ashOn===on)return;ashOn=on;try{localStorage.setItem('fukeiin-ash-v1',on?'1':'0')}catch(e){}viewMylist(true);if(on)ashFit()}
 /* 地図を画像で保存：自前の県の形で描く（下絵なし・いつも浅色）。真ん中は消印ふうの局数 */
