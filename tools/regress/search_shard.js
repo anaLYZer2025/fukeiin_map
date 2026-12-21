@@ -1,0 +1,69 @@
+// 検索の回帰テスト（分割・再開できる版）。サイトと同じ検索（matchQ）で実際に検索して確かめる。
+//   node tools/regress/search_shard.js <repo> <out dir> [--shard i/N] [--prefs 24,26] [--sample 30] [--seed 1]
+//   --shard i/N   全チェックを N 等分した i 番目（0 始まり）だけ。Actions で並列に走らせる用。
+//   --prefs       その県に関わるチェックは全部（加えた・直した県の毎回テスト）。
+//   --sample n    それ以外の県は 1 県 n 個ずつ（図案語・局名それぞれ）。seed 固定で毎回同じ、seed を変えると入れ替わる。
+//                 --prefs も --sample もなければ全部（夜の全量）。
+// 結果は <out>/shard_i.jsonl に少しずつ追記する。途中で止まっても同じコマンドで続きから走る（同じ index.html のときだけ）。
+// まとめ：node tools/regress/search_report.js <out> [--baseline <前回の out>] → REPORT.md。未実行が 1 つでもあれば「未完了」。
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),crypto=require('crypto');
+const argv=process.argv.slice(2),REPO=argv[0]||'.',OUT=argv[1]||'/tmp/sreg';const opt=k=>{const i=argv.indexOf('--'+k);return i<0?null:argv[i+1]};
+const [SI,SN]=(opt('shard')||'0/1').split('/').map(Number),PREFS=(opt('prefs')||'').split(',').filter(Boolean).map(Number),SAMPLE=+(opt('sample')||0),SEED=+(opt('seed')||1);
+fs.mkdirSync(OUT,{recursive:true});
+const html0=fs.readFileSync(path.join(REPO,'index.html'),'utf8');const VER=crypto.createHash('sha1').update(html0).digest('hex').slice(0,12);
+const PAGE=function(){
+ const hira=t=>t.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+ const kata=t=>t.replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
+ const han=t=>{const M={'ア':'ｱ','イ':'ｲ','ウ':'ｳ','エ':'ｴ','オ':'ｵ','カ':'ｶ','キ':'ｷ','ク':'ｸ','ケ':'ｹ','コ':'ｺ','サ':'ｻ','シ':'ｼ','ス':'ｽ','セ':'ｾ','ソ':'ｿ','タ':'ﾀ','チ':'ﾁ','ツ':'ﾂ','テ':'ﾃ','ト':'ﾄ','ナ':'ﾅ','ニ':'ﾆ','ヌ':'ﾇ','ネ':'ﾈ','ノ':'ﾉ','ハ':'ﾊ','ヒ':'ﾋ','フ':'ﾌ','ヘ':'ﾍ','ホ':'ﾎ','マ':'ﾏ','ミ':'ﾐ','ム':'ﾑ','メ':'ﾒ','モ':'ﾓ','ヤ':'ﾔ','ユ':'ﾕ','ヨ':'ﾖ','ラ':'ﾗ','リ':'ﾘ','ル':'ﾙ','レ':'ﾚ','ロ':'ﾛ','ワ':'ﾜ','ヲ':'ｦ','ン':'ﾝ','ァ':'ｧ','ィ':'ｨ','ゥ':'ｩ','ェ':'ｪ','ォ':'ｫ','ッ':'ｯ','ャ':'ｬ','ュ':'ｭ','ョ':'ｮ','ー':'ｰ'};return kata(t).normalize('NFD').split('').map(c=>c==='\u3099'?'ﾞ':c==='\u309a'?'ﾟ':(M[c]||c)).join('')};
+ /* サイトの検索そのもの：query／searchAll をセットして全国の全局に matchQ（県ごとに分けても全国を検索＝他県の同名も残る） */
+ const S=(q,pl)=>{query=q;searchAll=!!pl;chipQuery=false;const r=[];for(const k in DATA)DATA[k].forEach(o=>{if(matchQ(o))r.push(o.id)});return r};
+ const byId={};for(const k in DATA)DATA[k].forEach(o=>byId[o.id]=Object.assign({p:+k},o));
+ const eq=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+ const fnv=a=>{let h=2166136261;for(const x of a){h^=x;h=Math.imul(h,16777619)>>>0}return a.length+':'+h.toString(36)};
+ const readOf=k=>(READ_KW[k]?READ_KW[k].split('|'):isKana(k)?[hira(k)]:[]);
+ const CASES=[['温泉'],['おんせん'],['オンセン'],['おおかみ'],['オオカミ'],['はなのてら'],['ハナノテラ'],['おみずとり'],['オミズトリ'],['きょうとだいがく'],['キョウトダイガク'],['おきしま'],['オキシマ'],['きんかくじ'],['ぎんかくじ'],['ｷﾝｶｸｼﾞ'],['東寺の五重塔'],['とうじのごじゅうのとう'],['梅の花'],['うめのはな'],['お茶'],['おちゃ'],['オチャ'],['茶'],['うめ'],['ウメ'],['亀'],['かめ'],['かめら'],['鶴'],['鹿'],['たぬき'],['あじさい'],['紫陽花'],['しか'],['つる'],['はし'],['火祭り'],['ひまつり'],['舞鶴'],['梅田'],
+  ['八幡市',1],['やわたし',1],['近江八幡市',1],['おうみはちまんし',1],['はちまんし',1],['東区',1],['城東区',1],['大阪市',1],['東大阪市',1],['丹波市',1],['本町',1],['京都',1],['京都市',1],['きょうとし',1],['奈良市',1],['ならし',1],['神戸市',1],['こうべし',1],['おおさかし',1],['下京区',1],['しもぎょうく',1],['姫路市',1],['ひめじし',1],['兵庫県',1],['ひょうごけん',1],['鹿児島',1],['かごしま',1],['府中',1],['伊達',1],
+  ['京都中央郵便局',1],['きょうとちゅうおう',1],['きょうとちゅうおうゆうびんきょく',1],['きょうと中央郵便局',1],['きょうと中央',1],['京都ちゅうおう',1],['ふしみ稲荷',1],['宇治ばし',1],['ｷｮｳﾄﾁｭｳｵｳ',1]];
+ window.__READY=()=>Object.keys(DATA).length;
+ window.__PLAN=ADMIN=>{const C=[];
+  const kwP=new Map();for(const id in MOTIF_KW){const v=MOTIF_KW[id];if(!v||!byId[id])continue;v.split(' ').forEach(k=>{if(!kwP.has(k))kwP.set(k,new Set());kwP.get(k).add(byId[id].p)})}
+  [...kwP.keys()].sort().forEach(k=>C.push({t:'m',k,p:[...kwP.get(k)].sort((a,b)=>a-b)}));
+  Object.keys(byId).map(Number).sort((a,b)=>a-b).forEach(id=>{if(READ_OFF[id])C.push({t:'o',k:String(id),p:[byId[id].p]})});
+  const offs=Object.values(byId);Object.keys(ADMIN).sort().forEach(kj=>{if(!ADMIN[kj])return;const ps=new Set();offs.forEach(o=>{if(o.a.includes(kj))ps.add(o.p)});C.push({t:'a',k:kj,p:[...ps].sort((a,b)=>a-b)})});
+  CASES.forEach(([q,pl])=>C.push({t:'c',k:q+(pl?'\t1':''),p:[]}));
+  return C};
+ window.__RUN=(checks,ADMIN)=>checks.map(c=>{const iss=[];let h='',n=0;try{
+  if(c.t==='m'){const k=c.k,K=S(k);h=fnv(K);n=K.length;const rs=readOf(k).filter(r=>isKana(r));const U=new Set();rs.forEach(r=>S(hira(r)).forEach(i=>U.add(i)));
+   if(K.length===0)iss.push('漢字で 0 件（その語を持つ局が出ない）');
+   for(const r of rs){const H=S(hira(r)),T=S(kata(r)),Z=S(han(r));
+    if(!eq(H,T))iss.push(r+'：ひらがな≠カタカナ');if(!eq(T,Z))iss.push(r+'：半角≠全角');
+    const extra=H.filter(i=>!K.includes(i)),bad=extra.filter(i=>{const ks=(kwOf(i)||[]).concat(typeof cpOf==='function'?cpOf(i):[]);return !ks.some(x=>readOf(x).map(hira).includes(hira(r)))});
+    if(bad.length)iss.push(r+'：同音の語がない局が混ざる '+bad.length+'（'+bad.slice(0,3).map(i=>byId[i].n).join('・')+'）')}
+   const miss=K.filter(i=>!U.has(i));if(rs.length&&miss.length)iss.push('漢字でしか出ない局 '+miss.length+'（'+miss.slice(0,3).map(i=>byId[i].n).join('・')+'）')}
+  else if(c.t==='o'){const id=+c.k,o=byId[id],rd=READ_OFF[id];[o.n,o.n+'郵便局',hira(rd),kata(rd),han(rd),hira(rd)+'ゆうびんきょく'].forEach(q=>{if(!S(q,true).includes(id))iss.push('「'+q+'」で自局が出ない')});
+   const H=S(hira(rd),true),T=S(kata(rd),true);if(!eq(H,T))iss.push('ひらがな≠カタカナ');const N=S(o.n,true);h=fnv(N);n=N.length}
+  else if(c.t==='a'){const kj=c.k,rd=ADMIN[kj];const K=S(kj,true),H=S(rd,true),T=S(kata(rd),true);h=fnv(K);n=K.length;
+   const miss=K.filter(i=>!H.includes(i)),realMiss=miss.filter(i=>{const o=byId[i],t=(READ_ADR[i]||'').split('|');return (o.n+o.a).includes(kj)&&(t.some(x=>x&&x.startsWith(rd))||o.a.match(new RegExp('(^|[都道府県郡])'+kj))||/区$/.test(kj)&&o.a.match(new RegExp('市'+kj)))});
+   if(realMiss.length)iss.push('漢字でしか出ない局 '+realMiss.length+'（'+realMiss.slice(0,3).map(i=>byId[i].n).join('・')+'）');if(!eq(H,T))iss.push('ひらがな≠カタカナ')}
+  else if(c.t==='c'){const [q,pl]=c.k.split('\t');const r=S(q,!!pl);h=fnv(r);n=r.length;if(/[\u3041-\u3096]/.test(q)){const r2=S(kata(q),!!pl),r3=S(han(q),!!pl);if(!eq(r,r2)||!eq(r2,r3))iss.push('カタカナ'+r2.length+'・半角'+r3.length+'（ひらがな'+r.length+'）')}}
+ }catch(e){iss.push('例外 '+e.message)}return{t:c.t,k:c.k,h,n,iss}});
+};
+const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+(async()=>{const t0=Date.now();const b=await chromium.launch();const p=await b.newPage();
+ const html=html0.replace('function viewJapan(){','('+PAGE.toString()+')();\nfunction viewJapan(){');
+ await p.route(/.*/,async r=>{const u=new URL(r.request().url());if(u.hostname!=='t.local')return r.abort();const f=u.pathname==='/'?'index.html':u.pathname.slice(1);if(f==='index.html')return r.fulfill({body:html,contentType:'text/html'});const fp=path.join(REPO,f);if(fs.existsSync(fp))return r.fulfill({path:fp});return r.abort()});
+ p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('http://t.local/');await p.waitForFunction(()=>window.__READY&&window.__READY()>40,null,{timeout:60000});await p.waitForTimeout(1000);
+ const ADMIN=JSON.parse(fs.readFileSync(path.join(REPO,'data/readings.json'),'utf8')).admin;
+ let C=await p.evaluate(a=>__PLAN(a),ADMIN);
+ // 選ぶ：--prefs の県に関わるもの全部 ＋ 個別ケース ＋ ほかの県から 1 県 n 個（図案・局名それぞれ）
+ if(PREFS.length||SAMPLE){const R=rnd(SEED),keep=new Set();C.forEach((c,i)=>{if(c.t==='c'||c.p.some(x=>PREFS.includes(x))||(c.t==='a'&&!SAMPLE))keep.add(i)});
+  if(SAMPLE)for(let k=1;k<=47;k++){if(PREFS.includes(k))continue;for(const t of ['m','o','a']){const idx=C.map((c,i)=>c.t===t&&c.p.includes(k)?i:-1).filter(i=>i>=0);for(let j=idx.length-1;j>0;j--){const r=Math.floor(R()*(j+1));[idx[j],idx[r]]=[idx[r],idx[j]]}idx.slice(0,t==='a'?Math.ceil(SAMPLE/3):SAMPLE).forEach(i=>keep.add(i))}}
+  C=C.filter((c,i)=>keep.has(i))}
+ C=C.filter((c,i)=>i%SN===SI);
+ const F=path.join(OUT,`shard_${SI}.jsonl`),META=path.join(OUT,`shard_${SI}.meta.json`);
+ const done=new Set();if(fs.existsSync(F)&&fs.existsSync(META)&&JSON.parse(fs.readFileSync(META)).ver===VER)fs.readFileSync(F,'utf8').split('\n').filter(Boolean).forEach(l=>{const r=JSON.parse(l);done.add(r.t+'|'+r.k)});else if(fs.existsSync(F))fs.unlinkSync(F);
+ fs.writeFileSync(META,JSON.stringify({ver:VER,shard:SI,of:SN,prefs:PREFS,sample:SAMPLE,seed:SEED,planned:C.map(c=>c.t+'|'+c.k)}));
+ const todo=C.filter(c=>!done.has(c.t+'|'+c.k));console.log(`shard ${SI}/${SN} ver ${VER}: ${C.length} checks, ${done.size} already done, ${todo.length} to run`);
+ for(let i=0;i<todo.length;i+=40){const part=todo.slice(i,i+40);const res=await p.evaluate(([c,a])=>__RUN(c,a),[part,ADMIN]);fs.appendFileSync(F,res.map(r=>JSON.stringify(r)).join('\n')+'\n');
+  if((i/40)%25===0)console.log(`  ${Math.min(i+40,todo.length)}/${todo.length}  ${Math.round((Date.now()-t0)/1000)}s`)}
+ console.log(`shard ${SI} done in ${Math.round((Date.now()-t0)/1000)}s`);await b.close()})();
