@@ -1359,6 +1359,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 
 /* 点・線・覆いの描画範囲を画面の上下左右に半画面ぶん広げる（縮小ピンチの途中で、描画範囲の端が灰色の四角に見える：Alice 12-20） */L.Renderer.prototype.options.padding=.5;
 /* 最初の画面が出たら解決（最長6秒）。急がない読み込みはこの後に回す */let _fkFirstR;const _fkFirst=new Promise(r=>{_fkFirstR=r});setTimeout(()=>_fkFirstR(),6000);
+/* 線・面の頂点の投影を速く：頂点ごとにズーム0での位置を一度だけ計算して覚え、ズームが変わったら掛け算だけで出す（Leaflet 標準は毎回 緯度経度→メルカトルを計算し直す）。結果は標準の latLngToLayerPoint と同じ（丸めも同じ）。全国47県で県の切り替えが重くなった主因がここ */
+L.Polyline.include({_projectLatlngs(lls,res,pb){const n=lls.length;if(!n)return;if(!(lls[0] instanceof L.LatLng)){for(let i=0;i<n;i++)this._projectLatlngs(lls[i],res,pb);return}const m=this._map,crs=m.options.crs,k=crs.scale(m.getZoom())/crs.scale(0),po=m.getPixelOrigin(),ox=po.x,oy=po.y,ring=new Array(n);let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(let i=0;i<n;i++){const ll=lls[i];let u=ll._u;if(!u||u.la!==ll.lat||u.lo!==ll.lng){u=ll._u=crs.latLngToPoint(ll,0);u.la=ll.lat;u.lo=ll.lng}const x=Math.round(u.x*k)-ox,y=Math.round(u.y*k)-oy;ring[i]=new L.Point(x,y);if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}pb.extend(new L.Point(x0,y0));pb.extend(new L.Point(x1,y1));res.push(ring)}});
 const map=L.map('map',{zoomSnap:0,zoomDelta:1,wheelPxPerZoomLevel:24,wheelDebounceTime:20,minZoom:4,maxZoom:18,attributionControl:true});if(matchMedia('(max-width:820px)').matches)map.removeControl(map.zoomControl);else map.zoomControl.setPosition('bottomleft');/* スマホ：＋−は出さない（2本指で拡大縮小）。パソコン：＋−は左下。左上は戻る、右上は「〇〇で探す」（Alice 12-20） */
 /* 地図の自動移動を一つのルールに：遠い（いまの縮尺で画面1.5個分より先）か縮尺が2段以上変わる移動は、飛ばずに地図を薄くして切り替え、また表示（約0.5秒）。
    それ以外は従来どおりゆっくり飛ぶ。一覧・検索・マイリスト・市区町村・県の切り替えなど flyTo / flyToBounds を使う所すべてに効く */
@@ -1973,7 +1975,8 @@ function haiSync(){const on=cur==='pref'&&!query&&!(()=>{try{return place}catch(
  const r=dotR();haiL.eachLayer(m=>m.setRadius(r));if(!haiOn){haiL.addTo(map);haiOn=true}}
 map.on('zoomend',()=>{if(haiOn)haiSync()});
 /* 点灯中の県の覆い（県ページ）：rings は県ごとに一度だけ作る */
-const _rg={},_rgB={},_rgJ={};function ringsOf(p){if(!MUNI[p]){/* 公開版：まだ読んでいない県は県の輪郭（data/japan_pref.json。市区町村の形から作ったもの）で代用 */if(!_rgJ[p]){const f=JAPAN.features.find(f=>f.properties.id===p),a=[];if(f)(f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates).forEach(q=>a.push(q[0].map(c=>[c[1],c[0]])));_rgJ[p]=a;_rgB[p]=L.latLngBounds(LZ&&LZ.bb[p]?LZ.bb[p]:a.flat())}return _rgJ[p]}if(!_rg[p]){const a=[];MUNI[p].features.forEach(f=>{const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;polys.forEach(q=>a.push(q[0].map(c=>[c[1],c[0]])))});_rg[p]=a;_rgB[p]=L.latLngBounds(a.flat())}return _rg[p]}
+/* 県の覆い用：市区町村の輪を県の外周だけにまとめる（となり合う市区町村が共有する辺は2回出るので消す）。頂点はそのまま使うので県境はとなりの県とぴったり合う。全国47県で覆いの頂点が半分以下になり、県の切り替えが速くなる。奇数回だけ出る辺を全部たどって輪にするので、evenodd で塗った結果は元と同じ */function ringsDissolve(rings){const E=new Map();for(const r of rings)for(let i=0;i+1<r.length;i++){const a=r[i],b=r[i+1],ka=a[0]+','+a[1],kb=b[0]+','+b[1];if(ka===kb)continue;const k=ka<kb?ka+'|'+kb:kb+'|'+ka;if(E.has(k))E.delete(k);else E.set(k,[a,b,ka,kb,false])}const V=new Map();for(const e of E.values()){for(const k of [e[2],e[3]]){let l=V.get(k);if(!l)V.set(k,l=[]);l.push(e)}}const out=[];for(const e0 of E.values()){if(e0[4])continue;e0[4]=true;const ring=[e0[0],e0[1]];let k=e0[3];const k0=e0[2];let g=0;while(k!==k0&&g++<1e6){const l=V.get(k);let n=null;for(const e of l)if(!e[4]){n=e;break}if(!n)break;n[4]=true;if(n[2]===k){ring.push(n[1]);k=n[3]}else{ring.push(n[0]);k=n[2]}}if(ring.length>3)out.push(ring)}return out}
+const _rg={},_rgB={},_rgJ={};function ringsOf(p){if(!MUNI[p]){/* 公開版：まだ読んでいない県は県の輪郭（data/japan_pref.json。市区町村の形から作ったもの）で代用 */if(!_rgJ[p]){const f=JAPAN.features.find(f=>f.properties.id===p),a=[];if(f)(f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates).forEach(q=>a.push(q[0].map(c=>[c[1],c[0]])));_rgJ[p]=a;_rgB[p]=L.latLngBounds(LZ&&LZ.bb[p]?LZ.bb[p]:a.flat())}return _rgJ[p]}if(!_rg[p]){const a=[];MUNI[p].features.forEach(f=>{const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;polys.forEach(q=>a.push(q[0].map(c=>[c[1],c[0]])))});_rg[p]=ringsDissolve(a);_rgB[p]=L.latLngBounds(a.flat())}return _rg[p]}
 let _mask=null,_maskSet=null,_maskB=null;
 function litNear(b){const s=new Set([curPref]);LIT.forEach(p=>{if(!MUNI[p]&&!LZ)return;ringsOf(p);if(!MUNI[p]&&_rgB[p].intersects(b))lzBg(p);if(_rgB[p].intersects(b))s.add(p)});return s}
 function buildMask(id,set){if(_mask)layers.removeLayer(_mask);Object.values(_fov).forEach(l=>layers.removeLayer(l));_fov={};
@@ -1994,10 +1997,11 @@ function viewPref(id){
   /* 同じ地方でデータのある県はすべて覆わない（点灯）。県ごとの薄い覆いは地図の中心から離れるほど濃くなる（fadeW） */
   LIT=new Set(Object.keys(DATA).map(Number).filter(p=>LZ||MUNI[p]));LIT.add(id);/* Alice 12-19：地方に関係なく、データのある県はすべて距離で渐变 */FW={};_fov={};
   /* 覆いの穴は「画面の近くにある点灯中の県」だけ（全国の市町村の輪郭を毎回計算すると、県が増えるほど切り替えが重くなる）。地図を動かして別の県が近づいたら作り直す（maskNear） */
-  _maskB=prefB(id);buildMask(id,litNear(prefB(id).pad(1)));
+  /* 先に地図を県に合わせてから覆い・県境を載せる（載せてから合わせると全部の頂点を2回計算することになる）。覆いの穴は「県のまわり」と「合わせた後の画面のまわり」を最初から両方入れておく（後から maskNear が作り直さないように） */
+  if(!keepView)fitRec(prefB(id),[10,10],[10,10]);
+  _maskB=prefB(id);{const s0=litNear(prefB(id).pad(1));litNear(map.getBounds().pad(1)).forEach(p=>s0.add(p));buildMask(id,s0)}
   /* 県境の線（粗い形）は拡大すると市町村の細かい境界とずれて二重に見えるので、z11以上では消す（Alice 12-19） */
   if(LIT.size>1){prefLn=L.geoJSON({type:'FeatureCollection',features:JAPAN.features.filter(f=>LIT.has(f.properties.id))},{style:{color:DARK?'#8fa8c8':'#1f3a5f',weight:1.2,opacity:.6,fill:false},interactive:false}).addTo(layers);prefLnZ()}
-  if(!keepView)fitRec(prefB(id),[10,10],[10,10]);
  }else{
   LIT=new Set();FW={};_fov={};
   L.geoJSON(JAPAN,{style:f=>f.properties.id===id?{color:'#1f3a5f',weight:2,fill:false}:{color:'#fff',weight:.5,fillColor:'#b8c0cc',fillOpacity:.35},filter:f=>f.properties.id!==id}).eachLayer(l=>neighborLayer(l,id).addTo(layers));
