@@ -39,5 +39,22 @@ const U=(process.argv[2]||'http://localhost:8765/index.html').replace(/#.*/,'');
  await p.mouse.move(hb[0],hb[1]);await p.mouse.down();for(let i=1;i<=6;i++){await p.mouse.move(hb[0],hb[1]+i*20);await W(30)}await p.mouse.up();await W(600);
  const hd2=await p.evaluate(()=>document.documentElement.classList.contains('xphd'));
  console.log((hd1&&!hd2?'PASS':'FAIL')+' 横棒を下へ → 見出しが出る '+JSON.stringify({before:hd1,after:hd2}));if(!(hd1&&!hd2))fail++;
+ // ギャラリー（図案で探す、全国ページ。Alice 12-21 item 7）：選ばれている局は常に1つ。格子の枠・展開・一覧の行が同じ局、行は「地図」まで同じ色
+ const gal=async(pg,phone)=>{await pg.goto(U+'#japan');await pg.waitForTimeout(3000);await pg.click('.qtabs [data-mode=motif]');await pg.fill('#q','イヌ');await pg.click('#qgo');await pg.waitForTimeout(2000);
+  await pg.click('.gseg [data-gv=g]');await pg.waitForTimeout(800);
+  const gs=()=>pg.evaluate(()=>{const xs=[...document.querySelectorAll('li.xp')],sel=[...document.querySelectorAll('#gview .gt.sel')],xpo=[...document.querySelectorAll('#list li.xpo')];const row=xpo[0],nav=row&&row.querySelector('.nav');
+   return {nXp:xs.length,xp:xs[0]?+xs[0].dataset.xp:null,txt:xs.every(x=>x.classList.contains('xpt')&&!x.querySelector('.xi')),nSel:sel.length,sel:sel[0]?+sel[0].dataset.gid:null,nXpo:xpo.length,xpo:row?+row.querySelector('button[data-id]').dataset.id:null,
+    rowBg:row?getComputedStyle(row).backgroundColor:null,navBg:nav?getComputedStyle(nav).backgroundColor:null,btnBg:row?getComputedStyle(row.querySelector('button[data-id]')).backgroundColor:null}});
+  const gck=async(name,f)=>{const s=await gs();const r=f(s);console.log((r?'PASS ':'FAIL ')+name+' '+JSON.stringify(s));if(!r)fail++};
+  const ids=await pg.evaluate(()=>[...document.querySelectorAll('#gview .gt')].slice(0,4).map(t=>+t.dataset.gid));
+  const one=(s,id)=>s.nXp===1&&s.xp===id&&s.txt&&s.nSel===1&&s.sel===id&&(phone?s.nXpo===0:(s.nXpo===1&&s.xpo===id&&s.navBg===s.rowBg&&s.btnBg===s.rowBg));
+  const T=phone?'手機':'PC';
+  await pg.click(`#gview .gt[data-gid="${ids[0]}"]`);await pg.waitForTimeout(500);await gck(T+' ギャラリー：格子 A → 文字だけの展開 A が1つ',s=>one(s,ids[0]));
+  await pg.click(`#gview .gt[data-gid="${ids[3]}"]`);await pg.waitForTimeout(500);await gck(T+' ギャラリー：格子 D → A はたたまれ D だけ',s=>one(s,ids[3]));
+  if(!phone){await pg.click(`#list button[data-id="${ids[1]}"]`);await pg.waitForTimeout(500);await gck('PC ギャラリー：右の一覧の行 B → 格子も B、カードは出ない',s=>one(s,ids[1]));}
+  await pg.click('li.xp .xpc');await pg.waitForTimeout(400);await gck(T+' ギャラリー：閉じる → 何も選ばれていない',s=>!s.nXp&&!s.nSel&&!s.nXpo)};
+ {const c2=await b.newContext({viewport:{width:1440,height:900},locale:'ja-JP'});await c2.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/,r=>r.abort());await c2.addInitScript(()=>{for(const k of ['fukeiin-hint-v1','fukeiin-swipe-hint-v1','fukeiin-zoom-hint-v1','fukeiin-thhint-v1','fukeiin-intro-v1'])localStorage.setItem(k,'1')});
+  const p2=await c2.newPage();p2.on('pageerror',e=>errs.push(e.message));await gal(p2,false);await c2.close()}
+ {const p3=await c.newPage();p3.on('pageerror',e=>errs.push(e.message));await gal(p3,true);await p3.close()}
  if(errs.length){console.log('FAIL JSエラー',errs);fail++}else console.log('PASS JSエラーなし');
  console.log(fail?`FAIL ${fail} 件`:'全部 PASS');await b.close();process.exit(fail?1:0)})();
