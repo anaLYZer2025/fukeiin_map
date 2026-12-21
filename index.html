@@ -2868,7 +2868,7 @@ function ashFit(){const b=L.latLngBounds([[31.0,129.3],[45.6,146.0]]);calm()||!m
 function ashRender(){if(!ashActive()){ashClear();return}
  const mc=map.getContainer();mc.classList.add('ash');document.body.classList.add('ashon');if(mlX){mlX.clearLayers();mlXdots=[];mlXm=new Set()}
  if(ashL)ashL.remove();ashL=L.layerGroup().addTo(layers);
- L.rectangle([[-85,-180],[85,180]],{pane:'ashV',stroke:false,fillColor:DARK?'#17191c':'#ffffff',fillOpacity:DARK?(map.getZoom()>=7?.45:1):.35,interactive:false}).addTo(ashL);
+ L.rectangle([[-85,-180],[85,180]],{pane:'ashV',stroke:false,fillColor:DARK?'#17191c':'#ffffff',fillOpacity:DARK?(map.getZoom()>=7?.25:1):.35,interactive:false}).addTo(ashL);
  const z=map.getZoom(),muniLv=z>=7,vb=map.getBounds().pad(.2);
  const tip=(ly,h)=>{ly.bindTooltip(h,{direction:'top',className:'ashtip',sticky:true});ly.on('click',e=>{ly.openTooltip(e.latlng)})};
  const glows=[],natG=[];
@@ -2876,7 +2876,7 @@ function ashRender(){if(!ashActive()){ashClear();return}
   const useMuni=muniLv&&n>0&&prefBC(k).intersects(vb);
   if(useMuni&&!lzHas(k)){lzPrefLoad(k).then(()=>{if(ashActive())ashRender()}).catch(()=>{})}
   if(useMuni&&MUNI[k]&&lzHas(k)){const {c,t:mt,a:ma}=ashMuniCnt(k);
-   L.geoJSON(MUNI[k],{pane:'ashF',style:g=>{const m=c[g.properties.name]||0,ti=ashTier(m,ASH_THM);return{color:ASH_LINE,weight:1,opacity:1,fillColor:ti>=0?ASH_PAL[ti]:ASH_ZERO,fillOpacity:z>=10?(ti>=0?(DARK?.5:.4):.25):(ti>=0?(DARK?.7:.55):(DARK?.45:.3))}},onEachFeature:(g,ly)=>tip(ly,ashTipHtml(g.properties.name,c[g.properties.name]||0,mt[g.properties.name]||0))}).addTo(ashL);
+   L.geoJSON(MUNI[k],{pane:'ashF',style:g=>{const m=c[g.properties.name]||0,ti=ashTier(m,ASH_THM);return{color:ASH_LINE,weight:1,opacity:1,fillColor:ti>=0?ASH_PAL[ti]:ASH_ZERO,fillOpacity:z>=10?(ti>=0?(DARK?.5:.4):(DARK?0:.25)):(ti>=0?(DARK?.7:.55):(DARK?0:.3))}},onEachFeature:(g,ly)=>tip(ly,ashTipHtml(g.properties.name,c[g.properties.name]||0,mt[g.properties.name]||0))}).addTo(ashL);
    MUNI[k].features.forEach(g=>{const nm=g.properties.name,lv=ashGlow(ma[nm]||0,mt[nm]||0);if(lv)glows.push([g,lv])});
    if(z<9)L.geoJSON(f,{pane:'ashG',interactive:false,style:{color:DARK?'#9fb2c8':'#4a5d78',weight:1.6,fill:false}}).addTo(ashL)}
   else{const ly=L.geoJSON(f,{pane:'ashF',style:{color:ASH_LINE,weight:1,opacity:.9,fillColor:t>=0?ASH_PAL[t]:ASH_ZERO,fillOpacity:t>=0?(muniLv?.85:1):(DARK?.9:.6)}}).addTo(ashL);tip(ly,ashTipHtml(prefName[k],n,tot));if(!muniLv)ly.on('click',()=>map.flyToBounds(prefBC(k),{padding:[20,20],...FLY}));
