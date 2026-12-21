@@ -66,7 +66,7 @@ pk = {'pref': P.code, 'offices': out, 'muni': muni, 'muni_fine': opt('muni_fine.
       'rito': [x for x in E.get('rito', []) if str(x) in ids], 'yurai': [x for x in E.get('yurai', []) if str(x) in ids],
       'date_fix': {str(k): v for k, v in E.get('date_fix', {}).items()},
       'label': {k: v for k, v in opt('label.json', {}).items() if k in mn}, 'key_lbl': [n for n in E.get('key_lbl', []) if n in mn],
-      'haishi': opt('haishi.json', []), 'islands': E.get('islands'), 'isl_main': E.get('isl_main'), 'fit_box': E.get('fit_box'),
+      'haishi': opt('haishi.json', []), 'kyuin': sel(opt('kyuin.json', {})), 'islands': E.get('islands'), 'isl_main': E.get('isl_main'), 'fit_box': E.get('fit_box'),
       'read_kw': {w: kr[w] for w in sorted(used)}, 'admin': adr['admin']}
 bad = [k for k in pk['label'] if k not in mn] + [n for n in E.get('key_lbl', []) if n not in mn]
 if bad: print('WARN 市町村名が境界に無い:', bad)
