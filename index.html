@@ -1861,7 +1861,9 @@ function qNorm(q,place){q=q.normalize('NFKC').replace(/[\s　]+/g,'');if(place){
    3) 2)も0件なら、全体の部分一致（かなは3文字以上で読みの部分一致、漢字は地名などの保護語を除いた部分一致）
    4) それでも0件なら、清音・濁音などを区別しない緩い読みで1)〜3)をやり直す
    どの段階を使うかは全国の結果で一度だけ決める（局ごとに変えない）ので、ひらがなとカタカナで結果が同じになり、固有名詞を途中で切ることもない */
-function kwEq(ks,p){const kana=isKana(p),nq=synN(p),kq=kana?kf(p):null,ei=EQ_M.get(eqK(p));return ks.some(k=>k===p||synN(k)===nq||(kana&&kwReads(k).includes(kq))||ei!==undefined&&EQ_M.get(eqK(k))===ei)}
+/* かなの検索語は、表記ゆれの組のどれかの読みと同じなら、その組（げんじほたる→ゲンジボタル・源氏ホタル、のぼりがま→登窯）。同音で組が複数なら全部 */
+const _eqR=[null,null];function eqByRead(kq){let m=_eqR[+KL];if(!m){m=_eqR[+KL]=new Map();MOTIF_EQ.forEach((g,i)=>g.forEach(w=>{const rs=READ_KW[w]?READ_KW[w].split('|'):isKana(w)?[w]:[];rs.forEach(r=>{const x=kf(r);if(!m.has(x))m.set(x,new Set());m.get(x).add(i)})}))}return m.get(kq)}
+function kwEq(ks,p){const kana=isKana(p),nq=synN(p),kq=kana?kf(p):null,ei=EQ_M.get(eqK(p)),er=kana?eqByRead(kq):null;return ks.some(k=>{if(k===p||synN(k)===nq||(kana&&kwReads(k).includes(kq)))return true;if(ei===undefined&&!er)return false;const ki=EQ_M.get(eqK(k));return ki!==undefined&&(ki===ei||!!er&&er.has(ki))})}
 function kwSub(ks,p){const n=[...p].length;if(n<2)return false;if(isKana(p)){if(n<3)return false;const kq=kf(p);return ks.some(k=>kwReads(k).some(r=>r.includes(kq)))}const nq=synN(p);return ks.some(k=>{const m=protMask(k,p);return m.includes(p)||synN(m).includes(nq)})}
 const _lex=[null,null];function kwLex(){let S=_lex[+KL];if(!S){S=_lex[+KL]=new Set();Object.values(MOTIF_KW).forEach(v=>v&&v.split(' ').forEach(k=>{S.add(synN(k));kwReads(k).forEach(r=>S.add('\u0001'+r))}));SYN.forEach(g=>g.forEach(w=>S.add(synN(w))))}return S}
 function kwKnown(p){const kana=isKana(p);if(kana&&[...p].length<2)return false;const L=kwLex();return L.has(synN(p))||(kana&&L.has('\u0001'+kf(p)))}
