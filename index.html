@@ -2510,7 +2510,7 @@ function autoSwitch(){if(cur==='pref'&&!curPref)return;const z=map.getZoom(),c=m
  const pop=map._popup&&map.hasLayer(map._popup)&&map.getBounds().contains(map._popup.getLatLng());
  /* 縮小したら上の階層へ（ポップアップが開いていても戻る） */
  /* 縮小しても右の一覧は替えない（Alice 12-21）。地図に「〇〇で探す ›」を出すだけ *//* 県ページの右上「〇〇で探す ›」は、地図の中心にある所へ下りる／移るボタン。左上の戻る（一つ上）と同じ行き先は出さない（Alice 12-21：京都府のまま東京へ動かしたのに「‹ 近畿」と「近畿地方で探す」が同じだった） */if(cur==='pref'){const r=regionOf[curPref],rk=id&&regionOf[id]&&regionOf[id].k;let t=null,h=null;if(id&&id!==curPref&&DATA[id]&&z>=prefFitZoom(id)-1.2){t=prefName[id];h='pref-'+id}else if(rk&&r&&rk!==r.k){t=rk==='hokkaido'?'北海道':regionOf[id].n+'地方';h='region-'+rk}else if(r&&z<regionFitZoom(r.k)-1.2){t='日本全国';h='japan'}if(t&&h!==window._backH&&h!=='pref-'+curPref){upGo(t,h)}else document.getElementById('mapgo')?.remove();return}
- if(cur==='region'){const k=location.hash.slice(8);if(z<regionFitZoom(k)-1.2){upGo('日本全国','japan');return}}
+ /* 地方ページ：左上の「‹ 全国」と同じ行き先（日本全国）は出さない（Alice 12-22：左右の上の2つが重複）。地図の中心が別の地方に移った時だけ「〇〇地方で探す ›」 */if(cur==='region'){const k=location.hash.slice(8),rk=id&&regionOf[id]&&regionOf[id].k;let t=null,h=null;if(rk&&rk!==k){t=rk==='hokkaido'?'北海道':regionOf[id].n+'地方';h='region-'+rk}else if(z<regionFitZoom(k)-1.2){t='日本全国';h='japan'}if(t&&h!==window._backH&&h!=='japan'){upGo(t,h)}else document.getElementById('mapgo')?.remove();return}
  if(cur==='pref')document.getElementById('mapgo')?.remove();
  if(pop)return;
  if(cur==='region')rgHere(id,z);/* 地方ページ：拡大しても県には自動で入らず、右の一覧も切り替えない（Alice 12-20）。「〇〇県で探す」「〇〇地方で探す」ボタンを出すだけ */
