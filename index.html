@@ -2749,12 +2749,12 @@ function viewLists(keep){
    色は局数の8段階（割合ではない）。その区域の現役局の8割以上に行くと金の縁、9割・全局で濃く。廃止局の記録も数に入れる。
    深色モードは地図の下絵を隠し、自前の県・市区町村の形だけ。沖縄は全国表示のとき右下の小窓に（行っていなくても出す）。 */
 let ashOn=(()=>{try{return localStorage.getItem('fukeiin-ash-v1')==='1'}catch(e){return false}})();
-const ASH_TH=[1,3,5,10,20,50,100,200],ASH_THM=[1,2,3,5,10,20,30,50];
-const ASH_PAL_L=['#7fd0c4','#55bcb1','#33a39d','#268991','#21718a','#1f5a7f','#1c4470','#192f5a'];
-const ASH_PAL=DARK?['#2a7a72','#2f8f85','#36a397','#45b6a8','#5cc6b7','#7dd5c7','#a3e3d7','#cdf1ea']:ASH_PAL_L;
+const ASH_TH=[1,3,5,10,25,60,150,300],ASH_THM=[1,2,3,5,10,20,30,50];
+const ASH_PAL_L=['#7fd0c4','#55bcb1','#33a39d','#1e9696','#0f8a98','#0a7d9c','#086f9c','#0b5f93'];
+const ASH_PAL=DARK?['#2a7a72','#2f8f85','#33a397','#33b5a7','#2fc4b6','#2dd1c3','#35dccf','#45e6dc']:ASH_PAL_L;
 const ASH_ZERO=DARK?'#2c333d':'#e3e6eb',ASH_LINE=DARK?'#3a4350':'#ffffff',ASH_GOLD='#f3bf45',ASH_GW=[0,2.2,2.6,3],ASH_GO=[0,.75,.9,1];
 let ashL=null,ashT=0,_ashMuni=new Map();
-['ashV','ashF','ashG','ashD'].forEach((n,i)=>{const p=map.createPane(n);p.style.zIndex=[440,450,455,630][i];if(i!==1&&i!==3)p.style.pointerEvents='none'});
+['ashV','ashF','ashG','ashD','ashGc'].forEach((n,i)=>{const p=map.createPane(n);p.style.zIndex=[440,450,455,630,456][i];if(i!==1&&i!==3)p.style.pointerEvents='none'});
 function ashActive(){return ashOn&&cur==='mylist'&&mlTab==='been'}
 const ashTier=(n,t)=>{let i=-1;t.forEach((v,k)=>{if(n>=v)i=k});return i};
 const ashGlow=(n,t)=>!t?0:n>=t?3:n>=t*.9?2:n>=t*.8?1:0;
@@ -2777,7 +2777,7 @@ function ashRender(){if(!ashActive()){ashClear();return}
  L.rectangle([[-85,-180],[85,180]],{pane:'ashV',stroke:false,fillColor:DARK?'#121820':'#ffffff',fillOpacity:DARK?1:.35,interactive:false}).addTo(ashL);
  const z=map.getZoom(),muniLv=z>=7,vb=map.getBounds().pad(.2);
  const tip=(ly,h)=>{ly.bindTooltip(h,{direction:'top',className:'ashtip',sticky:true});ly.on('click',e=>{ly.openTooltip(e.latlng)})};
- const glows=[];
+ const glows=[],natG=[];
  JAPAN.features.forEach(f=>{const k=f.properties.id,tot=(DATA[k]||[]).length,n=ashPrefCnt(k),t=ashTier(n,ASH_TH);
   const useMuni=muniLv&&n>0&&prefBC(k).intersects(vb);
   if(useMuni&&!lzHas(k)){lzPrefLoad(k).then(()=>{if(ashActive())ashRender()}).catch(()=>{})}
@@ -2786,7 +2786,10 @@ function ashRender(){if(!ashActive()){ashClear();return}
    MUNI[k].features.forEach(g=>{const nm=g.properties.name,lv=ashGlow(ma[nm]||0,mt[nm]||0);if(lv)glows.push([g,lv])});
    if(z<9)L.geoJSON(f,{pane:'ashG',interactive:false,style:{color:DARK?'#9fb2c8':'#4a5d78',weight:1.6,fill:false}}).addTo(ashL)}
   else{const ly=L.geoJSON(f,{pane:'ashF',style:{color:ASH_LINE,weight:1,opacity:.9,fillColor:t>=0?ASH_PAL[t]:ASH_ZERO,fillOpacity:t>=0?(muniLv?.85:1):(DARK?.9:.6)}}).addTo(ashL);tip(ly,ashTipHtml(prefName[k],n,tot));
-   if(!muniLv){const lv=ashGlow(ashPrefAct(k),tot);if(lv)glows.push([f,lv])}}});
+   if(!muniLv&&ashGlow(ashPrefAct(k),tot)===3)natG.push([f,t>=0?ASH_PAL[t]:ASH_ZERO])}});
+ /* 全国：100%の県だけ。金を太く引いてから同じ色の面で覆う → 隣り合う県の境は消え、まとまった外周だけが金（GPT ZZ133） */
+ natG.forEach(([f])=>L.geoJSON(f,{pane:'ashG',interactive:false,style:{color:ASH_GOLD,weight:ASH_GW[3]*2,opacity:1,fill:false,lineJoin:'round'}}).addTo(ashL));
+ natG.forEach(([f,cl])=>L.geoJSON(f,{pane:'ashGc',interactive:false,style:{color:ASH_LINE,weight:1,opacity:.9,fillColor:cl,fillOpacity:1}}).addTo(ashL));
  /* 金の縁：画面で小さすぎる区域には付けない（Alice：小さい所が光るのはきれいでない） */
  glows.forEach(([g,lv])=>{const ly=L.geoJSON(g);const b=ly.getBounds(),p1=map.latLngToContainerPoint(b.getNorthWest()),p2=map.latLngToContainerPoint(b.getSouthEast());if(Math.max(p2.x-p1.x,p2.y-p1.y)<56)return;
   L.geoJSON(g,{pane:'ashG',interactive:false,className:'ashg'+lv,style:{color:ASH_GOLD,weight:ASH_GW[lv],opacity:ASH_GO[lv],fill:false,lineJoin:'round'}}).addTo(ashL)});
