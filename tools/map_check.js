@@ -25,7 +25,7 @@ const IMG=path.join(OUT,'stamp.png');
     const r=await p.evaluate(()=>window.fk.chk());
     /* 名前と重なる点は、その点の中心を実際に押せるか（一番上が点か）で判定（Alice：点は名前に押下を取られてはいけない） */
     const tap=await p.evaluate(()=>{const map=window.fk.map,ms=[],out=[];let n=0;map.eachLayer(l=>{if(l.o&&l._path)ms.push(l)});
-     document.querySelectorAll('.leaflet-muniLbl-pane span').forEach(sp=>{const q=sp.getBoundingClientRect();ms.forEach(m=>{const e0=m._path.getBoundingClientRect(),x=(e0.left+e0.right)/2,y=(e0.top+e0.bottom)/2;if(x>q.left&&x<q.right&&y>q.top&&y<q.bottom){n++;const e=document.elementFromPoint(x,y);/* 画面の外・ヘッダーや出典表示の下にある点は対象外（地図の層に取られた時だけ数える） */if(!e||!e.closest('.leaflet-map-pane'))return;if(e!==m._path&&!(e.tagName==='path'&&e.classList.contains('leaflet-interactive')))out.push(sp.textContent+'→'+m.o.n+'（'+e.tagName+'.'+String(e.className.baseVal??e.className).slice(0,20)+'）')}})});return{n,out}});
+     document.querySelectorAll('.leaflet-muniLbl-pane span').forEach(sp=>{const q=sp.getBoundingClientRect();ms.forEach(m=>{if(!m._path.isConnected)return;/* 画面の外で描いていない点（大きさ 0）は対象外 */const e0=m._path.getBoundingClientRect(),x=(e0.left+e0.right)/2,y=(e0.top+e0.bottom)/2;if(e0.width<1&&e0.height<1)return;if(x>q.left&&x<q.right&&y>q.top&&y<q.bottom){n++;const e=document.elementFromPoint(x,y);/* 画面の外・ヘッダーや出典表示の下にある点は対象外（地図の層に取られた時だけ数える） */if(!e||!e.closest('.leaflet-map-pane'))return;if(e!==m._path&&!(e.tagName==='path'&&e.classList.contains('leaflet-interactive')))out.push(sp.textContent+'→'+m.o.n+'（'+e.tagName+'.'+String(e.className.baseVal??e.className).slice(0,20)+'）')}})});return{n,out}});
     if(dz===0&&!tb)rep.push(`- 名前と重なる点 ${k} ${dev}: ${tap.n}（押せない ${tap.out.length}）`);
     if(tap.out.length)bad.label.push(`${k} ${dev} 縮尺+${dz}${tb?' 定番局':''}: 押せない点 ${tap.out.length}（${tap.out.slice(0,5).join('・')}）`);
     if(dz===0&&!tb&&dev==='PC')r.nopos.filter(n=>!/^(色丹|国後|択捉|紗那|蘂取)郡/.test(n)&&!/^(北海道|東京都|京都府|大阪府|.{2,3}県)$/.test(n)).forEach(n=>bad.nopos.push(`${k} ${n}`));
@@ -42,6 +42,8 @@ const IMG=path.join(OUT,'stamp.png');
    await p.goto(URL0+'?mcc'+k+'#pref-'+k);await p.waitForTimeout(2500);const zz=z||await p.evaluate(()=>window.fk.map.getZoom());
    await p.evaluate(([la,lo,z])=>{const m=window.fk.map;m.setView([la-(z<10?.3:.03),lo],z,{animate:false})},[o[1],o[2],zz]);await p.waitForTimeout(500);
    if(await p.evaluate(k=>+window.fk.st().curPref!==k,k)){rep.push(`- カード ${k} ${dev} 局${o[0]}: 地図を寄せたら別の県のページに切り替わったので対象外`);continue}
+   /* 縮尺 10 未満は点を間引く（13px に 1 点）。その局の点が描かれていなければ押せる点がないので対象外（一覧から開くと寄ってから開く） */
+   if(!await p.evaluate(id=>{let f=false;window.fk.map.eachLayer(l=>{if(l.o&&l.o.id===id&&l.openPopup)f=true});return f},o[0])){rep.push(`- カード ${k} ${dev} 局${o[0]} 縮尺${zz.toFixed?zz.toFixed(1):zz}: 間引きで点なし（対象外）`);continue}
    const meas=async()=>{await p.evaluate(id=>{window.fk.map.eachLayer(l=>{if(l.o&&l.o.id===id&&l.openPopup)l.openPopup()})},o[0]);
     /* 図案の読み込み（0.9秒遅れ）と地図の寄せが終わって、カードの位置が 2 回続けて同じになってから測る（最長 6 秒） */
     let last=null,r=null;for(let t=0;t<20;t++){await p.waitForTimeout(300);r=await p.evaluate(()=>{const e=document.querySelector('.leaflet-popup');if(!e)return null;const a=e.getBoundingClientRect(),m=window.fk.map.getContainer().getBoundingClientRect();return[Math.round(a.top-m.top),Math.round(m.bottom-a.bottom)]});if(t>=4&&r&&last&&r[0]===last[0]&&r[1]===last[1])break;last=r}return r};
