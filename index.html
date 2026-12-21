@@ -1128,7 +1128,7 @@ body.galv .qtabs .thtg{visibility:hidden}
 #gview .gt img{width:100%;height:100%;object-fit:contain;display:block}
 #gview .gt b{display:block;flex:1 1 auto;font-weight:600;font-size:13px;padding:3px 8px 5px;border-top:1px solid #eef1f5}
 #gview .gn1{display:block;line-height:1.35}
-#gview .gtg{display:inline-block;white-space:nowrap}
+#gview .gtgs{display:inline-block;white-space:nowrap}
 #gview .gn1 em{font-style:normal;font-weight:600;font-size:11px;margin:0 4px 0 0!important;padding:0!important;background:none!important;border:0!important}
 #gview .gt small.ga{display:block;font-weight:400;font-size:11px;color:#7a8594;margin:1px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
 /* 選んだ格子：PC・手機・浅色・深色すべて太い枠、色は切替と同じ米黄（Alice 12-21 22:36） */
@@ -3195,7 +3195,7 @@ function galFOn(){return !!(gPrefs.size||gUnv||gHk)}
 function galPLabel(){const a=REGIONS.flatMap(r=>r.p).filter(k=>gPrefs.has(k));return !a.length?'都道府県':a.length>2?a.length+'都道府県':a.map(k=>prefName[k]).join('・')}
 function galAdr(o){return hwA(o.a).replace(/[0-9０-９].*$/,'').replace(/(字|大字|丁目)$/,'')}
 function galTile(o){const tg=`${HIST.has(o.id)?`<em class="fb tg-ab">${HIST.get(o.id).st==='休止'?'休止中':'廃止'}</em>`:''}${FAMOUS.has(o.id)?'<em class="fb tg-tb">定番</em>':''}${CENTRAL.has(o.id)?'<em class="fb tg-cen">本局</em>':''}${HENKEI.has(o.id)?'<em class="fb hk">変形</em>':''}${YURAI_OK.has(o.id)?'<em class="fb yr">郵頼のみ</em>':''}${RITO.has(o.id)?'<em class="fb yr">離島</em>':''}`;
- return `<button type="button" class="gt${gSel===o.id?' sel':''}" data-gid="${o.id}" aria-label="${esc(fullName(o))}"><i>${o.im?`<img src="${imgUrl(o)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">`:''}</i><b><span class="gn1">${esc(fullName(o))}${tg?` <span class="gtg">${tg}</span>`:''}</span><small class="ga">${esc(galAdr(o))}</small></b></button>`}
+ return `<button type="button" class="gt${gSel===o.id?' sel':''}" data-gid="${o.id}" aria-label="${esc(fullName(o))}"><i>${o.im?`<img src="${imgUrl(o)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">`:''}</i><b><span class="gn1">${esc(fullName(o))}${tg?` <span class="gtgs">${tg}</span>`:''}</span><small class="ga">${esc(galAdr(o))}</small></b></button>`}
 function galSync(rows,show,all){gRowsC=rows;const hr=side.querySelector('.asr .hrow');let fr=side.querySelector('.gfrow'),sg=side.querySelector('.gseg');
  if(!show||!hr){fr&&fr.remove();sg&&sg.remove();galOff();return}
  const pw=(all||[]).map(g=>g[0]),cnt={};(all||[]).forEach(g=>cnt[g[0]]=g[1].length);fr=fr||Object.assign(document.createElement('div'),{className:'gfrow'});if(!fr.isConnected)hr.before(fr);
