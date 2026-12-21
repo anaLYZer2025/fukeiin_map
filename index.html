@@ -1551,9 +1551,12 @@ const FAVR=7,FAVZ=7,FAVS=3.5;
 function syncBadge(m){if(m.plain){m.setStyle(plainStyle(m.o.id));m.setRadius(dotR());if(m.badge){layers.removeLayer(m.badge);m.badge=null}return}const f=favOf(m.o.id),on=layers.hasLayer(m);if(f&&!m.big&&map.getZoom()<FAVZ){/* Alice 12-21：全国・地方の縮尺では ★／✓ を付けず、色だけの小さな点（数百局でも地図を隠さない） */{const z=map.getZoom();m.setStyle({color:f==='want'?'#c99400':'#24804c',weight:.6,opacity:1,fillColor:f==='want'?'#f0b400':'#2f9e5f',fillOpacity:.9});if(m.r0==null)m.r0=m.getRadius();m.setRadius(z<5?1.8:z<6?2.2:2.8)}if(m.badge){layers.removeLayer(m.badge);m.badge=null}return}m.setStyle(dotStyle(m));if(m.r0==null)m.r0=m.getRadius();m.setRadius(m.big?dotR()+3:f?FAVR:m.r0);
  if(m.badge&&(m.badge.f!==f||!on)){layers.removeLayer(m.badge);if(m.badge.f!==f)m.badge=null}
  if(!f||!on||m.big){if(m.badge&&m.big){layers.removeLayer(m.badge);m.badge=null}return}
+/* 極端な件数（全局を登録など）でも速く：★／✓の印は画面の近くの局だけに付ける */if(!badgeNear(m)){if(m.badge&&layers.hasLayer(m.badge))layers.removeLayer(m.badge);return}
  if(!m.badge){const fam=FAMOUS.has(m.o.id),g=f==='been'||f==='both'?'<polyline points="6.6,10.2 9,12.6 13.6,7.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>':'<polygon points="10.00,4.10 11.42,8.05 15.61,8.18 12.29,10.75 13.47,14.77 10.00,12.41 6.53,14.77 7.71,10.75 4.39,8.18 8.58,8.05" fill="#fff"/>';m.badge=L.marker(m.getLatLng(),{pane:'badge',keyboard:false,interactive:false,icon:L.divIcon({className:'fbw',html:`<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.4" fill="${fam?COL.famous:COL.base}" stroke="${f==='want'?'#f5b800':'#2f9e5f'}" stroke-width="2.4"/>${g}</svg>`,iconSize:[20,20],iconAnchor:[10,10]})});m.badge.f=f;}
  if(!layers.hasLayer(m.badge))layers.addLayer(m.badge)}
 
+function badgeNear(m){if(!map._loaded)return true;const t=performance.now();if(!map._bbT||t-map._bbT>50){map._bb=map.getBounds().pad(.5);map._bbT=t}return map._bb.contains(m.getLatLng())}
+map.on('moveend',()=>{if(map.getZoom()<FAVZ)return;map._bbT=0;markers.forEach(m=>{if(!m.plain&&!m.big&&favOf(m.o.id)&&layers.hasLayer(m)&&(badgeNear(m)!==!!(m.badge&&layers.hasLayer(m.badge))))syncBadge(m)})});
 map.on('zoomend',()=>{const lo=map.getZoom()<FAVZ;if(lo||lo!==map._favLo){map._favLo=lo;markers.forEach(syncBadge)}});
 const crumbs=document.getElementById('crumbs'),side=document.getElementById('side');
 function setCrumbs(parts){crumbs.innerHTML=parts.map((p,i)=>i<parts.length-1?`<a href="#${p[1]}">${esc(p[0])}</a><span>›</span>`:`<b>${esc(p[0])}</b>`).join('')}
@@ -1706,7 +1709,7 @@ map.on('moveend',()=>{if(cur==='region')regionDots()});
 /* スマホのカード幅：画面幅−64px（最大316px）。図案説明の列が細すぎて1行7〜8字で折り返していたため（Alice 12-19） */
 /* 図案説明の日付（平成24年10月1日（月））は途中で折り返さない */
 function nwd(h){return h.replace(/(?:(?:平成|令和|昭和)?[0-9０-９元]+年)?[0-9０-９]+月[0-9０-９]+日(?:[（(][月火水木金土日祝][）)])?/g,'<span class="nw">$&</span>')}
-function popW(){return matchMedia('(max-width:820px)').matches?Math.min(316,innerWidth-64):330}
+/* 一万局を描く時に毎回 innerWidth を読むとレイアウトが毎回走る（スマホで数十秒）。短い間は前の値を使う */let _pwV=0,_pwT=0;function popW(){const t=performance.now();if(_pwT&&t-_pwT<300)return _pwV;_pwT=t;return _pwV=matchMedia('(max-width:820px)').matches?Math.min(316,innerWidth-64):330}
 /* 以前の図案（Alice 12-21 A案。3つ以上は1行のまま左右にスクロール、3つ目が少し見える）：同じ局の古い図案を、カードの中で開いて見せる（別の点・マイリスト・件数には入れない）。使用開始日は当てにならないので「〜YYYY年M月」だけ。局名は同じでも必ず出す（Alice 12-21）。長い局名は1行で省略、カードの高さを増やさない */
 const KYU_CHEV='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function kyuHtml(o){const k=KYUIN[o.id];if(!k)return '';return `<div class="kyu"><button type="button" class="kyh" data-kyu aria-expanded="false">以前の図案（${k.length}）${KYU_CHEV}</button><div class="kyl${k.length>2?' many':''}" hidden>${k.map(x=>`<a class="kyi" href="${DETAIL+x.i}" target="_blank" rel="noopener"><i><img src="${imgUrl(x)}" alt="${esc(x.n||o.n)}の以前の風景印" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('off')"></i><span><b>${esc(x.n||o.n)}</b>〜${esc(x.ab)}</span></a>`).join('')}</div></div>`}
