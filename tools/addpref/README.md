@@ -58,8 +58,11 @@ python3 tools/addpref/kwread.py 22   # 关键词读音 kwread.json（全部词�
 ## 5. 废止印・裁图
 ```
 python3 tools/addpref/haishi.py 22   # 废止印（灰点）haishi.json；看 DROP/KEEP 理由，手改 extra.json haishi_drop / haishi_keep
+python3 tools/addpref/kyuin.py 22    # 旧印（以前の図案）kyuin.json：同一局改图/改名/移转后的旧图，挂到现在的局（KYUIN，卡片「以前の図案（n）」）
 python3 tools/addpref/crop.py 22     # 白边多的印的裁切位置 crop.json（IMG_CROP）
 ```
+
+`kyuin.py` 必须在 `haishi.py` 之后跑（灰点的条目不算旧印）。看 OK/AMB/NONE：AMB（配到多个局）和 NONE 默认不显示；确认是同一局的用 `extra.json` 的 `kyuin_add {旧ID: 今の局ID}`，配错的用 `kyuin_drop [旧ID]`。已上线的县用 `kyuin.py N --live 廃止条目.json` 直接改 index.html，手改写在 repo 的 `tools/addpref/kyuin_fix.json`。规则写在脚本开头。
 
 ## 6. 打包・整合（幂等）
 ```
