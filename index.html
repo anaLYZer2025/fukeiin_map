@@ -899,7 +899,7 @@ aside details.note>summary{min-height:32px;box-sizing:border-box;padding:7px 16p
 .bcard ul.lpick button small{margin-left:auto;font-size:12.5px;color:var(--mute)}
 .bcard ul.lpick li.nw button{color:#2a6fd6;border-bottom:0}/* Alice 12-21：リストが多くてもスクロールし、行の高さはそろえる（長い名前は1行で…） */.bcard ul.lpick button{align-items:center;height:40px;padding-top:0;padding-bottom:0}.bcard ul.lpick button>span:not(.ck){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bcard ul.lpick button small{flex:none}.lphint{margin:2px 0 0;font-size:12.5px;color:var(--mute)}.bcard .rsl{margin:6px 0 8px;padding-left:20px;list-style:disc;font-size:13px;line-height:20px;color:var(--ink)}.bcard .rsl li{list-style:disc}.bcard .rsbk{all:unset;cursor:pointer;display:inline-block;margin-top:4px;color:#2a6fd6;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}@media(prefers-color-scheme:dark){.bcard .rsbk{color:#7fb0ff}}details.note .rstall{all:unset;cursor:pointer;display:inline-block;margin-top:4px;color:#c63b2b;font-size:13px;text-decoration:underline;text-underline-offset:3px}@media(prefers-color-scheme:dark){details.note .rstall{color:#ff8a7a}}.lpick .ck{flex:0 0 16px;color:#1f3a5f;font-weight:700}.lpick li.nw .ck{display:none}.lpick button.in small{color:#1f3a5f}.pop .fv.lsi.on{background:#1f3a5f;border-color:#1f3a5f;color:#fff}@media(prefers-color-scheme:dark){.lpick .ck,.lpick button.in small{color:#9cc3ff}.pop .fv.lsi.on{background:#9cc3ff;border-color:#9cc3ff;color:#0f1622}}
 @media(prefers-color-scheme:dark){.bcard ul.lpick li.nw button{color:#7fb0ff}}
-/* Alice 12-21：リストが多いとき「リストに追加」の見出しは上に固定、リストだけスクロール */.bsheet .bcard.lpk{display:flex;flex-direction:column;overflow:hidden;max-height:calc(100% - 200px)}@media (max-width:820px){.bsheet .bcard.lpk{max-height:calc(100% - 120px)}}.bsheet .bcard.lpk>h3{flex:none}.bsheet .bcard.lpk ul.lpick{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+/* Alice 12-21：リストが多いとき「リストに追加」の見出しは上に固定、リストだけスクロール */.bsheet .bcard.lpk{display:flex;flex-direction:column;overflow:hidden;max-height:calc(100% - 280px)}@media (max-width:820px){.bsheet .bcard.lpk{max-height:calc(100% - 120px)}}.bsheet .bcard.lpk>h3{flex:none}.bsheet .bcard.lpk ul.lpick{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .bsheet .bcard.lpk .lpf{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid var(--line)}.bsheet .bcard.lpk .lpf .toggle.pri{min-width:96px;background:#2a6fd6;border-color:#2a6fd6;color:#fff;font-weight:600}@media(prefers-color-scheme:dark){.bsheet .bcard.lpk .lpf .toggle.pri{background:#7fb0ff;border-color:#7fb0ff;color:#0f1622}}.bsheet .bcard.lpk .lpf .glk{all:unset;cursor:pointer;font-size:15px;color:#2a6fd6;padding:8px 2px}@media(prefers-color-scheme:dark){.bsheet .bcard.lpk .lpf .glk{color:#7fb0ff}}.bsheet .bcard.lpk ul.lpick li:last-child button{border-bottom:0}
 .pop .fv.lsi{flex:0 0 44px;display:flex;align-items:center;justify-content:center;border-color:var(--line);color:var(--ink);padding:0}
 .pop .favs .fv{white-space:nowrap;padding:0 4px;letter-spacing:-.02em}
@@ -939,7 +939,7 @@ aside details.note>summary{min-height:32px;box-sizing:border-box;padding:7px 16p
 .gseg button{position:relative;flex:1 1 0;min-width:90px;white-space:nowrap;font:inherit;font-weight:600;font-size:12px;line-height:1;padding:5px 9px;border:0;background:transparent;color:#6b7686;cursor:pointer}
 .gseg button[aria-pressed=true]{color:#1f2a3a}
 @media(prefers-color-scheme:dark){.gseg{background:#2a323d}.gseg:before{background:#4a5568;box-shadow:none}.gseg button{color:#9aa6b5}.gseg button[aria-pressed=true]{color:#fff}}
-body.ashon .mlth{visibility:hidden}
+/* 画像を表示：足あとマップでもリストは見えるので消さない（Alice 12-22） */.ash.ashpop .ashtip{display:none}
 .ash .leaflet-pts-pane,.ash .leaflet-badge-pane,.ash .leaflet-muniLn-pane{display:none}
 .ashg3{filter:drop-shadow(0 0 2px rgba(255,200,60,.8))}
 .ashlg{position:absolute;z-index:800;left:56px;bottom:24px;background:rgba(255,255,255,.94);border-radius:6px;padding:5px 8px 4px;box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:11px;line-height:1.2;color:#4a5566;pointer-events:none}
@@ -2863,12 +2863,12 @@ function ashMuniOf(k,o){if(_ashMuni.has(o.id))return _ashMuni.get(o.id);const fs
  if(o.a)_ashMuni.set(o.id,best);return best}
 function ashMuniCnt(k){const c={},t={},a={};(DATA[k]||[]).forEach(o=>{const m=ashMuniOf(k,o);if(!m)return;t[m]=(t[m]||0)+1;if(favs.been.has(o.id)){c[m]=(c[m]||0)+1;a[m]=(a[m]||0)+1}});HIST.forEach(h=>{if(h.p===k&&favs.been.has(h.id)){const m=ashMuniOf(k,h);if(m)c[m]=(c[m]||0)+1}});return {c,t,a}}
 function ashTipHtml(name,n,t){return `${esc(name)}　<b>${n}</b> / ${t}局`}
-function ashClear(){if(ashL){ashL.remove();ashL=null}document.querySelectorAll('.ashlg,.ashoki').forEach(e=>e.remove());map.getContainer().classList.remove('ash');document.body.classList.remove('ashon')}
+function ashClear(){if(ashL){ashL.remove();ashL=null}if(typeof ashSelClr==='function')ashSelClr();document.querySelectorAll('.ashlg,.ashoki').forEach(e=>e.remove());map.getContainer().classList.remove('ash');document.body.classList.remove('ashon')}
 function ashFit(){const b=L.latLngBounds([[31.0,129.3],[45.6,146.0]]);calm()||!map._loaded?map.fitBounds(b,{padding:[10,10]}):map.flyToBounds(b,{padding:[10,10],...FLY})}
 function ashRender(){if(!ashActive()){ashClear();return}
  const mc=map.getContainer();mc.classList.add('ash');document.body.classList.add('ashon');if(mlX){mlX.clearLayers();mlXdots=[];mlXm=new Set()}
  if(ashL)ashL.remove();ashL=L.layerGroup().addTo(layers);
- L.rectangle([[-85,-180],[85,180]],{pane:'ashV',stroke:false,fillColor:DARK?'#17191c':'#ffffff',fillOpacity:DARK?1:.35,interactive:false}).addTo(ashL);
+ L.rectangle([[-85,-180],[85,180]],{pane:'ashV',stroke:false,fillColor:DARK?'#17191c':'#ffffff',fillOpacity:DARK?(map.getZoom()>=7?.45:1):.35,interactive:false}).addTo(ashL);
  const z=map.getZoom(),muniLv=z>=7,vb=map.getBounds().pad(.2);
  const tip=(ly,h)=>{ly.bindTooltip(h,{direction:'top',className:'ashtip',sticky:true});ly.on('click',e=>{ly.openTooltip(e.latlng)})};
  const glows=[],natG=[];
@@ -2876,10 +2876,10 @@ function ashRender(){if(!ashActive()){ashClear();return}
   const useMuni=muniLv&&n>0&&prefBC(k).intersects(vb);
   if(useMuni&&!lzHas(k)){lzPrefLoad(k).then(()=>{if(ashActive())ashRender()}).catch(()=>{})}
   if(useMuni&&MUNI[k]&&lzHas(k)){const {c,t:mt,a:ma}=ashMuniCnt(k);
-   L.geoJSON(MUNI[k],{pane:'ashF',style:g=>{const m=c[g.properties.name]||0,ti=ashTier(m,ASH_THM);return{color:ASH_LINE,weight:1,opacity:1,fillColor:ti>=0?ASH_PAL[ti]:ASH_ZERO,fillOpacity:z>=12?(ti>=0?.55:.35):(ti>=0?1:(DARK?.9:.6))}},onEachFeature:(g,ly)=>tip(ly,ashTipHtml(g.properties.name,c[g.properties.name]||0,mt[g.properties.name]||0))}).addTo(ashL);
+   L.geoJSON(MUNI[k],{pane:'ashF',style:g=>{const m=c[g.properties.name]||0,ti=ashTier(m,ASH_THM);return{color:ASH_LINE,weight:1,opacity:1,fillColor:ti>=0?ASH_PAL[ti]:ASH_ZERO,fillOpacity:z>=10?(ti>=0?(DARK?.5:.4):.25):(ti>=0?(DARK?.7:.55):(DARK?.45:.3))}},onEachFeature:(g,ly)=>tip(ly,ashTipHtml(g.properties.name,c[g.properties.name]||0,mt[g.properties.name]||0))}).addTo(ashL);
    MUNI[k].features.forEach(g=>{const nm=g.properties.name,lv=ashGlow(ma[nm]||0,mt[nm]||0);if(lv)glows.push([g,lv])});
    if(z<9)L.geoJSON(f,{pane:'ashG',interactive:false,style:{color:DARK?'#9fb2c8':'#4a5d78',weight:1.6,fill:false}}).addTo(ashL)}
-  else{const ly=L.geoJSON(f,{pane:'ashF',style:{color:ASH_LINE,weight:1,opacity:.9,fillColor:t>=0?ASH_PAL[t]:ASH_ZERO,fillOpacity:t>=0?(muniLv?.85:1):(DARK?.9:.6)}}).addTo(ashL);tip(ly,ashTipHtml(prefName[k],n,tot));
+  else{const ly=L.geoJSON(f,{pane:'ashF',style:{color:ASH_LINE,weight:1,opacity:.9,fillColor:t>=0?ASH_PAL[t]:ASH_ZERO,fillOpacity:t>=0?(muniLv?.85:1):(DARK?.9:.6)}}).addTo(ashL);tip(ly,ashTipHtml(prefName[k],n,tot));if(!muniLv)ly.on('click',()=>map.flyToBounds(prefBC(k),{padding:[20,20],...FLY}));
    if(!muniLv&&tot&&ashPrefAct(k)>=tot*.9)natG.push([f,t>=0?ASH_PAL[t]:ASH_ZERO,Math.min(1,(ashPrefAct(k)/tot-.9)/.1)])}});
  /* 全国：90%以上の県（Alice 12-22）。金を太く引いてから同じ色の面で覆う → 隣り合う県の境は消え、まとまった外周だけが金（GPT ZZ133） */
  /* 90%→100%：だんだん太く・明るく（Alice 12-22） */
@@ -2888,10 +2888,10 @@ function ashRender(){if(!ashActive()){ashClear();return}
  /* 金の縁：画面で小さすぎる区域には付けない（Alice：小さい所が光るのはきれいでない） */
  glows.forEach(([g,lv])=>{const ly=L.geoJSON(g);const b=ly.getBounds(),p1=map.latLngToContainerPoint(b.getNorthWest()),p2=map.latLngToContainerPoint(b.getSouthEast());if(Math.max(p2.x-p1.x,p2.y-p1.y)<56)return;
   L.geoJSON(g,{pane:'ashG',interactive:false,className:'ashg'+lv,style:{color:ASH_GOLD,weight:ASH_GW[lv],opacity:ASH_GO[lv],fill:false,lineJoin:'round'}}).addTo(ashL)});
- /* 縮尺12以上：行った局＝緑の小点、まだの局＝白抜きの丸。押すとカード */
- if(z>=12){const b=map.getBounds().pad(.1);Object.keys(DATA).forEach(k=>{if(!prefBC(+k).intersects(b))return;DATA[k].forEach(o=>{if(!b.contains([o.la,o.lo]))return;const bn=favs.been.has(o.id);
-  const m=L.circleMarker([o.la,o.lo],bn?{pane:'ashD',radius:5,color:'#fff',weight:1.5,fillColor:COL.been,fillOpacity:1}:{pane:'ashD',radius:4.2,color:DARK?'#6b7686':'#b4bcc7',weight:1.2,opacity:1,fillColor:DARK?'#1b222c':'#fff',fillOpacity:.85}).addTo(ashL);
-  m.bindTooltip(o.n,{direction:'top',offset:[0,-5]});m.on('click',()=>{lzPrefLoad(+k).then(()=>{m.bindPopup(()=>popup(o),{maxWidth:popW(),autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]}).openPopup()}).catch(()=>{})})})})}
+ /* 全国（縮尺7未満）以外は面を半透明にして局を出す（Alice 12-22）：行った局＝緑の点は縮尺7から、まだの局＝白抜きの丸は縮尺10から、まだの局＝白抜きの丸。押すとカード */
+ if(z>=7){const sc=z>=12?1:z>=10?.8:.6,b=map.getBounds().pad(.1);Object.keys(DATA).forEach(k=>{if(!prefBC(+k).intersects(b))return;DATA[k].forEach(o=>{if(!b.contains([o.la,o.lo]))return;const bn=favs.been.has(o.id);if(!bn&&z<10)return;
+  const m=L.circleMarker([o.la,o.lo],bn?{pane:'ashD',radius:5*sc,color:'#fff',weight:1.5,fillColor:COL.been,fillOpacity:1}:{pane:'ashD',radius:4.2*sc,color:DARK?'#6b7686':'#b4bcc7',weight:1.2,opacity:1,fillColor:DARK?'#1b222c':'#fff',fillOpacity:.85}).addTo(ashL);
+  m.bindTooltip(o.n,{direction:'top',offset:[0,-5]});m.on('click',()=>{lzPrefLoad(+k).then(()=>{/* 点に結び付けない：自動スクロールで描き直すと点ごとカードが消えるため */L.popup({maxWidth:popW(),autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]}).setLatLng([o.la,o.lo]).setContent(()=>popup(o)).openOn(map)}).catch(()=>{})})})})}
  /* 凡例と沖縄の小窓 */
  document.querySelectorAll('.ashlg,.ashoki').forEach(e=>e.remove());
  const th=muniLv?ASH_THM:ASH_TH,lg=document.createElement('div');lg.className='ashlg';
@@ -2902,6 +2902,12 @@ function ashRender(){if(!ashActive()){ashClear();return}
   bx.innerHTML=`<svg width="${W}" height="${H}" aria-hidden="true"><path d="${d}" fill="${t>=0?ASH_PAL[t]:ASH_ZERO}" stroke="${ASH_LINE}" stroke-width=".8"/></svg>`;
   bx.addEventListener('click',e=>{e.stopPropagation();map.flyToBounds(prefBC(47),{padding:[20,20],...FLY})});L.DomEvent.disableClickPropagation(bx);mc.appendChild(bx)}}}
 map.on('zoomend moveend',()=>{if(!ashActive())return;clearTimeout(ashT);ashT=setTimeout(ashRender,60)});
+/* カードを開いている間：市区町村の吹き出しを隠し、その局の点をカードの下に出す（Alice 12-22） */
+var ashSel=null;function ashSelClr(){if(ashSel){ashSel.remove();ashSel=null}}
+map.on('popupopen',e=>{if(!ashActive())return;const mc=map.getContainer();mc.classList.add('ashpop');if(ashL)ashL.eachLayer(l=>{l.closeTooltip&&l.closeTooltip();l.eachLayer&&l.eachLayer(x=>x.closeTooltip&&x.closeTooltip())});
+ ashSelClr();const ll=e.popup.getLatLng();if(!ll)return;
+ ashSel=L.circleMarker(ll,{pane:'ashD',radius:7,color:'#d23b24',weight:2.5,fillColor:'#fff',fillOpacity:1,interactive:false}).addTo(layers)});
+map.on('popupclose',()=>{map.getContainer().classList.remove('ashpop');ashSelClr()});
 /* 件数行と「リスト｜足あとマップ」（図案で探すの「リスト｜ギャラリー」と同じ形の滑る切り替え） */
 /* 行ったを付けたとき：その都道府県で何局目か（GPT ZZ136 Q4、最初の1局は 🎉：Alice 12-22） */
 function ashBeenTip(id){if(!favs.been.has(id))return;offById(id);const k=HIST.has(id)?HIST.get(id).p:_opf.get(id);if(!k||!prefName[k])return;const n=favIn('been',k);toast(n===1?`🎉 はじめての${prefName[k]}！`:`${prefName[k]} ${n}局目`)}
