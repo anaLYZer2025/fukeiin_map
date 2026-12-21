@@ -25,7 +25,7 @@ const IMG=path.join(OUT,'stamp.png');
     const r=await p.evaluate(()=>window.fk.chk());
     /* 名前と重なる点は、その点の中心を実際に押せるか（一番上が点か）で判定（Alice：点は名前に押下を取られてはいけない） */
     const tap=await p.evaluate(()=>{const map=window.fk.map,ms=[],out=[];let n=0;map.eachLayer(l=>{if(l.o&&l._path)ms.push(l)});
-     document.querySelectorAll('.leaflet-muniLbl-pane span').forEach(sp=>{const q=sp.getBoundingClientRect();ms.forEach(m=>{const e0=m._path.getBoundingClientRect(),x=(e0.left+e0.right)/2,y=(e0.top+e0.bottom)/2;if(x>q.left&&x<q.right&&y>q.top&&y<q.bottom){n++;const e=document.elementFromPoint(x,y);if(e!==m._path&&!(e&&e.tagName==='path'&&e.classList.contains('leaflet-interactive')))out.push(sp.textContent+'→'+m.o.n)}})});return{n,out}});
+     document.querySelectorAll('.leaflet-muniLbl-pane span').forEach(sp=>{const q=sp.getBoundingClientRect();ms.forEach(m=>{const e0=m._path.getBoundingClientRect(),x=(e0.left+e0.right)/2,y=(e0.top+e0.bottom)/2;if(x>q.left&&x<q.right&&y>q.top&&y<q.bottom){n++;const e=document.elementFromPoint(x,y);/* 画面の外・ヘッダーや出典表示の下にある点は対象外（地図の層に取られた時だけ数える） */if(!e||!e.closest('.leaflet-map-pane'))return;if(e!==m._path&&!(e.tagName==='path'&&e.classList.contains('leaflet-interactive')))out.push(sp.textContent+'→'+m.o.n+'（'+e.tagName+'.'+String(e.className.baseVal??e.className).slice(0,20)+'）')}})});return{n,out}});
     if(dz===0&&!tb)rep.push(`- 名前と重なる点 ${k} ${dev}: ${tap.n}（押せない ${tap.out.length}）`);
     if(tap.out.length)bad.label.push(`${k} ${dev} 縮尺+${dz}${tb?' 定番局':''}: 押せない点 ${tap.out.length}（${tap.out.slice(0,5).join('・')}）`);
     if(dz===0&&!tb&&dev==='PC')r.nopos.filter(n=>!/^(色丹|国後|択捉|紗那|蘂取)郡/.test(n)&&!/^(北海道|東京都|京都府|大阪府|.{2,3}県)$/.test(n)).forEach(n=>bad.nopos.push(`${k} ${n}`));
