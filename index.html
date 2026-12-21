@@ -1530,13 +1530,14 @@ function plainStyle(id){return{color:'#fff',weight:1.5,opacity:1,fillColor:FAMOU
 function markerStyle(id){const fam=FAMOUS.has(id),f=favOf(id);return f?{color:f==='want'?'#f5b800':'#2f9e5f',weight:2.2,opacity:1,fillColor:fam?COL.famous:COL.base,fillOpacity:1}:{color:'#fff',weight:1.5,opacity:1,fillColor:fam?COL.famous:COL.base,fillOpacity:.9}}
 /* お気に入り=黄色い星、行った=緑のチェック を点の右上に小さく付ける */
 /* マイリストの局（★／✓）は縮尺によらず同じ大きさ。普通の点は縮尺で変わる（m.r0） */
-const FAVR=7;
-function syncBadge(m){if(m.plain){m.setStyle(plainStyle(m.o.id));m.setRadius(dotR());if(m.badge){layers.removeLayer(m.badge);m.badge=null}return}const f=favOf(m.o.id),on=layers.hasLayer(m);m.setStyle(dotStyle(m));if(m.r0==null)m.r0=m.getRadius();m.setRadius(m.big?dotR()+3:f?FAVR:m.r0);
+const FAVR=7,FAVZ=7,FAVS=3.5;
+function syncBadge(m){if(m.plain){m.setStyle(plainStyle(m.o.id));m.setRadius(dotR());if(m.badge){layers.removeLayer(m.badge);m.badge=null}return}const f=favOf(m.o.id),on=layers.hasLayer(m);if(f&&!m.big&&map.getZoom()<FAVZ){/* Alice 12-21：全国・地方の縮尺では ★／✓ を付けず、色だけの小さな点（数百局でも地図を隠さない） */m.setStyle({color:'#fff',weight:1,opacity:1,fillColor:f==='want'?'#f0b400':'#2f9e5f',fillOpacity:1});if(m.r0==null)m.r0=m.getRadius();m.setRadius(FAVS);if(m.badge){layers.removeLayer(m.badge);m.badge=null}return}m.setStyle(dotStyle(m));if(m.r0==null)m.r0=m.getRadius();m.setRadius(m.big?dotR()+3:f?FAVR:m.r0);
  if(m.badge&&(m.badge.f!==f||!on)){layers.removeLayer(m.badge);if(m.badge.f!==f)m.badge=null}
  if(!f||!on||m.big){if(m.badge&&m.big){layers.removeLayer(m.badge);m.badge=null}return}
  if(!m.badge){const fam=FAMOUS.has(m.o.id),g=f==='been'||f==='both'?'<polyline points="6.6,10.2 9,12.6 13.6,7.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>':'<polygon points="10.00,4.10 11.42,8.05 15.61,8.18 12.29,10.75 13.47,14.77 10.00,12.41 6.53,14.77 7.71,10.75 4.39,8.18 8.58,8.05" fill="#fff"/>';m.badge=L.marker(m.getLatLng(),{pane:'badge',keyboard:false,interactive:false,icon:L.divIcon({className:'fbw',html:`<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.4" fill="${fam?COL.famous:COL.base}" stroke="${f==='want'?'#f5b800':'#2f9e5f'}" stroke-width="2.4"/>${g}</svg>`,iconSize:[20,20],iconAnchor:[10,10]})});m.badge.f=f;}
  if(!layers.hasLayer(m.badge))layers.addLayer(m.badge)}
 
+map.on('zoomend',()=>{const lo=map.getZoom()<FAVZ;if(lo||lo!==map._favLo){map._favLo=lo;markers.forEach(syncBadge)}});
 const crumbs=document.getElementById('crumbs'),side=document.getElementById('side');
 function setCrumbs(parts){crumbs.innerHTML=parts.map((p,i)=>i<parts.length-1?`<a href="#${p[1]}">${esc(p[0])}</a><span>›</span>`:`<b>${esc(p[0])}</b>`).join('')}
 
@@ -2665,7 +2666,7 @@ async function shareCopy(l,url,d0){d0&&d0.remove();
  if(await copyText(url)){toast('リストのリンクをコピーしました');return}
  const d=sheet(`<button type="button" class="bx" data-a="close" aria-label="閉じる">✕</button><h3>リストのリンク</h3><p class="rnote">自動でコピーできませんでした。下の文字を長押ししてコピーしてください。</p><textarea class="lin" readonly rows="4" style="width:100%;box-sizing:border-box">${esc(url)}</textarea>`);d.querySelector('textarea').select()}
 /* Alice 12-20：共有は何を共有するのか分かるよう、灰色の見出し行の右端にアイコンで */
-function mlShare(lb){return `<details class="menu gshr"><summary class="gsv" aria-label="${lb}を共有" title="${lb}を共有">${SHARE_SVG}</summary><div class="mbox"><button type="button" id="mklst">リストのリンクで共有</button><button type="button" id="mkimg">画像で保存</button><button type="button" id="mkkml">Google MapsのURLをコピー</button></div></details>`}
+function mlShare(lb){return `<details class="menu gshr"><summary class="gsv" aria-label="${lb}を共有" title="${lb}を共有">${SHARE_SVG}</summary><div class="mbox"><button type="button" id="mklst">リストのリンクで共有</button><button type="button" id="mkimg">画像で保存</button></div></details>`}
 function mlTbx(sh){return '<button type="button" class="thtg mlth" data-mlth role="switch" aria-pressed="'+thOn+'" aria-label="一覧に風景印の画像を表示"><span class="mltx">画像を表示</span><span class="sw" aria-hidden="true"></span></button><button type="button" class="mlcl" data-mlclose aria-label="マイリストを閉じる"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>'}
 function mlTabs(x,n){return `<div class="pane mkt"><div class="tbw"><div class="tb">${[['want','お気に入り'],['been','行った'],['list','リスト']].map(([k,l])=>`<button type="button" data-tab="${k}" aria-pressed="${mlTab===k}">${l}${mlTab===k&&n!=null?`<span class="tcn">${n}</span>`:''}</button>`).join('')}</div>${x?`<div class="tbx">${x}</div>`:''}</div></div>`}
 /* Alice 12-19：マイリストの地図には「〇〇へ」ボタンを出さない。閉じる（✕）と地図の中心の県・地方・全国へ */
