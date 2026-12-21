@@ -1464,7 +1464,7 @@ function areaPrefs(){if(cur==='region'){const r=REGIONS.find(x=>x.k===location.h
 function areaBox(){if(!areaPrefs().length)return '';return `<div class="pane asr">${qbox()}<div class="row hrow" style="align-items:center"><span id="hit"></span><button type="button" class="qstop" id="qstop" hidden>✕ 条件をクリア</button></div></div><ul id="list" hidden></ul>`}
 /* 地図検索（Nominatim）が0件・失敗のとき：手元の地名候補を見出しつきで5件まで開いて出す（GPT ZZ39） */
 const NOMFAIL='<li class="note nf">地図検索ができませんでした</li>';
-/* 通信がない時（測試報告 12-21：断網で0件・埼玉へ飛んだ）：地名からの検索はできないと1行だけ出す。局名・住所の一致は手元のデータなのでそのまま出る */const OFFNOTE='<li class="note nf">オフラインのため、地名からは探せません</li>';function offl(){return navigator.onLine===false}
+/* 通信がない時（測試報告 12-21：断網で0件・埼玉へ飛んだ）：地名からの検索はできないと1行だけ出す。局名・住所の一致は手元のデータなのでそのまま出る */const OFFNOTE='<li class="note nf">オフライン中：局名・住所が一致する局だけ表示しています</li>';function offl(){return navigator.onLine===false}
 function othSec(a,open,k){return candHtml(a.slice(0,5))}
 /* 絞り込み（定番局・本局・変形印・駅近）は県ページだけのもの。全国・地方へ戻ったら外す（再び県に入って0件のまま、を防ぐ。GPT ZZ39） */
 function fltReset(){famousOnly=centralOnly=stationOnly=shapeOnly=false}
