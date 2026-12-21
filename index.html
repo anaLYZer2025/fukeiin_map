@@ -947,7 +947,7 @@ body.ashon .mlth{visibility:hidden}
 .ashoki{position:absolute;z-index:800;right:24px;bottom:40px;padding:0;border:1px solid #c9ced6;border-radius:4px;background:rgba(255,255,255,.7);overflow:hidden;cursor:pointer;line-height:0}
 .leaflet-tooltip.ashtip{padding:2px 7px;border:0;border-radius:4px;background:#fff;color:#1f2a3a;box-shadow:0 1px 3px rgba(0,0,0,.2);white-space:nowrap}
 @media(max-width:820px){.ashlg{left:auto;right:8px;bottom:auto;top:10px}.ashlg .sw i,.ashlg .nm span{width:19px}.ashoki{right:10px;bottom:34px}}
-@media(prefers-color-scheme:dark){.ashlg{background:#243245;border:1px solid #3a4a60;color:#c9d3df}.ashoki{border-color:#3a4a60;background:#111a29}.leaflet-tooltip.ashtip{background:#e9edf2}.leaflet-tooltip.ashtip:before{border-top-color:#e9edf2}}
+@media(prefers-color-scheme:dark){.ashlg{background:#141c28;border:1px solid #3a4a60;color:#c9d3df}.ashoki{border-color:#4a6580;background:#1d3b55}.leaflet-tooltip.ashtip{background:#e9edf2}.leaflet-tooltip.ashtip:before{border-top-color:#e9edf2}}
 </style>
 <style>
 :root{color-scheme:light dark;--acc:#1f3a5f;--bg:#ffffff;--ink:#18202b;--mute:#5a6472;--ai:#1f3a5f;--ai2:#e9eef5;--line:#d6dde6;--sea:#dfe9f3;--land:#f7f4ec;--land2:#efe9da;--shu:#d23b24;--mark:#ffe1a8}
@@ -2774,7 +2774,7 @@ function ashFit(){const b=L.latLngBounds([[31.0,129.3],[45.6,146.0]]);calm()||!m
 function ashRender(){if(!ashActive()){ashClear();return}
  const mc=map.getContainer();mc.classList.add('ash');document.body.classList.add('ashon');if(mlX){mlX.clearLayers();mlXdots=[];mlXm=new Set()}
  if(ashL)ashL.remove();ashL=L.layerGroup().addTo(layers);
- L.rectangle([[-85,-180],[85,180]],{pane:'ashV',stroke:false,fillColor:DARK?'#111a29':'#ffffff',fillOpacity:DARK?1:.35,interactive:false}).addTo(ashL);
+ L.rectangle([[-85,-180],[85,180]],{pane:'ashV',stroke:false,fillColor:DARK?'#1d3b55':'#ffffff',fillOpacity:DARK?1:.35,interactive:false}).addTo(ashL);
  const z=map.getZoom(),muniLv=z>=7,vb=map.getBounds().pad(.2);
  const tip=(ly,h)=>{ly.bindTooltip(h,{direction:'top',className:'ashtip',sticky:true});ly.on('click',e=>{ly.openTooltip(e.latlng)})};
  const glows=[],natG=[];
@@ -2802,7 +2802,7 @@ function ashRender(){if(!ashActive()){ashClear();return}
  document.querySelectorAll('.ashlg,.ashoki').forEach(e=>e.remove());
  const th=muniLv?ASH_THM:ASH_TH,lg=document.createElement('div');lg.className='ashlg';
  lg.innerHTML=`<div class="t">訪れた局数（${muniLv?'市区町村':'都道府県'}）</div><div class="sw">${ASH_PAL.map(c=>`<i style="background:${c}"></i>`).join('')}</div><div class="nm">${th.map((v,i)=>`<span>${i===th.length-1?v+'+':v}</span>`).join('')}</div>`;mc.appendChild(lg);
- if(!muniLv){const f=JAPAN.features.find(x=>x.properties.id===47);if(f){const ph=innerWidth<=820,W=ph?96:130,H=ph?64:86,bb=[126.6,25.95,128.4,26.95],pr=(lo,la)=>[(lo-bb[0])/(bb[2]-bb[0])*W,(bb[3]-la)/(bb[3]-bb[1])*H];
+ if(!muniLv){const f=JAPAN.features.find(x=>x.properties.id===47);if(f){const ph=innerWidth<=820,on=ashPrefCnt(47)>0,W=ph?(on?126:96):(on?176:130),H=ph?(on?84:64):(on?116:86),/* 沖縄に行った局があれば小窓を大きく（Alice 12-22） */bb=[126.6,25.95,128.4,26.95],pr=(lo,la)=>[(lo-bb[0])/(bb[2]-bb[0])*W,(bb[3]-la)/(bb[3]-bb[1])*H];
   let d='';(f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates).forEach(pl=>pl.forEach(r=>{d+='M'+r.map(([lo,la])=>pr(lo,la).map(v=>v.toFixed(1)).join(',')).join('L')+'Z'}));
   const n=ashPrefCnt(47),t=ashTier(n,ASH_TH),bx=document.createElement('button');bx.type='button';bx.className='ashoki';bx.setAttribute('aria-label',`沖縄県 ${n}局`);
   bx.innerHTML=`<svg width="${W}" height="${H}" aria-hidden="true"><path d="${d}" fill="${t>=0?ASH_PAL[t]:ASH_ZERO}" stroke="${ASH_LINE}" stroke-width=".8"/></svg>`;
