@@ -2750,8 +2750,8 @@ function viewLists(keep){
    深色モードは地図の下絵を隠し、自前の県・市区町村の形だけ。沖縄は全国表示のとき右下の小窓に（行っていなくても出す）。 */
 let ashOn=(()=>{try{return localStorage.getItem('fukeiin-ash-v1')==='1'}catch(e){return false}})();
 const ASH_TH=[1,3,5,10,25,60,150,300],ASH_THM=[1,2,3,5,10,20,30,50];
-const ASH_PAL_L=['#7fd0c4','#55bcb1','#33a39d','#1e9696','#0f8a98','#0a7d9c','#086f9c','#0b5f93'];
-const ASH_PAL=DARK?['#2a7a72','#2f8f85','#33a397','#33b5a7','#2fc4b6','#2dd1c3','#35dccf','#45e6dc']:ASH_PAL_L;
+const ASH_PAL_L=['#7fd0c4','#58c3b6','#33b4a9','#1ba39e','#109297','#0c8291','#096f87','#085e7b'];
+const ASH_PAL=DARK?['#2a7a72','#278c81','#239f90','#25b3a1','#2bc5b2','#38d5c5','#52e3d6','#77eee2']:ASH_PAL_L;
 const ASH_ZERO=DARK?'#2c333d':'#e3e6eb',ASH_LINE=DARK?'#3a4350':'#ffffff',ASH_GOLD='#f3bf45',ASH_GW=[0,2.2,2.6,3],ASH_GO=[0,.75,.9,1];
 let ashL=null,ashT=0,_ashMuni=new Map();
 ['ashV','ashF','ashG','ashD','ashGc'].forEach((n,i)=>{const p=map.createPane(n);p.style.zIndex=[440,450,455,630,456][i];if(i!==1&&i!==3)p.style.pointerEvents='none'});
