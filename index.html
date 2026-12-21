@@ -1708,7 +1708,7 @@ let _muniG=null;function addMuni(fc,pid){
  /* となりの県の名前（Alice 12-20）：県ページは地図を動かしても県を切り替えない。県名を押したときだけその県へ */
  JAPAN.features.forEach(f=>{const q=f.properties.id;if(q===pid||!DATA[q])return;const g=L.geoJSON(f);
   const mk=L.marker(PREF_LBL[q]?L.latLng(...PREF_LBL[q]):mainCenter(f),{pane:'muniLbl',interactive:true,bubblingMouseEvents:false,keyboard:false,icon:L.divIcon({className:'muni-lbl npf',html:`<span>${esc(f.properties.nam_ja)}</span>`,iconSize:null})});
-  mk.b=g.getBounds();mk.g=[f.geometry];mk.np=true;mk.p=q;mk.nm=f.properties.nam_ja;mk.tx=f.properties.nam_ja;mk.on('click',e=>{if(!dotTap(e))goKeep('pref-'+q)});muniLabels.push(mk)});
+  mk.b=g.getBounds();mk.g=[f.geometry];mk.np=true;mk.ll0=mk.getLatLng();mk.p=q;mk.nm=f.properties.nam_ja;mk.tx=f.properties.nam_ja;mk.on('click',e=>{if(!dotTap(e))goKeep('pref-'+q)});muniLabels.push(mk)});
  updateMuniLabels();
 }
 /* 点の大きさは縮尺で決める（広域では小さく）。描き直したときも同じ大きさにする */
@@ -1724,7 +1724,7 @@ function dotRad(){const r=dotR();
 const KEY_LBL=new Set(['1:札幌市','1:函館市','1:小樽市','1:旭川市','1:釧路市','4:仙台市','4:宮城郡松島町','11:さいたま市','11:川越市','11:秩父市','12:千葉市','12:成田市','12:銚子市','13:新宿区','13:渋谷区','13:台東区','13:千代田区','13:八王子市','14:横浜市','14:川崎市','14:相模原市','14:鎌倉市','14:小田原市','14:足柄下郡箱根町','14:横須賀市','25:大津市','25:彦根市','25:近江八幡市','25:長浜市','26:京都市','26:宇治市','26:舞鶴市','26:宮津市','26:福知山市','27:大阪市','27:堺市','28:神戸市','28:姫路市','28:豊岡市','28:洲本市','29:奈良市','29:吉野郡吉野町','29:橿原市','37:高松市','37:仲多度郡琴平町','37:小豆郡小豆島町','37:丸亀市','43:熊本市','43:阿蘇市','43:天草市','40:福岡市','40:北九州市','40:太宰府市','40:久留米市','47:那覇市','47:名護市','47:宮古島市','47:石垣市']);
 /* 「市」は省かない（Alice・GPT 12-19：市か町か分からなくなる） */
 /* 大きな政令市名は地図の拡大に合わせて大きくなる（11.5→20px … 14→40px） */
-function bigFs(z){return Math.round(Math.max(20,Math.min(40,20+(z-11.5)*8)))}
+function bigFs(z){return Math.round(Math.max(20,Math.min(34,20+(z-11.5)*6)))}
 function lblTx(mk){return mk.tx||mk.nm||''}
 function updateMuniLabels(){
  const z=map.getZoom(),km=!query&&!place&&!famousOnly&&!centralOnly&&!stationOnly&&!shapeOnly&&!favFilter,isK=mk=>km&&!mk.ward&&KEY_LBL.has(mk.p+':'+mk.nm);
@@ -1744,7 +1744,9 @@ function updateMuniLabels(){
  /* ほかの県の点（灰色・点灯中の県）も地名で隠さない（Alice 12-19：相模原南区） */
  ghosts.forEach(g=>{if(!map.hasLayer(g))return;const q=map.latLngToContainerPoint(g.getLatLng());dots.push([q.x,q.y,(favOf(g.o.id)?FAVR:LIT.has(g.pref)?dr:Math.max(2.5,dr-1))+2,!!favOf(g.o.id),g,!favOf(g.o.id)&&!FAMOUS.has(g.o.id)])});
  const boxes=[];const pop=map._popup&&map._popup._source;/* 検索・絞り込み中は、となりの県名でも点（命中）を隠さない */const flt_=!!(query||place||famousOnly||centralOnly||stationOnly||shapeOnly||favFilter);const npS_=matchMedia('(max-width:820px)').matches;let _ctl=null;const ctl_=()=>{if(!_ctl){const C=map.getContainer().getBoundingClientRect();_ctl=[...map.getContainer().querySelectorAll('.leaflet-control-zoom,.locb,.leaflet-control-attribution,.mapback,#islb .isl,.mapgo')].filter(x=>x.offsetParent).map(x=>{const r=x.getBoundingClientRect();return [r.left-C.left,r.top-C.top,r.right-C.left,r.bottom-C.top]});/* 右上の「〇〇で探す」は後から出るので、場所をいつも空けておく */_ctl.push([C.width-(npS_?150:200),0,C.width,npS_?44:54])}return _ctl};const fa=mk=>!!mk.city&&z>=11.5;muniLabels.slice().sort((a,b)=>(!!a.np-!!b.np)||(fa(a)-fa(b))||(isK(b)-isK(a))||(!!b.city-!!a.city)||(b.lblA-a.lblA)).forEach(mk=>{let on=mk.lblOn;const faint=fa(mk),key=isK(mk)&&!faint,yield_=km&&z<10&&!faint;
-  if(on){const tx=lblTx(mk,z),pt=map.latLngToContainerPoint(mk.getLatLng()),n=tx.length,fs=fa(mk)?bigFs(z)*1.08:mk.np?(npS_?21.5:30):12.3,bw=n*fs/2+(mk.np?6:5),bh=fa(mk)?bigFs(z)*.65:mk.np?(npS_?13:17):11;
+  /* となりの県名は、一度置いたら地図の同じ地点に留める（Alice 12-21：動かすたびに跳ぶ）。その地点が画面から出たら置き直す */
+  if(mk.np){if(on&&mk.pll){const q=map.latLngToContainerPoint(mk.pll),S=map.getSize();if(q.x>0&&q.y>0&&q.x<S.x&&q.y<S.y){if(!layers.hasLayer(mk))layers.addLayer(mk);return}}mk.pll=null}
+  if(on){const tx=lblTx(mk,z),pt=map.latLngToContainerPoint(mk.np?mk.ll0:mk.getLatLng()),n=tx.length,fs=fa(mk)?bigFs(z)*1.08:mk.np?(npS_?21.5:30):12.3,bw=n*fs/2+(mk.np?6:5),bh=fa(mk)?bigFs(z)*.65:mk.np?(npS_?13:17):11;
    /* 本局・定番局・マイリストの点に重ならない位置を、原位置→上→下→左→右の順に探す。どこも重なるならこの縮尺では出さない */
    const sy=bh+dr+4,sx=bw+dr+4,cand=[[0,0],[0,-sy],[0,sy],[-sx,0],[sx,0],[-sx,-sy],[sx,-sy],[-sx,sy],[sx,sy],[0,-2*sy],[0,2*sy]];
    /* となりの県名（Alice 12-21）：県の真ん中（地図の県名の位置）に堂々と。そこが画面の外・端なら、見えている部分のうち中心にいちばん近い所へ */
@@ -1762,10 +1764,10 @@ function updateMuniLabels(){
     if(mk.np){const S=map.getSize();if(bx[0]<4||bx[1]<4||bx[2]>S.x-4||bx[3]>S.y-4)continue;/* 地図のボタン（戻る・現在地・離島など）と重ねない */if(ctl_().some(o=>bx[0]<o[2]+6&&o[0]-6<bx[2]&&bx[1]<o[3]+6&&o[1]-6<bx[3]))continue}if(boxes.some(o=>bx[0]<o[2]&&o[0]<bx[2]&&bx[1]<o[3]&&o[1]<bx[3]))continue;if(mk.g&&!mk.np&&![[0,0],[-bw/2,0],[bw/2,0],[0,-bh/2],[0,bh/2]].every(([u,v])=>inGeoms(map.containerPointToLatLng([pt.x+ox+u,pt.y+oy+v]),mk.g)))continue;let sc=0;
     for(const d of dots){if(d[4]._lh)continue;if(d[0]+d[2]>bx[0]&&d[0]-d[2]<bx[2]&&d[1]+d[2]>bx[1]&&d[1]-d[2]<bx[3])sc+=faint?.6:mk.np&&!flt_&&d[4].pref===mk.p&&!favOf(d[4].o.id)&&d[4]!==pop?.02:key&&d[5]&&d[4]!==pop?(z<10?0:.5):yield_&&d[5]&&d[4]!==pop?4:d[3]?1000:100}
     sc+=c===sticky?(mk.np?(sc<100?-1e3:0):sc?0:-1):Math.hypot(ox-T[0],oy-T[1])/100;if(sc<bs){bs=sc;best=[ox,oy,bx]}}
-   if(!best||bs>=(faint?1e9:key?100:yield_?13:100))on=false;else{boxes.push(best[2]);if(key||yield_||mk.np){const bx=best[2];dots.forEach(d=>{if(!mk.np&&d[5]&&d[4]!==pop&&d[0]+d[2]>bx[0]&&d[0]-d[2]<bx[2]&&d[1]+d[2]>bx[1]&&d[1]-d[2]<bx[3]){d[4]._lh=true;layers.removeLayer(d[4])}})}mk.lo=[best[0],best[1]];mk.pll=map.containerPointToLatLng([pt.x+best[0],pt.y+best[1]])}}
+   if(!best||bs>=(faint?1e9:key?100:yield_?13:100))on=false;else{boxes.push(best[2]);if(key||yield_||mk.np){const bx=best[2];dots.forEach(d=>{if(!mk.np&&d[5]&&d[4]!==pop&&d[0]+d[2]>bx[0]&&d[0]-d[2]<bx[2]&&d[1]+d[2]>bx[1]&&d[1]-d[2]<bx[3]){d[4]._lh=true;layers.removeLayer(d[4])}})}mk.lo=[best[0],best[1]];mk.pll=map.containerPointToLatLng([pt.x+best[0],pt.y+best[1]]);if(mk.np){/* 印そのものをその地点へ移す：拡大・縮小しても地図からずれない */mk.setLatLng(mk.pll);mk.lo=[0,0]}}}
   if(on&&!layers.hasLayer(mk))layers.addLayer(mk);
   if(!on&&layers.hasLayer(mk))layers.removeLayer(mk);
-  if(on){const el=mk.getElement&&mk.getElement(),sp=el&&el.firstChild;if(sp){sp.classList.toggle('big',fa(mk));sp.style.fontSize=fa(mk)?bigFs(z)+'px':'';sp.style.lineHeight=fa(mk)?Math.round(bigFs(z)*1.2)+'px':'';const t=lblTx(mk,z);if(sp.textContent!==t)sp.textContent=t;const o=mk.lo||[0,0];sp.style.transform=o[0]||o[1]?`translate(calc(-50% + ${o[0]}px),calc(-50% + ${o[1]}px))`:''}}});
+  if(on){const el=mk.getElement&&mk.getElement(),sp=el&&el.firstChild;if(sp){sp.classList.toggle('big',fa(mk));sp.style.fontSize=fa(mk)?bigFs(z)+'px':'';/* 大きい市名は拡大するほど薄く（Alice 12-21：動かすと目立つ） */sp.style.opacity=fa(mk)?((DARK?.6:.75)-.3*Math.max(0,Math.min(1,(z-11.5)/2.5))).toFixed(2):'';sp.style.lineHeight=fa(mk)?Math.round(bigFs(z)*1.2)+'px':'';const t=lblTx(mk,z);if(sp.textContent!==t)sp.textContent=t;const o=mk.lo||[0,0];sp.style.transform=o[0]||o[1]?`translate(calc(-50% + ${o[0]}px),calc(-50% + ${o[1]}px))`:''}}});
  const r=dotR();
  markers.forEach(m=>{m.r0=r;m.setRadius(favOf(m.o.id)?FAVR:r)});ghosts.forEach(g=>g.setRadius(LIT.has(g.pref)?r:Math.max(2.5,r-1)));
  vecBlock();
