@@ -1,0 +1,17 @@
+# 地名候補データ data/places.json の作り方
+
+入力（大きいので repo に入れない）：プロジェクトファイル `fukeiin/tools/places_build/`（osm_raw.json, places_base.json, tmp_pv_copy/, 市区町村境界 jt/…/N03-21_210101.json は smartnews-smri/japan-topography から）。
+作業フォルダにそれらを置き、そこで実行する。
+
+1. `osm.py`（Overpass）→ osm_raw.json：ja.wikipedia タグ付きの施設 + 駅
+2. `pv.py` / `pvc.py`（GitHub Actions で実行。コンテナからは 429）→ tmp_pv_copy/out*/pv*.json（out と out2 を使う。out3 は使わない）
+3. `python3 build.py` → cand.json + same_title_report.json
+4. `python3 mkplaces.py 0` → places_new.json = data/places.json（0 = 閲覧数の下限なし。公開中のものと同じ）
+
+## 同じ記事を指す点が複数あるとき（ZZ102 gg2、Alice OK 2026-12-21）
+- 実在の地点は削除しない。記事の人気（閲覧数）を持つのは、記事名と一致し所在地も合う1点だけ。ほかは人気 0（cand の z=1）。
+- 名前の比べ方：空白・全半角・旧字体をそろえる。完全一致 > 含む／共通4字以上 > 不一致。括弧の消歧義（清水寺 (京都市)）は所在地で確かめる（境界は簡略版なので市町村 1.5km・県 15km の余裕）。合わなければ人気なし。
+- 同じ名前の点と面（同じ県内）は1つにまとめる。名前が違えば別の地点（稲荷山 ≠ 伏見稲荷大社）。
+- 3か所以上・5km 以上に散らばる記事（チェーン・団体・大学・街道・古墳群）→ same_title_report.json の review_multi で復核。店・銀行・会社・ホテルは人気を持たず、人気 0 の点としても残さない。
+- 一致する点がなく全部 5km 以内（金閣寺 ↔ 鹿苑寺）→ 従来どおり1点が人気を持つ。
+- 報告 same_title_report.json：review_multi（復核）、merged（まとめた id）、zero_popularity（人気を外した点と理由）、dropped（落とした店など）。
