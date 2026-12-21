@@ -2,7 +2,7 @@
 #   python3 build.py <県コード>
 # 材料（無いものは空として扱う。★は必須）:
 #   ★pref.json(coords.py) ★kw.json(kwfin.py) ★off.json(offread.py) ★adr.json(adr.py) ★kwread.json(kwread.py)
-#   ★muni_min.json / muni_fine.json(muni.py) label.json(label.py) why.json 定番局の見どころ {id:文} henkei.json(kwgen.py)
+#   ★muni_min.json / muni_fine.json(muni.py) label.json(label.py) why.json 見どころ {id:文}（定番以外の局も可） teiban.json 定番局 [id]（無ければ why.json の局） henkei.json(kwgen.py)
 #   own.json 独自解説 {id:文}  haishi.json(haishi.py)  crop.json(crop.py)  notice.json(notice.py：通知と失効条目を外す)
 #   extra.json 手直し: drop[id] names{id:局名} dclear[id] dcopy{id:元id} coord{id:[la,lo]} addr{id:住所} sdate{id:使用開始日}
 #     rename[id](局名変更) date_fix{id:日付} rito[id](離島) yurai[id](郵頼のみ) key_lbl[市町村名](常に出す名前)
@@ -16,6 +16,12 @@ why = opt('why.json', None)
 if why is None and os.path.exists(P.f('why.py')):          # 旧形式 WHY={...}
     why = ast.literal_eval(open(P.f('why.py'), encoding='utf-8').read().split('=', 1)[1].strip())
 why = {str(k): v for k, v in (why or {}).items()}
+# 定番局は teiban.json（id の配列）。見どころ（why）とは独立（ZZ51/ZZ57：見どころから定番を推さない）。
+#   作業フォルダの teiban.json → 無ければ tools/addpref/teiban/NN.json（公開中の名単を凍結したもの）→ どちらも無ければ止める。
+#   定番ゼロの県は [] を明示して置く。
+_tb = P.f('teiban.json') if os.path.exists(P.f('teiban.json')) else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'teiban', P.p2 + '.json')
+if not os.path.exists(_tb): sys.exit(f'定番の名単がありません：{P.f("teiban.json")} を作る（定番ゼロなら [] と書く）')
+TEIBAN = [str(x) for x in json.load(open(_tb, encoding='utf-8'))]
 # --- 最寄駅（1km 以内・徒歩 = 距離×1.25/80m/分 切り上げ、2駅まで）---
 ST = []
 for g in json.load(open(SHARED + '/stations.json', encoding='utf-8')):
@@ -58,17 +64,18 @@ if miss: sys.exit(f'kwread.json に無い語 {miss[:20]} → kwread.py をやり
 noread = sorted(ids - set(off)) + sorted(ids - set(adr['address']))
 if noread: sys.exit(f'読みが無い局 {noread[:20]}')
 mn = {f['properties']['name'] for f in muni['features']}
+mnk = mn | {w[0] for w in P.wards}   # KEY_LBL には政令市名（区の親、例 22:浜松市・1:札幌市）も入れられる
 pk = {'pref': P.code, 'offices': out, 'muni': muni, 'muni_fine': opt('muni_fine.json', None),
       'near': NEAR, 'own': sel({str(k): v for k, v in opt('own.json', {}).items()}), 'kw': sel(kw), 'why': sel(why),
       'crop': sel(opt('crop.json', {})), 'read_off': sel(off), 'read_adr': sel(adr['address']),
-      'famous': [int(k) for k in why if k in ids], 'henkei': [x for x in opt('henkei.json', []) if str(x) in ids],
+      'famous': [int(k) for k in TEIBAN if k in ids], 'henkei': [x for x in opt('henkei.json', []) if str(x) in ids],
       'rename': [x for x in E.get('rename', []) if str(x) in ids], 'unknown': UNK,
       'rito': [x for x in E.get('rito', []) if str(x) in ids], 'yurai': [x for x in E.get('yurai', []) if str(x) in ids],
       'date_fix': {str(k): v for k, v in E.get('date_fix', {}).items()},
-      'label': {k: v for k, v in opt('label.json', {}).items() if k in mn}, 'key_lbl': [n for n in E.get('key_lbl', []) if n in mn],
+      'label': {k: v for k, v in opt('label.json', {}).items() if k in mn}, 'key_lbl': [n for n in E.get('key_lbl', []) if n in mnk],
       'haishi': opt('haishi.json', []), 'kyuin': sel(opt('kyuin.json', {})), 'islands': E.get('islands'), 'isl_main': E.get('isl_main'), 'fit_box': E.get('fit_box'),
       'read_kw': {w: kr[w] for w in sorted(used)}, 'admin': adr['admin']}
-bad = [k for k in pk['label'] if k not in mn] + [n for n in E.get('key_lbl', []) if n not in mn]
+bad = [k for k in pk['label'] if k not in mn] + [n for n in E.get('key_lbl', []) if n not in mnk]
 if bad: print('WARN 市町村名が境界に無い:', bad)
 P.save('package.json', pk)
 print(P.name, '局', len(out), '(drop', len(drop), ') 定番', len(pk['famous']), '変形', len(pk['henkei']), '駅近データ', len(NEAR),
