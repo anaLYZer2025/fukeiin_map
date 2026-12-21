@@ -1054,7 +1054,7 @@ html.xpv.xps .mapgo,html.xpv.xps .leaflet-control-container .leaflet-top,html.xp
 html.xpv #xph{display:flex;align-items:center;justify-content:center;height:22px;background:var(--bg);border-top:1px solid var(--line);touch-action:none;cursor:grab;position:relative;z-index:5;box-shadow:0 -3px 8px rgba(0,0,0,.08)}
 #xph i{display:block;width:40px;height:4px;border-radius:2px;background:var(--mute);opacity:.45}
 }
-#list li.xpo,#list li.xp{background:var(--ai2,#eef3f8)}
+#list li.xpo,#list li.xp{background:var(--ai2,#eef3f8)}/*Alice 12-21 iPhone：展開した行の右端「地図」も同じ浅い青に（透明任せにせず色を直接指定）*/#list li.xpo>a.nav,#list li.xpo>.nav,#list li.xpo>button{background:var(--ai2,#eef3f8)!important}
 #list li.xpo button{background:transparent}
 #list li.xpo small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block!important;-webkit-line-clamp:unset!important}
 #list li.xp{display:block;padding:10px 16px 4px;border-bottom:1px solid var(--line)}
@@ -1077,7 +1077,7 @@ html.xpv #xph{display:flex;align-items:center;justify-content:center;height:22px
 #list li.xp .xpf{display:flex;justify-content:space-between;margin-top:4px}
 #list li.xp .xpf button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:700;color:#2a6fd6;padding:8px 2px}
 .xpic{position:relative}.xpic .xpring{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:rgba(224,48,30,.28);animation:mepl 2s ease-out infinite;border:2px solid rgba(255,255,255,.95);box-sizing:border-box}/*Alice 12-21：赤い輪に白い縁（青い現在地・定番の赤い点と見分ける）*/.xpic .xplb{position:absolute;left:50%;top:-36px;transform:translateX(-50%);white-space:nowrap;background:#d93a2b;color:#fff;font-size:11px;font-weight:700;line-height:1;padding:4px 7px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.3)}.xpic.xpb .xpring{background:rgba(43,125,233,.28)}.xpic.xpb .xplb{background:#2b7de9}@media(prefers-reduced-motion:reduce){.xpic .xpring{animation:none;opacity:.7}}
-@media(prefers-color-scheme:dark){#list li.xpo,#list li.xp{background:#1a2433}#list li.xp .xpf button,#list li.xp .xn p a{color:#7fb0ff}#list li.xp .xi,#list li.xp .xi .im,#list li.xp .xi .imc{background:#e9e6df}}
+@media(prefers-color-scheme:dark){#list li.xpo,#list li.xp{background:#1a2433}#list li.xpo>a.nav,#list li.xpo>.nav,#list li.xpo>button{background:#1a2433!important}#list li.xp .xpf button,#list li.xp .xn p a{color:#7fb0ff}#list li.xp .xi,#list li.xp .xi .im,#list li.xp .xi .imc{background:#e9e6df}}
 .fv.shr{flex:0 0 40px;display:flex;align-items:center;justify-content:center;border-color:var(--line);color:var(--ink);padding:0}
 </style>
 <style id="landcss">/* 手機の横向き：見出しを1行にし、地図を画面の高さに収め、カードは中でスクロール（12-21 極端テスト：お気に入り/行ったが画面外） */
@@ -2878,7 +2878,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shar
  // 横棒：ドラッグで高さ、押すと一覧が下がる
  function dragH(h){let st=null;h.addEventListener('pointerdown',e=>{h.setPointerCapture(e.pointerId);st={y:e.clientY,mh:parseFloat(getComputedStyle(R).getPropertyValue('--xmh'))||0,mv:false}});
   h.addEventListener('pointermove',e=>{if(!st)return;const dy=e.clientY-st.y;if(Math.abs(dy)>5)st.mv=true;if(!st.mv)return;const a=avail(),mh=Math.max(a*.2,Math.min(a*.8,st.mh+dy));R.style.setProperty('--xmh',Math.round(mh)+'px');R.classList.toggle('xps',mh<a*.5);map.invalidateSize({pan:false})});
-  const end=()=>{if(!st)return;const a=avail(),mh=parseFloat(getComputedStyle(R).getPropertyValue('--xmh')),f=1-mh/a;let nf;if(!st.mv)nf=xpF>=.5?.2:.8;else nf=Math.max(.2,Math.min(.8,f));st=null;setF(nf,true)};
+  const end=e=>{if(!st)return;/* Alice 12-21：横棒を下へドラッグしたら、しまっていた見出しも出す */if(st.mv&&e&&e.clientY>st.y&&R.classList.contains('xphd')){acc=0;hdSet(false)}const a=avail(),mh=parseFloat(getComputedStyle(R).getPropertyValue('--xmh')),f=1-mh/a;let nf;if(!st.mv)nf=xpF>=.5?.2:.8;else nf=Math.max(.2,Math.min(.8,f));st=null;setF(nf,true)};
   h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
  /* 一覧を下へ読むあいだは上の見出し2行を一時的にしまい、上へ戻すと出す（GPT ZZ90。?xh=0 で無効） */
  /* 見出しの出し入れでは地図の高さを変えない（中心を合わせ直すと地図が一度跳ねる。Alice 12-21 iPhone）。一覧の高さだけ変える */
