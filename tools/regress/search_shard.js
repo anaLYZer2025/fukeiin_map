@@ -2,13 +2,14 @@
 //   node tools/regress/search_shard.js <repo> <out dir> [--shard i/N] [--prefs 24,26] [--sample 30] [--seed 1]
 //   --shard i/N   全チェックを N 等分した i 番目（0 始まり）だけ。Actions で並列に走らせる用。
 //   --prefs       その県に関わるチェックは全部（加えた・直した県の毎回テスト）。
+//   --keys m|亀山,a|明和町  その語だけ（直したかの確認用）
 //   --sample n    それ以外の県は 1 県 n 個ずつ（図案語・局名それぞれ）。seed 固定で毎回同じ、seed を変えると入れ替わる。
 //                 --prefs も --sample もなければ全部（夜の全量）。
 // 結果は <out>/shard_i.jsonl に少しずつ追記する。途中で止まっても同じコマンドで続きから走る（同じ index.html のときだけ）。
 // まとめ：node tools/regress/search_report.js <out> [--baseline <前回の out>] → REPORT.md。未実行が 1 つでもあれば「未完了」。
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const argv=process.argv.slice(2),REPO=argv[0]||'.',OUT=argv[1]||'/tmp/sreg';const opt=k=>{const i=argv.indexOf('--'+k);return i<0?null:argv[i+1]};
-const [SI,SN]=(opt('shard')||'0/1').split('/').map(Number),PREFS=(opt('prefs')||'').split(',').filter(Boolean).map(Number),SAMPLE=+(opt('sample')||0),SEED=+(opt('seed')||1);
+const KEYS=(opt('keys')||'').split(',').filter(Boolean);const [SI,SN]=(opt('shard')||'0/1').split('/').map(Number),PREFS=(opt('prefs')||'').split(',').filter(Boolean).map(Number),SAMPLE=+(opt('sample')||0),SEED=+(opt('seed')||1);
 fs.mkdirSync(OUT,{recursive:true});
 const html0=fs.readFileSync(path.join(REPO,'index.html'),'utf8');const VER=crypto.createHash('sha1').update(html0).digest('hex').slice(0,12);
 const PAGE=function(){
@@ -39,7 +40,9 @@ const PAGE=function(){
     if(!eq(H,T))iss.push(r+'：ひらがな≠カタカナ');if(!eq(T,Z))iss.push(r+'：半角≠全角');
     const extra=H.filter(i=>!K.includes(i)),bad=extra.filter(i=>{const ks=(kwOf(i)||[]).concat(typeof cpOf==='function'?cpOf(i):[]);return !ks.some(x=>readOf(x).map(hira).includes(hira(r)))});
     if(bad.length)iss.push(r+'：同音の語がない局が混ざる '+bad.length+'（'+bad.slice(0,3).map(i=>byId[i].n).join('・')+'）')}
-   const miss=K.filter(i=>!U.has(i));if(rs.length&&miss.length)iss.push('漢字でしか出ない局 '+miss.length+'（'+miss.slice(0,3).map(i=>byId[i].n).join('・')+'）')}
+   /* 仕様：漢字の「清水」「阿蘇」などは 〇〇寺・〇〇山 などを持つ局も足す（motifPlan の PSX）。かなでは足さないので、その局は「漢字でしか出ない」に数えない */
+   const PSX=['寺','神社','神宮','大社','八幡宮','城','山'],kq=kstrict(qNorm(k)),psx=i=>{const ks=kwOf(i)||[];return PSX.some(x=>kwEq(ks,kq+x))};
+   const miss0=K.filter(i=>!U.has(i)),miss=miss0.filter(i=>!psx(i));if(rs.length&&miss.length)iss.push('漢字でしか出ない局 '+miss.length+'（'+miss.slice(0,3).map(i=>byId[i].n).join('・')+'）')}
   else if(c.t==='o'){const id=+c.k,o=byId[id],rd=READ_OFF[id];[o.n,o.n+'郵便局',hira(rd),kata(rd),han(rd),hira(rd)+'ゆうびんきょく'].forEach(q=>{if(!S(q,true).includes(id))iss.push('「'+q+'」で自局が出ない')});
    const H=S(hira(rd),true),T=S(kata(rd),true);if(!eq(H,T))iss.push('ひらがな≠カタカナ');const N=S(o.n,true);h=fnv(N);n=N.length}
   else if(c.t==='a'){const kj=c.k,rd=ADMIN[kj];const K=S(kj,true),H=S(rd,true),T=S(kata(rd),true);h=fnv(K);n=K.length;
@@ -59,6 +62,7 @@ const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.i
  if(PREFS.length||SAMPLE){const R=rnd(SEED),keep=new Set();C.forEach((c,i)=>{if(c.t==='c'||c.p.some(x=>PREFS.includes(x))||(c.t==='a'&&!SAMPLE))keep.add(i)});
   if(SAMPLE)for(let k=1;k<=47;k++){if(PREFS.includes(k))continue;for(const t of ['m','o','a']){const idx=C.map((c,i)=>c.t===t&&c.p.includes(k)?i:-1).filter(i=>i>=0);for(let j=idx.length-1;j>0;j--){const r=Math.floor(R()*(j+1));[idx[j],idx[r]]=[idx[r],idx[j]]}idx.slice(0,t==='a'?Math.ceil(SAMPLE/3):SAMPLE).forEach(i=>keep.add(i))}}
   C=C.filter((c,i)=>keep.has(i))}
+ if(KEYS.length)C=C.filter(c=>KEYS.includes(c.t+'|'+c.k));/* --keys m|亀山,a|明和町 ＝ その語だけ（直したかの確認用） */
  C=C.filter((c,i)=>i%SN===SI);
  const F=path.join(OUT,`shard_${SI}.jsonl`),META=path.join(OUT,`shard_${SI}.meta.json`);
  const done=new Set();if(fs.existsSync(F)&&fs.existsSync(META)&&JSON.parse(fs.readFileSync(META)).ver===VER)fs.readFileSync(F,'utf8').split('\n').filter(Boolean).forEach(l=>{const r=JSON.parse(l);done.add(r.t+'|'+r.k)});else if(fs.existsSync(F))fs.unlinkSync(F);
