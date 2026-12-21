@@ -1935,7 +1935,8 @@ function labelPoint(geom){const polys=geom.type==='Polygon'?[geom.coordinates]:g
 const TOUCH=matchMedia('(hover:none)').matches;
 function dotTap(e){const p=e&&e.containerPoint;if(!p)return false;let best=null,bd=1e9;markers.concat(ghosts).forEach(m=>{if(!map.hasLayer(m))return;const q=map.latLngToContainerPoint(m.getLatLng()),d=q.distanceTo(p);if(d<=Math.max(m.getRadius()+6,TOUCH?22:12)&&d<bd){bd=d;best=m}});if(!best)return false;best.bringToFront();best.openPopup();return true}
 /* 地名を動かすのは自分の市町村の中だけ */
-function inGeoms(ll,gs){const p=[ll.lat,ll.lng];return gs.some(g=>(g.type==='Polygon'?[g.coordinates]:g.coordinates).some(pl=>inRing(p,pl[0])))}
+/* 輪ごとの外接矩形を覚えておき、外なら点内判定を省く（拡大縮小のたびの地名の置き場所探しが重かった。Alice 12-22） */function ringBB(r){let b=r._bb;if(!b){let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const [x,y] of r){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}b=r._bb=[x0,y0,x1,y1]}return b}
+function inGeoms(ll,gs){const p=[ll.lat,ll.lng];return gs.some(g=>(g.type==='Polygon'?[g.coordinates]:g.coordinates).some(pl=>{const b=ringBB(pl[0]);return p[1]>=b[0]&&p[1]<=b[2]&&p[0]>=b[1]&&p[0]<=b[3]&&inRing(p,pl[0])}))}
 /* 市区町村の境界は、表示する県の細かい版を別ファイルで後から読む（index.html を軽く保つ）。読めたら同じ位置のまま描き直す */
 const MUNI_FINE={};function loadFine(id){id=+id;if(id in MUNI_FINE)return;MUNI_FINE[id]=null;
  fetch('data/muni/'+String(id).padStart(2,'0')+'.json?v=1').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.features)return;MUNI_FINE[id]=j;MUNI[id]=j;delete _rg[id];if(MLN[id])mlnMk(id);
