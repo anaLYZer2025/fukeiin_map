@@ -2792,7 +2792,7 @@ function ashRender(){if(!ashActive()){ashClear();return}
   L.geoJSON(g,{pane:'ashG',interactive:false,className:'ashg'+lv,style:{color:ASH_GOLD,weight:ASH_GW[lv],opacity:ASH_GO[lv],fill:false,lineJoin:'round'}}).addTo(ashL)});
  /* 縮尺12以上：行った局＝緑の小点、まだの局＝白抜きの丸。押すとカード */
  if(z>=12){const b=map.getBounds().pad(.1);Object.keys(DATA).forEach(k=>{if(!prefBC(+k).intersects(b))return;DATA[k].forEach(o=>{if(!b.contains([o.la,o.lo]))return;const bn=favs.been.has(o.id);
-  const m=L.circleMarker([o.la,o.lo],bn?{pane:'ashD',radius:5,color:'#fff',weight:1.5,fillColor:COL.been,fillOpacity:1}:{pane:'ashD',radius:3,color:DARK?'#6b7686':'#9aa3b0',weight:1,opacity:.9,fillColor:DARK?'#1b222c':'#fff',fillOpacity:.6}).addTo(ashL);
+  const m=L.circleMarker([o.la,o.lo],bn?{pane:'ashD',radius:5,color:'#fff',weight:1.5,fillColor:COL.been,fillOpacity:1}:{pane:'ashD',radius:4.5,color:DARK?'#8a94a3':'#8a94a3',weight:1.5,opacity:1,fillColor:DARK?'#1b222c':'#fff',fillOpacity:.75}).addTo(ashL);
   m.bindTooltip(o.n,{direction:'top',offset:[0,-5]});m.on('click',()=>{lzPrefLoad(+k).then(()=>{m.bindPopup(()=>popup(o),{maxWidth:popW(),autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]}).openPopup()}).catch(()=>{})})})})}
  /* 凡例と沖縄の小窓 */
  document.querySelectorAll('.ashlg,.ashoki').forEach(e=>e.remove());
