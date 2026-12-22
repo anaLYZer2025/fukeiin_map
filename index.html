@@ -940,7 +940,7 @@ aside details.note>summary{min-height:32px;box-sizing:border-box;padding:7px 16p
 .gseg button{position:relative;flex:1 1 0;min-width:90px;white-space:nowrap;font:inherit;font-weight:600;font-size:12px;line-height:1;padding:5px 9px;border:0;background:transparent;color:#6b7686;cursor:pointer}
 .gseg button[aria-pressed=true]{color:#1f2a3a}
 @media(prefers-color-scheme:dark){.gseg{background:#2a323d}.gseg:before{background:#4a5568;box-shadow:none}.gseg button{color:#9aa6b5}.gseg button[aria-pressed=true]{color:#fff}}
-/* 画像を表示：足あとマップでもリストは見えるので消さない（Alice 12-22） */.ash.ashpop .ashtip{display:none}/* スマホの足あとマップ：一覧はたたみ、地図を広く（Alice 12-22：地図を見るためのモード） */@media (max-width:820px){body.ashon:not(.ashx) #side #list,body.ashon:not(.ashx) #side #list~*{display:none!important}body.ashon .ashh{display:flex}body.ashon:not(.ashx) .mlth{visibility:hidden}}.ashh{display:none;justify-content:center;align-items:center;height:20px;margin-bottom:-6px;cursor:pointer;touch-action:none}.ashh i{width:36px;height:3px;border-radius:2px;background:#c4cad3}@media(prefers-color-scheme:dark){.ashh i{background:#4a5263}}/* 絞り込み行と件数行は同じ高さ（Alice 12-22） */.ashcnt{box-sizing:border-box;min-height:47px;padding:0 16px}
+/* 画像を表示：足あとマップでもリストは見えるので消さない（Alice 12-22） */.ash.ashpop .ashtip{display:none}/* スマホの足あとマップ：一覧はたたみ、地図を広く（Alice 12-22：地図を見るためのモード） */@media (max-width:820px){body.ashon:not(.ashx) #side #list,body.ashon:not(.ashx) #side #list~*{display:none!important}body.ashon .ashh{display:flex}body.ashon:not(.ashx) .mlth{visibility:hidden}}.ashh{display:none;justify-content:center;align-items:center;height:20px;margin-bottom:-6px;cursor:pointer;touch-action:none}/* つまみの横棒：全サイト同じ形・同じ色（Alice 12-23） */.ashh i,#xph i{display:block;width:30px;height:3px;border-radius:2px;background:var(--mute);opacity:.45}/* 絞り込み行と件数行は同じ高さ（Alice 12-22） */.ashcnt{box-sizing:border-box;min-height:47px;padding:0 16px}
 .ash .leaflet-pts-pane,.ash .leaflet-badge-pane,.ash .leaflet-muniLn-pane{display:none}
 .ashg3{filter:drop-shadow(0 0 2px rgba(255,200,60,.8))}
 .ashlg{position:absolute;z-index:800;left:56px;bottom:24px;background:rgba(255,255,255,.94);border-radius:6px;padding:5px 8px 4px;box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:11px;line-height:1.2;color:#4a5566;pointer-events:none}
@@ -1079,7 +1079,6 @@ html.xpv header{position:fixed;top:0;left:0;right:0;z-index:1200;transition:tran
 html.xpv.xps .mapgo,html.xpv.xps .leaflet-control-container .leaflet-top,html.xpv.xps .leaflet-control-container .leaflet-bottom.leaflet-left{display:none!important}
 #xph{display:none}
 html.xpv #xph{display:flex;align-items:center;justify-content:center;height:22px;background:var(--bg);border-top:1px solid var(--line);touch-action:none;cursor:grab;position:relative;z-index:5;box-shadow:0 -3px 8px rgba(0,0,0,.08)}
-#xph i{display:block;width:40px;height:3px;border-radius:2px;background:var(--mute);opacity:.45}
 }
 #list li.xpo,:is(#list,.gxl) li.xp{background:var(--ai2,#eef3f8)}/*Alice 12-21 iPhone：展開した行の右端「地図」も同じ浅い青に（透明任せにせず色を直接指定）*/#list li.xpo>a.nav,#list li.xpo>.nav,#list li.xpo>button{background:var(--ai2,#eef3f8)!important}
 #list li.xpo button{background:transparent}
