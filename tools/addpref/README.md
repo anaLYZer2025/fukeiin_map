@@ -70,6 +70,7 @@ git checkout -b claude/<分支> origin/main          # 一定从最新 main 开�
 python3 tools/addpref/build.py 22                  # → ~/work/<slug>/package.json
 python3 tools/addpref/integrate.py 22              # 写进 index.html + data/
 node tools/motif_cp.js                             # 复合词索引重建；看新增的 採用 对，不对的加到 data/motif_cp_rules.json deny
+node tools/motif_cat.js                            # 大类（花/動物/鳥/魚/虫/木/仏教）：列出没分类的新词和要看原图的局，规则见 data/MOTIF_CAT.md；最后 --check 要 OK
 ```
 `integrate.py` 先删掉这个县原有的全部内容（局ID、市町村名、`HAISHI` 里 p=县代码、`ISLANDS`/`FIT_BOX`/`ISL_MAIN` 的这一县），再放入新内容，所以**可以反复跑**；数据没变时 index.html 一个字节都不变。`READ_KW`（词读音）等全国共用的只增不删。
 - `--check`：只显示会变的常量，不写文件。

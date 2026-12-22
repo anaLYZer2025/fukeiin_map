@@ -35,6 +35,8 @@ const PAGE=function(){
   CASES.forEach(([q,pl])=>C.push({t:'c',k:q+(pl?'\t1':''),p:[]}));
   /* 表記ゆれ（MOTIF_EQ）：同じ組の書き方はどれでも同じ局が出る。漢字かな混じり（ゆき達磨＝雪だるま）も */
   MOTIF_EQ.forEach(g=>C.push({t:'e',k:g.join('/'),p:[]}));EQ_MIX.forEach(g=>C.push({t:'e',k:g.join('/'),p:[]}));
+  /* 大分類（MOTIF_CAT）：分類で探すと、その分類の語を持つ局が全部出る。別名は同じ結果。「〇〇の木」は〇〇の局を全部含み、木の絵の局が先 */
+  Object.keys(MOTIF_CAT.w||{}).forEach(c=>C.push({t:'k',k:c,p:[]}));['桜の木','松の木','梅の木','もみじの木','サクラの木','さくらのき'].forEach(q=>C.push({t:'k',k:q,p:[]}));
   return C};
  window.__RUN=(checks,ADMIN)=>checks.map(c=>{const iss=[];let h='',n=0;try{
   if(c.t==='m'){const k=c.k,K=S(k);h=fnv(K);n=K.length;const rs=readOf(k).filter(r=>isKana(r));const U=new Set();rs.forEach(r=>S(hira(r)).forEach(i=>U.add(i)));
@@ -54,6 +56,14 @@ const PAGE=function(){
    const miss=K.filter(i=>!H.includes(i)),realMiss=miss.filter(i=>{const o=byId[i],t=(READ_ADR[i]||'').split('|');return (o.n+o.a).includes(kj)&&(t.some(x=>x&&x.startsWith(rd))||o.a.match(new RegExp('(^|[都道府県郡])'+kj))||/区$/.test(kj)&&o.a.match(new RegExp('市'+kj)))});
    if(realMiss.length)iss.push('漢字でしか出ない局 '+realMiss.length+'（'+realMiss.slice(0,3).map(i=>byId[i].n).join('・')+'）');if(!eq(H,T))iss.push('ひらがな≠カタカナ')}
   else if(c.t==='e'){/* 漢字・混じりの書き方はすべて同じ結果。かなだけの書き方は同音の別の語（ビワ＝琵琶、カシ＝菓子）も出るので、漢字の結果を全部含めば可 */const ws=c.k.split('/'),rs=ws.map(w=>S(w)),kn=ws.map(w=>isKana(w)),b0=ws.findIndex((w,i)=>!kn[i]),base=rs[b0<0?0:b0];h=fnv(base);n=base.length;if(!rs.every((r,i)=>kn[i]&&b0>=0?base.every(x=>r.includes(x)):eq(r,base)))iss.push('書き方で結果が違う：'+ws.map((w,i)=>w+' '+rs[i].length).join('・'))}
+  else if(c.t==='k'){const R=S(c.k),RS=new Set(R);h=fnv(R);n=R.length;const nm=a=>a.length+'（'+a.slice(0,3).map(i=>byId[i].n).join('・')+'）';
+   if(MOTIF_CAT.w[c.k]){const W=new Set(MOTIF_CAT.w[c.k].join(' ').split(' ')),x0=(MOTIF_CAT.x||{}),mem=i=>(kwOf(i)||[]).some(k=>W.has(k)&&((x0[i]||{})[c.k]||{})[k]!==0),ids=Object.keys(byId).map(Number);
+    const miss=ids.filter(i=>mem(i)&&!RS.has(i));if(miss.length)iss.push('分類の語があるのに出ない局 '+nm(miss));
+    const ext=R.filter(i=>!mem(i)&&!Object.values((x0[i]||{})[c.k]||{}).some(v=>v>0)&&!kwEq((kwOf(i)||[]).concat(cpOf(i)),c.k));if(ext.length)iss.push('分類の語がない局が混ざる '+nm(ext));
+    Object.keys(CAT_Q).filter(q=>CAT_Q[q]===c.k).forEach(q=>{if(!eq(S(q),R))iss.push('「'+q+'」の結果が違う')});
+    query=c.k;searchAll=false;const rk=i=>mRank(byId[i]);if(!R.some(i=>rk(i)===0)||R.some(i=>![0,1,2].includes(rk(i))))iss.push('並びの段階がおかしい');
+    const own={'木':['桜島','ヤマボウシ形'],'動物':['坂本龍馬','馬頭観音','絵馬','狛犬','獅子舞','花火'],'鳥':['鳥居','舞鶴'],'虫':['虫送り'],'花':['花火','花笠'],'仏教':['仏経山','天主堂','修道院','病院']}[c.k]||[];own.forEach(w=>{if(W.has(w))iss.push('入れてはいけない語 '+w)})}
+   else{const b=S(c.k.replace(/の[木き]$/,'')).filter(i=>!RS.has(i));if(b.length)iss.push('〇〇だけの局が抜ける '+nm(b))}}
   else if(c.t==='c'){const [q,pl]=c.k.split('\t');const r=S(q,!!pl);h=fnv(r);n=r.length;if(/[\u3041-\u3096]/.test(q)){const r2=S(kata(q),!!pl),r3=S(han(q),!!pl);if(!eq(r,r2)||!eq(r2,r3))iss.push('カタカナ'+r2.length+'・半角'+r3.length+'（ひらがな'+r.length+'）')}}
  }catch(e){iss.push('例外 '+e.message)}return{t:c.t,k:c.k,h,n,iss}});
 };
@@ -65,7 +75,7 @@ const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.i
  const ADMIN=JSON.parse(fs.readFileSync(path.join(REPO,'data/readings.json'),'utf8')).admin;
  let C=await p.evaluate(a=>__PLAN(a),ADMIN);
  // 選ぶ：--prefs の県に関わるもの全部 ＋ 個別ケース ＋ ほかの県から 1 県 n 個（図案・局名それぞれ）
- if(PREFS.length||SAMPLE){const R=rnd(SEED),keep=new Set();C.forEach((c,i)=>{if(c.t==='c'||c.t==='e'||c.p.some(x=>PREFS.includes(x))||(c.t==='a'&&!SAMPLE))keep.add(i)});
+ if(PREFS.length||SAMPLE){const R=rnd(SEED),keep=new Set();C.forEach((c,i)=>{if(c.t==='c'||c.t==='e'||c.t==='k'||c.p.some(x=>PREFS.includes(x))||(c.t==='a'&&!SAMPLE))keep.add(i)});
   if(SAMPLE)for(let k=1;k<=47;k++){if(PREFS.includes(k))continue;for(const t of ['m','o','a']){const idx=C.map((c,i)=>c.t===t&&c.p.includes(k)?i:-1).filter(i=>i>=0);for(let j=idx.length-1;j>0;j--){const r=Math.floor(R()*(j+1));[idx[j],idx[r]]=[idx[r],idx[j]]}idx.slice(0,t==='a'?Math.ceil(SAMPLE/3):SAMPLE).forEach(i=>keep.add(i))}}
   C=C.filter((c,i)=>keep.has(i))}
  if(KEYS.length)C=C.filter(c=>KEYS.includes(c.t+'|'+c.k));/* --keys m|亀山,a|明和町 ＝ その語だけ（直したかの確認用） */
