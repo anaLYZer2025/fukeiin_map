@@ -1067,7 +1067,7 @@ details.note ul.bul,.bcard ul.bul{margin:2px 0 0}
 .bkb .bkf{margin-top:10px}
 .hrow{margin-bottom:-6px;margin-top:6px}#hit{font-size:13px;font-feature-settings:"palt";letter-spacing:0}
 </style>
-<style id="fkwcss">.natz .rg-ol{fill-opacity:0}.natm .nat-f{fill-opacity:.3}.natz .nat-f{fill-opacity:0;stroke-opacity:0;pointer-events:none!important}.mpn{white-space:nowrap}.fkw{word-break:keep-all;overflow-wrap:anywhere;text-wrap:wrap}</style>
+<style id="fkwcss">.kmi span{position:absolute;transform:translate(-50%,-50%);background:#fff;font-size:10.5px;font-weight:700;line-height:1;padding:2px 5px;border-radius:999px;white-space:nowrap}.kmoff .kmi{display:none}.natz .rg-ol{fill-opacity:0}.natm .nat-f{fill-opacity:.3}.natz .nat-f{fill-opacity:0;stroke-opacity:0;pointer-events:none!important}.mpn{white-space:nowrap}.fkw{word-break:keep-all;overflow-wrap:anywhere;text-wrap:wrap}</style>
 <style id="xpcss">/* 手機：一覧の行をその場で展開（Alice 12-21 item 14、PC は従来どおり地図カード） */
 @media(max-width:820px){
 html.xpv,html.xpv body{overflow:hidden;height:100%;overscroll-behavior:none}html.xpv body{position:fixed;inset:0;width:100%}
@@ -1692,7 +1692,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-fs]');if(t
  const g=e.target.closest('a[data-go]');if(g){const id=+g.dataset.go;mlTab=fsOpen;mlPrefs.clear();addEventListener('hashchange',()=>setTimeout(()=>{const m=markers.find(x=>x.o.id===id);if(!m)return;if(matchMedia('(max-width:820px)').matches)document.getElementById('map').scrollIntoView({behavior:'smooth',block:'start'});glide(m.getLatLng(),14,()=>m.openPopup())},80),{once:true})}});
 function prefFavTag(id){if(!DATA[id])return '';const w=favIn('want',id),b=favIn('been',id);return (w||b)?`<small class="fv">${w?'★'+w:''}${w&&b?' ':''}${b?'✓'+b:''}</small>`:''}
 /* 全国ページで拡大した時：地方の色が下の地図を隠さないように。縮尺7〜は半透明、9〜（市の大きさ）は消す（面のタップも止める）。壱岐の局を開くと島が一面の黄色だった（Alice 12-22・23） */
-function natZ(){const z=map.getZoom(),c=map.getContainer().classList;c.toggle('natm',z>=7&&z<9);c.toggle('natz',z>=9)}
+function natZ(){const z=map.getZoom(),c=map.getContainer().classList;c.toggle('natm',z>=7&&z<9);c.toggle('natz',z>=9);c.toggle('kmoff',z<12)}
 function viewJapan(){
  cur='japan';fltReset();vecLbl();layers.clearLayers();prefLn=null;markers=[];
  setCrumbs([['日本全国','japan']]);
@@ -2794,12 +2794,15 @@ function toast(t,ms){document.querySelector('.toast')?.remove();const d=document
 const meLayer=L.layerGroup().addTo(map);
 /* 現在地の印を描く・動かす。一度押したあとは watchPosition で歩くと青い点・精度の円・1km の円がついてくる（Alice 12-21：実時間で動かない）。
    地図と一覧は動かさない（右の一覧は勝手に変わらない）。画面を離れている間は止め、戻ったら再開 */
-let _meAcc=null,_meR=null,_meMk=null,_meW=null;
+let _meAcc=null,_meR=null,_meMk=null,_meW=null,_meK=null;
+/* 点線の円の右下に小さく「1km」（円の意味が分かるように。Alice 12-23）。局の点より下・押せない。円が小さい縮尺（12未満）では出さない */
+function kmAt(ll){const d=1000*Math.SQRT1_2/111320;return L.latLng(ll.lat-d,ll.lng+d/Math.cos(ll.lat*Math.PI/180))}
+function kmLbl(ll,c){if(!map.getPane('kmP')){const p=map.createPane('kmP');p.style.zIndex=616;p.style.pointerEvents='none'}return L.marker(kmAt(ll),{pane:'kmP',interactive:false,keyboard:false,icon:L.divIcon({className:'kmi',html:`<span style="color:${c}">1km</span>`,iconSize:[0,0]})})}
 function meDraw(ll,acc){const showAcc=acc>30&&acc<3000;
  if(!_meMk||!meLayer.hasLayer(_meMk)){meLayer.clearLayers();_meAcc=L.circle(ll,{radius:showAcc?acc:0,color:'#2b7de9',weight:1,opacity:showAcc?.5:0,fillColor:'#2b7de9',fillOpacity:showAcc?.1:0,interactive:false}).addTo(meLayer);
   /* 現在地の印：青い点＋光る輪＋「現在地」の札（Alice 12-19：小さい点だけでは分からない） */
-  /* 半径1kmの円（地名検索の📍と同じ点線、色は現在地の青。Alice 12-21） */_meR=L.circle(ll,{radius:1000,color:'#2b7de9',weight:1.5,dashArray:'5 5',fill:false,interactive:false}).addTo(meLayer);_meMk=L.marker(ll,{pane:'badge',interactive:false,keyboard:false,icon:L.divIcon({className:'meic',html:'<span class="mering"></span><span class="medot"></span><span class="melb">現在地</span>',iconSize:[0,0]})}).addTo(meLayer);return}
- _meAcc.setLatLng(ll).setRadius(showAcc?acc:0).setStyle({opacity:showAcc?.5:0,fillOpacity:showAcc?.1:0});_meR.setLatLng(ll);_meMk.setLatLng(ll)}
+  /* 半径1kmの円（地名検索の📍と同じ点線、色は現在地の青。Alice 12-21） */_meR=L.circle(ll,{radius:1000,color:'#2b7de9',weight:1.5,dashArray:'5 5',fill:false,interactive:false}).addTo(meLayer);_meK=kmLbl(ll,'#2b7de9').addTo(meLayer);_meMk=L.marker(ll,{pane:'badge',interactive:false,keyboard:false,icon:L.divIcon({className:'meic',html:'<span class="mering"></span><span class="medot"></span><span class="melb">現在地</span>',iconSize:[0,0]})}).addTo(meLayer);return}
+ _meAcc.setLatLng(ll).setRadius(showAcc?acc:0).setStyle({opacity:showAcc?.5:0,fillOpacity:showAcc?.1:0});_meR.setLatLng(ll);_meK.setLatLng(kmAt(ll));_meMk.setLatLng(ll)}
 function meWatch(){if(_meW!==null||!navigator.geolocation||document.hidden)return;_meW=navigator.geolocation.watchPosition(p=>{if(!_meMk||!meLayer.hasLayer(_meMk))return meStop();meDraw(L.latLng(p.coords.latitude,p.coords.longitude),p.coords.accuracy||0);locMoved(p.coords)},()=>{},{enableHighAccuracy:true,maximumAge:5000})}
 function meStop(){if(_meW!==null){navigator.geolocation.clearWatch(_meW);_meW=null}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)meStop();else if(_meMk&&meLayer.hasLayer(_meMk))meWatch()});
@@ -3246,7 +3249,7 @@ function placeLookup(q){if(!q||q.length<2||!searchAll||cur!=='pref')return;const
   if(placeCommit&&searchAll&&userActT<placeCommitT)placeShow();else render(false)}catch(e){/* 通信の失敗：手元の地名候補だけで続ける（GPT ZZ39 近江） */if(n===_pq&&cur==='pref'){placeNone=2;render(false)}}},0)}
 function muniArea(name){const fc=MUNI[curPref];if(!fc||!name)return null;const fs=fc.features.filter(f=>{const n=f.properties.name;return n===name||n.endsWith(name)&&/[郡]/.test(n)||/市$/.test(name)&&n.startsWith(name)});if(!fs.length)return null;return {name,b:L.geoJSON({type:'FeatureCollection',features:fs}).getBounds()}}
 function placeShow(pre){if(!placeHit)return;if(placeHit.adm){const m=placeHit.adm;placeHit=null;return muniGo(m.name,m.b)}place=placeHit;place.q=query;if(pre)pre();placeLayer.clearLayers();
- L.circle([place.la,place.lo],{radius:1000,color:'#c8402f',weight:1.5,dashArray:'5 5',fill:false,interactive:false}).addTo(placeLayer);
+ L.circle([place.la,place.lo],{radius:1000,color:'#c8402f',weight:1.5,dashArray:'5 5',fill:false,interactive:false}).addTo(placeLayer);kmLbl(L.latLng(place.la,place.lo),'#c8402f').addTo(placeLayer);
  L.marker([place.la,place.lo],{icon:L.divIcon({className:'',html:'<div style="filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))">'+PIN_SVG.replace('width="26" height="34"','width="34" height="44"')+'</div>',iconSize:[34,44],iconAnchor:[17,43]}),interactive:false,keyboard:false}).addTo(placeLayer);
  if(matchMedia('(max-width:820px)').matches)document.getElementById('map').scrollIntoView({behavior:'smooth',block:'start'});
  render(false);glide(L.latLng(place.la,place.lo),Math.max(map.getZoom(),14.3))}
