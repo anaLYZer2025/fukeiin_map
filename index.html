@@ -2515,8 +2515,8 @@ function loadStamp(o){return new Promise(res=>{if(!o.im)return res(null);const c
 function drawStamp(c,o,im,x,y,z){const k=IMG_CROP[o.id];c.save();c.beginPath();c.rect(x,y,z,z);c.clip();
  if(k){const w=z*k[0]/100;c.drawImage(im,x+z*k[1]/100,y+z*k[2]/100,w,w*im.height/im.width)}
  else{const r=Math.min(z/im.width,z/im.height),w=im.width*r,h=im.height*r;c.drawImage(im,x+(z-w)/2,y+(z-h)/2,w,h)}c.restore()}
-/* 画像で保存：20件までは説明つき1枚、21件からは印と局名だけの一覧を30件ずつ何枚かに。一度に300件まで */
-const SHOT1=20,SHOTP=30,SHOTX=300;
+/* 画像で保存：20件までは説明つき1枚、21件からは印と局名だけの一覧を30件ずつ何枚かに。一度に120件（4枚）まで */
+const SHOT1=20,SHOTP=30,SHOTX=120;
 function shotSec(ids){const f=o=>o&&(!ids||ids.has(o.id));
  return[['want','お気に入り','#e0a400','★'],['been','行った','#2f855a','✓']].map(([k,t,c,m])=>({k,t,c,m,items:[...favs[k]].map(offById).filter(f).filter(o=>ids||!(cur==='mylist'&&mlPrefs.size)||mlPrefs.has(prefOfId(o.id)))})).filter(x=>x.items.length)}
 const shotN=ids=>shotSec(ids).reduce((a,x)=>a+x.items.length,0),shotPages=n=>n<=SHOT1?1:Math.ceil(n/SHOTP);
@@ -2877,7 +2877,7 @@ function selView(groups,w,b,one){
   groups.forEach(g=>{const h=side.querySelector(`[data-sg="${CSS.escape(String(g.k))}"]`);if(!h)return;const c=g.items.filter(o=>S.ids.has(o.id)).length;h.firstElementChild.className='ck'+(c===g.items.length?' on':c?' part':'');h.querySelector('.gn').textContent=c+'/'+g.items.length});
   side.querySelectorAll('.stc').forEach(e=>{const t=e.dataset.t,ids=Object.keys(DATA).filter(p=>!mlPrefs.size||mlPrefs.has(+p)).flatMap(p=>DATA[p].filter(o=>favs[t].has(o.id)).map(o=>o.id));e.textContent=ids.filter(i=>S.ids.has(i)).length+'/'+ids.length});
   document.getElementById('slall').textContent=n?'すべて解除':'すべて選択';
-  const go=document.getElementById('slgo');go.textContent=(img?'画像を作成':lst?'リンクを作成':kml?'書き出す':'URLをコピー')+`（${n}件${img&&shotPages(shotN(S.ids))>1?'・'+shotPages(shotN(S.ids))+'枚':''}）`;go.disabled=!n;if(img&&shotN(S.ids)>SHOTX){go.textContent=`画像は一度に${SHOTX}件まで`;go.disabled=true}};
+  const go=document.getElementById('slgo');go.textContent=(img?'画像を作成':lst?'リンクを作成':kml?'書き出す':'URLをコピー')+`（${n}件${img&&shotPages(shotN(S.ids))>1?'・'+shotPages(shotN(S.ids))+'枚':''}）`;go.disabled=!n;if(img&&shotN(S.ids)>SHOTX){go.textContent=`${SHOTX}件まで（いま${shotN(S.ids)}件）`;go.disabled=true}};
  paint();
  const exit=()=>{mlSel=null;viewMylist(true)};
  document.getElementById('slx').addEventListener('click',exit);
