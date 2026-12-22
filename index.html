@@ -2875,7 +2875,7 @@ function selView(groups,w,b,one){
  const paint=()=>{const n=S.ids.size;
   side.querySelectorAll('[data-sid]').forEach(bt=>{const on=S.ids.has(+bt.dataset.sid);bt.setAttribute('aria-pressed',on);bt.firstElementChild.className='ck'+(on?' on':'')});
   groups.forEach(g=>{const h=side.querySelector(`[data-sg="${CSS.escape(String(g.k))}"]`);if(!h)return;const c=g.items.filter(o=>S.ids.has(o.id)).length;h.firstElementChild.className='ck'+(c===g.items.length?' on':c?' part':'');h.querySelector('.gn').textContent=c+'/'+g.items.length});
-  side.querySelectorAll('.stc').forEach(e=>{const t=e.dataset.t,ids=Object.keys(DATA).filter(p=>!mlPrefs.size||mlPrefs.has(+p)).flatMap(p=>DATA[p].filter(o=>favs[t].has(o.id)).map(o=>o.id));e.textContent=ids.filter(i=>S.ids.has(i)).length+'/'+ids.length});
+  side.querySelectorAll('.stc').forEach(e=>{const t=e.dataset.t,ids=Object.keys(DATA).filter(p=>!mlPrefs.size||mlPrefs.has(+p)).flatMap(p=>DATA[p].filter(o=>favs[t].has(o.id)).map(o=>o.id));e.textContent=ids.filter(i=>S.ids.has(i)).length+(ids.length<1000?'/'+ids.length:'')/* 1000件以上は幅に入らないので選択数だけ（Alice 12-23） */});
   document.getElementById('slall').textContent=n?'すべて解除':'すべて選択';
   const go=document.getElementById('slgo');go.textContent=(img?'画像を作成':lst?'リンクを作成':kml?'書き出す':'URLをコピー')+`（${n}件${img&&shotPages(shotN(S.ids))>1?'・'+shotPages(shotN(S.ids))+'枚':''}）`;go.disabled=!n;if(img&&shotN(S.ids)>SHOTX){go.textContent=`${SHOTX}件まで（いま${shotN(S.ids)}件）`;go.disabled=true}};
  paint();
