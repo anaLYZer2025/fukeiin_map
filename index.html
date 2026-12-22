@@ -2583,7 +2583,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-rstall]'))retu
 function syncChips(){document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===query))}
 /* ご意見・情報の誤りの報告（Alice 12-23）：サイトの中で書いて、そのまま Alice の Google スプレッドシートへ送る（外部ページは開かない）。
    FB_URL は Apps Script のウェブアプリの URL。空なら入口ごと出さない。送るのは本文・メール（任意）・局だけ */
-const FB_URL='';
+const FB_URL='https://script.google.com/macros/s/AKfycbyOwtt4WpNniHjnCNMrObh55_gNcJEUFtgAhnoO80dGglkzd_mdeDA8HMCjfcxqr3o7/exec';
 let fbDraft={t:'',m:''};
 function erl(o){return FB_URL?`<button type="button" class="erl" data-fbo="${o.id}" aria-label="${esc(fullName(o))}の情報の誤りを報告">報告</button>`:''}
 /* カードの右下だけ。展開した行には出さない（字が多すぎる。Alice 12-23） */
