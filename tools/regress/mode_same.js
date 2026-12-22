@@ -31,8 +31,9 @@ const LEVELS=[['全国',''],['地方','#region-chubu'],['県','#pref-22']];
    // 続く同じものは1つに。「帯＋行」のくり返しも1つに
    let s=out.join(' ').replace(/(\b[ro]\b ?)+/g,m=>m.trim().split(' ')[0]+' ').trim();
    s=s.replace(/(B▾ r ?)+/g,'[B▾ r]* ').replace(/(B▸ ?)+/g,'[B▸]* ').replace(/(b▸ ?)+/g,'[b▸]* ').replace(/(b▾ o ?)+/g,'[b▾ o]* ').replace(/\s+/g,' ').trim();
+   /* 灰色の見出し行はどれも同じ高さ（32px＋下の線） */const hs=[...new Set([...document.querySelectorAll('#list > li.ohd')].filter(x=>x.offsetHeight).map(x=>{const b=x.matches('.gh')&&x.querySelector(':scope>button');return Math.round(b?b.offsetHeight+1:x.offsetHeight)}))].join('/');
    const h=document.getElementById('hit');
-   return {s,cls:[...cls].sort().join(' ; '),hit:(h.textContent||'').replace(/\d+/g,'n').replace(/^\S+ /,'範囲 '),hash:location.hash};
+   return {hs,s,cls:[...cls].sort().join(' ; '),hit:(h.textContent||'').replace(/\d+/g,'n').replace(/^\S+ /,'範囲 '),hash:location.hash};
   });
   await c.close();return {...r,errs};
  };
@@ -46,6 +47,7 @@ const LEVELS=[['全国',''],['地方','#region-chubu'],['県','#pref-22']];
   if(m.hash!==t.hash)why.push(`地名で探すが別のページへ移った（${t.hash}）。この語は比べられないので別の語に`);
   else{if(m.s!==t.s)why.push(`並びが違う  図案: ${m.s}  地名: ${t.s}`);
    if(m.cls!==t.cls)why.push(`帯のクラスが違う  図案: ${m.cls}  地名: ${t.cls}`);
+   for(const [n,x] of [['図案',m],['地名',t]])if(x.hs&&x.hs!=='33')why.push(`灰色の行の高さがそろっていない（${n}: ${x.hs}px、33px のはず）`);
    if(m.hit!==t.hit)why.push(`件数の行が違う  図案: ${m.hit}  地名: ${t.hit}`);
    if(!m.s)why.push('図案で探すが0件（比べられない語）')}
   console.log(`${why.length?'FAIL':'PASS'}  ${ln}「${q}」  ${t.s}   ${t.hit}`);why.forEach(w=>console.log('      '+w));if(why.length)bad++;
