@@ -22,7 +22,7 @@ node tools/regress/core.js --diff /tmp/before.json /tmp/after.json   # 「違い
 单次运行会打印 8 项 PASS/FAIL（有 FAIL 时退出码 1），约 3–4 分钟。
 `--diff` 逐项比较（忽略时间），有差异时列出路径和前后值。
 
-测试依赖的页面接口：`#q` `#qgo` `[data-mode]` `#side [data-id]` `[data-amore]` `[data-atxt]/[data-txt]`、
+测试依赖的页面接口：`#q` `#qgo` `[data-mode]` `#side [data-id]` `[data-agk]` `[data-atxt]/[data-txt]`、
 卡片里的「お気に入り」按钮、`openBackup()` `listLink()`、`[data-bk=link|exp|imp]` `#bkfile`、
 localStorage `fukeiin-mylist-v1` / `fukeiin-lists-v1`。改这些时请同步改测试。
 
