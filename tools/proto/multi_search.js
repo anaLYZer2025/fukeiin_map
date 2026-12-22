@@ -49,7 +49,7 @@ window.multiSearch = (() => {
     const d = byDate(q); if (d) return { q, how: '使用開始日', groups: [{ t: q, ids: [...d] }] };
     const ws = q.normalize('NFKC').trim().split(/\s+/).filter(Boolean).map(w => { const x = byDate(w); return x ? { w, kind: '日付', ids: x } : word(w); });
     if (ws.length < 2) return { q, how: '1語', ws, groups: [{ t: q, ids: [...(ws[0] ? ws[0].ids : [])] }] };
-    /* 今も出る「京都 タワー」＝京都タワー は、そのまま残す */
+    /* 今も出る「赤 レンガ」＝赤レンガ は、そのまま残す */
     const jo = one(ws.map(x => x.w).join(''), false); if (jo.size) return { q, how: '続けて1語', ws, groups: [{ t: q, ids: [...jo] }] };
     const hit = and(ws.map(x => x.ids));
     /* 地名としても図案としても使う語だけの組（京都 大阪）は、地名の並びとして扱う */
