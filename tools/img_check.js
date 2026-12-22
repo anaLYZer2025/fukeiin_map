@@ -24,6 +24,7 @@ const CROP=ids('IMG_CROP'),KYU=ids('KYUIN');
    const ok=r.n>0&&!r.bad.length;console.log((ok?'PASS ':'FAIL ')+label+' '+name+' 画像'+r.n+'（裁き'+r.crop+'）'+(r.bad.length?' 大きさなし:'+r.bad.slice(0,3).join(', '):''));if(!ok)fail++};
   const LAZY='img[loading=lazy],img[data-src]';
   await go('#pref-26');await ck('県ページの一覧','#side .th img');
+  await p.click('.gseg [data-gv=g]');await W(1500);await ck('県ページのギャラリー','#gview img[data-src]');await p.click('.gseg [data-gv=l]');await p.evaluate(()=>localStorage.setItem('fukeiin-gal-v1','0'));
   await go('#mylist');await ck('マイリストの一覧','#side .th img');
   await go('#japan');await p.click('.qtabs [data-mode=motif]');await p.fill('#q','山');await p.click('#qgo');await W(3000);await ck('図案で探す 一覧','#list .th img');
   await p.click('.gseg [data-gv=g]');await W(1500);await ck('ギャラリー','#gview img[data-src]');
