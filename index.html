@@ -3335,6 +3335,8 @@ function shrinkPop(pp){const n=pp._contentNode;if(!n)return;const over=()=>n.scr
  const im=n.querySelector('.im .imc'),ds=n.querySelector('.pop .ds');
  if(im){const mob=matchMedia('(max-width:820px)').matches,h=im.getBoundingClientRect().height,lo=mob?Math.max(72,ds?ds.getBoundingClientRect().height:0):120,cut=Math.min(ov,Math.max(0,h-lo));if(cut>0){pp._imH=Math.round(h-cut);shrinkApply(pp);pp._updateLayout();ov=over()}} /* スマホは画像が説明の横なので、説明より高い分だけ（最小72px） */
  if(ov>0&&ds&&!ds.classList.contains('none')){const cs=getComputedStyle(ds),lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.45,pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),h=ds.getBoundingClientRect().height,min=Math.ceil(3*lh+pad),nh=Math.max(min,Math.floor(h-ov));if(nh<h){pp._dsH=nh;shrinkApply(pp);pp._updateLayout()}}
+ /* 小さい画面（320px など）でも、開いた時に印が必ず全部見えるように、ボタンに隠れる分だけ印を縮める（Alice 12-23） */
+ const ac=n.querySelector('.acts');if(im&&ac&&!n.scrollTop){const r=im.getBoundingClientRect(),hd=Math.ceil(r.bottom-ac.getBoundingClientRect().top)+2;if(r.height&&hd>0){pp._imH=Math.max(48,Math.floor(r.height-hd));shrinkApply(pp);pp._updateLayout()}}
  pp._updatePosition()}
 function fitPop(pp){if(!pp||!pp.isOpen()||map._fk_fit)return;const el=pp.getElement();if(!el)return;
  /* 地図がまだ動いている途中は測らない（途中の位置で測ると、ずれた分だけ余計に動いて揺れる） */
