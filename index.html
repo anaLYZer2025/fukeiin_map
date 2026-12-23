@@ -732,11 +732,13 @@ li.ohd small{white-space:normal;font-weight:400;font-size:12px;margin:2px 0 0 1.
 .pop .acts:after{content:"";position:absolute;left:50%;bottom:calc(100% + 5px);width:8px;height:8px;margin-left:-5px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none;opacity:0;transition:opacity .15s}
 .leaflet-popup-content.more .acts:before,.leaflet-popup-content.more .acts:after{opacity:1}
 .pop .ds.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
-@media(max-width:820px){.pop .gmr:has(.pgob){margin-top:6px}.pop .gmr>.pgob{margin:0;height:36px;font-size:13px}}
+@media(max-width:820px){.pop .gmr>.pgob{margin:6px 0 0;height:36px;font-size:13px}}
 /* 320px：「★ お気に入り」が枠からはみ出ていた */@media(max-width:359px){.pop:not(.xpfv) .favs{gap:4px}.pop:not(.xpfv) .favs .fv.want{flex:1 1 auto;padding:0 1px;font-size:12px}.pop:not(.xpfv) .favs .fv.been{flex:1 1 auto;padding:0 1px;font-size:12px}.pop:not(.xpfv) .favs .fv.lsi,.pop:not(.xpfv) .favs .fv.shr{flex:0 0 36px}}
-/* PC（マウス）：Google マップは一覧と同じピンの印で1段目に。スマホも同じ（図37のA、GPT ZZ182。「〇〇に切り替える」と Google Maps を1行に並べない。Alice 12-24）。タブレットは文字のボタンのまま */
+/* PC（マウス）：Google マップは一覧と同じピンの印で1段目に。スマホとタブレットは文字の大きいボタンのまま（Alice 12-23、旅先で押しやすい） */
 .fv.gmi{display:none!important}
-@media(max-width:820px),(min-width:821px) and (hover:hover) and (pointer:fine){.pop .fv.gmi{display:flex!important;flex:0 0 36px;align-items:center;justify-content:center;border-color:var(--line);padding:0;box-sizing:border-box}.pop a.gm{display:none!important}
+@media(min-width:821px) and (hover:hover) and (pointer:fine){.pop .fv.gmi{display:flex!important;flex:0 0 36px;align-items:center;justify-content:center;border-color:var(--line);padding:0;box-sizing:border-box}.pop a.gm{display:none!important}}
+/* スマホ：Google Maps はどのカードでも記録ボタンのすぐ下に1段、「〇〇に切り替える」はその下に1段（1行に並べない。Alice 12-24） */@media(max-width:820px){.leaflet-popup .pop a.gm{display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:36px;margin:6px 0 0;padding:0}}
+@media(max-width:820px),(min-width:821px) and (hover:hover) and (pointer:fine){
 .pop .favs:has(.gmi){gap:5px}.pop .favs:has(.gmi) .fv.lsi,.pop .favs:has(.gmi) .fv.shr{flex:0 0 36px}.pop .favs:has(.gmi) .fv.want{flex:1.35 1 0}/* 字が大きい環境でも文字がはみ出さない。入らない時だけ2段に */.pop .favs:has(.gmi){flex-wrap:wrap}.pop .favs .fv:is(.want,.been){min-width:max-content;box-sizing:border-box}.pop .favs:has(.gmi) .fv{font-size:13px}}
 @media(max-width:359px){.pop:not(.xpfv) .favs:has(.gmi){gap:4px;flex-wrap:wrap}.pop:not(.xpfv) .favs:has(.gmi) .fv.want,.pop:not(.xpfv) .favs:has(.gmi) .fv.been{flex:1 1 auto;padding:0 1px;font-size:12px}}
 em.fb.opk{color:#5a6472;background:var(--ai2);border-radius:4px;padding:0 5px}
@@ -973,7 +975,7 @@ aside details.note>summary{min-height:32px;box-sizing:border-box;padding:7px 16p
 .gseg button{position:relative;flex:1 1 0;min-width:90px;white-space:nowrap;font:inherit;font-weight:600;font-size:12px;line-height:1;padding:5px 9px;border:0;background:transparent;color:#6b7686;cursor:pointer}
 .gseg button[aria-pressed=true]{color:#1f2a3a}
 @media(prefers-color-scheme:dark){.gseg{background:#2a323d}.gseg:before{background:#4a5568;box-shadow:none}.gseg button{color:#9aa6b5}.gseg button[aria-pressed=true]{color:#fff}}
-/* 画像を表示：足あとマップでもリストは見えるので消さない（Alice 12-22） */.ash.ashpop .ashtip{display:none}/* スマホの足あとマップ：一覧はたたみ、地図を広く（Alice 12-22：地図を見るためのモード） */@media (max-width:820px){body.ashon:not(.ashx) #side #list,body.ashon:not(.ashx) #side #list~*{display:none!important}body.ashon .ashh{display:flex}body.ashon:not(.ashx) .gshr .mbox{top:auto;bottom:calc(100% + 4px)}body.ashon:not(.ashx) #side{overflow:visible!important}}.ashh{display:none;justify-content:center;align-items:center;height:20px;margin-bottom:-6px;cursor:pointer;touch-action:none}/* つまみの横棒：全サイト同じ形・同じ色（Alice 12-23） */.ashh i,#xph i{display:block;width:30px;height:3px;border-radius:2px;background:var(--mute);opacity:.45}/* 絞り込み行と件数行は同じ高さ（Alice 12-22） *//* 絞り込み行・件数行とも 41px（Alice 12-23：詰める） */#side>.mlstk{position:sticky;z-index:6;background:var(--bg)}/* 上の行ほど前に：共有メニューが下の件数行に隠れないように（Alice 12-23） */#side>.mkt.mlstk{z-index:9}#side>.frow.mlstk{z-index:8}#side>.ashcnt.mlstk{z-index:7}#side>.mlstk:has(details[open]){z-index:10}body:has(details.gshr[open]) #tipb{display:none!important}body.mlv #side #list.mlg{overflow:visible!important}body.mlv #side #list.mlg li.gh{top:var(--mlh,0px)!important}@media (max-width:820px){body.mlv #side:has(>.mlstk){overflow:visible!important}}.ashcnt{box-sizing:border-box;min-height:41px;padding:0 16px}
+/* 画像を表示：足あとマップでもリストは見えるので消さない（Alice 12-22） */.ash.ashpop .ashtip{display:none}/* スマホの足あとマップ：一覧はたたみ、地図を広く（Alice 12-22：地図を見るためのモード） */@media (max-width:820px){body.ashon:not(.ashx) #side #list,body.ashon:not(.ashx) #side #list~*{display:none!important}body.ashon .ashh{display:flex}body.ashon:not(.ashx) .gshr .mbox{top:auto;bottom:calc(100% + 4px)}body.ashon:not(.ashx) #side{overflow:visible!important}}.ashh{display:none;justify-content:center;align-items:center;height:18px;margin-bottom:-6px;cursor:pointer;touch-action:none}/* つまみの横棒：全サイト同じ形・同じ色（Alice 12-23） */.ashh i,#xph i{display:block;width:30px;height:3px;border-radius:2px;background:var(--mute);opacity:.45}/* 絞り込み行と件数行は同じ高さ（Alice 12-22） *//* 絞り込み行・件数行とも 41px（Alice 12-23：詰める） */#side>.mlstk{position:sticky;z-index:6;background:var(--bg)}/* 上の行ほど前に：共有メニューが下の件数行に隠れないように（Alice 12-23） */#side>.mkt.mlstk{z-index:9}#side>.frow.mlstk{z-index:8}#side>.ashcnt.mlstk{z-index:7}#side>.mlstk:has(details[open]){z-index:10}body:has(details.gshr[open]) #tipb{display:none!important}body.mlv #side #list.mlg{overflow:visible!important}body.mlv #side #list.mlg li.gh{top:var(--mlh,0px)!important}@media (max-width:820px){body.mlv #side:has(>.mlstk){overflow:visible!important}}.ashcnt{box-sizing:border-box;min-height:41px;padding:0 16px}
 .ash .leaflet-pts-pane,.ash .leaflet-badge-pane,.ash .leaflet-muniLn-pane{display:none}
 .ashg3{filter:drop-shadow(0 0 2px rgba(255,200,60,.8))}
 .ashlg{position:absolute;z-index:800;left:56px;bottom:24px;background:rgba(255,255,255,.94);border-radius:6px;padding:5px 8px 4px;box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:11px;line-height:1.2;color:#4a5566;pointer-events:none}
@@ -1106,12 +1108,14 @@ details.note ul.bul,.bcard ul.bul{margin:2px 0 0}
 html.xpv,html.xpv body{overflow:hidden;height:100%;overscroll-behavior:none}html.xpv body{position:fixed;inset:0;width:100%}
 html.xpv #map{height:calc(var(--xhd0) + var(--xmh))!important;min-height:0!important}
 html.xpv.xpan #map,html.xpv.xpan #side{transition:height .22s ease}
-html.xpv #side{height:calc(100svh - var(--xhd0) - var(--xmh) - 22px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html.xpv #side{height:calc(100svh - var(--xhd0) - var(--xmh) - 12px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 html.xpv body.mlv #side{margin-top:0;border-radius:0}
 html.xpv header{position:fixed;top:0;left:0;right:0;z-index:1200;transition:transform .22s ease}html.xpv.xphd header{transform:translateY(-100%)}html.xpv #map .mapback,html.xpv #map .leaflet-top,html.xpv #map .mapgo{margin-top:var(--xhd0);transition:margin-top .22s ease}/* 見出しが隠れたら、地図のボタンも空いた所へ上げる（元の高さに浮いたままだった。Alice 12-24） */html.xpv.xphd #map .mapback,html.xpv.xphd #map .leaflet-top,html.xpv.xphd #map .mapgo{margin-top:env(safe-area-inset-top,0px)}
 html.xpv.xps .mapgo,html.xpv.xps .leaflet-control-container .leaflet-top,html.xpv.xps .leaflet-control-container .leaflet-bottom.leaflet-left{display:none!important}
 #xph{display:none}
-html.xpv #xph{display:flex;align-items:center;justify-content:center;height:22px;background:var(--bg);border-top:1px solid var(--line);touch-action:none;cursor:grab;position:relative;z-index:5;box-shadow:0 -3px 8px rgba(0,0,0,.08)}
+/* 白い帯は 12px（Alice 12-24：横棒はそのまま、帯だけ細く）。指でつかめる範囲は上下に8pxずつ広げて28px（前は22px） */
+html.xpv #xph:before{content:"";position:absolute;left:50%;width:200px;margin-left:-100px;top:-8px;bottom:-8px}
+html.xpv #xph{display:flex;align-items:center;justify-content:center;height:12px;background:var(--bg);border-top:1px solid var(--line);touch-action:none;cursor:grab;position:relative;z-index:1001;box-shadow:0 -3px 8px rgba(0,0,0,.08)}
 }
 #list li.xpo,:is(#list,.gxl) li.xp{background:var(--ai2,#eef3f8)}/*Alice 12-21 iPhone：展開した行の右端「地図」も同じ浅い青に（透明任せにせず色を直接指定）*/#list li.xpo>a.nav,#list li.xpo>.nav,#list li.xpo>button{background:var(--ai2,#eef3f8)!important}
 #list li.xpo button{background:transparent}
@@ -3938,7 +3942,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shar
  /* 選択の世代（ZZ104）：対象を替える・閉じる・ページを替えるたびに進め、遅れて走る古い「地図へ」や戻りを無効にする */
  let gen=0;
  const side=()=>document.getElementById('side');
- const avail=()=>innerHeight-document.querySelector('header').offsetHeight-22;
+ const avail=()=>innerHeight-document.querySelector('header').offsetHeight-12;
  function ensH(){if(document.getElementById('xph'))return;const h=document.createElement('div');h.id='xph';h.setAttribute('role','separator');h.setAttribute('aria-label','一覧の高さ');h.innerHTML='<i></i>';side().before(h);dragH(h)}
  function mkFind(id){return markers.find(x=>x.o.id===id)||ghosts.find(x=>x.o.id===id)||(typeof mlXdots!=='undefined'&&mlXdots.find(x=>x.o.id===id))||(()=>{let m=null;areaLayer&&areaLayer.eachLayer(x=>{if(x.o&&x.o.id===id)m=x});return m})()}
  function setF(f,anim,keep){if(f>=.5)lbkSet();xpF=f;const a=avail(),mh=Math.round(a*(1-f));const hh=Math.round(document.querySelector('header').offsetHeight);R.style.setProperty('--xhd0',hh+'px');
