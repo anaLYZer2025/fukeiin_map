@@ -1300,6 +1300,22 @@ header .hisb+.mlbtn{margin-inline-start:-6px;order:3}
 :is(#list,.gxl,#hisv .hl) li:has(>.nav,>.lrx,>.hr,>.rfv):not(.xp):is(:hover,:active,:has(>button:focus-visible)){background:var(--ai2)}
 :is(#list,.gxl,#hisv .hl) li:has(>.nav,>.lrx,>.hr,>.rfv):not(.xp):is(:hover,:active,:has(>button:focus-visible))>:is(button,a,span):not(.swd){background:transparent}
 </style>
+<script>/* 古いブラウザ（パソコン版 WeChat など、CSS の :has() や svh を知らないもの）でも同じ見た目に。知っているブラウザでは何もしない（Alice 12-23：カードの「お気に入り」が切れていた）。
+ スタイルの中の :has(X) を目印のクラスに書き換え、画面が変わるたびに X を持つ要素へその目印を付け直す */
+(()=>{let has=false,vh=false;try{has=CSS.supports('selector(:has(*))');vh=CSS.supports('height','1svh')}catch(e){}if(has&&vh)return;
+ const args=[],K=':has(',end=(t,i)=>{let d=1;for(;i<t.length&&d;i++)d+=t[i]==='('?1:t[i]===')'?-1:0;return i};
+ const cut=t=>{const r=[];let d=0,a=0;for(let i=0;i<=t.length;i++){const c=t[i];if(c==='('||c==='[')d++;else if(c===')'||c===']')d--;else if((c===','||c===undefined)&&!d){r.push(t.slice(a,i).trim());a=i+1}}return r};
+ const conv=t=>{for(let i;(i=t.lastIndexOf(K))>=0;){const e=end(t,i+K.length),a=t.slice(i+K.length,e-1).trim();let n=args.findIndex(x=>x.a===a);
+   if(n<0)n=args.push({a,s:cut(a).map(x=>/^[>+~]/.test(x)?[x[0],x.slice(1).trim()]:['',x])})-1;
+   /* 目印の強さを元の :has(X) に合わせる（重なった時の勝ち負けを変えない） */const f=cut(a)[0],id=(f.match(/#[\w-]+/g)||[]).length,cl=Math.max(1,(f.match(/\.[\w-]+|\[[^\]]*\]|:(?!is|not|where)[\w-]+/g)||[]).length);
+   t=t.slice(0,i)+('.hs-'+n).repeat(cl)+':not(#hs-)'.repeat(id)+t.slice(e)}return t};
+ document.querySelectorAll('style').forEach(st=>{let t=st.textContent.replace(/\/\*[\s\S]*?\*\//g,'');const o=t;if(!has&&t.includes(K))t=conv(t);if(!vh)t=t.replace(/(\d)[sd]vh\b/g,'$1vh');if(t!==o)st.textContent=t});
+ if(has)return;
+ const D=document,sync=()=>{args.forEach((g,n)=>{const c='hs-'+n,on=new Set();g.s.forEach(([k,q])=>{let l=[];try{l=D.querySelectorAll(q)}catch(e){}l.forEach(x=>{if(k==='>')x.parentElement&&on.add(x.parentElement);else if(k==='+')x.previousElementSibling&&on.add(x.previousElementSibling);else for(let p=k?null:x.parentElement;p&&!on.has(p);p=p.parentElement)on.add(p)})});
+   D.querySelectorAll('.'+c).forEach(x=>{if(!on.has(x))x.classList.remove(c)});on.forEach(x=>{if(!x.classList.contains(c))x.classList.add(c)})})};
+ /* 地図のタイルと点だけの変化では動かさない。変化の直後（描く前）に付け直すのでちらつかない */const mo=new MutationObserver(l=>{if(l.every(m=>m.target.closest&&m.target.closest('.leaflet-tile-pane,.leaflet-overlay-pane,.leaflet-shadow-pane,.leaflet-marker-pane,.leaflet-tooltip-pane,.maplibregl-map')))return;sync();mo.takeRecords()});
+ mo.observe(D.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','open','aria-pressed','aria-expanded','aria-selected']});
+ ['focusin','focusout'].forEach(e=>addEventListener(e,()=>{sync();mo.takeRecords()}));addEventListener('DOMContentLoaded',sync)})()</script>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="gmpc"><path d="M12 1.8a7.2 7.2 0 0 0-7.2 7.2c0 5.3 7.2 13.2 7.2 13.2s7.2-7.9 7.2-13.2A7.2 7.2 0 0 0 12 1.8z"/></clipPath></defs></svg>
 <header>
