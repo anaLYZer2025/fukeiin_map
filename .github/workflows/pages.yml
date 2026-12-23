@@ -59,6 +59,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: 点検1 データが同じか
         run: node tools/split_check.js _site
+      - name: 点検1b 配ったリストのリンクが今も開けるか
+        run: node tools/share_link_test.js
       - name: 点検2 4つの流れが同じ結果か
         run: |
           python3 -m http.server 8765 >/dev/null 2>&1 &
