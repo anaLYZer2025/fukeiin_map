@@ -44,9 +44,8 @@ console.log('search done');
   await p.evaluate(()=>document.querySelector('[data-tab=want]')?.click());await wait(p,1200);
   R.fav.listIds=await p.evaluate(()=>[...document.querySelectorAll('#list [data-id]')].map(e=>+e.dataset.id));
   R.fav.rows=await p.evaluate(()=>[...document.querySelectorAll('#list button[data-id]')].map(e=>({id:+e.dataset.id,name:(e.querySelector('b,.on,.nm')||e).textContent.trim().slice(0,30)})));
-  // 画像を表示 をオンにして、各行に図案画像があるか
-  await p.evaluate(()=>{const t=document.querySelector('.thtg');if(t&&t.getAttribute('aria-pressed')!=='true')t.click()});await wait(p,800);
-  R.fav.thumbs=await p.evaluate(()=>[...document.querySelectorAll('#list button[data-id]')].map(e=>{const i=e.querySelector('img');return i?i.getAttribute('src').replace(/^.*\//,''):null}));
+  // 各行に図案画像があるか（画面の外の行はまだ data-src）
+  R.fav.thumbs=await p.evaluate(()=>[...document.querySelectorAll('#list button[data-id]')].map(e=>{const i=e.querySelector('img');return i?(i.dataset.src||i.getAttribute('src')).replace(/^.*\//,''):null}));
   // いちばん後の県（今の県と違う）の局のカード
   const last=picked[picked.length-1];await p.evaluate(id=>document.querySelector(`#list button[data-id="${id}"]`)?.click(),last);await wait(p,2500);
   R.fav.card=await p.evaluate(()=>{const e=document.querySelector('.leaflet-popup');return e?{hash:location.hash,title:(e.querySelector('h3,.pn,b')||e).textContent.trim().slice(0,40)}:null});
