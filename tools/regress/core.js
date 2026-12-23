@@ -52,7 +52,7 @@ console.log('search done');
   R.fav.card=await p.evaluate(()=>{const e=document.querySelector('.leaflet-popup');return e?{hash:location.hash,title:(e.querySelector('h3,.pn,b')||e).textContent.trim().slice(0,40)}:null});
   await c.close()}
 console.log('fav done');
- // ③ 共有リンク（#l1）
+ // ③ 共有リンク（#l2）
  R.share={};{const L={id:'rt1',name:'回帰テスト',memo:'メモ',ids:picked,v:1};
   let [c,p]=await ctx();await go(p,'japan');const url=await p.evaluate(l=>listLink(l),L);R.share.link=url.replace(/^.*#/,'#');await c.close();
   [c,p]=await ctx({width:360,height:740});await p.goto(url);await p.waitForSelector('#q',{timeout:30000}).catch(()=>{});await wait(p,2500);
