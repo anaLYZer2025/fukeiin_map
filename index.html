@@ -1836,7 +1836,7 @@ function viewRegion(k){
  const fs=JAPAN.features.filter(f=>r.p.includes(f.properties.id));
  L.geoJSON(JAPAN,{style:f=>r.p.includes(f.properties.id)?(DATA[f.properties.id]?{className:'rg-ol',color:'#1f3a5f',weight:2,fillColor:'#1f3a5f',fillOpacity:.12}:{color:'#8a93a3',weight:1,dashArray:'4 4',fillColor:'#8a93a3',fillOpacity:.18}):{color:'#fff',weight:.5,fillColor:'#b8c0cc',fillOpacity:.3},
   onEachFeature:(f,l)=>{const id=f.properties.id;if(r.p.includes(id)){l.on('click',e=>{if(rgTap(e))return;location.hash='pref-'+id});/* 県の面・県名を押すとその県へ。ただし点が出ていて近く（スマホ22px・PC12px）に点があれば点を優先（Alice 12-19） */l.bindTooltip(f.properties.nam_ja+(DATA[id]?`（${DATA[id].length}件）`:'（準備中）'),{sticky:true})}
-   else l.on('click',()=>location.hash='region-'+regionOf[id].k)}}).addTo(layers);
+   else l.on('click',e=>{/* 同じ押下が地図のクリックにも届き、移った先の地方の県まで進んでいた。印を付けて下の map click で見送る */if(e.originalEvent)e.originalEvent._rg=1;location.hash='region-'+regionOf[id].k})}}).addTo(layers);
  const g=L.geoJSON({type:'FeatureCollection',features:fs});
  fs.forEach(f=>L.tooltip({permanent:true,direction:'center',className:'rg',pane:'rgLbl',interactive:false}).setLatLng(PREF_LBL[f.properties.id]||mainCenter(f)).setContent(f.properties.nam_ja).addTo(layers));
  if(!keepView)map.fitBounds(fBounds(fs),{padding:[20,20]});
@@ -2236,7 +2236,7 @@ function updateMuniLabels(){
 }
 /* 縮小・拡大の後は必ず moveend も来るので、地名の置き直しはそちらで1回だけ（ZZ151：同じ計算を2回していた） */
 /* 点のすぐ横（地図の空き・市町村の面）を押したときも近くの点を開く */
-map.on('click',e=>{if(cur==='pref')dotTap(e);
+map.on('click',e=>{if(e.originalEvent&&e.originalEvent._rg)return;if(cur==='pref')dotTap(e);
  /* 地方ページ：点の層（canvas）が上にあると県の面にクリックが届かないので、ここでも同じ規則（近くの点→なければその県へ） */
  else if(cur==='region'){if(rgTap(e))return;const id=prefAt(e.latlng),r=REGIONS.find(x=>x.k===location.hash.slice(8));if(id&&r&&r.p.includes(id))location.hash='pref-'+id}});
 map.getContainer().addEventListener('click',e=>{const b=e.target.closest('.pop button[data-fav]');if(!b)return;
