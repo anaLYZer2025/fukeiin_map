@@ -3203,7 +3203,7 @@ function albDraw(cv,l,ids,imgs,sty,qr){const A=sty==='a',N=ids.length,f4=N>9,c=c
  /* 局数は書かない（数えれば分かる）。リストのメモがあれば名前の下に3行まで（Alice 12-23） */
  const mf=32,ml=42;c.font=`400 ${mf}px ${F}`;const mm=albWrap(c,l.memo||'',ALB_W-(A?128:200),3),mn=mm.length||(l.hold?1:0),TP=30/* 上の余白（Alice 12-23） */,m0=TP+(A?146:166);
  const HH=TP+146+(mn?(A?38:46)+(mn-1)*ml:0)+(l.hold&&!mm.length?16:0);if(A){c.fillStyle='#1f3a5f';c.fillRect(0,0,ALB_W,HH)}
- let fz=58;c.font=`800 ${fz}px ${F}`;while(fz>30&&c.measureText(l.name).width>ALB_W-128)c.font=`800 ${--fz}px ${F}`;c.fillStyle=A?'#fff':'#1b2230';c.textAlign=A?'left':'center';
+ let fz=58;c.font=`800 ${fz}px ${F}`;while(fz>30&&c.measureText(l.name).width>ALB_W-180/* 編集の枠と鉛筆が図の中に収まる幅 */)c.font=`800 ${--fz}px ${F}`;c.fillStyle=A?'#fff':'#1b2230';c.textAlign=A?'left':'center';
  const hx=A?64:ALB_W/2,ty=TP+(A?94:90),tw=c.measureText(l.name).width;c.fillText(l.name,hx,ty);if(!A){c.fillStyle='#d23b24';c.beginPath();c.roundRect(ALB_W/2-45,TP+118,90,5,3);c.fill()}
  c.font=`400 ${mf}px ${F}`;c.fillStyle=A?'#c8d5e6':'#5a6472';mm.forEach((t,i)=>c.fillText(t,hx,m0+i*ml));const mw0=Math.max(0,...mm.map(t=>c.measureText(t).width));
  /* 下：サイト名と QR（マス目は整数ピクセル。まわりは白く空ける） */
@@ -3232,7 +3232,7 @@ function openAlbum(l){const all=l.ids.filter(i=>offById(i));if(!all.length){toas
  const pv=new Map(),V={get:i=>imgs.has(i)?imgs.get(i):pv.get(i)};
  const paint=()=>{if(dead)return;const k=ids.join()+name;if(k!==qk){qk=k;qr=qrMake(listLink({name,memo:'',ids}))||qrMake(site)}
   const D={name,memo},H=albDraw(cv,{...D,hold:1},ids,V,albSty,qr);if(ed){const t=$('.alt');t.width=ALB_W;t.height=H.hh;t.getContext('2d').drawImage(cv,0,0)}
-  const at=(e,t,h,w)=>{e.style.top=(t+h/2)/HP*100+'%';e.style.height=`calc(${h/HP*100}% + 3px)`;e.style.width=w?`calc(${w/ALB_W*100}% + 26px)`:'';e.style.left=w?`calc(${(H.lf?64:(ALB_W-w)/2)/ALB_W*100}% - 6px)`:'';e.style.maxWidth=w?`calc(100% - (${e.style.left.slice(5,-1)}))`:'';/* 端まで字がある時は鉛筆なし */e.classList.toggle('np',w>0&&(ALB_W-(H.lf?64:(ALB_W-w)/2)-w)/ALB_W*box.clientWidth<17)};
+  const at=(e,t,h,w)=>{e.style.top=(t+h/2)/HP*100+'%';e.style.height=`calc(${h/HP*100}% + 3px)`;e.style.width=w?`calc(${w/ALB_W*100}% + 26px)`:'';e.style.left=w?`calc(${(H.lf?64:(ALB_W-w)/2)/ALB_W*100}% - 6px)`:'';e.style.maxWidth=w?`calc(100% - 5px - (${e.style.left.slice(5,-1)}))`:'';/* 端まで字がある時は鉛筆なし */e.classList.toggle('np',w>0&&(ALB_W-(H.lf?64:(ALB_W-w)/2)-w)/ALB_W*box.clientWidth<17)};
   tb.className='alm tt on '+albSty;at(tb,H.tt,H.th,H.tw);mb.className='alm mm '+albSty+(memo?' on':'')+(H.lf?' lf':'');mb.textContent=memo?'':'メモを入力';mb.setAttribute('aria-label',memo?'メモを変更':'メモを入力');at(mb,H.mt,H.mh,H.mw);if(!memo)mb.style.height='';Q.style.top=(fld==='t'?H.tt:H.mt)/HP*100+'%';
   d.querySelectorAll('.als [data-st]').forEach(b=>{const on=b.dataset.st===albSty,c=b.firstChild;b.setAttribute('aria-pressed',on);const t=document.createElement('canvas');albDraw(t,D,ids,V,b.dataset.st,qr);c.width=135;c.height=135*HP/ALB_W;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(t,0,0,c.width,c.height);t.width=0});
   E.className='ale '+albSty;go.textContent=ed?'完了':loading()?`読み込み中… ${ids.filter(i=>imgs.has(i)).length}/${ids.length}`:'画像を保存';go.disabled=!ed&&loading();ub.hidden=!ed;ub.disabled=!undo.length;hint.disabled=ed;hint.textContent=ed||!Q.hidden?'リストの中身は変わりません':big?`全${all.length}局のうち${ids.length}局・カードを長押しで編集`:'カードを長押しで編集';
