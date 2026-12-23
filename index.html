@@ -1779,7 +1779,16 @@ phHd.addEventListener('change',()=>setCrumbs(crParts));
    結果が出ている間、右の一番上の見出し（地方を選ぶ・県名）を「‹ 検索をやめる」の1行に替える（マイリストの「‹ リスト一覧」と同じ形）。
    PC は上の道のりにも「検索結果」を足し（スマホと同じ）、今のページ名を押すと検索をやめる。全国・地方・県、地名・図案とも同じ */
 function srxOn(){return crSrch()&&!!side.querySelector('.gseg')}
-let srxS=false;function srxSync(){const on=srxOn(),hd=side.querySelector('.qtabs')?.closest('.pane')?.previousElementSibling;if(hd){hd.classList.toggle('srxp',on);if(on&&!hd.querySelector('.srx'))hd.insertAdjacentHTML('afterbegin','<button type="button" class="lback srx">‹ 検索をやめる</button>')}if(on!==srxS){srxS=on;if(!phHd.matches)setCrumbs(crParts)}}
+let srxS=false;function srxSync(){const on=srxOn(),hd=side.querySelector('.qtabs')?.closest('.pane')?.previousElementSibling;if(hd){hd.classList.toggle('srxp',on);if(on&&!hd.querySelector('.srx'))hd.insertAdjacentHTML('afterbegin','<button type="button" class="lback srx">‹ 検索をやめる</button>')}if(on!==srxS){srxS=on;sbkStep(on);if(!phHd.matches)setCrumbs(crParts)}}
+/* ブラウザの「戻る」（スマホの戻るボタン・スワイプ）＝検索をやめる（Alice 12-23：検索結果から戻るとサイトの外へ出ていた）。
+   検索結果が出た時に同じ URL の履歴を1段だけ積む（state.fkS）。戻るでその段が外れたら検索をやめる。
+   ✕・「‹ 検索をやめる」で自分でやめた時は、積んだ段を1段戻して履歴を増やさない。語を替えて検索し直しても段は増えない */
+let sbkIg=0,sbkH=location.hash;
+function sbkStep(on){try{const st=history.state&&history.state.fkS;if(on){if(!st)history.pushState({fkS:1},'',location.href)}else if(st&&!sbkPop&&location.hash===sbkH){sbkIg=1;history.back()}}catch(e){}}
+let sbkPop=0;
+addEventListener('popstate',()=>{if(sbkIg){sbkIg=0;return}if(location.hash!==sbkH)return;if(!(history.state&&history.state.fkS)&&srxOn()){sbkPop=1;try{srxQuit()}finally{sbkPop=0}}});
+addEventListener('hashchange',()=>{sbkH=location.hash});
+
 function srxQuit(){document.getElementById('qstop')?.click();const s=stkSc();if(s)s.scrollTop=0;else scrollTo(0,0);srxSync()}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.srx,#crumbs [data-srx]');if(t){e.preventDefault();srxQuit()}});
 new MutationObserver(srxSync).observe(side,{childList:true,subtree:true});
