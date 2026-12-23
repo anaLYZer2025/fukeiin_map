@@ -1331,6 +1331,12 @@ header .hisb+.mlbtn{margin-inline-start:-6px;order:3}
 <div id="map" role="application" aria-label="地図"></div>
 <aside id="side"><div class="pane"><h2>読み込み中…</h2></div></aside>
 </main>
+<script>/* 画像で保存：canvas の roundRect がないブラウザ（パソコン版 WeChat など、Chromium 98 以前）では描く途中で止まっていた。ない時だけ足す（Alice 2026-12-24） */
+(()=>{const C=window.CanvasRenderingContext2D;if(!C||C.prototype.roundRect)return;
+ C.prototype.roundRect=function(x,y,w,h,r){let q=(Array.isArray(r)?r:[r||0]).map(Number);q=q.length===1?[q[0],q[0],q[0],q[0]]:q.length===2?[q[0],q[1],q[0],q[1]]:q.length===3?[q[0],q[1],q[2],q[1]]:q;
+  /* 角の合計が辺より長い時は、本来の roundRect と同じ割合で縮める */const k=Math.min(1,w/((q[0]+q[1])||1),w/((q[3]+q[2])||1),h/((q[0]+q[3])||1),h/((q[1]+q[2])||1)),[a,b,c,d]=q.map(v=>v*k);
+  this.moveTo(x+a,y);this.lineTo(x+w-b,y);this.arcTo(x+w,y,x+w,y+b,b);this.lineTo(x+w,y+h-c);this.arcTo(x+w,y+h,x+w-c,y+h,c);this.lineTo(x+d,y+h);this.arcTo(x,y+h,x,y+h-d,d);this.lineTo(x,y+a);this.arcTo(x,y,x+a,y,a);this.closePath()}})();
+</script>
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade
