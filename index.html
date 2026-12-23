@@ -1759,7 +1759,7 @@ const phHd=matchMedia('(max-width:820px)');let crParts=[],crSig='';
 /* 道のり（Alice 12-23）：全国 › 近畿 › 京都府 › 検索結果 › マイリスト。見るだけで押せない。入り切らなければ前から「…」に */
 let crLast=null;
 function crBase(h){if(h.startsWith('region-'))return ['全国',backName(h).replace(/地方$/,'')];if(h.startsWith('pref-')){const id=+h.slice(5),r=regionOf[id];return r&&r.p.length>1?['全国',r.n,prefName[id]]:['全国',prefName[id]]}return ['全国']}
-function crSrch(){return cur!=='mylist'&&!!(query||(place&&!place.me)||aPlace)}
+/* aPlace は全国・地方ページの地名検索だけの状態。景点から県へ移った後も残るので、県ページでは見ない（「‹」を押しても検索中のままで動けなかった） */function crSrch(){return cur!=='mylist'&&!!(query||(place&&!place.me)||(cur!=='pref'&&aPlace))}
 function crTrail(){const e=crParts[crParts.length-1];
  if(cur==='mylist'){const h=mlBack&&mlBack.h!=='mylist'?mlBack.h:'japan';return [...(crLast&&crLast.h===h?crLast.t:crBase(h)),e[0]]}
  const h=e[1];let t;
