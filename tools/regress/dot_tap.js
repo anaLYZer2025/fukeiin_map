@@ -23,7 +23,7 @@ const run=async([name,hash,st,d,want,o])=>{const c=await b.newContext({viewport:
   await p.locator('#list button[data-id]',{hasText:HIT}).first().evaluate(e=>e.click());await W(1200);if(st==='wide'){await p.touchscreen.tap(40,170);await W(900)}}}
  const q=await p.evaluate(([n,g])=>{const m=fk.map,R=m.getContainer().getBoundingClientRect();let r=null;m.eachLayer(l=>{if(l.o&&l.getRadius&&l.o.n===n){const q=m.latLngToContainerPoint(l.getLatLng());r=[q.x+R.x,q.y+R.y]}});const b=document.querySelector('.xplb')?.getBoundingClientRect();return {r,b:b&&[b.x+b.width/2,b.y+b.height/2],g:g&&(q=>[q.x+R.x,q.y+R.y])(m.latLngToContainerPoint(g)),h:location.hash}},[HIT,Array.isArray(d)?d:null]);
  if(!q.r)throw Error('点がない');const at=d==='label'?q.b:q.g?q.g:d>30?[q.r[0]-d,q.r[1]]:[q.r[0]+d*.8,q.r[1]+d*.6];
- await p.touchscreen.tap(...at);await W(1300);
+ await p.touchscreen.tap(...at);if(want==='card')await p.waitForFunction(n=>{const P=fk.map._popup;return P&&fk.map.hasLayer(P)&&P._source&&P._source.o&&P._source.o.n===n},HIT,{timeout:5000}).catch(()=>{});await W(want==='card'?400:1300);
  const s=await p.evaluate(()=>{const m=fk.map,P=m._popup;return {pop:P&&m.hasLayer(P)&&P._source&&P._source.o?P._source.o.n:null,h:location.hash,mh:document.getElementById('map').offsetHeight}});
  const ok=want==='card'?s.pop===HIT&&s.h===q.h:want==='wide'?!s.pop&&s.mh>300&&s.h===q.h:!s.pop&&/^#region-/.test(s.h);
  if(!ok||r)fail++;console.log((ok&&!r?'PASS ':'FAIL ')+name+(ok&&!r?'':' '+JSON.stringify({at,...s})+r))}catch(e){fail++;console.log('FAIL '+name+' '+e.message.split('\n')[0])}await c.close()};
