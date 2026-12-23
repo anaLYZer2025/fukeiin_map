@@ -20,16 +20,16 @@ const IMG=path.join(OUT,'stamp.png');
    await p.goto(URL0+'?mc'+k+dev.length+'#pref-'+k);await p.waitForTimeout(3500);
    const z0=await p.evaluate(()=>window.fk.map.getZoom()),c0=await p.evaluate(()=>window.fk.map.getCenter());
    for(const dz of [0,1,2]){for(const tb of [0,1]){
-    if(tb)await p.evaluate(()=>{[...document.querySelectorAll('.chip,button,span')].find(e=>e.textContent.trim()==='定番局')?.click()});
+    if(tb)for(const q of ['#side [data-fl=c]','.flsh [data-k=fam]','.flsh [data-ok]'])await p.evaluate(q=>document.querySelector(q)?.click(),q);
     await p.evaluate(([c,z])=>{window.fk.map.setView(c,z,{animate:false})}/* 地図を戻り値にしない：波かっこを外すと地図全体が送り返され、1回10〜20秒かかって途中で切れる */,[c0,z0+dz]);await p.waitForTimeout(700);
     const r=await p.evaluate(()=>window.fk.chk());
     /* 名前と重なる点は、その点の中心を実際に押せるか（一番上が点か）で判定（Alice：点は名前に押下を取られてはいけない） */
     const tap=await p.evaluate(()=>{const map=window.fk.map,ms=[],out=[];let n=0;map.eachLayer(l=>{if(l.o&&l._path)ms.push(l)});
      document.querySelectorAll('.leaflet-muniLbl-pane span').forEach(sp=>{const q=sp.getBoundingClientRect();ms.forEach(m=>{if(!m._path.isConnected)return;/* 画面の外で描いていない点（大きさ 0）は対象外 */const e0=m._path.getBoundingClientRect(),x=(e0.left+e0.right)/2,y=(e0.top+e0.bottom)/2;if(e0.width<1&&e0.height<1)return;if(x>q.left&&x<q.right&&y>q.top&&y<q.bottom){n++;const e=document.elementFromPoint(x,y);/* 画面の外・ヘッダーや出典表示の下にある点は対象外（地図の層に取られた時だけ数える） */if(!e||!e.closest('.leaflet-map-pane'))return;if(e!==m._path&&!(e.tagName==='path'&&e.classList.contains('leaflet-interactive')))out.push(sp.textContent+'→'+m.o.n+'（'+e.tagName+'.'+String(e.className.baseVal??e.className).slice(0,20)+'）')}})});return{n,out}});
     if(dz===0&&!tb)rep.push(`- 名前と重なる点 ${k} ${dev}: ${tap.n}（押せない ${tap.out.length}）`);
-    if(tap.out.length)bad.label.push(`${k} ${dev} 縮尺+${dz}${tb?' 定番局':''}: 押せない点 ${tap.out.length}（${tap.out.slice(0,5).join('・')}）`);
+    if(tap.out.length)bad.label.push(`${k} ${dev} 縮尺+${dz}${tb?' おすすめ':''}: 押せない点 ${tap.out.length}（${tap.out.slice(0,5).join('・')}）`);
     if(dz===0&&!tb&&dev==='PC')r.nopos.filter(n=>!/^(色丹|国後|択捉|紗那|蘂取)郡/.test(n)&&!/^(北海道|東京都|京都府|大阪府|.{2,3}県)$/.test(n)).forEach(n=>bad.nopos.push(`${k} ${n}`));
-    if(tb)await p.evaluate(()=>{[...document.querySelectorAll('.chip,button,span')].find(e=>e.textContent.trim()==='定番局')?.click()})}}}
+    if(tb){for(const q of ['#side [data-fl=c]','.flsh [data-k=fam]','.flsh [data-ok]'])await p.evaluate(q=>document.querySelector(q)?.click(),q)}}}}
   // ③ 境界
   const f=path.join(REPO,'data/muni',String(k).padStart(2,'0')+'.json');
   if(!fs.existsSync(f))bad.border.push(`${k}: 細かい境界ファイルがない（${f}）`);else{const fc=JSON.parse(fs.readFileSync(f));const L=[];

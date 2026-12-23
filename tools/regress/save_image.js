@@ -18,7 +18,7 @@ async function one(tag,opt,strip){const b=await chromium.launch(opt),p=await(awa
   for(const s of['a','b']){await p.evaluate(s=>{window._b=null;document.querySelector('.als [data-st="'+s+'"]').click()},s);await p.waitForTimeout(700);r['list_'+s]=await pic();ok(`${tag} リストの画像 ${s==='a'?'紺':'米色'}`,r['list_'+s])}
   ok(`${tag} リストの画像を保存`,/\.png$/.test(await file(()=>tap('^画像を保存'))));
   await p.goto('about:blank');await p.goto(url+'#mylist',{waitUntil:'commit'});await p.waitForFunction(()=>window.fk&&typeof openAlbum==='function');await p.waitForTimeout(2000);
-  await tap('^行った');await tap('^足あとマップ$');await p.evaluate(()=>{window._b=null;document.querySelector('#mkash').click()});r.ash=await pic();ok(`${tag} 足あとマップを作成`,r.ash);
+  await tap('^行った');await tap('^足あとマップ$');await p.waitForSelector('.ashmk');await p.evaluate(()=>{window._b=null;document.querySelector('.ashmk').click()});r.ash=await pic();ok(`${tag} 足あとマップを作成`,r.ash);
   if(process.env.OUT&&r.ash)for(const k in r)r[k]&&require('fs').writeFileSync(`${process.env.OUT}/${tag}_${k}.png`,Buffer.from(r[k].split(',')[1],'base64'));
  }catch(e){ok(`${tag} 操作`,false,e.message.split('\n')[0])}
  ok(`${tag} エラーなし`,!er.length,[...new Set(er)].slice(0,3).join(' | '));await b.close();return r}
