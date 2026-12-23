@@ -7,10 +7,10 @@ const open=async(w,gal)=>{const c=await b.newContext({viewport:{width:w,height:w
  const p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>ok('JSエラーなし',0,e.message));return p};
 const go=async(p,hash,mode,q)=>{await p.goto(U+'?r='+Math.random()+hash);await p.waitForSelector('#q');await p.click(`[data-mode=${mode}]`);await p.fill('#q',q);await p.click('#qgo');await p.waitForFunction(()=>/\d件/.test(document.getElementById('hit')?.textContent||''));await p.waitForTimeout(700)};
 const L=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('fukeiin-lists-v1')).lists.map(l=>[l.name,l.ids.length,new Set(l.ids).size]));
-/* 入口：件数の行と同じ数、1件以下では出ない */
+/* 入口：件数の行と同じ数、0件では灰色 */
 const entry=async w=>{const p=await open(w,'0');for(const [h,m,q] of [['','motif','羊'],['#region-kinki','motif','さくら'],['#pref-26','motif','さくら'],['#pref-26','motif','羊'],['','place','中央'],['#pref-26','place','清水寺'],['','motif','そんなものない']]){await go(p,h,m,q);
- const i=await p.evaluate(()=>({n:+(/(\d+)件/.exec(document.getElementById('hit').textContent)||[])[1],r:lsRes().length,v:!!document.querySelector('.lsall')?.offsetHeight,o:document.documentElement.scrollWidth>innerWidth,sw:!!document.querySelector('.thtg,.mlth'),th:!document.querySelector('#list .th')||getComputedStyle(document.querySelector('#list .th')).display!=='none'}));
- ok(`${w} 入口 ${h||'全国'} ${m} ${q}`,(i.n>1?i.v&&i.r===i.n:!i.v)&&!i.o&&!i.sw&&i.th,JSON.stringify(i))}await p.context().close()};
+ const i=await p.evaluate(()=>({n:+(/(\d+)件/.exec(document.getElementById('hit').textContent)||[])[1],r:lsRes().length,v:!!document.querySelector('.lsall')?.offsetHeight,d:!!document.querySelector('.lsall')?.disabled,o:document.documentElement.scrollWidth>innerWidth,sw:!!document.querySelector('.thtg,.mlth'),th:!document.querySelector('#list .th')||getComputedStyle(document.querySelector('#list .th')).display!=='none'}));
+ ok(`${w} 入口 ${h||'全国'} ${m} ${q}`,i.v&&i.r===i.n&&i.d===!i.n&&!i.o&&!i.sw&&i.th,JSON.stringify(i))}await p.context().close()};
 const flow=async(w,gal)=>{const t=`${w} ${gal==='1'?'ギャラリー':'リスト'}`,p=await open(w,gal);await go(p,'','motif','羊');const n=await p.evaluate(()=>lsRes().length);
  await p.click('.lsall');ok(t+' 新しいリストの名前＝検索した語',await p.inputValue('#lsnm')==='羊');
  /* 局を選ぶ：2件外す */await p.click('[data-lssel]');const sel=gal==='1'?'#gview .gt:not([data-ho])':'#list>li:not([data-ho])>button[data-id]';for(const i of [1,4])await p.locator(sel).nth(i).click();ok(t+' 2件外すと件数が変わる',(await p.textContent('#lsgo')).includes(`（${n-2}件）`));ok(t+' 選ぶ間はカード・展開が出ない',!await p.$('.leaflet-popup,li.xp,.gxl'));
