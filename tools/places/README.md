@@ -8,6 +8,8 @@
 3. `python3 build.py` → cand.json + same_title_report.json
 4. `python3 mkplaces.py 0` → places_new.json = data/places.json（0 = 閲覧数の下限なし。公開中のものと同じ）
 
+5. `python3 tools/places/add_famous.py`（repo の中で）→ famous.tsv（手で選んだ有名な名所。別名・座標つき）のうち、まだ無いものを data/places.json に足し、人気の低いものを 80 に上げる。4 で作り直した後は必ず実行。何度実行しても同じ結果。
+
 ## 同じ記事を指す点が複数あるとき（ZZ102 gg2、Alice OK 2026-12-21）
 - 実在の地点は削除しない。記事の人気（閲覧数）を持つのは、記事名と一致し所在地も合う1点だけ。ほかは人気 0（cand の z=1）。
 - 名前の比べ方：空白・全半角・旧字体をそろえる。完全一致 > 含む／共通4字以上 > 不一致。括弧の消歧義（清水寺 (京都市)）は所在地で確かめる（境界は簡略版なので市町村 1.5km・県 15km の余裕）。合わなければ人気なし。
