@@ -732,7 +732,7 @@ li.ohd small{white-space:normal;font-weight:400;font-size:12px;margin:2px 0 0 1.
 @media(max-width:820px){.pop .fv.gmi{display:flex!important;flex:0 0 36px;align-items:center;justify-content:center;border-color:var(--line);padding:0;box-sizing:border-box}.pop a.gm{display:none!important}
 .pop .favs:has(.gmi){gap:5px}.pop .favs:has(.gmi) .fv.lsi,.pop .favs:has(.gmi) .fv.shr{flex:0 0 36px}.pop .favs:has(.gmi) .fv.want{flex:1.35 1 0}
 .pop .gmr:has(.pgob){display:flex;margin-top:6px}.pop .gmr>.pgob{margin:0!important;flex:1 1 auto;height:36px;display:flex;align-items:center;justify-content:center;font-size:13px!important;padding:0 6px!important;white-space:nowrap;box-sizing:border-box}}
-@media(max-width:359px){.pop .favs:not(.xpfv .favs){gap:4px;flex-wrap:wrap}.pop:not(.xpfv) .favs .fv.want,.pop:not(.xpfv) .favs .fv.been{flex:1 1 auto;font-size:12px;padding:0 1px}}
+@media(max-width:359px){.pop .favs:not(.xpfv .favs){gap:4px;flex-wrap:wrap}.pop:not(.xpfv) .favs .fv.want,.pop:not(.xpfv) .favs .fv.been{flex:1 1 auto;font-size:12px;padding:0 1px}.pop:not(.xpfv) .favs .fv.gmi,.pop:not(.xpfv) .favs .fv.lsi,.pop:not(.xpfv) .favs .fv.shr{flex:0 0 32px}}
 em.fb.opk{color:#5a6472;background:var(--ai2);border-radius:4px;padding:0 5px}
 .toast.tx{pointer-events:auto;display:flex;align-items:center;gap:10px;padding-right:8px}.toast .tre{flex:none;border:0;background:none;color:#7fb0ff;font:inherit;font-weight:700;padding:4px 2px;cursor:pointer}@media(prefers-color-scheme:dark){.toast .tre{color:#1f5fbf}}.toast .tclose{flex:none;border:0;background:none;color:inherit;font-size:18px;line-height:1;width:28px;height:28px;cursor:pointer;opacity:.75}
 /* 深色：県名タグと一覧の2行目が暗すぎた（Alice 12-21） */@media(prefers-color-scheme:dark){em.fb.opk{color:#c3ccd8;background:#2a3850}#list li button[data-id] small{color:#b4bfcc}}
@@ -3411,6 +3411,8 @@ function shrinkPop(pp){const n=pp._contentNode;if(!n)return;const over=()=>n.scr
 function mapHid(){const R=document.documentElement;return R.classList.contains('xpv')&&!R.classList.contains('xphd')?parseFloat(getComputedStyle(R).getPropertyValue('--xhd0'))||0:0}
 /* 自分で地図を動かしたら、その後はカードを動かさない（引き下ろしても上へ戻っていた。Alice 12-23） */
 map.on('dragstart',()=>{const pp=map._popup;if(pp)pp._usr=1});
+/* 地図の高さや見出しの有無が変わった後：開いているカードの大きさと位置を決め直す（自分で動かした後はそのまま） */
+function popRefit(){const pp=map._popup;if(!pp||!pp.isOpen()||pp._usr)return;pp._shr=pp._fitN=pp._imH=pp._dsH=0;pp._container?.querySelectorAll('.im .imc,.pop .ds').forEach(x=>{x.style.height=x.style.width=x.style.maxHeight=''});pp._updateLayout();pp._updatePosition();fitPop(pp)}
 function fitPop(pp){if(!pp||!pp.isOpen()||pp._usr||map._fk_fit)return;const el=pp.getElement();if(!el)return;
  /* 地図がまだ動いている途中は測らない（途中の位置で測ると、ずれた分だけ余計に動いて揺れる） */
  if(map._animatingZoom||map._fkMv||(map._panAnim&&map._panAnim._inProgress)){clearTimeout(pp._fitT);if((pp._fitW=(pp._fitW||0)+1)<40)pp._fitT=setTimeout(()=>fitPop(pp),120);return}pp._fitW=0;
@@ -3641,7 +3643,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shar
  function mkFind(id){return markers.find(x=>x.o.id===id)||ghosts.find(x=>x.o.id===id)||(typeof mlXdots!=='undefined'&&mlXdots.find(x=>x.o.id===id))||(()=>{let m=null;areaLayer&&areaLayer.eachLayer(x=>{if(x.o&&x.o.id===id)m=x});return m})()}
  function setF(f,anim,keep){if(f>=.5)lbkSet();xpF=f;const a=avail(),mh=Math.round(a*(1-f));const hh=Math.round(document.querySelector('header').offsetHeight);R.style.setProperty('--xhd0',hh+'px');
   R.classList.toggle('xpan',!!anim);R.style.setProperty('--xmh',mh+'px');R.classList.toggle('xps',f>=.5);
-  const fin=()=>{map.invalidateSize({pan:false});const o=xpId&&offById(xpId);if(o&&keep!==false){map.stop();ctr(o,map.getZoom());requestAnimationFrame(()=>{map.invalidateSize({pan:false});ctr(o,map.getZoom())})}};
+  const fin=()=>{const y0=map.getSize().y;map.invalidateSize({pan:false});if(Math.abs(map.getSize().y-y0)>1)requestAnimationFrame(popRefit);const o=xpId&&offById(xpId);if(o&&keep!==false){map.stop();ctr(o,map.getZoom());requestAnimationFrame(()=>{map.invalidateSize({pan:false});ctr(o,map.getZoom())})}};
   if(anim)setTimeout(()=>{fin();R.classList.remove('xpan')},240);else fin()}
  /* 一覧から局を選んでも縮尺は変えず、真ん中へ動かすだけ（まわりに何があるか分かるように。Alice 12-23）。全国・地方・マイリストで引きすぎている時だけ、市の名前が読める 10 まで寄る */
  const xpZ=()=>cur==='pref'?map.getZoom():Math.max(map.getZoom(),10);
@@ -3710,7 +3712,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shar
   h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
  /* 一覧を下へ読むあいだは上の見出し2行を一時的にしまい、上へ戻すと出す（GPT ZZ90。?xh=0 で無効） */
  /* 見出しの出し入れでは地図の高さを変えない（中心を合わせ直すと地図が一度跳ねる。Alice 12-21 iPhone）。一覧の高さだけ変える */
- function hdSet(n){R.classList.toggle('xphd',n);/* 見出しが出てカードの上に重なる時は、カードを下げる */const pp=map._popup;if(!n&&pp&&pp.isOpen()&&pp.getElement()?.getBoundingClientRect().top<mapHid()+10){pp._usr=0;pp._fitN=0;pp._updateLayout();pp._updatePosition();fitPop(pp)}}
+ function hdSet(n){R.classList.toggle('xphd',n);/* 見出しが出てカードの上に重なる時は、カードを下げる */const pp=map._popup;if(!n&&pp&&pp.isOpen()&&pp.getElement()?.getBoundingClientRect().top<mapHid()+10){pp._usr=0;popRefit()}}
  let lastS=0,acc=0;const noHd=/[?&]xh=0/.test(location.search);document.getElementById('side')?.addEventListener('scroll',()=>{if(noHd||!R.classList.contains('xpv'))return;const s=side(),y=s.scrollTop,d=y-lastS;lastS=y;if(Date.now()<quiet)return;const hd=R.classList.contains('xphd');acc=(Math.sign(d)===Math.sign(acc)?acc:0)+d;let n=hd;if(y<=0)n=false;else if(!hd&&acc>60&&y>80)n=true;else if(hd&&acc<-60)n=false;if(n!==hd)acc=0;if(n!==hd)hdSet(n)},{passive:true});
  addEventListener('hashchange',()=>{if(R.classList.contains('xpv'))exit()});
  let lastW=innerWidth;addEventListener('resize',()=>{if(!R.classList.contains('xpv'))return;if(!PH())return exit();if(innerWidth===lastW)return;lastW=innerWidth;setF(xpF)});
