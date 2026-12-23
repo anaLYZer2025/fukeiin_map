@@ -1327,6 +1327,12 @@ header .hisb+.mlbtn{margin-inline-start:-6px;order:3}
 <div id="map" role="application" aria-label="地図"></div>
 <aside id="side"><div class="pane"><h2>読み込み中…</h2></div></aside>
 </main>
+<script>/* 画像で保存：canvas の roundRect がないブラウザ（パソコン版 WeChat など、Chromium 98 以前）では描く途中で止まっていた。ない時だけ足す（Alice 2026-12-24） */
+(()=>{const C=window.CanvasRenderingContext2D;if(!C||C.prototype.roundRect)return;
+ C.prototype.roundRect=function(x,y,w,h,r){let q=(Array.isArray(r)?r:[r||0]).map(Number);q=q.length===1?[q[0],q[0],q[0],q[0]]:q.length===2?[q[0],q[1],q[0],q[1]]:q.length===3?[q[0],q[1],q[2],q[1]]:q;
+  /* 角の合計が辺より長い時は、本来の roundRect と同じ割合で縮める */const k=Math.min(1,w/((q[0]+q[1])||1),w/((q[3]+q[2])||1),h/((q[0]+q[3])||1),h/((q[1]+q[2])||1)),[a,b,c,d]=q.map(v=>v*k);
+  this.moveTo(x+a,y);this.lineTo(x+w-b,y);this.arcTo(x+w,y,x+w,y+b,b);this.lineTo(x+w,y+h-c);this.arcTo(x+w,y+h,x+w-c,y+h,c);this.lineTo(x+d,y+h);this.arcTo(x,y+h,x,y+h-d,d);this.lineTo(x,y+a);this.arcTo(x,y,x+a,y,a);this.closePath()}})();
+</script>
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade
@@ -3609,13 +3615,13 @@ function ashShot(){return new Promise(res=>{const W=1080,H=1350,c=document.creat
  const path=(f,pr)=>{const gm=f.geometry;g.beginPath();(gm.type==='Polygon'?[gm.coordinates]:gm.coordinates).forEach(pl=>pl.forEach(r=>{r.forEach(([lo,la],i)=>{const [X,Y]=pr(lo,la);i?g.lineTo(X,Y):g.moveTo(X,Y)});g.closePath()}))};
  for(const mode of ['fill','glow','refill'])JAPAN.features.forEach(f=>{const k=f.properties.id,n=cnt[k],t=ashTier(n,ASH_TH),lv=ashGlow(ashPrefAct(k),(DATA[k]||[]).length),ok=k===47,B=ok?OB:MB,pr=ok?oki:main;
   g.save();g.beginPath();g.rect(B.x,B.y,B.w,B.h);g.clip();path(f,pr);
-  if(mode==='fill'){g.fillStyle=t>=0?ASH_PAL_L[t]:'#dfe3e8';g.fill('evenodd');g.strokeStyle='#fff';g.lineWidth=1.2;g.stroke()}
+  if(mode==='fill'){g.fillStyle=t>=0?ASH_PAL[t]:'#dfe3e8';g.fill('evenodd');g.strokeStyle='#fff';g.lineWidth=1.2;g.stroke()}
   else if(lv&&mode==='glow'){g.strokeStyle=ASH_GOLD;g.globalAlpha=ASH_GO[lv];g.lineWidth=[0,2,2.6,3.2][lv];g.shadowColor='rgba(255,196,60,.8)';g.shadowBlur=lv===3?5:0;g.stroke()}
-  else if(lv&&mode==='refill'){g.fillStyle=ASH_PAL_L[t];g.fill('evenodd');g.strokeStyle=ASH_GOLD;g.globalAlpha=ASH_GO[lv];g.lineWidth=[0,2,2.6,3.2][lv];g.stroke()}
+  else if(lv&&mode==='refill'){g.fillStyle=ASH_PAL[t];g.fill('evenodd');g.strokeStyle=ASH_GOLD;g.globalAlpha=ASH_GO[lv];g.lineWidth=[0,2,2.6,3.2][lv];g.stroke()}
   g.restore()});
  g.strokeStyle='#c9ced6';g.lineWidth=1.5;g.strokeRect(OB.x,OB.y,OB.w,OB.h);
  const ly=1215;g.font=font(500,24);g.fillStyle=mute;g.fillText('訪れた局数',72,ly);
- ASH_PAL_L.forEach((cl,i)=>{g.fillStyle=cl;g.fillRect(72+i*62,ly+14,62,16);g.fillStyle=mute;g.font=font(500,20);g.fillText(i===7?ASH_TH[i]+'+':String(ASH_TH[i]),72+i*62,ly+56)});
+ ASH_PAL.forEach((cl,i)=>{g.fillStyle=cl;g.fillRect(72+i*62,ly+14,62,16);g.fillStyle=mute;g.font=font(500,20);g.fillText(i===7?ASH_TH[i]+'+':String(ASH_TH[i]),72+i*62,ly+56)});
  g.textAlign='right';g.fillStyle=ink;g.font=font(700,30);g.fillText('風景印マップ',W-72,ly+44);g.fillStyle=mute;g.font=font(500,22);g.fillText('analyzer2025.github.io/fukeiin_map',W-72,ly+78);g.textAlign='left';
  c.toBlob(res,'image/png')})}
 function viewMylist(keep,asSel){
