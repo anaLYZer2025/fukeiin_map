@@ -732,11 +732,13 @@ li.ohd small{white-space:normal;font-weight:400;font-size:12px;margin:2px 0 0 1.
 .pop .acts:after{content:"";position:absolute;left:50%;bottom:calc(100% + 5px);width:8px;height:8px;margin-left:-5px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none;opacity:0;transition:opacity .15s}
 .leaflet-popup-content.more .acts:before,.leaflet-popup-content.more .acts:after{opacity:1}
 .pop .ds.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
-@media(max-width:820px){.pop .gmr:has(.pgob){margin-top:6px}.pop .gmr>.pgob{margin:0;height:36px;font-size:13px}}
+@media(max-width:820px){.pop .gmr>.pgob{margin:6px 0 0;height:36px;font-size:13px}}
 /* 320px：「★ お気に入り」が枠からはみ出ていた */@media(max-width:359px){.pop:not(.xpfv) .favs{gap:4px}.pop:not(.xpfv) .favs .fv.want{flex:1 1 auto;padding:0 1px;font-size:12px}.pop:not(.xpfv) .favs .fv.been{flex:1 1 auto;padding:0 1px;font-size:12px}.pop:not(.xpfv) .favs .fv.lsi,.pop:not(.xpfv) .favs .fv.shr{flex:0 0 36px}}
-/* PC（マウス）：Google マップは一覧と同じピンの印で1段目に。スマホも同じ（図37のA、GPT ZZ182。「〇〇に切り替える」と Google Maps を1行に並べない。Alice 12-24）。タブレットは文字のボタンのまま */
+/* PC（マウス）：Google マップは一覧と同じピンの印で1段目に。スマホとタブレットは文字の大きいボタンのまま（Alice 12-23、旅先で押しやすい） */
 .fv.gmi{display:none!important}
-@media(max-width:820px),(min-width:821px) and (hover:hover) and (pointer:fine){.pop .fv.gmi{display:flex!important;flex:0 0 36px;align-items:center;justify-content:center;border-color:var(--line);padding:0;box-sizing:border-box}.pop a.gm{display:none!important}
+@media(min-width:821px) and (hover:hover) and (pointer:fine){.pop .fv.gmi{display:flex!important;flex:0 0 36px;align-items:center;justify-content:center;border-color:var(--line);padding:0;box-sizing:border-box}.pop a.gm{display:none!important}}
+/* スマホ：Google Maps はどのカードでも記録ボタンのすぐ下に1段、「〇〇に切り替える」はその下に1段（1行に並べない。Alice 12-24） */@media(max-width:820px){.leaflet-popup .pop a.gm{display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:36px;margin:6px 0 0;padding:0}}
+@media(max-width:820px),(min-width:821px) and (hover:hover) and (pointer:fine){
 .pop .favs:has(.gmi){gap:5px}.pop .favs:has(.gmi) .fv.lsi,.pop .favs:has(.gmi) .fv.shr{flex:0 0 36px}.pop .favs:has(.gmi) .fv.want{flex:1.35 1 0}/* 字が大きい環境でも文字がはみ出さない。入らない時だけ2段に */.pop .favs:has(.gmi){flex-wrap:wrap}.pop .favs .fv:is(.want,.been){min-width:max-content;box-sizing:border-box}.pop .favs:has(.gmi) .fv{font-size:13px}}
 @media(max-width:359px){.pop:not(.xpfv) .favs:has(.gmi){gap:4px;flex-wrap:wrap}.pop:not(.xpfv) .favs:has(.gmi) .fv.want,.pop:not(.xpfv) .favs:has(.gmi) .fv.been{flex:1 1 auto;padding:0 1px;font-size:12px}}
 em.fb.opk{color:#5a6472;background:var(--ai2);border-radius:4px;padding:0 5px}
