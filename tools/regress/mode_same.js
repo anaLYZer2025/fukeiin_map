@@ -25,6 +25,7 @@ const LEVELS=[['全国',''],['地方','#region-chubu'],['県','#pref-22']];
     const bar=li.querySelector(':scope>button[aria-expanded]'),row=li.querySelector(':scope>button[data-id]');
     if(bar){near=false;const ho=li.id==='ohdo';cls.add((ho?'ほか:':'県:')+li.className+'|'+[...bar.children].map(x=>x.className).join(','));
      out.push((ho?'H':li.hasAttribute('data-ho')?'b':'B')+(bar.getAttribute('aria-expanded')==='true'?'▾':'▸'))}
+    else if(li.matches('.lrc')&&li.offsetHeight)out.push(li.hasAttribute('data-ho')?'o':'r');                  // まだ描いていない行の場所
     else if(row){if(near&&row.querySelector('.dist'))continue;out.push(li.hasAttribute('data-ho')?'o':'r')}
     else if(li.matches('.ohd'))out.push('?'+li.textContent.trim().slice(0,12));
    }
