@@ -51,7 +51,7 @@ const PAGE=function(){
     const extra=H.filter(i=>!K.includes(i)),bad=extra.filter(i=>{const ks=(kwOf(i)||[]).concat(typeof cpOf==='function'?cpOf(i):[]);return !ks.some(x=>readOf(x).map(hira).includes(hira(r))||kpsx(x,hira(r)))});
     if(bad.length)iss.push(r+'：同音の語がない局が混ざる '+bad.length+'（'+bad.slice(0,3).map(i=>byId[i].n).join('・')+'）')}
    /* 仕様：漢字の「清水」「阿蘇」などは 〇〇寺・〇〇山 などを持つ局も足す（motifPlan の PSX）。かなの方は読みで足すので、ずれる局は「漢字でしか出ない」に数えない */
-   const PSX=['寺','神社','神宮','大社','八幡宮','城','山'],kq=kstrict(qNorm(k)),psx=i=>{const ks=kwOf(i)||[];return PSX.some(x=>kwEq(ks,kq+x))};
+   const PSX=['寺','神社','神宮','大社','八幡宮','城','山'],kq=kstrict(qNorm(k)),kqs=[kq,...(typeof polAlt==='function'&&polAlt(kq)||[])],/* 「御薬師様」→「薬師」のように、もとの語で足す 〇〇寺・〇〇山 も同じ扱い */psx=i=>{const ks=kwOf(i)||[];return kqs.some(w=>PSX.some(x=>kwEq(ks,w+x)))};
    const miss0=K.filter(i=>!U.has(i)),miss=miss0.filter(i=>!psx(i));if(rs.length&&miss.length)iss.push('漢字でしか出ない局 '+miss.length+'（'+miss.slice(0,3).map(i=>byId[i].n).join('・')+'）')}
   else if(c.t==='o'){const id=+c.k,o=byId[id],rd=READ_OFF[id];[o.n,o.n+'郵便局',hira(rd),kata(rd),han(rd),hira(rd)+'ゆうびんきょく'].forEach(q=>{if(!S(q,true).includes(id))iss.push('「'+q+'」で自局が出ない')});
    const H=S(hira(rd),true),T=S(kata(rd),true);if(!eq(H,T))iss.push('ひらがな≠カタカナ');const N=S(o.n,true);h=fnv(N);n=N.length}
