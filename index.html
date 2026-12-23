@@ -1299,7 +1299,7 @@ header .hisb+.mlbtn{margin-inline-start:-6px;order:3}
 :is(#list,.gxl,#hisv .hl) li:has(>.nav,>.lrx,>.hr,>.rfv):not(.xp):is(:hover,:active,:has(>button:focus-visible)){background:var(--ai2)}
 :is(#list,.gxl,#hisv .hl) li:has(>.nav,>.lrx,>.hr,>.rfv):not(.xp):is(:hover,:active,:has(>button:focus-visible))>:is(button,a,span):not(.swd){background:transparent}
 </style>
-<style>/* 深色では文字と印に配色表の深色を使う（地の色に沈んで読みにくかった。Alice 2026-12-24） */@media(prefers-color-scheme:dark){.big,.mst b,.fsum b a,.pop p.opf a,li b em,.grid button small .rgn-on{color:var(--p-red-d)}em.fb.want,.grid button small.fv,.sw.want,.row.mylist .fw[data-tab][aria-pressed=true] i.want,#list li .rfv[aria-pressed=true]{color:var(--p-gold-d)}em.fb.been,.sw.been,.row.mylist .fw[data-tab][aria-pressed=true] i.been{color:var(--p-green-d)}.pop p.hk{color:var(--p-purple-d)}.lzep button,#list li.lzerr button{color:var(--p-blue-d)}}
+<style id="paldark">/* 深色では文字と印に配色表の深色を使う（地の色に沈んで読みにくかった。Alice 2026-12-24） */@media(prefers-color-scheme:dark){.big,.mst b,.fsum b a,.pop p.opf a,li b em,.grid button small .rgn-on{color:var(--p-red-d)}em.fb.want,.grid button small.fv,.sw.want,.row.mylist .fw[data-tab][aria-pressed=true] i.want,#list li .rfv[aria-pressed=true]{color:var(--p-gold-d)}em.fb.been,.sw.been,.row.mylist .fw[data-tab][aria-pressed=true] i.been{color:var(--p-green-d)}.pop p.hk{color:var(--p-purple-d)}.lzep button,#list li.lzerr button{color:var(--p-blue-d)}}
 </style>
 <script>/* 古いブラウザ（パソコン版 WeChat など、CSS の :has() や svh を知らないもの）でも同じ見た目に。知っているブラウザでは何もしない（Alice 12-23：カードの「お気に入り」が切れていた）。
  スタイルの中の :has(X) を目印のクラスに書き換え、画面が変わるたびに X を持つ要素へその目印を付け直す */

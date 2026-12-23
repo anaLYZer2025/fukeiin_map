@@ -42,6 +42,7 @@ const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(','),A=(h,a)=>`rgb
 
 /* 場所によって行き先が違うもの（先に処理） */
 const SPOT=[
+ ['--land:#f7f4ec;--land2:#efe9da;',''],['--land:#1b2333;--land2:#24304a;',''],/* 未使用 */
  ['border-left:1px solid #c3ccd8','border-left:1px solid '+L('line')],
  ["fillColor:'#b8c0cc',fillOpacity:.35","fillColor:'"+L('dim')+"',fillOpacity:.21"],
  ["fillColor:'#b8c0cc',fillOpacity:.3","fillColor:'"+L('dim')+"',fillOpacity:.18"],
@@ -101,6 +102,11 @@ const NAME={};for(const k in P){if(k==='bg')NAME[D(k)]='--p-bg-d';else P[k].forE
 const HEAD='/* 配色表：色はここだけで決める（tools/palette.js）。-d は深色 */';
 const ROOT=()=>HEAD+':root{'+Object.entries(P).map(([k,v])=>`--p-${k}:${v[0]};--p-${k}-d:${v[1]}`).join(';')+'}';
 
+/* 深色の文字。最後の <style> として、古いブラウザ用の <script> の直前に置く */
+const DARKCSS=`<style id="paldark">/* 深色では文字と印に配色表の深色を使う（地の色に沈んで読みにくかった。Alice 2026-12-24） */@media(prefers-color-scheme:dark){.big,.mst b,.fsum b a,.pop p.opf a,li b em,.grid button small .rgn-on{color:var(--p-red-d)}em.fb.want,.grid button small.fv,.sw.want,.row.mylist .fw[data-tab][aria-pressed=true] i.want,#list li .rfv[aria-pressed=true]{color:var(--p-gold-d)}em.fb.been,.sw.been,.row.mylist .fw[data-tab][aria-pressed=true] i.been{color:var(--p-green-d)}.pop p.hk{color:var(--p-purple-d)}.lzep button,#list li.lzerr button{color:var(--p-blue-d)}}
+</style>
+`,BEFORE='<script>/* 古いブラウザ（';
+
 /* Leaflet（CSS と本体）と配色表の行は触らない。fn(文字列, CSS か) */
 function walk(s,fn){
  return s.split(/(<style[^>]*>[\s\S]*?<\/style>|<script[^>]*>[\s\S]*?<\/script>)/).map(b=>{
@@ -130,6 +136,9 @@ if(!args.includes('--check')){
  const o=s;s=walk(s,fix);
  const re=/^\/\* 配色表：[^\n]*\n/m;
  s=re.test(s)?s.replace(re,()=>ROOT()+'\n'):s.replace(/^:root\{color-scheme:/m,()=>ROOT()+'\n:root{color-scheme:');
+ s=s.replace(/<style id="paldark">[\s\S]*?<\/style>\n/,'');
+ if(s.split(BEFORE).length!==2)throw Error('古いブラウザ用の <script> が見つかりません');
+ s=s.replace(BEFORE,()=>DARKCSS+BEFORE);
  if(!s.includes(HEAD))throw Error(':root が見つかりません');
  if(s!==o)fs.writeFileSync(FILE,s);console.log(s!==o?'index.html を書き換えました':'変更なし')}
 const{bad}=check(s),n=Object.keys(bad);
