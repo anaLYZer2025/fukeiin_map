@@ -1932,7 +1932,7 @@ function mlOk(o){return favs[mlTab].has(o.id)&&!(mlTab==='want'&&mlUnv&&favs.bee
 const fAny=()=>famousOnly||centralOnly||stationOnly||shapeOnly||unvOnly||!!muF;
 /* 市区町村：局の住所を、その県の市区町村の名前（長い方を先に）と合わせる */
 const _muC={};function muMap(k){if(_muC[k])return _muC[k];const fs=MUNI[k]&&MUNI[k].features;if(!fs)return new Map();const z=t=>t.replace(/[ヶケｹ]/g,'ヶ').replace(/\s/g,''),N=[...new Set(fs.map(f=>f.properties.name).filter(Boolean))].sort((a,b)=>b.length-a.length).map(n=>[z(n),n]),p=prefName[k],m=new Map();
- (DATA[k]||[]).forEach(o=>{const a=z(o.a||''),b=a.startsWith(p)?a.slice(p.length):a,h=N.find(x=>b.startsWith(x[0]))||N.find(x=>/郡/.test(x[0])&&b.startsWith(x[0].replace(/^.+?郡/,'')));m.set(o.id,h?h[1]:cityOf(o.a).slice(p.length))});return _muC[k]=m}
+ (DATA[k]||[]).forEach(o=>{const a=z(o.a||''),b=a.startsWith(p)?a.slice(p.length):a,h=N.find(x=>b.startsWith(x[0]))||N.find(x=>/郡/.test(x[0])&&b.startsWith(x[0].replace(/^.+?郡/,'')));/* 合併前の町名（小県郡真田町）・島の名前つき（三宅島三宅村）は、位置から今の市区町村に */const g=h?0:fs.find(f=>(f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates).some(q=>inRing([o.la,o.lo],q[0])));m.set(o.id,h?h[1]:g?g.properties.name:cityOf(o.a).slice(p.length))});return _muC[k]=m}
 const muCity=n=>{const w=/^(.+?市)(.+区)$/.exec(n);return w?w[1]:''},muShort=n=>n.replace(/^.+?市(?=.+区$)/,'').replace(/^.+?郡/,'');
 function muHit(o){const n=muMap(muF.k).get(o.id);return !!n&&(muF.s.has(n)||muF.s.has(muCity(n)))}
 /* 選んだものの短い名前：1つ目＋「+n」 */const plus=a=>a.length>1?a[0]+' +'+(a.length-1):a[0]||'';
