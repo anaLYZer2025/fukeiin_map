@@ -738,7 +738,7 @@ li.ohd small{white-space:normal;font-weight:400;font-size:12px;margin:2px 0 0 1.
 /* PC（マウス）：Google マップは一覧と同じピンの印で1段目に。スマホ・タブレットは出先で使うので文字の大きいボタンのまま（Alice 12-23） */
 .fv.gmi{display:none!important}
 @media(min-width:821px) and (hover:hover) and (pointer:fine){.pop .fv.gmi{display:flex!important;flex:0 0 36px;align-items:center;justify-content:center;border-color:var(--line);padding:0;box-sizing:border-box}.pop a.gm{display:none!important}
-.pop .favs:has(.gmi){gap:5px}.pop .favs:has(.gmi) .fv.lsi,.pop .favs:has(.gmi) .fv.shr{flex:0 0 36px}.pop .favs:has(.gmi) .fv.want{flex:1.35 1 0}.pop .favs:has(.gmi) .fv{font-size:13px}}
+.pop .favs:has(.gmi){gap:5px}.pop .favs:has(.gmi) .fv.lsi,.pop .favs:has(.gmi) .fv.shr{flex:0 0 36px}.pop .favs:has(.gmi) .fv.want{flex:1.35 1 0}/* 字が大きい環境でも文字がはみ出さない */.pop .favs .fv:is(.want,.been){min-width:max-content;box-sizing:border-box}.pop .favs:has(.gmi) .fv{font-size:13px}}
 em.fb.opk{color:#5a6472;background:var(--ai2);border-radius:4px;padding:0 5px}
 .toast.tx{pointer-events:auto;display:flex;align-items:center;gap:10px;padding-right:8px}.toast .tre{flex:none;border:0;background:none;color:#7fb0ff;font:inherit;font-weight:700;padding:4px 2px;cursor:pointer}@media(prefers-color-scheme:dark){.toast .tre{color:#1f5fbf}}.toast .tclose{flex:none;border:0;background:none;color:inherit;font-size:18px;line-height:1;width:28px;height:28px;cursor:pointer;opacity:.75}
 /* 深色：県名タグと一覧の2行目が暗すぎた（Alice 12-21） */@media(prefers-color-scheme:dark){em.fb.opk{color:#c3ccd8;background:#2a3850}#list li button[data-id] small{color:#b4bfcc}}
