@@ -85,7 +85,7 @@ Object.assign(M,{
  '#9fd0d6':A(L('teal'),.45),'#2f6870':A(D('teal'),.5),'#b9a8d6':A(L('purple'),.45),'#7d68ad':A(D('purple'),.6),
  '#b8c0cb':A(L('mute'),.45),'#4b5668':A(D('mute'),.4),'#efe9f8':A(L('purple'),.13),
  '#fff8e1':A(L('gold'),.1),'#ffefc4':A(L('gold'),.22),'#efe3bf':A(L('gold'),.3),
- '#29261d':A(D('gold'),.1),'#433c2a':A(D('gold'),.25),'#ffe1a8':A(L('gold'),.35),'#6b4a10':A(D('gold'),.35)
+ '#29261d':A(D('gold'),.1),'#433c2a':A(D('gold'),.25),'#ffe1a8':A(L('gold'),.35),'#6b4a10':A(L('gold'),.45)
 });
 /* rgba(r,g,b,a) の r,g,b */
 const T={'36,52,74':L('ink'),'31,42,58':L('ink'),'30,45,70':L('ink'),'20,35,60':L('ink'),'40,50,70':L('ink'),

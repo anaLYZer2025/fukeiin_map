@@ -986,7 +986,7 @@ aside details.note>summary{min-height:32px;box-sizing:border-box;padding:7px 16p
 <style>
 /* 配色表：色はここだけで決める（tools/palette.js）。-d は深色 */:root{--p-bg:#ffffff;--p-bg-d:#0e1420;--p-ink:#18202b;--p-ink-d:#e8ecf2;--p-mute:#5a6472;--p-mute-d:#b4bfcc;--p-dim:#8a93a3;--p-dim-d:#7d8595;--p-line:#d6dde6;--p-line-d:#2a3850;--p-soft:#e9eef5;--p-soft-d:#1a2638;--p-navy:#1f3a5f;--p-navy-d:#a9c0e0;--p-btn:#1f3a5f;--p-btn-d:#34598c;--p-blue:#2a6fd6;--p-blue-d:#7fb0ff;--p-red:#d23b24;--p-red-d:#ff7a62;--p-purple:#6b4fa0;--p-purple-d:#c4b2ee;--p-teal:#0f7c8c;--p-teal-d:#5cc3cf;--p-green:#2f855a;--p-green-d:#7ad9a0;--p-gold:#e0a400;--p-gold-d:#ffd65c;--p-goldtx:#8a6200;--p-goldtx-d:#ffd65c;--p-paper:#f7f4ec;--p-paper-d:#efe9da;--p-sea:#dfe9f3;--p-sea-d:#0b1726}
 :root{color-scheme:light dark;--acc:var(--p-navy);--bg:#ffffff;--ink:var(--p-ink);--mute:var(--p-mute);--ai:var(--p-navy);--ai2:var(--p-soft);--line:var(--p-line);--sea:var(--p-sea);--shu:var(--p-red);--mark:rgba(224,164,0,0.35)}
-@media(prefers-color-scheme:dark){:root{--acc:var(--p-navy-d);--bg:var(--p-bg-d);--ink:var(--p-ink-d);--mute:var(--p-mute-d);--ai:var(--p-soft-d);--ai2:var(--p-soft-d);--line:var(--p-line-d);--sea:var(--p-sea-d);--mark:rgba(255,214,92,0.35)}}
+@media(prefers-color-scheme:dark){:root{--acc:var(--p-navy-d);--bg:var(--p-bg-d);--ink:var(--p-ink-d);--mute:var(--p-mute-d);--ai:var(--p-soft-d);--ai2:var(--p-soft-d);--line:var(--p-line-d);--sea:var(--p-sea-d);--mark:rgba(224,164,0,0.45)}}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
@@ -1298,6 +1298,8 @@ header .hisb+.mlbtn{margin-inline-start:-6px;order:3}
 /* 行の色：乗せた・押した時は右の地図アイコンや × まで行全体を1色に。PC・スマホ、全部の一覧で共通（Alice 12-23） */
 :is(#list,.gxl,#hisv .hl) li:has(>.nav,>.lrx,>.hr,>.rfv):not(.xp):is(:hover,:active,:has(>button:focus-visible)){background:var(--ai2)}
 :is(#list,.gxl,#hisv .hl) li:has(>.nav,>.lrx,>.hr,>.rfv):not(.xp):is(:hover,:active,:has(>button:focus-visible))>:is(button,a,span):not(.swd){background:transparent}
+</style>
+<style>/* 深色では文字と印に配色表の深色を使う（地の色に沈んで読みにくかった。Alice 2026-12-24） */@media(prefers-color-scheme:dark){.big,.mst b,.fsum b a,.pop p.opf a,li b em,.grid button small .rgn-on{color:var(--p-red-d)}em.fb.want,.grid button small.fv,.sw.want,.row.mylist .fw[data-tab][aria-pressed=true] i.want,#list li .rfv[aria-pressed=true]{color:var(--p-gold-d)}em.fb.been,.sw.been,.row.mylist .fw[data-tab][aria-pressed=true] i.been{color:var(--p-green-d)}.pop p.hk{color:var(--p-purple-d)}.lzep button,#list li.lzerr button{color:var(--p-blue-d)}}
 </style>
 <script>/* 古いブラウザ（パソコン版 WeChat など、CSS の :has() や svh を知らないもの）でも同じ見た目に。知っているブラウザでは何もしない（Alice 12-23：カードの「お気に入り」が切れていた）。
  スタイルの中の :has(X) を目印のクラスに書き換え、画面が変わるたびに X を持つ要素へその目印を付け直す */
