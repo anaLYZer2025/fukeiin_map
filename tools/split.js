@@ -66,7 +66,7 @@ for (const [name, key] of [['NEAR', 'near'], ['OWN_DESC', 'own'], ['WHY', 'why']
   edits.push([f.s, f.e, JSON.stringify(rest)]);
 }
 const NEAR = {}; for (const k in per) Object.assign(NEAR, per[k].near);
-const kw = { kw: take('MOTIF_KW', '{}'), cp: take('MOTIF_CP', '{}'), rk: take('READ_KW', '{}'), d0: {} };
+const kw = { kw: take('MOTIF_KW', '{}'), cp: take('MOTIF_CP', '{}'), rk: take('READ_KW', '{}'), cat: take('MOTIF_CAT', '{}'), d0: {} };
 /* キーワードのない局は図案説明で探すので、その説明だけ図案検索のファイルに入れる */
 for (const k in per) { offs[k].forEach(o => { if (kw.kw[o.id] === undefined) kw.d0[o.id] = [o.d, per[k].own[o.id] || '']; }); }
 /* 地名検索の索引：全局の住所と読み、市区町村の名前と範囲、駅・名所の読み（県のファイルを読まずに全国を探せるように） */
