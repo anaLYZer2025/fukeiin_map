@@ -3585,7 +3585,7 @@ function ashRender(){if(!ashActive()){ashClear();return}
 /* 「足あとマップを作成」は地図の上、左右の中央（Alice 12-24）。凡例や沖縄の小窓に重なる幅では、その上へ */
 function ashMk(mc){let b=mc.querySelector('.ashmk');if(!favs.been.size){b&&b.remove();return}
  if(!b){b=document.createElement('button');b.type='button';b.className='ashmk';b.innerHTML=PIC_SVG+'足あとマップを作成';b.addEventListener('click',e=>{e.stopPropagation();if(b.disabled)return;b.disabled=true;ashShot().then(x=>{if(x)showShot(x)}).finally(()=>{b.disabled=false})});L.DomEvent.disableClickPropagation(b);mc.appendChild(b)}
- b.style.bottom='';const m=mc.getBoundingClientRect(),r=b.getBoundingClientRect();let up=0;mc.querySelectorAll('.ashlg,.ashoki').forEach(e=>{const q=e.getBoundingClientRect();if(q.left<r.right+4&&q.right>r.left-4&&q.top<r.bottom+8&&q.bottom>r.top-8)up=Math.max(up,m.bottom-q.top+8)});if(up)b.style.bottom=up+'px'}
+ b.style.bottom='';const m=mc.getBoundingClientRect(),r=b.getBoundingClientRect();let up=0;mc.querySelectorAll('.ashlg,.ashoki').forEach(e=>{const q=e.getBoundingClientRect();if(q.left<r.right+1&&q.right>r.left-1&&q.top<r.bottom+8&&q.bottom>r.top-8)up=Math.max(up,m.bottom-q.top+8)});if(up)b.style.bottom=up+'px'}
 map.on('zoomend moveend',()=>{if(!ashActive())return;clearTimeout(ashT);ashT=setTimeout(ashRender,60)});
 /* カードを開いている間：市区町村の吹き出しを隠し、その局の点をカードの下に出す（Alice 12-22） */
 var ashSel=null;function ashSelClr(){if(ashSel){ashSel.remove();ashSel=null}}
