@@ -4,7 +4,7 @@
 
 1. 全国搜索：全国页 + 县页，地名 / 图案 各一批词，记录命中的局 ID 一览
 2. 跨县收藏：京都・北海道・冲绳各收藏 1 局 → マイリスト 一览、图案缩略图、打开别县局的卡片
-3. 分享链接 `#l1`：新会话打开，列表内容正确
+3. 分享链接（现为 `#l2`，旧 `#l1` 见 compat_links.js、share_link_test.js）：新会话打开，列表内容正确
 4. 备份恢复：复原链接（现为 `#r3`）+ 文件导出 / 导入，在新会话恢复，お気に入り・行った・リスト一致
 
 不访问外部（地图瓦片、日本邮便图片都拦截）。PC 1440×900 与手机 360×740 都用到。
@@ -22,7 +22,7 @@ node tools/regress/core.js --diff /tmp/before.json /tmp/after.json   # 「違い
 单次运行会打印 8 项 PASS/FAIL（有 FAIL 时退出码 1），约 3–4 分钟。
 `--diff` 逐项比较（忽略时间），有差异时列出路径和前后值。
 
-测试依赖的页面接口：`#q` `#qgo` `[data-mode]` `#side [data-id]` `[data-amore]` `[data-atxt]/[data-txt]`、
+测试依赖的页面接口：`#q` `#qgo` `[data-mode]` `#side [data-id]` `[data-agk]` `[data-atxt]/[data-txt]`、
 卡片里的「お気に入り」按钮、`openBackup()` `listLink()`、`[data-bk=link|exp|imp]` `#bkfile`、
 localStorage `fukeiin-mylist-v1` / `fukeiin-lists-v1`。改这些时请同步改测试。
 

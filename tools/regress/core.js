@@ -25,7 +25,7 @@ const SEARCH=[['japan','place',['京都中央郵便局','札幌中央','なは',
  const wait=(p,ms=800)=>p.waitForTimeout(ms);
  const go=async(p,h)=>{await p.goto(U+'#'+h);await p.waitForFunction(()=>window.fk&&window.fk.map,null,{timeout:30000});await wait(p,1500)};
  const ids=p=>p.evaluate(()=>[...document.querySelectorAll('#side [data-id]')].map(e=>+e.dataset.id));
- const expand=async p=>{for(let i=0;i<60;i++){const n=await p.evaluate(()=>{const x=document.querySelector('#side [data-amore]');if(x)x.click();return !!x});if(!n)break;await wait(p,150)}};
+ const expand=async p=>{for(let i=0;i<60;i++){const n=await p.evaluate(()=>{const x=document.querySelector('#side [data-amore],#list [data-agk][aria-expanded="false"]');if(x)x.click();return !!x});if(!n)break;await wait(p,150)}};
  // ① 検索
  R.search={};{const [c,p]=await ctx();
   for(const [h,mode,qs] of SEARCH)for(const q of qs){await go(p,h);await p.click(`[data-mode=${mode}]`);await wait(p,300);await p.fill('#q',q);await p.click('#qgo');await wait(p,1500);
@@ -52,7 +52,7 @@ console.log('search done');
   R.fav.card=await p.evaluate(()=>{const e=document.querySelector('.leaflet-popup');return e?{hash:location.hash,title:(e.querySelector('h3,.pn,b')||e).textContent.trim().slice(0,40)}:null});
   await c.close()}
 console.log('fav done');
- // ③ 共有リンク（#l1）
+ // ③ 共有リンク（#l2）
  R.share={};{const L={id:'rt1',name:'回帰テスト',memo:'メモ',ids:picked,v:1};
   let [c,p]=await ctx();await go(p,'japan');const url=await p.evaluate(l=>listLink(l),L);R.share.link=url.replace(/^.*#/,'#');await c.close();
   [c,p]=await ctx({width:360,height:740});await p.goto(url);await p.waitForSelector('#q',{timeout:30000}).catch(()=>{});await wait(p,2500);

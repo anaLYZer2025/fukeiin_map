@@ -20,7 +20,7 @@ const U=(process.argv[2]||'http://localhost:8765/index.html').replace(/#.*/,'');
  const [A,B,C]=await p.evaluate(ids=>ids.map(i=>offById(+i).n),ids);
  const row=async id=>{await p.evaluate(id=>document.querySelector(`#side button[data-id="${id}"]`).scrollIntoView({block:'center'}),id);await p.click(`#side button[data-id="${id}"]`)};
  const dot=id=>p.evaluate(id=>{const m=fk.mk().find(x=>x.o.id===+id);fk.map.setView(m.getLatLng(),fk.map.getZoom(),{animate:false});return new Promise(r=>setTimeout(()=>{if(fk.map.hasLayer(m))m.fire('click');r()},400))},id);
- const close=()=>p.evaluate(()=>fk.map.closePopup());
+ const close=()=>p.evaluate(()=>{fk.map.closePopup()});
  await row(ids[0]);await W(1000);await ck('A を展開 → 輪も A',s=>one(s)&&s.exp===A);
  await row(ids[2]);await W(1000);await ck('C を展開 → A はたたまれ輪も C',s=>one(s)&&s.exp===C);
  await dot(ids[1]);await W(400);await dot(ids[1]);await W(1000);await ck('地図で B → 展開なし・輪なし・カード B',s=>!s.exp&&!s.rings&&s.pop===B);
@@ -29,7 +29,8 @@ const U=(process.argv[2]||'http://localhost:8765/index.html').replace(/#.*/,'');
  await p.click('#list li.xp .xpm');await W(60);await p.evaluate(id=>document.querySelector(`#side button[data-id="${id}"]`).click(),ids[2]);await W(1200);
  await ck('「地図へ」の動き中に C → 古い A のカードは出ない',s=>one(s)&&s.exp===C&&!s.pop);
  await p.click('#xph');await W(600);await p.click('#list li.xp .xpm');await W(1200);await ck('「地図へ」→ C のカード',s=>s.pop===C&&s.ring===C);
- await close();await W(1200);await ck('カードだけ見て閉じる → C の行へ戻る',s=>one(s)&&s.exp===C&&s.mh<300);
+ await close();await W(1200);await ck('カードを閉じる → 地図のまま（場所が見える）',s=>s.exp===C&&!s.pop&&s.mh>300);
+ await p.click('#lbk');await W(1200);await ck('「一覧に戻る」→ C の行へ戻る',s=>one(s)&&s.exp===C&&s.mh<300);
  for(const id of [ids[0],ids[1],ids[0],ids[2]])await p.evaluate(id=>document.querySelector(`#side button[data-id="${id}"]`).click(),id);await W(1500);
  await ck('A,B,A,C を連打 → 最後の C だけ',s=>one(s)&&s.exp===C);
  // 見出しをしまった後、横棒を下へドラッグ → 見出しが戻る（Alice 12-21）

@@ -8,6 +8,8 @@ const U=(process.argv[2]||'http://localhost:8765/index.html').replace(/#.*/,'');
 const src=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const ids=n=>{const i=src.search(new RegExp('const '+n+'\\s*=\\s*\\{'));if(i<0)throw new Error(n+' が見つからない');const j=src.indexOf('{',i),k=src.indexOf('};',j);return Object.keys(JSON.parse(src.slice(j,k+1))).map(Number)};
 const CROP=ids('IMG_CROP'),KYU=ids('KYUIN');
+// 印を canvas に描くのは drawStamp（IMG_CROP で余白を裁く）だけ。ほかで直接 drawImage すると余白が残る（Alice 12-23：画像で保存）
+{const i=src.indexOf('function drawStamp('),j=src.indexOf('c.restore()}',i);const k=[...src.matchAll(/\bc\.drawImage\(/g)].map(m=>m.index).filter(x=>x<i||x>j);if(i<0||k.length){console.log('FAIL drawStamp 以外で画像を描いている（'+k.length+'か所）');process.exit(1)}console.log('PASS 印の描画は drawStamp だけ')}
 (async()=>{const b=await chromium.launch();let fail=0;
  for(const [label,opt] of [['PC',{viewport:{width:1440,height:900}}],['手機',{viewport:{width:360,height:740},isMobile:true,hasTouch:true}]]){
   const c=await b.newContext({...opt,locale:'ja-JP'});

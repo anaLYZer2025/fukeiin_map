@@ -21,7 +21,7 @@ const IMG=path.join(OUT,'stamp.png');
    const z0=await p.evaluate(()=>window.fk.map.getZoom()),c0=await p.evaluate(()=>window.fk.map.getCenter());
    for(const dz of [0,1,2]){for(const tb of [0,1]){
     if(tb)await p.evaluate(()=>{[...document.querySelectorAll('.chip,button,span')].find(e=>e.textContent.trim()==='定番局')?.click()});
-    await p.evaluate(([c,z])=>window.fk.map.setView(c,z,{animate:false}),[c0,z0+dz]);await p.waitForTimeout(700);
+    await p.evaluate(([c,z])=>{window.fk.map.setView(c,z,{animate:false})}/* 地図を戻り値にしない：波かっこを外すと地図全体が送り返され、1回10〜20秒かかって途中で切れる */,[c0,z0+dz]);await p.waitForTimeout(700);
     const r=await p.evaluate(()=>window.fk.chk());
     /* 名前と重なる点は、その点の中心を実際に押せるか（一番上が点か）で判定（Alice：点は名前に押下を取られてはいけない） */
     const tap=await p.evaluate(()=>{const map=window.fk.map,ms=[],out=[];let n=0;map.eachLayer(l=>{if(l.o&&l._path)ms.push(l)});
@@ -47,7 +47,7 @@ const IMG=path.join(OUT,'stamp.png');
    const meas=async()=>{await p.evaluate(id=>{window.fk.map.eachLayer(l=>{if(l.o&&l.o.id===id&&l.openPopup)l.openPopup()})},o[0]);
     /* 図案の読み込み（0.9秒遅れ）と地図の寄せが終わって、カードの位置が 2 回続けて同じになってから測る（最長 6 秒） */
     let last=null,r=null;for(let t=0;t<20;t++){await p.waitForTimeout(300);r=await p.evaluate(()=>{const e=document.querySelector('.leaflet-popup');if(!e)return null;const a=e.getBoundingClientRect(),m=window.fk.map.getContainer().getBoundingClientRect();return[Math.round(a.top-m.top),Math.round(m.bottom-a.bottom)]});if(t>=4&&r&&last&&r[0]===last[0]&&r[1]===last[1])break;last=r}return r};
-   let r=await meas();if(!r||r[0]<0){await p.evaluate(()=>window.fk.map.closePopup());await p.waitForTimeout(800);r=await meas()}
+   let r=await meas();if(!r||r[0]<0){await p.evaluate(()=>{window.fk.map.closePopup()});await p.waitForTimeout(800);r=await meas()}
    if(!r)bad.card.push(`${k} ${dev} 局${o[0]} 縮尺${zz.toFixed?zz.toFixed(1):zz}: カードが開かない`);else if(r[0]<0)bad.card.push(`${k} ${dev} 局${o[0]} 縮尺${zz.toFixed?zz.toFixed(1):zz}: 上が${-r[0]}px切れる`)}
  break}catch(e){if(tr){bad.card.push(`${k} 未完了（2回とも途中で失敗）: ${e.message.split('\n')[0]}`)}else rep.push(`- ${k} 1回目失敗、やり直し: ${e.message.split('\n')[0]}`)}}
  const n=Object.values(bad).reduce((a,v)=>a+v.length,0);
