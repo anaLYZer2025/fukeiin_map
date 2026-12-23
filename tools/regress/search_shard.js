@@ -48,7 +48,7 @@ const PAGE=function(){
    const PSR={'寺':['じ','てら','でら'],'神社':['じんじゃ'],'神宮':['じんぐう'],'大社':['たいしゃ'],'八幡宮':['はちまんぐう'],'城':['じょう','しろ'],'山':['さん','やま','ざん','せん']},kpsx=(x,r)=>{const sx=Object.keys(PSR).find(s=>x.endsWith(s)&&x.length>s.length);return !!sx&&readOf(x).map(hira).some(y=>y.startsWith(r)&&PSR[sx].includes(y.slice(r.length)))};
    for(const r of rs){const H=S(hira(r)),T=S(kata(r)),Z=S(han(r));
     if(!eq(H,T))iss.push(r+'：ひらがな≠カタカナ');if(!eq(T,Z))iss.push(r+'：半角≠全角');
-    const extra=H.filter(i=>!K.includes(i)),bad=extra.filter(i=>{const ks=(kwOf(i)||[]).concat(typeof cpOf==='function'?cpOf(i):[]);return !ks.some(x=>readOf(x).map(hira).includes(hira(r))||kpsx(x,hira(r)))});
+    /* かなが大分類の名前でもある時（ふね＝船・舟）は、その分類の局が足されるのが仕様 */const cq=typeof CAT_Q!=='undefined'&&CAT_Q[hira(r)],CM=new Set(cq?S(cq):[]);const extra=H.filter(i=>!K.includes(i)),bad=extra.filter(i=>{if(CM.has(i))return false;const ks=(kwOf(i)||[]).concat(typeof cpOf==='function'?cpOf(i):[]);return !ks.some(x=>readOf(x).map(hira).includes(hira(r))||kpsx(x,hira(r)))});
     if(bad.length)iss.push(r+'：同音の語がない局が混ざる '+bad.length+'（'+bad.slice(0,3).map(i=>byId[i].n).join('・')+'）')}
    /* 仕様：漢字の「清水」「阿蘇」などは 〇〇寺・〇〇山 などを持つ局も足す（motifPlan の PSX）。かなの方は読みで足すので、ずれる局は「漢字でしか出ない」に数えない */
    const PSX=['寺','神社','神宮','大社','八幡宮','城','山'],kq=kstrict(qNorm(k)),kqs=[kq,...(typeof polAlt==='function'&&polAlt(kq)||[])],/* 「御薬師様」→「薬師」のように、もとの語で足す 〇〇寺・〇〇山 も同じ扱い */psx=i=>{const ks=kwOf(i)||[];return kqs.some(w=>PSX.some(x=>kwEq(ks,w+x)))};
