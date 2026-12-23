@@ -4,11 +4,13 @@
      words : 大分類ごとに [はっきり描かれているもの, 関係するもの, 総称だけの語]
      tree  : 種類としては木だが、絵は花や葉だけのことが多い語（「桜の木」で木の絵の後ろに出す）
      office: 局ごとの例外。語ごとの段階（0＝数えない、'*'＝語にないが絵にある）。im は確認した時の画像名
+   tools/motif_cat/animal_view.json は、「動物」で はっきり描かれた局を原画像で見て分けた表（main＝絵の主役、side＝隅や背景の小さな動物。値は確認した時の画像名）。
    tools/motif_cat/none.txt は、確認してどの大分類にも入れなかった語。
    新しい語・画像が変わった局・使われなくなった語を知らせる。--check は書き込まず、未確認があれば終了コード 1 */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..'), CHECK = process.argv.includes('--check');
 const J = JSON.parse(fs.readFileSync(path.join(__dirname, 'motif_cat/motif_cat.json'), 'utf8'));
+const AV = JSON.parse(fs.readFileSync(path.join(__dirname, 'motif_cat/animal_view.json'), 'utf8'));
 const none = new Set(fs.readFileSync(path.join(__dirname, 'motif_cat/none.txt'), 'utf8').split('\n').filter(Boolean));
 const ip = path.join(ROOT, 'index.html');
 let src = fs.readFileSync(ip, 'utf8');
@@ -32,9 +34,14 @@ say('例外を確認した後に画像が変わった局', changed.map(id => `${
 say('例外の語が局のキーワードにない', badWord); todo += badWord.length;
 say('使われていない語（消してもよい）', [...known.keys()].filter(w => !used.has(w)));
 
+/* 動物の主役・隅：はっきり描かれた動物の語を持つのに、まだ絵を見ていない（か、画像が変わった）局 */
+const an1 = new Set(J.words['動物'][0].split(' ')), seen = id => (AV.main[id] || AV.side[id]) === img[id];
+const unseen = Object.keys(KW).filter(id => img[id] && !seen(id) && (() => { const x = (J.office[id] || { c: {} }).c['動物'] || {}; return x['*'] === 1 || KW[id].split(' ').some(w => w && (x[w] !== undefined ? x[w] : an1.has(w) ? 1 : 9) === 1); })());
+say('動物の主役・隅をまだ見ていない局', unseen); todo += unseen.length;
+
 const office = {};
 for (const id in J.office) if (!changed.includes(id)) office[id] = J.office[id].c;
-const text = 'const MOTIF_CAT=' + JSON.stringify({ w: J.words, t: J.tree, x: office }) + ';';
+const text = 'const MOTIF_CAT=' + JSON.stringify({ w: J.words, t: J.tree, x: office, s: Object.keys(AV.side).filter(id => seen(id)).join(' ') }) + ';';
 const old = line(/^(const MOTIF_CAT=.*)$/m);
 if (CHECK) { if (old !== text) { console.log('index.html の MOTIF_CAT が古い：node tools/motif_cat.js を実行してください'); todo++; } }
 else if (old !== text) { src = src.replace(/^const MOTIF_CAT=.*$/m, () => text); fs.writeFileSync(ip, src); }
