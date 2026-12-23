@@ -67,7 +67,7 @@ const PAGE=function(){
     const ext=R.filter(i=>!mem(i)&&!Object.values((x0[i]||{})[c.k]||{}).some(v=>v>0)&&!kwEq((kwOf(i)||[]).concat(cpOf(i)),c.k));if(ext.length)iss.push('分類の語がない局が混ざる '+nm(ext));
     Object.keys(CAT_Q).filter(q=>CAT_Q[q]===c.k).forEach(q=>{if(!eq(S(q),R))iss.push('「'+q+'」の結果が違う')});
     query=c.k;searchAll=false;const rk=i=>mRank(byId[i]);if(!R.some(i=>rk(i)===0)||R.some(i=>![0,1,2].includes(rk(i))))iss.push('並びの段階がおかしい');
-    const own={'木':['桜島','ヤマボウシ形'],'動物':['坂本龍馬','馬頭観音','絵馬','狛犬','獅子舞','花火'],'鳥':['鳥居','舞鶴'],'虫':['虫送り'],'花':['花火','花笠'],'仏教':['仏経山','天主堂','修道院','病院']}[c.k]||[];own.forEach(w=>{if(W.has(w))iss.push('入れてはいけない語 '+w)})}
+    const own={'木':['桜島','ヤマボウシ形'],'動物':['坂本龍馬','馬頭観音','絵馬','狛犬','獅子舞','花火'],'鳥':['鳥居','舞鶴'],'虫':['虫送り'],'花':['花火','花笠'],'神様':['神社','神楽','神輿','龍神温泉','自由の女神'],'仏教':['仏経山','天主堂','修道院','病院']}[c.k]||[];own.forEach(w=>{if(W.has(w))iss.push('入れてはいけない語 '+w)})}
    else{const b=S(c.k.replace(/の[木き]$/,'')).filter(i=>!RS.has(i));if(b.length)iss.push('〇〇だけの局が抜ける '+nm(b))}}
   else if(c.t==='c'){const [q,pl]=c.k.split('\t');const r=S(q,!!pl);h=fnv(r);n=r.length;if(/[\u3041-\u3096]/.test(q)){const r2=S(kata(q),!!pl),r3=S(han(q),!!pl);if(!eq(r,r2)||!eq(r2,r3))iss.push('カタカナ'+r2.length+'・半角'+r3.length+'（ひらがな'+r.length+'）')}}
  }catch(e){iss.push('例外 '+e.message)}return{t:c.t,k:c.k,h,n,iss}});

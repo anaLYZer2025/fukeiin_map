@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* 図案の大分類（花・木・動物・鳥・魚・虫・仏教）を index.html に入れる：node tools/motif_cat.js [--check]
+/* 図案の大分類（花・木・動物・鳥・魚・虫・仏教・神様・七福神）を index.html に入れる：node tools/motif_cat.js [--check]
    元は tools/motif_cat/motif_cat.json（手で直すのはこちら。規則は data/MOTIF_CAT.md）
      words : 大分類ごとに [はっきり描かれているもの, 関係するもの, 総称だけの語]
      tree  : 種類としては木だが、絵は花や葉だけのことが多い語（「桜の木」で木の絵の後ろに出す）
