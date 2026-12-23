@@ -20,7 +20,7 @@ const LEVELS=[['全国',''],['地方','#region-chubu'],['県','#pref-22']];
   const r=await p.evaluate(()=>{
    const out=[],cls=new Set();let near=false;
    for(const li of document.querySelectorAll('#list > li')){
-    if(li.matches('.cand,.place,.mapq,.alt,.sct,[data-pg],.note'))continue;          // 地名だけの部分
+    if(li.matches('.cand,.place,.mapq,.alt,.sct,[data-pg]:not([data-ho]),.note,.pgx'))continue;          // 地名だけの部分・この県の帯、たたんだ帯の中の行
     if(li.matches('.phd')){near=true;continue}
     const bar=li.querySelector(':scope>button[aria-expanded]'),row=li.querySelector(':scope>button[data-id]');
     if(bar){near=false;const ho=li.id==='ohdo';cls.add((ho?'ほか:':'県:')+li.className+'|'+[...bar.children].map(x=>x.className).join(','));
@@ -33,7 +33,7 @@ const LEVELS=[['全国',''],['地方','#region-chubu'],['県','#pref-22']];
    s=s.replace(/(B▾ r ?)+/g,'[B▾ r]* ').replace(/(B▸ ?)+/g,'[B▸]* ').replace(/(b▸ ?)+/g,'[b▸]* ').replace(/(b▾ o ?)+/g,'[b▾ o]* ').replace(/\s+/g,' ').trim();
    /* 灰色の見出し行はどれも同じ高さ（32px＋下の線） */const hs=[...new Set([...document.querySelectorAll('#list > li.ohd')].filter(x=>x.offsetHeight).map(x=>{const b=x.matches('.gh')&&x.querySelector(':scope>button');return Math.round(b?b.offsetHeight+1:x.offsetHeight)}))].join('/');
    const h=document.getElementById('hit');
-   return {hs,s,cls:[...cls].sort().join(' ; '),hit:(h.textContent||'').replace(/\d+/g,'n').replace(/^\S+ /,'範囲 '),hash:location.hash};
+   return {hs,s,cls:[...cls].sort().join(' ; '),hit:(h.textContent||'').replace(/\d+/g,'n').replace(/^\S+ (?=n)/,'範囲 ').replace(/ほか(n件)? ›/,'ほか ›')/* 桁が多いと幅に合わせて「ほか ›」に縮む */,hash:location.hash};
   });
   await c.close();return {...r,errs};
  };
