@@ -15,7 +15,7 @@ const CROP=ids('IMG_CROP'),KYU=ids('KYUIN');
   const c=await b.newContext({...opt,locale:'ja-JP'});
   await c.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/,r=>r.request().resourceType()==='image'?new Promise(()=>{}):r.abort());
   await c.addInitScript(([crop,kyu])=>{if(location.protocol==='about:')return;for(const k of ['fukeiin-hint-v1','fukeiin-swipe-hint-v1','fukeiin-zoom-hint-v1','fukeiin-thhint-v1','fukeiin-intro-v1'])localStorage.setItem(k,'1');
-   localStorage.setItem('fukeiin-th-v1','1');localStorage.setItem('fukeiin-mylist-v1',JSON.stringify({want:[...crop.slice(0,6),...kyu.slice(0,3)],been:[]}))},[CROP,KYU]);
+   localStorage.setItem('fukeiin-mylist-v1',JSON.stringify({want:[...crop.slice(0,6),...kyu.slice(0,3)],been:[]}))},[CROP,KYU]);
   const p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
   const W=ms=>p.waitForTimeout(ms);
   const go=async h=>{await p.goto('about:blank');await p.goto(U+h,{waitUntil:'domcontentloaded'});await W(4000)};
