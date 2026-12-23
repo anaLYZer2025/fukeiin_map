@@ -3953,7 +3953,7 @@ addEventListener('click',e=>{const T=e.target;if(!T.closest)return;
   return}
  /* PC のギャラリー中：右の一覧の行を押すと、格子を選んで一覧の行の下に展開（地図のカードは出さない） */
  if(document.body.classList.contains('galv')&&!galPh()){const b=T.closest('#list > li > button[data-id]');if(b&&!b.closest('li.cand')){e.preventDefault();e.stopImmediatePropagation();const id=+b.dataset.id;if(gSel===id)galClose();else galOpen(id,true,true)}}},true);
-addEventListener('hashchange',()=>{/* 検索結果へ戻った時は絞り込みとギャラリー表示をそのまま（Alice 12-22） */if(window._retNow)return;window._galFrom=null;gPrefs.clear();gUnv=gHk=false;galRet=null;galOff()});
+addEventListener('hashchange',()=>{/* 検索結果へ戻った時は絞り込みとギャラリー表示をそのまま（Alice 12-22） */if(window._retNow)return;window._galFrom=null;gPrefs.clear();gUnv=gHk=false;galRet=null;galOff();/* 一覧と地図が出ている時は、切り替えの印も「リスト」に（印だけギャラリーのまま残っていた。Alice 12-23） */side.querySelectorAll('.gseg [data-gv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gv==='l'))});
 {let pw=galPh();addEventListener('resize',()=>{const p=galPh();if(p===pw)return;pw=p;if(document.body.classList.contains('galv'))galDraw()})}
 
 }
