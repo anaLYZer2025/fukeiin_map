@@ -23,14 +23,14 @@ const P={
  purple:['#6b4fa0','#c4b2ee','変形印'],
  teal:['#0f7c8c','#5cc3cf','駅近'],
  green:['#2f855a','#7ad9a0','行った'],
- gold:['#e0a400','#ffd65c','お気に入り'],
+ gold:['#f0b400','#ffd65c','お気に入り'],
  goldtx:['#8a6200','#ffd65c','お気に入りの文字'],
  paper:['#f7f4ec','#efe9da','印影の下地'],
  sea:['#dfe9f3','#0b1726','地図の読み込み前']
 };
 /* 配色表の外：地図そのもの・よそのロゴ。見た目は Alice が個別に決めたので変えない */
 const KEEP={
- '地図の点':['#6a9be0','#2f9e5f','#24804c','#f0b400','#c99400','#b4bcc7'],
+ '地図の点':['#6a9be0','#2f9e5f','#24804c','#c99400','#b4bcc7'],
  '下地の地図':['#f2efe9','#aad3df','#7a5c3a'],
  '全国ページの地方':['#8fb3d9','#9cc9b4','#e5b98a','#c7b6dc','#e89a8a','#b9cf8c','#8fd0cf','#e3c46e'],
  '足あとマップ':['#7fd0c4','#58c3b6','#33b4a9','#1ba39e','#109297','#0c8291','#096f87','#085e7b','#e3e6eb','#f3bf45','#dfe3e8'],
@@ -45,7 +45,8 @@ const SPOT=[
  ['border-left:1px solid #c3ccd8','border-left:1px solid '+L('line')],
  ["fillColor:'#b8c0cc',fillOpacity:.35","fillColor:'"+L('dim')+"',fillOpacity:.21"],
  ["fillColor:'#b8c0cc',fillOpacity:.3","fillColor:'"+L('dim')+"',fillOpacity:.18"],
- ["f==='want'?'#f5b800'","f==='want'?'#f0b400'"],
+ ['border-bottom:56px solid #f4f6f9','border-bottom:56px solid var(--bg)'],
+ ['{border-bottom-color:#131b29}','{border-bottom-color:var(--bg)}'],
  ['.lsbub{background:#dfe7f1','.lsbub{background:'+D('ink')],
  ['.leaflet-tooltip.ashtip{background:#e9edf2}','.leaflet-tooltip.ashtip{background:'+D('ink')+'}'],
  ['.leaflet-tooltip.ashtip:before{border-top-color:#e9edf2}','.leaflet-tooltip.ashtip:before{border-top-color:'+D('ink')+'}'],
@@ -74,7 +75,7 @@ to(D('blue'),'8ab4f8 8ab8f0 9cc3ff 8fb8ff 4fc3f7');
 to(L('red'),'c62828 c92a2a d64534 e5383b c8432b c63b2b d93a2b c8402a d9472b c8402f');
 to(D('red'),'ff9d8f ff7b72 ff8a7a f08a7a e8806f');
 to(L('purple'),'5a3f8f 7a4fb8'); to(D('purple'),'9b7ad6');
-to(L('gold'),'f5b800 d69e2e d9a23c e6a940 f2b705'); to(D('gold'),'e6b422');
+to(L('gold'),'e0a400 f5b800 d69e2e d9a23c e6a940 f2b705'); to(D('gold'),'e6b422');
 to(L('goldtx'),'b07d00 b88600 9a6a12');
 to(D('green'),'4fb97f');
 to(L('paper'),'f4f1ea f6f4ee f5efe2'); to(D('paper'),'ece8df e9e6df');
@@ -85,12 +86,12 @@ Object.assign(M,{
  '#9fd0d6':A(L('teal'),.45),'#2f6870':A(D('teal'),.5),'#b9a8d6':A(L('purple'),.45),'#7d68ad':A(D('purple'),.6),
  '#b8c0cb':A(L('mute'),.45),'#4b5668':A(D('mute'),.4),'#efe9f8':A(L('purple'),.13),
  '#fff8e1':A(L('gold'),.1),'#ffefc4':A(L('gold'),.22),'#efe3bf':A(L('gold'),.3),
- '#29261d':A(D('gold'),.1),'#433c2a':A(D('gold'),.25),'#ffe1a8':A(L('gold'),.35),'#6b4a10':A(L('gold'),.45)
+ '#29261d':A(D('gold'),.1),'#433c2a':A(D('gold'),.25),'#ffe1a8':A(L('gold'),.35),'#6b4a10':A(L('gold'),.4)
 });
 /* rgba(r,g,b,a) の r,g,b */
 const T={'36,52,74':L('ink'),'31,42,58':L('ink'),'30,45,70':L('ink'),'20,35,60':L('ink'),'40,50,70':L('ink'),
  '10,14,22':D('bg'),'74,96,128':D('btn'),'43,125,233':L('blue'),'224,48,30':L('red'),'211,226,238':D('ink'),
- '230,169,64':L('gold'),'245,184,0':L('gold'),'232,178,60':L('gold'),'150,110,30':L('gold'),'79,195,247':D('blue'),
+ '224,164,0':L('gold'),'230,169,64':L('gold'),'245,184,0':L('gold'),'232,178,60':L('gold'),'150,110,30':L('gold'),'79,195,247':D('blue'),
  '127,127,127':L('dim'),'110,120,135':L('dim')};
 const TKEEP=['0,0,0','255,255,255','255,200,60','255,196,60'];/* 影・白・足あとマップの金の光 */
 
