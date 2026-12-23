@@ -37,7 +37,7 @@ const PAGE=function(){
   MOTIF_EQ.forEach(g=>C.push({t:'e',k:g.join('/'),p:[]}));EQ_MIX.forEach(g=>C.push({t:'e',k:g.join('/'),p:[]}));
   /* ていねいな言い方：左の語と右の言い方で同じ局が出る。| の後ろは、右の方が多くてもよい（同音・同義の語を足す） */
   if(typeof polAlt==='function')['墓/お墓/おはか/御墓/墓地/墓所','茶/お茶','堂/お堂','面/お面','遍路/お遍路/お遍路さん/おへんろさん','観音/観音様/観音さま/観音さん','地蔵/お地蔵さん/お地蔵様/おじぞうさま','大仏/大仏さん/大仏様','寺/お寺/お寺さん/寺院','稲荷/お稲荷さん/おいなりさん','猿/お猿さん/おさるさん','馬/お馬さん','象/ゾウさん/ぞうさん','太陽/お日様/おひさま','仏像/仏様/ほとけさま','舞妓/舞妓さん/まいこさん','芭蕉/芭蕉さん','城/お城','月/お月様','神社/お宮さん|','雛人形/お雛様/おひなさま|'].forEach(k=>C.push({t:'p',k,p:[]}));
-  if(typeof polAlt==='function')['お龍/龍','お馬/馬','お釜/釜','おわら/わら','御前山/前山','御崎港/崎港','ふじさん/藤'].forEach(k=>C.push({t:'p',k:'≠'+k,p:[]}));
+  if(typeof polAlt==='function')['お龍/龍','お馬/馬','お釜/釜','おわら/わら','御前山/前山','御崎港/崎港','ふじさん/藤','蓮華/れんげ松','地蔵/地蔵倉'].forEach(k=>C.push({t:'p',k:'≠'+k,p:[]}));if(typeof hvHit==='function')C.push({t:'p',k:'?かき',p:[]});
   /* 大分類（MOTIF_CAT）：分類で探すと、その分類の語を持つ局が全部出る。別名は同じ結果。「〇〇の木」は〇〇の局を全部含み、木の絵の局が先 */
   Object.keys(MOTIF_CAT.w||{}).forEach(c=>C.push({t:'k',k:c,p:[]}));['桜の木','松の木','梅の木','もみじの木','サクラの木','さくらのき'].forEach(q=>C.push({t:'k',k:q,p:[]}));
   return C};
@@ -59,6 +59,7 @@ const PAGE=function(){
    const miss=K.filter(i=>!H.includes(i)),realMiss=miss.filter(i=>{const o=byId[i],t=(READ_ADR[i]||'').split('|');return (o.n+o.a).includes(kj)&&(t.some(x=>x&&x.startsWith(rd))||o.a.match(new RegExp('(^|[都道府県郡])'+kj))||/区$/.test(kj)&&o.a.match(new RegExp('市'+kj)))});
    if(realMiss.length)iss.push('漢字でしか出ない局 '+realMiss.length+'（'+realMiss.slice(0,3).map(i=>byId[i].n).join('・')+'）');if(!eq(H,T))iss.push('ひらがな≠カタカナ')}
   else if(c.t==='e'){/* 漢字・混じりの書き方はすべて同じ結果。かなだけの書き方は同音の別の語（ビワ＝琵琶、カシ＝菓子）も出るので、漢字の結果を全部含めば可 */const ws=c.k.split('/'),rs=ws.map(w=>S(w)),kn=ws.map(w=>isKana(w)),b0=ws.findIndex((w,i)=>!kn[i]),base=rs[b0<0?0:b0];h=fnv(base);n=base.length;if(!rs.every((r,i)=>kn[i]&&b0>=0?base.every(x=>r.includes(x)):eq(r,base)))iss.push('書き方で結果が違う：'+ws.map((w,i)=>w+' '+rs[i].length).join('・'))}
+  else if(c.t==='p'&&c.k[0]==='?'){/* 「もしかして？」の選択肢と、その漢字で直接探した結果が同じ局（柿と牡蠣が混ざらない。ZZ241） */const q=c.k.slice(1),A=S(q);h=fnv(A);n=A.length;HOMO[q].forEach(([w,re])=>{const X=A.filter(i=>hvHit(byId[i],re)),B=S(w);if(!eq([...X].sort((a,b)=>a-b),[...B].sort((a,b)=>a-b)))iss.push('「'+w+'」選択肢 '+X.length+' 件・直接 '+B.length+' 件')})}
   else if(c.t==='p'){const ne=c.k[0]==='≠',more=c.k.endsWith('|'),ws=c.k.replace(/^≠|\|$/g,'').split('/'),A=S(ws[0]);h=fnv(A);n=A.length;if(!n)iss.push('0 件');
    ws.slice(1).forEach(w=>{const B=S(w),X=new Set(B);if(ne){if(eq(A,B)||B.length&&B.every(i=>A.includes(i)))iss.push('「'+w+'」と混ざる')}else if(more?A.some(i=>!X.has(i)):!eq(A,B))iss.push('「'+w+'」'+B.length+' 件（「'+ws[0]+'」'+n+' 件）')})}
   else if(c.t==='k'){const R=S(c.k),RS=new Set(R);h=fnv(R);n=R.length;const nm=a=>a.length+'（'+a.slice(0,3).map(i=>byId[i].n).join('・')+'）';
