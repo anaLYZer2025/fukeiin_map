@@ -992,6 +992,9 @@ aside details.note>summary{min-height:32px;box-sizing:border-box;padding:7px 16p
 :root{color-scheme:light dark;--acc:#1f3a5f;--bg:#ffffff;--ink:#18202b;--mute:#5a6472;--ai:#1f3a5f;--ai2:#e9eef5;--line:#d6dde6;--sea:#dfe9f3;--land:#f7f4ec;--land2:#efe9da;--shu:#d23b24;--mark:#ffe1a8}
 @media(prefers-color-scheme:dark){:root{--acc:#a9c0e0;--bg:#0e1420;--ink:#e8ecf2;--mute:#9aa6b6;--ai:#16263d;--ai2:#1a2638;--line:#2a3850;--sea:#0b1726;--land:#1b2333;--land2:#24304a;--mark:#6b4a10}}
 *{box-sizing:border-box;min-width:0}
+/* 続けて押しても画面が拡大しない（iPhone のダブルタップ拡大を止める。2本指の拡大はそのまま）。iPhone はスクロールする枠の中へ html の指定が届かないので、要素ごとに付ける。リストの画像（.alp、縦だけ動く指定）の親には付けない（Alice 12-25） */
+button,a,label,input,select,textarea,summary,[role=button],main *,header,header *,.flsh *,.bsheet li{touch-action:manipulation}
+/* 窓の中のボタンは all:unset で消えるので強める。リストの画像の中（.acl は指で動かす、.alm は縦だけ動く所）は除く */.bsheet button:not(.acl):not(.alm),.bsheet .nwn,.bsheet .nwn *,.shot button{touch-action:manipulation!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
 header{background:var(--ai);color:#fff;padding:14px 20px 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
