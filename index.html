@@ -1117,7 +1117,7 @@ html.xpv.xpan #map,html.xpv.xpan #side{transition:height .22s ease}
 html.xpv body.mlv #side{margin-top:0;border-radius:0}
 /* マイリストのカード：角丸、道のりの行は出さない、✕ は右上にいつも見える */
 html.mlcd header #crumbs{display:none!important}
-html.xpv.mlcd body #xph{height:16px;margin-top:-16px;border-top:0;border-radius:16px 16px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.18)}html.xpv.mlcd body #xph.cut{box-shadow:0 -4px 14px rgba(0,0,0,.18)}
+html.xpv.mlcd body #xph{height:16px;margin-top:-16px;border-top:0;border-radius:16px 16px 0 0;box-shadow:none}html.xpv.mlcd body #xph.cut{box-shadow:none}/* 影は地図の側（上）だけ。下の一覧に落ちると2枚に見える（Alice 12-25） */html.mlcd #xph:after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;box-shadow:0 -4px 14px rgba(0,0,0,.18);clip-path:inset(-24px 0 0 0);pointer-events:none}
 html.mlcd #map .ashmk{margin-bottom:24px}html.xpv.mlcd body.mlv #side{height:calc(100svh - var(--xhd0) - var(--xmh));box-shadow:none}
 html.mlcd #map .leaflet-bottom{margin-bottom:14px}html.mlcd #map #lbk{margin-bottom:14px}
 html.mlcd body.mlv .mkt .mlcl{display:inline-flex}html.mlcd .mkt .gs1 span{display:none}
