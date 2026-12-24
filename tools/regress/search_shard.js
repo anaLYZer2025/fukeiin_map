@@ -37,7 +37,7 @@ const PAGE=function(){
   MOTIF_EQ.forEach(g=>C.push({t:'e',k:g.join('/'),p:[]}));EQ_MIX.forEach(g=>C.push({t:'e',k:g.join('/'),p:[]}));
   /* ていねいな言い方：左の語と右の言い方で同じ局が出る。| の後ろは、右の方が多くてもよい（同音・同義の語を足す） */
   if(typeof polAlt==='function')['墓/お墓/おはか/御墓/墓地/墓所','茶/お茶','堂/お堂','面/お面','遍路/お遍路/お遍路さん/おへんろさん','観音/観音様/観音さま/観音さん','地蔵/お地蔵さん/お地蔵様/おじぞうさま','大仏/大仏さん/大仏様','寺/お寺/お寺さん/寺院','稲荷/お稲荷さん/おいなりさん','猿/お猿さん/おさるさん','馬/お馬さん','象/ゾウさん/ぞうさん','太陽/お日様/おひさま','仏像/仏様/ほとけさま','舞妓/舞妓さん/まいこさん','芭蕉/芭蕉さん','城/お城','月/お月様','神社/お宮さん|','雛人形/お雛様/おひなさま|'].forEach(k=>C.push({t:'p',k,p:[]}));
-  if(typeof polAlt==='function')['お龍/龍','お馬/馬','お釜/釜','おわら/わら','御前山/前山','御崎港/崎港','ふじさん/藤'].forEach(k=>C.push({t:'p',k:'≠'+k,p:[]}));
+  if(typeof polAlt==='function')['お龍/龍','お馬/馬','お釜/釜','おわら/わら','御前山/前山','御崎港/崎港','ふじさん/藤','蓮華/れんげ松','地蔵/地蔵倉'].forEach(k=>C.push({t:'p',k:'≠'+k,p:[]}));if(typeof hvHit==='function')C.push({t:'p',k:'?かき',p:[]});
   /* 大分類（MOTIF_CAT）：分類で探すと、その分類の語を持つ局が全部出る。別名は同じ結果。「〇〇の木」は〇〇の局を全部含み、木の絵の局が先 */
   Object.keys(MOTIF_CAT.w||{}).forEach(c=>C.push({t:'k',k:c,p:[]}));['桜の木','松の木','梅の木','もみじの木','サクラの木','さくらのき'].forEach(q=>C.push({t:'k',k:q,p:[]}));
   return C};
@@ -48,7 +48,7 @@ const PAGE=function(){
    const PSR={'寺':['じ','てら','でら'],'神社':['じんじゃ'],'神宮':['じんぐう'],'大社':['たいしゃ'],'八幡宮':['はちまんぐう'],'城':['じょう','しろ'],'山':['さん','やま','ざん','せん']},kpsx=(x,r)=>{const sx=Object.keys(PSR).find(s=>x.endsWith(s)&&x.length>s.length);return !!sx&&readOf(x).map(hira).some(y=>y.startsWith(r)&&PSR[sx].includes(y.slice(r.length)))};
    for(const r of rs){const H=S(hira(r)),T=S(kata(r)),Z=S(han(r));
     if(!eq(H,T))iss.push(r+'：ひらがな≠カタカナ');if(!eq(T,Z))iss.push(r+'：半角≠全角');
-    const extra=H.filter(i=>!K.includes(i)),bad=extra.filter(i=>{const ks=(kwOf(i)||[]).concat(typeof cpOf==='function'?cpOf(i):[]);return !ks.some(x=>readOf(x).map(hira).includes(hira(r))||kpsx(x,hira(r)))});
+    /* かなが大分類の名前でもある時（ふね＝船・舟）は、その分類の局が足されるのが仕様 */const cq=typeof CAT_Q!=='undefined'&&CAT_Q[hira(r)],CM=new Set(cq?S(cq):[]);const extra=H.filter(i=>!K.includes(i)),bad=extra.filter(i=>{if(CM.has(i))return false;const ks=(kwOf(i)||[]).concat(typeof cpOf==='function'?cpOf(i):[]);return !ks.some(x=>readOf(x).map(hira).includes(hira(r))||kpsx(x,hira(r)))});
     if(bad.length)iss.push(r+'：同音の語がない局が混ざる '+bad.length+'（'+bad.slice(0,3).map(i=>byId[i].n).join('・')+'）')}
    /* 仕様：漢字の「清水」「阿蘇」などは 〇〇寺・〇〇山 などを持つ局も足す（motifPlan の PSX）。かなの方は読みで足すので、ずれる局は「漢字でしか出ない」に数えない */
    const PSX=['寺','神社','神宮','大社','八幡宮','城','山'],kq=kstrict(qNorm(k)),kqs=[kq,...(typeof polAlt==='function'&&polAlt(kq)||[])],/* 「御薬師様」→「薬師」のように、もとの語で足す 〇〇寺・〇〇山 も同じ扱い */psx=i=>{const ks=kwOf(i)||[];return kqs.some(w=>PSX.some(x=>kwEq(ks,w+x)))};
@@ -59,6 +59,7 @@ const PAGE=function(){
    const miss=K.filter(i=>!H.includes(i)),realMiss=miss.filter(i=>{const o=byId[i],t=(READ_ADR[i]||'').split('|');return (o.n+o.a).includes(kj)&&(t.some(x=>x&&x.startsWith(rd))||o.a.match(new RegExp('(^|[都道府県郡])'+kj))||/区$/.test(kj)&&o.a.match(new RegExp('市'+kj)))});
    if(realMiss.length)iss.push('漢字でしか出ない局 '+realMiss.length+'（'+realMiss.slice(0,3).map(i=>byId[i].n).join('・')+'）');if(!eq(H,T))iss.push('ひらがな≠カタカナ')}
   else if(c.t==='e'){/* 漢字・混じりの書き方はすべて同じ結果。かなだけの書き方は同音の別の語（ビワ＝琵琶、カシ＝菓子）も出るので、漢字の結果を全部含めば可 */const ws=c.k.split('/'),rs=ws.map(w=>S(w)),kn=ws.map(w=>isKana(w)),b0=ws.findIndex((w,i)=>!kn[i]),base=rs[b0<0?0:b0];h=fnv(base);n=base.length;if(!rs.every((r,i)=>kn[i]&&b0>=0?base.every(x=>r.includes(x)):eq(r,base)))iss.push('書き方で結果が違う：'+ws.map((w,i)=>w+' '+rs[i].length).join('・'))}
+  else if(c.t==='p'&&c.k[0]==='?'){/* 「もしかして？」の選択肢と、その漢字で直接探した結果が同じ局（柿と牡蠣が混ざらない。ZZ241） */const q=c.k.slice(1),A=S(q);h=fnv(A);n=A.length;HOMO[q].forEach(([w,re])=>{const X=A.filter(i=>hvHit(byId[i],re)),B=S(w);if(!eq([...X].sort((a,b)=>a-b),[...B].sort((a,b)=>a-b)))iss.push('「'+w+'」選択肢 '+X.length+' 件・直接 '+B.length+' 件')})}
   else if(c.t==='p'){const ne=c.k[0]==='≠',more=c.k.endsWith('|'),ws=c.k.replace(/^≠|\|$/g,'').split('/'),A=S(ws[0]);h=fnv(A);n=A.length;if(!n)iss.push('0 件');
    ws.slice(1).forEach(w=>{const B=S(w),X=new Set(B);if(ne){if(eq(A,B)||B.length&&B.every(i=>A.includes(i)))iss.push('「'+w+'」と混ざる')}else if(more?A.some(i=>!X.has(i)):!eq(A,B))iss.push('「'+w+'」'+B.length+' 件（「'+ws[0]+'」'+n+' 件）')})}
   else if(c.t==='k'){const R=S(c.k),RS=new Set(R);h=fnv(R);n=R.length;const nm=a=>a.length+'（'+a.slice(0,3).map(i=>byId[i].n).join('・')+'）';
@@ -68,7 +69,7 @@ const PAGE=function(){
     Object.keys(CAT_Q).filter(q=>CAT_Q[q]===c.k).forEach(q=>{if(!eq(S(q),R))iss.push('「'+q+'」の結果が違う')});
     query=c.k;searchAll=false;const rk=i=>mRank(byId[i]);if(!R.some(i=>rk(i)===0)||R.some(i=>!(c.k==='動物'?[0,1,2,3]:[0,1,2]).includes(rk(i))))iss.push('並びの段階がおかしい');
     /* 動物：隅に小さく描かれた局（MOTIF_CAT.s）は、主役の局より必ず後 */if(c.k==='動物'){const sd=(MOTIF_CAT.s||'').split(' ').map(Number).filter(i=>RS.has(i)&&rk(i)===0);if(sd.length||!MOTIF_CAT.s)iss.push('隅の動物が主役と同じ段階 '+nm(sd))}
-    const own={'木':['桜島','ヤマボウシ形'],'動物':['坂本龍馬','馬頭観音','絵馬','狛犬','獅子舞','花火'],'鳥':['鳥居','舞鶴'],'虫':['虫送り'],'花':['花火','花笠'],'神様':['神社','神楽','神輿','龍神温泉','自由の女神'],'仏教':['仏経山','天主堂','修道院','病院']}[c.k]||[];own.forEach(w=>{if(W.has(w))iss.push('入れてはいけない語 '+w)})}
+    const own={'木':['桜島','ヤマボウシ形'],'動物':['坂本龍馬','馬頭観音','絵馬','狛犬','獅子舞','花火'],'鳥':['鳥居','舞鶴'],'虫':['虫送り'],'花':['花火','花笠'],'神様':['神社','神楽','神輿','龍神温泉','自由の女神'],'仏教':['仏経山','天主堂','修道院','病院'],'鉄道':['道の駅','三味線','子午線','ガードレール','ロープウェイ','水平線'],'船':['雪舟','紙風船','荒船山','船形山','舟形','軍艦島','船通山'],'飛行機':['蓄音機','巻上機','ロケット'],'乗り物':['水車','山車','風車','オニバス'],'山':['曳山','でか山','山車','鉱山','登山','梅川'],'海':['桜島形','海苔','海老','雲海','樹海','北海道','鳥海山','成田空港','横浜団地'],'川':['梅川','天の川','市川花火大会','谷川岳','関門海峡'],'湖':['魚沼','干潟','池'],'滝':['鳴滝ダム','滝山城跡','滝桜'],'建物':['蔵王','宮本武蔵','蜃気楼','マンホール','橋','鳴門の渦'],'城':['赤城山','結城紬','城下町','城跡','宮城球場','茨城大学'],'寺':['定禅寺通','中禅寺湖','寝物語の里'],'神社':['神社港','狛犬','神楽'],'人物':['水芭蕉','仏像','ハチ公像','芭蕉','稚児橋'],'祭り':['鬼瓦','太鼓橋','提灯','蒲鉾','盆栽','鯉のぼり'],'伝説':['鬼瓦','恐竜','天竜川','坂本龍馬','竜王山','シーサー']}[c.k]||[];own.forEach(w=>{if(W.has(w))iss.push('入れてはいけない語 '+w)})}
    else{const b=S(c.k.replace(/の[木き]$/,'')).filter(i=>!RS.has(i));if(b.length)iss.push('〇〇だけの局が抜ける '+nm(b))}}
   else if(c.t==='c'){const [q,pl]=c.k.split('\t');const r=S(q,!!pl);h=fnv(r);n=r.length;if(/[\u3041-\u3096]/.test(q)){const r2=S(kata(q),!!pl),r3=S(han(q),!!pl);if(!eq(r,r2)||!eq(r2,r3))iss.push('カタカナ'+r2.length+'・半角'+r3.length+'（ひらがな'+r.length+'）')}}
  }catch(e){iss.push('例外 '+e.message)}return{t:c.t,k:c.k,h,n,iss}});
