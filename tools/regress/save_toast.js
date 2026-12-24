@@ -20,7 +20,7 @@ async function one(tag,{ua,phone,share,dark,exe,size},want){
   for(const[r,w,dl]of want){dls=0;await p.evaluate(r=>{document.querySelector('.toast')?.remove();window._r=r;window._n=0},r);await save();await p.waitForTimeout(500);const n=`${tag} ${where} ${share?r:'共有なし'}`;
    const s=await see();
    if(w===null)ok(n+' → 何も出ない',!s&&!dls,JSON.stringify([s,dls]));
-   else ok(`${n} → ${w}`,s&&s.y===152&&s.c&&s.t===w&&s.top&&s.in&&!s.hit&&dls===dl,JSON.stringify([s,dls]));
+   else ok(`${n} → ${w}`,s&&s.y===(phone?53:17)&&s.c&&s.t===w&&s.top&&s.in&&!s.hit&&dls===dl,JSON.stringify([s,dls]));
    if(process.env.SHOT&&w&&r==='ok')await p.screenshot({path:`${process.env.SHOT}/${tag}_${where}${dark?'_dark':''}.png`})
    if(w===DL){await p.waitForTimeout(2800);ok(n+' のあと「完了」は出ない',!await see(),JSON.stringify(await see()))}}};
  const hold=async where=>{const s=await p.evaluate(()=>{const d=document.querySelector('.shot');return d&&{t:d.querySelector(':scope>p')?.textContent,b:!!d.querySelector('[data-a=save]'),i:/^data:/.test(d.querySelector('img').src),z:d.contains(document.elementFromPoint(innerWidth/2,innerHeight/2))}});ok(`${tag} ${where} → 長押しの画面`,s&&s.t===HOLD&&!s.b&&s.i&&s.z&&!await see(),JSON.stringify(s));if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}/${tag}_${where}${dark?'_dark':''}.png`})};
