@@ -1,0 +1,27 @@
+#!/usr/bin/env node
+/* 通知の決まり（Alice 12-25・ZZ254）：場所と色はいつも同じ／「リストを見る」は新しいリストと一括追加だけ／最初の保存の案内は8秒で消える・保存失敗は残る
+   node tools/regress/toast_rule.js http://localhost:8765/ （OLD=古い Chromium のパス、SHOT=画像を置くフォルダ は任意） */
+const{chromium}=require('playwright'),url=(process.argv[2]||'http://localhost:8765/').replace(/\/?$/,'/');let ng=0;const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n,c?'':x);if(!c)ng++};
+const ID=11917,LIST=[399,11966,11964];
+async function one(tag,phone,dark,exe){const b=await chromium.launch(exe?{executablePath:exe,args:['--headless','--no-sandbox']}:{}),er=[];
+ const p=await(await b.newContext({viewport:phone?{width:360,height:740}:{width:1440,height:900},deviceScaleFactor:process.env.SHOT&&phone?2:1,...(phone?{isMobile:true,hasTouch:true}:{}),colorScheme:dark?'dark':'light',locale:'ja-JP'})).newPage();p.setDefaultTimeout(20000);p.on('pageerror',e=>er.push(e.message));
+ await p.addInitScript(ids=>{if(location.protocol==='about:')return;localStorage.setItem('fukeiin-intro-v1','1');localStorage.setItem('fukeiin-lists-v1',JSON.stringify({lists:[{id:'k',name:'京都旅行',memo:'',ids,v:1,m:1},{id:'j',name:'冬の旅',memo:'',ids,v:1,m:1}]}))},LIST);
+ const see=async(n,text,link,key)=>{await p.waitForTimeout(300);const s=await p.evaluate(()=>{const t=document.querySelector('.toast');if(!t)return null;const r=t.getBoundingClientRect(),c=getComputedStyle(t),q=document.querySelector('.leaflet-popup');const o=q&&q.getBoundingClientRect();
+   return{t:t.textContent,l:!!t.querySelector('.tlk'),y:Math.round(r.top),c:Math.abs(r.left+r.right-document.documentElement.clientWidth)<3,bg:c.backgroundColor,fg:c.color,card:!!(o&&o.width&&r.bottom>o.top+1&&r.top<o.bottom&&r.right>o.left&&r.left<o.right)}});
+  const y=/記録/.test(text)?8:phone?53:17;ok(`${tag} ${n}`,s&&s.t.includes(text)&&s.l===link&&s.y===y&&s.c&&s.bg==='rgb(255, 255, 255)'&&s.fg==='rgb(24, 32, 43)'&&!s.card,JSON.stringify(s));
+  if(process.env.SHOT&&key)await p.screenshot({path:`${process.env.SHOT}/${tag}_${key}.png`})};
+ const cl=q=>p.evaluate(q=>{const e=[...document.querySelectorAll(q)].filter(e=>e.offsetWidth).pop();if(!e)throw new Error('ない '+q);e.click()},q),wipe=()=>p.evaluate(()=>document.querySelector('.toast')?.remove());
+ try{await p.goto(url+'#pref-26',{waitUntil:'commit'});await p.waitForFunction(()=>window.fk&&typeof toastGo==='function'&&findDot(11917)&&true);await p.waitForTimeout(3000);
+  await p.evaluate(()=>{findDot(11917).openPopup()});await p.waitForTimeout(1500);
+  const t0=Date.now();
+  await p.evaluate(()=>[...document.querySelectorAll('.leaflet-popup button')].find(e=>/お気に入り/.test(e.textContent)).click());await see('最初のお気に入り：保存の案内','記録はこのブラウザ',true,'1first');
+  await p.evaluate(()=>{window._t=document.querySelector('.toast')});await p.waitForTimeout(Math.max(0,5500-(Date.now()-t0)));ok(tag+' 案内は5秒ではまだある',await p.evaluate(()=>_t.isConnected));await p.waitForTimeout(Math.max(0,8800-(Date.now()-t0)));ok(tag+' 案内は8秒で消える',await p.evaluate(()=>!_t.isConnected));
+  await p.evaluate(()=>[...document.querySelectorAll('.leaflet-popup button')].find(e=>/行った/.test(e.textContent)).click());await see('行った：リンクなし','はじめての京都府',false,'2been');await wipe();
+  await p.evaluate(()=>openAddSheet(11917));await p.waitForTimeout(400);await cl('.bsheet [data-pk="0"]');await cl('.bsheet [data-pk=ok]');await see('今あるリストに1局：リスト名だけ','「京都旅行」に追加しました',false,'3old');await wipe();
+  await p.evaluate(()=>openAddSheet(11917));await p.waitForTimeout(400);await cl('.bsheet [data-pk=new]');await p.waitForSelector('#nlname');await p.fill('#nlname','新しい旅');await cl('#nlok');await see('新しいリスト：リンクあり','「新しい旅」に追加しました',true,'4new');
+  await p.evaluate(()=>document.querySelector('.toast .tlk').click());await p.waitForTimeout(1200);ok(tag+' リンクでそのリストが開く',await p.evaluate(()=>location.hash==='#mylist'&&/新しい旅/.test(document.getElementById('side').textContent)));
+  await p.evaluate(()=>saveFail());await p.waitForTimeout(9000);ok(tag+' 保存失敗は残る',await p.evaluate(()=>/保存できませんでした/.test(document.querySelector('.toast')?.textContent)));
+ }catch(e){ok(tag+' 操作',false,e.message.split('\n')[0])}
+ ok(tag+' エラーなし',!er.length,[...new Set(er)].slice(0,3).join(' | '));await b.close()}
+(async()=>{const J=[['スマホ',1,0],['スマホ深色',1,1],['パソコン',0,0]];if(process.env.SHOT)J.push(['パソコン深色',0,1]);if(process.env.OLD)J.push(['古い',0,0,process.env.OLD]);
+ for(let i=0;i<J.length;i+=3)await Promise.all(J.slice(i,i+3).map(a=>one(...a)));console.log(ng?`NG ${ng}`:'OK');process.exit(ng?1:0)})();
