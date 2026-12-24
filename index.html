@@ -3899,7 +3899,7 @@ function calm(){return matchMedia('(prefers-reduced-motion: reduce)').matches}
 /* 市区町村の名前を押したら（パソコンは面を押しても）、その市町村で検索して寄せる */
 function muniGo(name,b){if(Date.now()-_popT<400)return;const q=document.getElementById('q');if(!q)return;
  if(!searchAll)document.querySelector('.qtabs [data-mode=place]')?.click();
- q.value=name;const qc=document.getElementById('qclr');if(qc)qc.hidden=false;query=name;chipQuery=false;syncChips();placeClear();/* 地図の市区町村名を押した時も、候補ではなくその市区町村の局を並べる（Alice 12-24） */placeCommit=true;render(false);
+ q.value=name;const qc=document.getElementById('qclr');if(qc)qc.hidden=false;query=name;chipQuery=false;syncChips();placeClear();render(false);
  if(calm())map.fitBounds(b,{padding:[24,24]});else {autoMove();map.flyToBounds(b,{padding:[24,24],...FLY})}}
 let _popT=0;
 /* 一覧から局を選んだとき：古いカードを閉じてから、カードの分だけ下に寄せた位置へゆっくり移動し、着いてから新しいカードを開く。
