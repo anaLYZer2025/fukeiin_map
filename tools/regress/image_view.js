@@ -7,7 +7,7 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
 (async()=>{const b=await chromium.launch();
 const run=async(ph,from)=>{const T=(ph?'phone ':'pc ')+from,out=[],ok=(n,c,s)=>{if(!c)fail++;out.push((c?'  PASS ':'  FAIL ')+n+(c?'':'  '+JSON.stringify(s)))};
  const c=await b.newContext({viewport:ph?{width:360,height:740}:{width:1440,height:900},isMobile:ph,hasTouch:ph,locale:'ja-JP'});let bad=0;
- await c.route(u=>!/^(localhost|127\.0\.0\.1)$/.test(u.hostname)&&!process.env.SITE,r=>/preview\/img\/fuke/.test(r.request().url())&&!bad?r.fulfill({contentType:'image/png',body:PNG}):r.abort());
+ await c.route(u=>/preview\/img\/fuke/.test(u.pathname)||!/^(localhost|127\.0\.0\.1)$/.test(u.hostname)&&!process.env.SITE,r=>/preview\/img\/fuke/.test(r.request().url())&&!bad?r.fulfill({contentType:'image/png',body:PNG}):r.abort());
  await c.addInitScript(()=>{for(const k of ['fukeiin-hint-v1','fukeiin-swipe-hint-v1','fukeiin-zoom-hint-v1','fukeiin-thhint-v1','fukeiin-intro-v1','fukeiin-lsbub-v1'])localStorage.setItem(k,'1')});
  const p=await c.newPage();p.setDefaultTimeout(15000);p.on('pageerror',e=>ok('pageerror '+e.message,false));let tabs=0;c.on('page',()=>tabs++);const W=ms=>p.waitForTimeout(ms);
  try{await p.goto(U+'#pref-26');await p.waitForFunction(()=>window.fk);await W(2500);await p.locator('[data-mode=motif]').first().click();await p.fill('#q','桜');await W(300);await p.press('#q','Enter');await W(2500);
