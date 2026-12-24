@@ -1,0 +1,31 @@
+#!/usr/bin/env node
+/* 「現在地から近い順」は、県を替えたら終わる（Alice 12-25：大阪で現在地を押してから兵庫県へ移っても、一覧が大阪の17局のままだった）。
+   県を替えるすべての入口で、行き先の県の全部の局が出ることと、「‹」で元の近い順に戻ることを、スマホと PC で調べる。
+   使い方: node tools/regress/near_switch.js （http://localhost:8765/ にこのフォルダを出しておく。約1分。失敗があれば終了コード1） */
+const {chromium}=require('playwright');const U=process.env.SITE||'http://localhost:8765/',ONLY=process.argv[2];let fail=0;
+const ME={latitude:34.6905,longitude:135.5115,accuracy:20};/* 大阪・北浜 */
+const go=(t,id)=>t.p.evaluate(id=>{const x=fk.pts().find(q=>q.id===id);fk.map.setView([x.lat,x.lng],x.pz,{animate:false})},id);
+const S=[
+['label: となりの県名を押す',async t=>{await t.ev(()=>{fk.map.setView([34.75,135.35],9,{animate:false})});await t.W(1200);
+  await t.ev(()=>{fk.ml().find(m=>m.np&&m.nm==='兵庫県').fire('click',{latlng:L.latLng(34.9,134.9),originalEvent:new MouseEvent('click')});return 0})}],
+['area: となりの県の面を押す',async t=>{await t.ev(()=>{goNeighbor(28)})}],
+['mapgo: 「兵庫県で探す」',async t=>{await go(t,28);await t.ev(()=>{fk.as()});await t.W(700);await t.click('#mapgo')}],
+['crumb: 道のり 近畿 → 兵庫県',async t=>{await t.p.locator('#crumbs a',{hasText:'近畿'}).first().evaluate(e=>e.click());await t.W(2000);await t.click('.grid button[data-h="pref-28"]')}],
+['region: 「〇〇地方で探す」→「兵庫県で探す」',async t=>{await go(t,13);await t.ev(()=>{fk.map.setZoom(7,{animate:false});fk.as()});await t.W(700);await t.click('#mapgo');await t.W(2000);const h=await t.ev(()=>location.hash);t.ok('地方・全国へ',/^#(region-|japan)/.test(h),h);
+  await go(t,28);await t.ev(()=>{fk.as()});await t.W(700);await t.click('#mapgo');await t.W(1500);if(/region/.test(await t.ev(()=>location.hash))){await go(t,28);await t.ev(()=>{fk.as()});await t.W(700);await t.click('#mapgo')}}],
+['card: カードの「兵庫県に切り替える」',async t=>{await t.ev(()=>{const o=fk.offs(28)[0];goPrefOffice(28,o[0],L.latLng(o[1],o[2]))})}],
+];
+(async()=>{const b=await chromium.launch();const jobs=[];for(const ph of [true,false])for(const [n,f] of S)if(!ONLY||n.startsWith(ONLY))jobs.push([ph,n,f]);
+const run=async([ph,name,fn])=>{const out=[],c=await b.newContext({viewport:ph?{width:360,height:740}:{width:1440,height:900},isMobile:ph,hasTouch:ph,locale:'ja-JP',geolocation:ME,permissions:['geolocation']});
+ await c.route(u=>!/^https?:\/\/localhost/.test(u.href)&&!u.href.startsWith(U),r=>r.abort());
+ await c.addInitScript(()=>{for(const k of ['fukeiin-hint-v1','fukeiin-swipe-hint-v1','fukeiin-zoom-hint-v1','fukeiin-thhint-v1','fukeiin-intro-v1','fukeiin-lsbub-v1','fukeiin-locbub-v1'])localStorage.setItem(k,'1')});
+ const p=await c.newPage();p.setDefaultTimeout(15000);const ok=(n,o,x)=>{if(!o)fail++;out.push((o?'  ok ':'  FAIL ')+n+(o?'':' '+JSON.stringify(x)))};p.on('pageerror',e=>ok('エラーなし',false,e.message));
+ const t={p,ph,ok,W:ms=>p.waitForTimeout(ms),ev:f=>p.evaluate(f),click:s=>p.locator(s).first().evaluate(e=>e.click())};
+ const st=()=>p.evaluate(()=>({h:location.hash,near:!!document.querySelector('#list li.phd'),bar:!!document.getElementById('nrow'),hit:document.getElementById('hit')?.textContent||'',cnt:document.getElementById('cnt')?.textContent||'',first:document.querySelector('#list button[data-id]')?.dataset.id,dot:!!document.querySelector('.medot')}));
+ try{await p.goto(U+'#pref-27');await p.waitForFunction(()=>window.fk&&document.querySelector('#list button[data-id]'));await t.W(1500);await t.click('.locb a');await t.W(3000);
+  const a=await st();ok('大阪で近い順',a.h==='#pref-27'&&a.near&&a.bar,a);
+  await fn(t);await t.W(4000);const s=await st();ok('兵庫県の全部の局',s.h==='#pref-28'&&!s.near&&!s.bar&&s.hit.includes('兵庫県 '+s.cnt+'件'),s);ok('青い点は残る',s.dot,s);
+  /* 戻る：元の近い順 */for(let i=0;i<4&&(await st()).h!=='#pref-27';i++){await p.evaluate(()=>history.back());await t.W(2500)}
+  const r=await st();ok('戻ると元の近い順',r.h==='#pref-27'&&r.near&&r.bar&&r.first===a.first&&r.hit===a.hit,{a,r});
+ }catch(e){ok('動く',false,e.message.split('\n').slice(0,3).join(' '))}await c.close();console.log('## '+(ph?'phone ':'pc ')+name+'\n'+out.join('\n'))};
+await Promise.all([0,1,2,3].map(async()=>{while(jobs.length)await run(jobs.shift())}));await b.close();console.log(fail?'FAIL '+fail:'ALL PASS');process.exit(fail?1:0)})();
