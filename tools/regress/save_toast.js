@@ -6,7 +6,7 @@ const{chromium,devices}=require('playwright'),url=(process.argv[2]||'http://loca
 let ng=0;const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n,c?'':x);if(!c)ng++};
 const LIST=[399,11917,11966,11964,783,11980,539,11935,11936,11878];
 const IP=devices['iPhone 13'].userAgent,AN=devices['Pixel 5'].userAgent,WX=AN.replace('Chrome/','Version/4.0 Chrome/')+' MicroMessenger/8.0.50';
-const DONE='画像の保存・共有が完了しました',GAVE='選んだアプリに画像を渡しました',DL='画像のダウンロードを開始しました',HOLD='画像を長押しして保存してください';
+const DONE='画像の保存が完了しました',ING='画像をダウンロードしています…',DL='画像のダウンロードが完了しました',HOLD='画像を長押しして保存してください';
 async function one(tag,{ua,phone,share,dark,exe},want){
  const b=await chromium.launch(exe?{executablePath:exe,args:['--headless','--no-sandbox']}:{}),er=[];
  const p=await(await b.newContext({viewport:phone?{width:360,height:740}:{width:1440,height:900},deviceScaleFactor:process.env.SHOT?2:1,...(phone?{isMobile:true,hasTouch:true}:{}),...(ua?{userAgent:ua}:{}),colorScheme:dark?'dark':'light',locale:'ja-JP',acceptDownloads:true})).newPage();
@@ -17,7 +17,10 @@ async function one(tag,{ua,phone,share,dark,exe},want){
  const see=()=>p.evaluate(()=>{const t=document.querySelector('.toast');if(!t)return null;const r=t.getBoundingClientRect();t.style.pointerEvents='auto';const top=[[.1,.5],[.5,.5],[.9,.5]].every(([x,y])=>{const e=document.elementFromPoint(r.left+r.width*x,r.top+r.height*y);return e&&t.contains(e)});t.style.pointerEvents='';
   const hit=[...document.querySelectorAll('.shot .bar button,.alb2 button,.alx')].some(e=>{const q=e.getBoundingClientRect();return q.width&&q.left<r.right&&q.right>r.left&&q.top<r.bottom&&q.bottom>r.top});return{t:t.textContent,top,in:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight,hit}});
  const run=async(where,save)=>{
-  for(const[r,w,dl]of want){dls=0;await p.evaluate(r=>{document.querySelector('.toast')?.remove();window._r=r;window._n=0},r);await save();await p.waitForTimeout(700);const s=await see(),n=`${tag} ${where} ${share?r:'共有なし'}`;
+  for(const[r,w,dl]of want){dls=0;await p.evaluate(r=>{document.querySelector('.toast')?.remove();window._r=r;window._n=0},r);if(w===DL)await p.evaluate(()=>{window._f=false;document.hasFocus=()=>window._f});await save();await p.waitForTimeout(500);const n=`${tag} ${where} ${share?r:'共有なし'}`;
+   if(w===DL){const a=await see();ok(n+' → '+ING,a&&a.t===ING&&a.top&&a.in&&!a.hit,JSON.stringify(a));if(process.env.SHOT&&r==='ok')await p.screenshot({path:`${process.env.SHOT}/${tag}_${where}_1${dark?'_dark':''}.png`});
+    await p.waitForTimeout(1500);const b=await see();ok(n+' 保存先の窓が開いている間は「完了」と出さない',b&&b.t===ING,JSON.stringify(b));await p.evaluate(()=>{window._f=true});await p.waitForTimeout(700)}
+   const s=await see();
    if(w===null)ok(n+' → 何も出ない',!s&&!dls,JSON.stringify([s,dls]));
    else ok(`${n} → ${w}`,s&&s.t===w&&s.top&&s.in&&!s.hit&&dls===dl,JSON.stringify([s,dls]));
    if(process.env.SHOT&&w&&r==='ok')await p.screenshot({path:`${process.env.SHOT}/${tag}_${where}${dark?'_dark':''}.png`})}};
@@ -32,7 +35,7 @@ async function one(tag,{ua,phone,share,dark,exe},want){
  ok(`${tag} エラーなし`,!er.length,[...new Set(er)].slice(0,3).join(' | '));await b.close()}
 (async()=>{const J=[
  ['iPhone',{ua:IP,phone:1,share:1},[['ok',DONE,0],['AbortError',null],['wait',null],['NotAllowedError',DL,1]]],
- ['Android',{ua:AN,phone:1,share:1},[['ok',GAVE,0],['AbortError',null]]],
+ ['Android',{ua:AN,phone:1,share:1},[['ok',DONE,0],['AbortError',null]]],
  ['WeChat',{ua:WX,phone:1},null],
  ['パソコン',{},[['ok',DL,1]]]];
  if(process.env.SHOT)J.push(['iPhone',{ua:IP,phone:1,share:1,dark:1},[['ok',DONE,0]]],['パソコン',{dark:1},[['ok',DL,1]]]);
