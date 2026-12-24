@@ -2887,12 +2887,18 @@ side.addEventListener('click',e=>{const b=e.target.closest('button[data-h]');if(
 /* 拡大・移動に合わせて県を自動で切り替える（地図の中心がある県）。点が出るのはデータのある県 */
 /* カードと、地図の上に浮くボタン（〇〇で探す・戻る・現在地で再検索）が重なる時は、カードが上に見えるようにボタンの重なる所を切り抜く（切った所は押せない＝カードに届く）。ボタンは地図の外の層なので、z-index だけではカードの下に置けない（Alice 12-23） */
 {let end=0,on=0;const R=e=>e.getBoundingClientRect();
-const cut=()=>{const w=map.getContainer().querySelector('.leaflet-popup-content-wrapper'),c=w&&R(w);
- for(const b of map.getContainer().querySelectorAll('.mapgo,.mapback,#rsr')){const r=R(b);let v='';
+/* カードが薄く現れる・消える間は、ボタンの隠れていた所も同じ速さで消える・現れる（写しを重ねる）。前は消え終わるまで欠けたままで、最後に急に戻っていた（Alice 12-25） */
+const GH=new Map(),drop=b=>{const g=GH.get(b);if(g){g.remove();GH.delete(b)}},/* 写しは class も id も持たない（ほかの処理が本物のボタンと間違えて残していた）。見た目だけ写す */copy=b=>{const g=b.cloneNode(true),A=[b,...b.querySelectorAll('*')],B=[g,...g.querySelectorAll('*')];A.forEach((e,i)=>{const c=getComputedStyle(e),t=B[i].style;for(const k of c)t.setProperty(k,c.getPropertyValue(k));t.transition='none';B[i].removeAttribute('class');B[i].removeAttribute('id')});return g};
+const cut=()=>{for(const b of [...GH.keys()])if(!b.isConnected||b._t!==b.innerHTML)drop(b);const C=map.getContainer(),ps=C.querySelectorAll('.leaflet-popup'),pp=ps[ps.length-1],w=pp&&pp.querySelector('.leaflet-popup-content-wrapper'),c=w&&R(w),al=w?+getComputedStyle(pp).opacity:1;
+ for(const b of C.querySelectorAll('.mapgo,.mapback,#rsr')){const r=R(b);let v='',h='';
   if(c&&r.width&&r.left<c.right&&r.right>c.left&&r.top<c.bottom&&r.bottom>c.top){const x=(c.left-r.left).toFixed(1),y=(c.top-r.top).toFixed(1),W=c.width.toFixed(1),H=c.height.toFixed(1),q=Math.min(parseFloat(getComputedStyle(w).borderTopLeftRadius)||0,c.width/2,c.height/2);
-   v=`path(evenodd,"M-20 -20H${(r.width+20).toFixed(1)}V${(r.height+20).toFixed(1)}H-20ZM${x} ${+y+q}a${q} ${q} 0 0 1 ${q} ${-q}h${W-2*q}a${q} ${q} 0 0 1 ${q} ${q}v${H-2*q}a${q} ${q} 0 0 1 ${-q} ${q}h${-(W-2*q)}a${q} ${q} 0 0 1 ${-q} ${-q}Z")`}
-  if(b._cut!==v){b._cut=v;b.style.clipPath=v}}
- if(performance.now()<end)requestAnimationFrame(cut);else on=0};
+   h=`M${x} ${+y+q}a${q} ${q} 0 0 1 ${q} ${-q}h${W-2*q}a${q} ${q} 0 0 1 ${q} ${q}v${H-2*q}a${q} ${q} 0 0 1 ${-q} ${q}h${-(W-2*q)}a${q} ${q} 0 0 1 ${-q} ${-q}Z`;
+   v=`path(evenodd,"M-20 -20H${(r.width+20).toFixed(1)}V${(r.height+20).toFixed(1)}H-20Z${h}")`}
+  if(b._cut!==v){b._cut=v;b.style.clipPath=v}
+  if(!v||al>.99){drop(b);continue}
+  let g=GH.get(b);if(!g){g=copy(b);b._t=b.innerHTML;GH.set(b,g);g.dataset.gh='';g.tabIndex=-1;g.setAttribute('aria-hidden','true');g.style.pointerEvents='none';b.after(g)}
+  g.style.clipPath=`path("${h}")`;g.style.opacity=1-al}
+ if(performance.now()<end||GH.size)requestAnimationFrame(cut);else on=0};
 const go=()=>{end=performance.now()+700;if(!on){on=1;requestAnimationFrame(cut)}};
 const ro=window.ResizeObserver&&new ResizeObserver(go);
 map.on('move zoomanim resize',()=>{if(map.getContainer().querySelector('.leaflet-popup'))go()});map.on('popupclose',go);map.on('popupopen',e=>{const w=e.popup.getElement()?.querySelector('.leaflet-popup-content-wrapper');if(ro){ro.disconnect();if(w)ro.observe(w)}go()})}
