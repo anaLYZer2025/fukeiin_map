@@ -1282,14 +1282,12 @@ header .hisb+.mlbtn{margin-inline-start:-6px;order:3}
 @media(max-width:820px){.leaflet-container:has(.mapgo) #rsr{top:50px}}
 @media(prefers-color-scheme:dark){.leaflet-container .locb a,.leaflet-container .locb a:hover{background:#1a2638;color:#e8ecf2}.leaflet-container .locb a.on{background:#7fb0ff;color:#0f1622}.lkb{background:#e8ecf2;color:#0e1420}#rsr{background:#1a2638;color:#e8ecf2}#nrow{background:#1a2433}#nrow i,#nrow .nrg svg:first-child{color:#7fb0ff}}
 /* 通知（Alice 12-22）：地図の上・中央、浅色も深色も暗い地 */
-/* 通知は1つの形・1つの場所（Alice 12-25）：画面の中央、見出し（紺）の中。カードや地図に重ねない。見出しは明暗どちらも紺なので、通知は明暗どちらも白。画像や下からの画面（5000）より上。押せるものは右端の青い文字だけ */
-.toast,.toast.stk,.mzh{position:fixed;top:calc(env(safe-area-inset-top) + 17px);bottom:auto;background:#fff;color:#18202b;border:1px solid #d6dde6;box-shadow:0 4px 14px rgba(0,0,0,.25);border-radius:10px;padding:9px 14px;font-size:13px;line-height:18px;max-width:min(360px,calc(100vw - 32px))}.toast{z-index:5100}
-.toast.act,.toast.tun{display:flex;align-items:center;gap:14px;white-space:normal}.toast .tlk,.toast.stk .tlk,.toast .tua{margin:0;font-weight:700;text-decoration:none;color:#1f5fbf;white-space:nowrap}
+/* 通知は1つの形・1つの場所（Alice 12-25）：画面の中央、見出し（紺）のすぐ下に8pxあけて。明るい画面では濃い色、深色では白。画像や下からの画面（5000）より上。押せるものは右端の青い文字だけ。--hdh＝見出しの高さ（toastTop） */
+.toast,.toast.stk,.mzh{position:fixed;top:calc(var(--hdh,96px) + 8px);bottom:auto;background:#18202b;color:#fff;border:1px solid #18202b;box-shadow:0 4px 14px rgba(0,0,0,.25);border-radius:10px;padding:9px 14px;font-size:13px;line-height:18px;max-width:min(360px,calc(100vw - 32px))}.toast{z-index:5100}.toast.stk{padding-right:40px}
+.toast.act,.toast.tun{display:flex;align-items:center;gap:14px;white-space:normal}.toast .tlk,.toast.stk .tlk,.toast .tua{margin:0;font-weight:700;text-decoration:none;color:#8ab4f8;white-space:nowrap}
 .mzh{z-index:1300}
-@media(max-width:820px){.toast,.mzh{top:calc(env(safe-area-inset-top) + 53px)}}
-@media(min-width:821px){.shot{padding-top:64px}}/* 通知が「画像を保存」「閉じる」に重ならないように */
-.toast.stk{top:calc(env(safe-area-inset-top) + 8px);padding-right:40px}
-/* 深色でも通知は白（上の決まり） */
+@media(prefers-color-scheme:dark){.toast,.toast.stk,.mzh{background:#fff;color:#18202b;border-color:#d6dde6}.toast .tlk,.toast.stk .tlk,.toast .tua{color:#1f5fbf}}
+
 /* リストの並べ替え */
 /* 名前との間は空白文字で空ける：2行目に折り返した時は左端にそろう（Alice 12-23） */.lvh .lth h2 .lsp{word-spacing:5px}.lvh .lth h2 .led{padding:6px 0;font-size:13px;white-space:nowrap}
 /* 自分のリスト：未訪問のみ・一括マーク・コンプリート（Alice 12-24） */
@@ -3831,7 +3829,8 @@ map.on('popupopen',e=>{const g=e.popup._source;if(cur!=='pref'||!g||!g.pref||mar
 /* カード・図案説明に続きがある時だけ、下を薄くぼかして「⌄」を出す（スクロールできると分からなかった。Alice 12-23） */
 function popMore(pp){const n=pp&&pp._contentNode;if(!n)return;const m=e=>e.scrollHeight-e.clientHeight-e.scrollTop>6;n.classList.toggle('more',m(n));const d=n.querySelector('.pop .ds');if(d)d.classList.toggle('more',m(d));const w=n.querySelector('.near .why.wcl');if(w)w.classList.toggle('more',m(w))}
 map.getContainer().addEventListener('scroll',e=>{if(map._popup&&e.target.closest&&e.target.closest('.leaflet-popup'))popMore(map._popup)},{capture:true,passive:true});
-/* 通知（.toast）の場所は CSS だけで決める：全部、画面の中央・見出しの中（Alice 12-25。前は地図の上でカードやボタンをよけて動いていた） */
+/* 通知の場所：見出しの下（Alice 12-25）。見出しの高さは画面の幅・文字の大きさ・切り欠きで変わるので測って渡す */
+{const hd=document.querySelector('header'),toastTop=()=>document.documentElement.style.setProperty('--hdh',hd.offsetHeight+'px');toastTop();if(window.ResizeObserver)new ResizeObserver(toastTop).observe(hd);else addEventListener('resize',toastTop)}
 /* カードの位置は fitPop だけで決める（Leaflet の自動移動と二重に動かない） */
 L.Popup.prototype.options.autoPan=false;
 /* 地図が動いている間（飛ぶ・ずらす・ドラッグ）は印をつける。Leaflet の _flyToFrame は飛び終わっても残るので使わない */
