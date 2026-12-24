@@ -28,4 +28,11 @@ const run=async([ph,name,fn,pl])=>{const out=[],c=await b.newContext({viewport:p
   /* 戻る：元の近い順 */for(let i=0;i<4&&(await st()).h!=='#pref-27';i++){await p.evaluate(()=>history.back());await t.W(2500)}
   const r=await st();ok('戻ると元の近い順',r.h==='#pref-27'&&r.near&&r.bar===!pl&&r.q===a.q&&r.first===a.first&&r.hit===a.hit,{a,r});
  }catch(e){ok('動く',false,e.message.split('\n').slice(0,3).join(' '))}await c.close();console.log('## '+(ph?'phone ':'pc ')+(pl?'地名 ':'現在地 ')+name+'\n'+out.join('\n'))};
+/* 語の検索（近い順ではない）は、県を替えても語・タブ・絞り込みがそのまま残る（ZZ222） */
+const keep=async([ph,m,q])=>{const c=await b.newContext({viewport:ph?{width:360,height:740}:{width:1440,height:900},isMobile:ph,hasTouch:ph,locale:'ja-JP'});await c.route(u=>!/^https?:\/\/localhost/.test(u.href)&&!u.href.startsWith(U),r=>r.abort());await c.addInitScript(()=>localStorage.setItem('fukeiin-intro-v1','1'));
+ const p=await c.newPage();let o='';const st=()=>p.evaluate(()=>({h:location.hash,near:!!document.querySelector('#list li.phd'),q:document.getElementById('q').value,m:document.querySelector('.qtabs [aria-selected=true]').dataset.mode,un:unvOnly,hit:document.getElementById('hit').textContent}));
+ try{await p.goto(U+'#pref-27');await p.waitForFunction(()=>window.fk&&document.querySelector('#list button[data-id]'));await p.waitForTimeout(1500);await p.locator('[data-mode='+m+']').first().evaluate(e=>e.click());await p.fill('#q',q);await p.press('#q','Enter');await p.waitForTimeout(3500);await p.evaluate(()=>{unvOnly=true;render(false)});const a=await st();
+  await p.evaluate(()=>{goNeighbor(28)});await p.waitForTimeout(4500);const s=await st();const g=!a.near&&s.h==='#pref-28'&&s.q===q&&s.m===m&&s.un;if(!g)fail++;o=(g?'  ok ':'  FAIL ')+'語は残る '+JSON.stringify([a.hit,s])}catch(e){fail++;o='  FAIL '+e.message.split('\n')[0]}
+ await c.close();console.log('## '+(ph?'phone ':'pc ')+'keep '+m+' '+q+'\n'+o)};
+if(!ONLY||ONLY==='keep')await Promise.all([[true,'motif','灯台'],[false,'motif','灯台'],[true,'place','中央郵便局'],[false,'place','中央郵便局']].map(keep));
 await Promise.all([0,1,2,3,4,5].map(async()=>{while(jobs.length)await run(jobs.shift())}));await b.close();console.log(fail?'FAIL '+fail:'ALL PASS');process.exit(fail?1:0)})();
