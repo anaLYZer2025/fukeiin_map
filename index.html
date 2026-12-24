@@ -4096,7 +4096,7 @@ function lzRouteNeed(){const h=location.hash.slice(1)||'japan';if(h.startsWith('
 /* 地図を動かして近づいた県：最初の画面の後に裏で読む（失敗しても今の県の表示は止めない） */
 const _lzBgQ=new Set();function lzBg(p){if(lzHas(p)||_lzP[p]||_lzBgQ.has(p))return;_lzBgQ.add(p);_fkFirst.then(()=>setTimeout(()=>{_lzBgQ.delete(p);lzPrefLoad(p).then(()=>{maskNear()},()=>{})},1200))}
 /* 一覧：まだ読んでいない県の局の行は、画面に近づいたらその県を読んで描き直す（結果の全県を一度に読まない） */
-/* 長い一覧・ギャラリーは、上の方の高さが見積もりに戻るので、スクロール量ではなく見ていた行・図案に合わせる */function lzRefresh(){const l=document.getElementById('list'),a=l?l.scrollTop:0,b=side.scrollTop,c=scrollY,gv=document.body.classList.contains('galv')&&gcQ.length?document.getElementById('gview'):null,gm=gv?gcMark(gv):null,lm=!gv&&document.querySelector('#list>li.lrc')?lrMark():null;try{cur==='mylist'?viewMylist(true):cur==='pref'?render(false):areaRender()}catch(e){}const l2=document.getElementById('list');if(l2)l2.scrollTop=a;side.scrollTop=b;if(scrollY!==c)scrollTo(scrollX,c);if(gm)gcBack(gm);else if(lm){lrAn=lm;lrBack()}}
+/* 長い一覧・ギャラリーは、上の方の高さが見積もりに戻るので、スクロール量ではなく見ていた行・図案に合わせる */function lzRefresh(){const l=document.getElementById('list'),a=l?l.scrollTop:0,b=side.scrollTop,c=scrollY,gv=document.body.classList.contains('galv')&&gcQ.length?document.getElementById('gview'):null,gm=gv?gcMark(gv):null,lm=gv?null:lrMark();try{cur==='mylist'?viewMylist(true):cur==='pref'?render(false):areaRender()}catch(e){}const l2=document.getElementById('list');if(l2)l2.scrollTop=a;side.scrollTop=b;if(scrollY!==c)scrollTo(scrollX,c);if(gm)gcBack(gm);else if(lm){lrAn=lm;lrBack()}}
 let _lzIO=null,_lzLt=0,_lzRb=0;
 function lzLater(){if(_lzLt)return;_lzLt=setTimeout(lzWatch,0)}
 function lzWatch(){_lzLt=0;if(!('IntersectionObserver' in window))return;if(_lzIO)_lzIO.disconnect();const want=new Set();let tm=0;
