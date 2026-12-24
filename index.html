@@ -4227,6 +4227,17 @@ function stkOff(){return cur==='mylist'?parseFloat(side.style.getPropertyValue('
 /* 上に張りついた帯をたたんだ時：その帯が張りついた位置に来るまで戻す（下の県へ飛ばない） */function stkBar(li){const d=stkNat(li)-stkOff();if(d<0)stkBy(d)}
 /* 下の方で絞り込み・タブを押した時：結果の先頭へ（張りついた行のすぐ下）。まだ上の方なら動かさない */function stkTop(){const l=document.getElementById(document.body.classList.contains('galv')&&galPh()?'gview':'list');if(!l)return;const s=stkSc(),d=l.getBoundingClientRect().top-(s?s.getBoundingClientRect().top:0)-stkOff();if(d<0)stkBy(d)}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.hvar [data-hv],.gseg [data-gv],.qtabs [data-mode]'))setTimeout(stkTop,0)});
+/* スマホ：ギャラリーは白い面が下から上がって地図を覆い、リストに戻すと下がって地図がまた出る（切り替えの戻り方が分かるように。Alice 12-25）。深くスクロールしてから戻しても地図が見える所へ */{let from=null,an=null,done=null;
+ const end=()=>{if(an){an.onfinish=an.oncancel=null;an.cancel();an=null}done&&done();done=null};
+ addEventListener('click',e=>{from=null;if(!galPh()||!e.target.closest?.('.gseg [data-gv]'))return;end();const m=document.getElementById('map').getBoundingClientRect();from={g:document.body.classList.contains('galv'),top:side.getBoundingClientRect().top,m}},true);
+ addEventListener('click',()=>{const f=from;from=null;if(!f)return;const g=document.body.classList.contains('galv');if(g===f.g)return;
+  if(!g)scrollTo(0,0);else stkTop();
+  if(calm()||!side.animate)return;const map_=document.getElementById('map'),hb=Math.max(0,document.querySelector('header').getBoundingClientRect().bottom);let d,keep;
+  if(g){d=f.top-side.getBoundingClientRect().top;if(d<40||f.m.bottom<40)return;/* 地図がもう見えていない時は動かさない */keep=map_.style.cssText;map_.style.cssText+=`;display:block!important;position:fixed;left:${f.m.left}px;top:${f.m.top}px;width:${f.m.width}px;height:${f.m.height}px;margin:0;z-index:0`}
+  else{d=Math.max(f.top,hb)-side.getBoundingClientRect().top;if(d>-40)return}
+  const css=side.style.cssText;side.style.position='relative';side.style.zIndex=3000;side.style.background='var(--bg,#fff)';/* 面は透けない・地図の上のボタンより前 */
+  done=()=>{side.style.cssText=css;if(g)map_.style.cssText=keep};
+  an=side.animate([{transform:`translateY(${d}px)`},{transform:'translateY(0)'}],{duration:300,easing:'cubic-bezier(.25,.8,.25,1)'});an.onfinish=an.oncancel=()=>{an=null;end()}});}
 /* 図案は2〜3画面先まで先に読む（loading=lazy は今の画面だけで遅い。Alice 12-22） */let gIO=null;function galLazy(g,ph){gIO&&gIO.disconnect();const ld=im=>{if(im.dataset.src){im.src=im.dataset.src;im.removeAttribute('data-src')}};if(!('IntersectionObserver' in window)){g.querySelectorAll('img[data-src]').forEach(ld);return}gIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll('img[data-src]').forEach(ld);gIO.unobserve(e.target)}}),{root:ph?null:g,rootMargin:(ph?4:3)*innerHeight+'px 0px'});g.querySelectorAll('img[data-src]').forEach(im=>gIO.observe(im.parentNode))}
 /* 分割版：図案のファイル名は県ごとのデータの中。格子が近づいたら、その県を読んで描き直す。前は右の一覧に県の行が見えた時だけ読んでいたので、一覧が上の方のまま・スマホ（一覧は隠れている）では図案がずっと出なかった（Alice 12-23） */
 let gLIO=null,gLT=0,gLB=0;function galLz(g,ph){gLIO&&gLIO.disconnect();gLIO=null;clearTimeout(gLT);gLT=0;const q=g.querySelectorAll('.gt[data-lz]');if(!q.length)return;if(!('IntersectionObserver' in window)){lzNeed([...new Set([...q].map(t=>+t.dataset.lz))],true).then(lzRefresh,()=>{});return}
