@@ -3801,7 +3801,7 @@ map.getContainer().addEventListener('scroll',e=>{if(map._popup&&e.target.closest
 /* 通知は地図の上・中央（Alice 12-22）。戻る・切り替え・再検索のボタン、開いているカードに当たる時はその下。入らなければ見出しの上に重ねる */
 new MutationObserver(()=>{const t=document.querySelector('.toast');if(!t||t._fkp)return;t._fkp=1;
  const m=map.getContainer().getBoundingClientRect(),hd=document.querySelector('header'),hr=hd?hd.getBoundingClientRect():{bottom:0},sd=document.getElementById('side').getBoundingClientRect(),W=document.documentElement.clientWidth;
- /* 画像の保存の通知は、開いている画像の上のほう（ボタンに重ねない） */if(t.classList.contains('pic')){const q=[...document.querySelectorAll('.shot .sc,.bcard.alb .alp')].pop();if(q){const r=q.getBoundingClientRect();t.style.maxWidth=Math.min(360,W-32)+'px';t.style.margin='0';t.style.right=t.style.bottom='auto';t.style.left=Math.round(r.left+(r.width-t.offsetWidth)/2)+'px';t.style.top=Math.round(r.top+12)+'px';return}}
+ /* 画像の保存の通知は、どの画面でも同じ場所（画面の中央・上から152px。Alice 12-25） */if(t.classList.contains('pic')){t.style.maxWidth=Math.min(360,W-32)+'px';t.style.margin='0';t.style.right=t.style.bottom='auto';t.style.left=Math.round((W-t.offsetWidth)/2)+'px';t.style.top='calc(env(safe-area-inset-top) + 152px)';return}
  const T=Math.max(m.top,hd&&/fixed|sticky/.test(getComputedStyle(hd).position)?hr.bottom:0,0),B=Math.min(m.bottom,innerHeight),on=B-T>=90&&m.width>200;
  const l=on?Math.max(0,m.left):0,rt=on?(sd.top<T+60&&sd.left>l+200?Math.min(m.right,sd.left):Math.min(W,m.right)):W;
  t.style.maxWidth=Math.min(360,rt-l-32)+'px';t.style.margin='0';t.style.right='auto';t.style.bottom='auto';
