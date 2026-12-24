@@ -21,12 +21,12 @@ async function one(tag,phone,dark,exe,w){const b=await chromium.launch(exe?{exec
   await p.evaluate(()=>openAddSheet(11917));await p.waitForTimeout(400);await cl('.bsheet [data-pk=new]');await p.waitForSelector('#nlname');await p.fill('#nlname','新しい旅');await cl('#nlok');await see('新しいリスト：リンクあり','「新しい旅」に追加しました',true,'4new');
   await p.evaluate(()=>document.querySelector('.toast .tlk').click());await p.waitForTimeout(1200);ok(tag+' リンクでそのリストが開く',await p.evaluate(()=>location.hash==='#mylist'&&/新しい旅/.test(document.getElementById('side').textContent)));
   /* 長い文・上限・下からの画面：✕ を隠さない */
-  await p.goto('about:blank');await p.goto(url+'#pref-26',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.fk&&typeof toastGo==='function'&&findDot(11917)&&true);await p.waitForTimeout(2500);
-  await p.evaluate(()=>findDot(11917).openPopup());await p.waitForTimeout(1500);await p.evaluate(()=>{const b=[...document.querySelectorAll('.mapgo')];b.forEach(e=>e.style.display='none');addToList({id:'k',name:'京都旅行',memo:'',ids:Array.from({length:1000},(_,i)=>i+900000),v:1},11917)});await see('上限：リンクあり・✕ を隠さない','は上限の1000件です',true,'5cap');await wipe();
+  await wipe();await p.evaluate(()=>{location.hash='pref-26'});await p.waitForFunction(()=>location.hash==='#pref-26'&&!!findDot(11917));await p.waitForTimeout(2500);
+  await p.evaluate(()=>{findDot(11917).openPopup()});await p.waitForTimeout(1500);await p.evaluate(()=>{const b=[...document.querySelectorAll('.mapgo')];b.forEach(e=>e.style.display='none');addToList({id:'k',name:'京都旅行',memo:'',ids:Array.from({length:1000},(_,i)=>i+900000),v:1},11917)});await see('上限：リンクあり・✕ を隠さない','は上限の1000件です',true,'5cap');await wipe();
   await p.evaluate(()=>toastSave('want'));await see('長い案内：✕ を隠さない','記録はこのブラウザ',true,'6long');await wipe();
   await p.evaluate(()=>openAlbum({id:'k',name:'京都旅行',memo:'',ids:[399,11966,11964],v:1}));await p.waitForTimeout(1200);await p.evaluate(()=>toast('地名の候補を読み込めませんでした。通信状況を確認して、もう一度お試しください。'));await see('画像の画面の上の長い文：✕ を隠さない','地名の候補',false,'7sheet');await wipe();
   await p.evaluate(()=>saveFail());await p.waitForTimeout(9000);ok(tag+' 保存失敗は残る',await p.evaluate(()=>/保存できませんでした/.test(document.querySelector('.toast')?.textContent)));
  }catch(e){ok(tag+' 操作',false,e.message.split('\n')[0])}
  ok(tag+' エラーなし',!er.length,[...new Set(er)].slice(0,3).join(' | '));await b.close()}
 (async()=>{const J=[['スマホ',1,0],['スマホ深色',1,1],['パソコン',0,0],['スマホ320',1,0,null,320]];if(process.env.SHOT)J.push(['パソコン深色',0,1]);if(process.env.OLD)J.push(['古い',0,0,process.env.OLD]);
- for(let i=0;i<J.length;i+=3)await Promise.all(J.slice(i,i+3).map(a=>one(...a)));console.log(ng?`NG ${ng}`:'OK');process.exit(ng?1:0)})();
+ for(let i=0;i<J.length;i+=2)await Promise.all(J.slice(i,i+2).map(a=>one(...a)));console.log(ng?`NG ${ng}`:'OK');process.exit(ng?1:0)})();
