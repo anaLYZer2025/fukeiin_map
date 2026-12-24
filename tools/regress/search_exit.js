@@ -7,7 +7,7 @@ const one=async([w,h,hs,m,q])=>{const c=await b.newContext({viewport:{width:w,he
  const f=(n,ok,x)=>{if(!ok){bad++;console.log('FAIL',w,hs||'全国',m?'図案':'地名',n,JSON.stringify(x))}};
  await p.goto(U+hs);await p.waitForFunction(()=>window.fk);await p.waitForTimeout(1500);if(m)await p.click('[data-mode=motif]');
  const s0=await S();f('検索前は出ない',!s0.row&&s0.head,s0);
- if(hs.startsWith('#pref')){await p.click('#henkei');await p.waitForTimeout(400);const s=await S();f('絞り込みだけでは出ない',!s.row,s);await p.click('#henkei');await p.waitForTimeout(300)}
+ if(hs.startsWith('#pref')){for(const q of ['#side [data-fl=c]','.flsh [data-k=hen]','.flsh [data-ok]'])await p.click(q);await p.waitForTimeout(400);const s=await S();f('絞り込みだけでは出ない',!s.row,s);for(const q of ['#side [data-fl=c]','.flsh [data-k=hen]','.flsh [data-ok]'])await p.click(q);await p.waitForTimeout(300)}
  const go=async()=>{await p.fill('#q',q);await p.press('#q','Enter');await p.waitForTimeout(2200)};
  await go();const s1=await S();f('検索中は出る',s1.row&&!s1.head&&s1.rh===36&&s1.crumb.endsWith('検索結果'),s1);
  await p.click('.srx');await p.waitForTimeout(900);const s2=await S();f('押すと元に戻る',!s2.row&&s2.head&&!s2.q&&s2.crumb===s0.crumb&&s2.hash===s0.hash,s2);
