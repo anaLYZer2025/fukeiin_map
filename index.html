@@ -3834,12 +3834,15 @@ map.on('movestart',()=>{map._fkMv=1});map.on('moveend',()=>{map._fkMv=0});
 /* カード全体がスクロールになる時、はみ出し分だけ (1) 図案画像の高さ（PC 180→最小120px、上下の白い余白）(2) 図案説明の高さ（最小3行）を詰める（Alice 12-19） */
 function shrinkApply(pp){const c=pp._container;if(!c)return;const im=c.querySelector('.im .imc'),ds=c.querySelector('.pop .ds');if(im&&pp._imH){im.style.height=im.style.width=pp._imH+'px'}if(ds&&pp._dsH)ds.style.maxHeight=pp._dsH+'px';const wy=c.querySelector('.near .why');if(wy&&pp._whH){wy.classList.add('wcl');wy.style.maxHeight=pp._whH+'px'}}
 /* スマホ：カードが地図に入りきらない時は、開いている間だけ地図を下へ伸ばす。それでも足りなければ見出しの分も使う（中身が切れたまま見えていた。Alice 12-25）。閉じたら元の高さ・位置へ */
-function growPop(pp){const n=pp._contentNode,mc=map.getContainer(),R=document.documentElement;if(!n||innerWidth>820||R.classList.contains('xpv')||document.body.classList.contains('ashon')||(!growPop.on&&mc.style.height))return;
- const ov=n.scrollHeight-n.clientHeight;if(ov<=0)return;const h=mc.offsetHeight,top=mc.getBoundingClientRect().top,want=h+ov;
+function growPop(pp){const n=pp._contentNode,mc=map.getContainer(),R=document.documentElement;if(!n||innerWidth>820)return;const ov=n.scrollHeight-n.clientHeight;if(ov<=0)return;
+ /* 下に一覧の面がある時は、面をさらに下げる（つまみは残す） */
+ if(R.classList.contains('xpv')){const px=k=>parseFloat(getComputedStyle(R).getPropertyValue(k))||0,x=px('--xmh'),nx=Math.floor(Math.min(x+ov,innerHeight-px('--xhd0')-20));if(nx<=x+2)return;if(!growPop.x1)growPop.x0=R.style.getPropertyValue('--xmh');growPop.x1=nx+'px';growPop.on=1;R.style.setProperty('--xmh',growPop.x1);map.invalidateSize({pan:false});pp._updateLayout();pp._updatePosition();return}
+ if(document.body.classList.contains('ashon')||(!growPop.on&&mc.style.height))return;
+ const h=mc.offsetHeight,top=mc.getBoundingClientRect().top,want=h+ov;
  let nh=Math.min(want,innerHeight-8),y=null;if(top<0||top+want>innerHeight-8)y=Math.round(top+scrollY);
  if(nh<=h+2)return;if(!growPop.on)growPop.y=scrollY;growPop.on=1;mc.style.height=nh+'px';map.invalidateSize({pan:false});
  if(y!==null){scrollTo({top:y,behavior:'instant'});growPop.y1=scrollY}pp._updateLayout();pp._updatePosition()}
-function growEnd(){if(!growPop.on)return;const back=growPop.y1!=null&&Math.abs(scrollY-growPop.y1)<3?growPop.y:null;growPop.on=0;growPop.y1=null;map.getContainer().style.height='';map.invalidateSize({pan:false});if(back!==null)scrollTo({top:back,behavior:'instant'})}
+function growEnd(){if(!growPop.on)return;if(growPop.x1){const R=document.documentElement;if(R.style.getPropertyValue('--xmh')===growPop.x1)R.style.setProperty('--xmh',growPop.x0);growPop.x1=growPop.x0='';growPop.on=0;map.invalidateSize({pan:false});return}const back=growPop.y1!=null&&Math.abs(scrollY-growPop.y1)<3?growPop.y:null;growPop.on=0;growPop.y1=null;map.getContainer().style.height='';map.invalidateSize({pan:false});if(back!==null)scrollTo({top:back,behavior:'instant'})}
 /* まだ足りない時だけ行の間を詰める。字を大きくしている端末では、入るまで文の字を戻す（ふつうの大きさより小さくはしない） */
 function tightPop(pp){const n=pp._contentNode;if(!n||innerWidth>820)return;const ov=()=>n.scrollHeight-n.clientHeight>0;if(!ov())return;const w=n.querySelector('.pop .near,.pop .ad'),z=w?parseFloat(getComputedStyle(w).fontSize)/(w.matches('.near')?12:11):1;
  n.classList.add('tight');pp._updateLayout();for(let k=.95;k*z>=.995&&ov();k-=.05){n.style.setProperty('--tk',k.toFixed(2));pp._updateLayout()}pp._updatePosition()}
