@@ -1279,8 +1279,11 @@ header .hisb+.mlbtn{margin-inline-start:-6px;order:3}
 @media(max-width:820px){.leaflet-container:has(.mapgo) #rsr{top:50px}}
 @media(prefers-color-scheme:dark){.leaflet-container .locb a,.leaflet-container .locb a:hover{background:#1a2638;color:#e8ecf2}.leaflet-container .locb a.on{background:#7fb0ff;color:#0f1622}.lkb{background:#e8ecf2;color:#0e1420}#rsr{background:#1a2638;color:#e8ecf2}#nrow{background:#1a2433}#nrow i,#nrow .nrg svg:first-child{color:#7fb0ff}}
 /* 通知（Alice 12-22）：地図の上・中央、浅色も深色も暗い地 */
-.toast{border-radius:10px;padding:9px 14px;line-height:18px;max-width:360px}.toast.stk{padding:10px 40px 10px 14px}.toast.pic{z-index:5100}/* 画像の画面（5000）より上 */
-@media(prefers-color-scheme:dark){.toast,.mzh{background:#1a2638;color:#e8ecf2;border:1px solid #2a3850}.toast .tlk,.toast .tre,.toast .tua{color:#7fb0ff}}
+/* 通知は1つの形・1つの場所（Alice 12-25）：画面の中央・上から152px、画像や下からの画面（5000）より上。押せるものは右端の青い文字だけ */
+.toast,.toast.stk{top:calc(env(safe-area-inset-top) + 152px);bottom:auto;z-index:5100;border-radius:10px;padding:10px 14px;font-size:13px;line-height:18px;max-width:min(360px,calc(100vw - 32px))}.toast.stk{padding-right:40px}
+.toast.act,.toast.tun{display:flex;align-items:center;gap:14px;white-space:normal}.toast .tlk,.toast.stk .tlk,.toast .tua{margin:0;font-weight:700;text-decoration:none;color:#8ab4f8;white-space:nowrap}
+.mzh{position:fixed;top:calc(env(safe-area-inset-top) + 152px);background:#18202b;border-radius:10px;padding:10px 14px;line-height:18px}
+@media(prefers-color-scheme:dark){.toast,.mzh{background:#1a2638;color:#e8ecf2;border:1px solid rgba(255,255,255,.4)}/* 深色のカードの上でも縁が見えるように */.toast .tlk,.toast .tre,.toast .tua{color:#7fb0ff}}
 /* リストの並べ替え */
 /* 名前との間は空白文字で空ける：2行目に折り返した時は左端にそろう（Alice 12-23） */.lvh .lth h2 .lsp{word-spacing:5px}.lvh .lth h2 .led{padding:6px 0;font-size:13px;white-space:nowrap}
 /* 自分のリスト：未訪問のみ・一括マーク・コンプリート（Alice 12-24） */
@@ -2800,17 +2803,14 @@ async function makeListImage(ids){
  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));showShot(blob)}
 /* 画像の保存（リスト・足あとマップ共通）と、そのあとの通知。文は Alice 12-25 決定：
    スマホの共有メニュー＝終わったら「画像の保存が完了しました」（保存か送信かはページから分からない。やめた時は AbortError ＝何も出さない）
-   ダウンロード＝「ダウンロード中」→「完了」。画像はもう手元にあるので一瞬で終わる。ブラウザは完了を知らせないので、少し待ち、保存先を聞く窓が開いていれば（＝ページが前面でない）閉じてから「完了」
+   ダウンロード＝「ダウンロードしています…」だけ。終わったかはブラウザが教えてくれないので「完了」は出さない
    WeChat・LINE などアプリの中の画面＝共有もダウンロードも使えないことが多いので、画像を開いて長押しで保存してもらう（結果は分からない） */
 const PIC_T=()=>matchMedia('(pointer:coarse)').matches,IN_APP=/MicroMessenger|\bLine\/|FBAN|FBAV|Instagram|; wv\)/.test(navigator.userAgent);
 const picShare=files=>PIC_T()&&!!(navigator.canShare&&navigator.canShare({files})),picHold=files=>IN_APP&&PIC_T()&&!picShare(files);
-function picToast(t,ms){toast(t,ms);const d=document.querySelector('.toast');d.classList.add('pic')}
 async function picSave(files){
- if(picShare(files)){try{await navigator.share({files});picToast('画像の保存が完了しました');return}catch(e){if(e&&e.name==='AbortError')return}}
- picToast('画像をダウンロードしています…',6e5);const t=document.querySelector('.toast');
- for(const f of files){const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);if(files.length>1)await new Promise(q=>setTimeout(q,300))}
- await new Promise(q=>setTimeout(q,1200));while(t.isConnected&&!document.hasFocus())await new Promise(q=>setTimeout(q,300));
- if(t.isConnected)picToast('画像のダウンロードが完了しました')}
+ if(picShare(files)){try{await navigator.share({files});toast('画像の保存が完了しました');return}catch(e){if(e&&e.name==='AbortError')return}}
+ toast('画像をダウンロードしています…');
+ for(const f of files){const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);if(files.length>1)await new Promise(q=>setTimeout(q,300))}}
 function showShot(b){const bs=[].concat(b),n=bs.length,day=new Date().toISOString().slice(0,10),files=bs.map((x,i)=>new File([x],`fukeiin-mylist-${day}${n>1?'-'+(i+1):''}.png`,{type:'image/png'})),hold=picHold(files);
  const d=document.createElement('div');d.className='shot';
  d.innerHTML=`<div class="bar">${hold?'':`<button type="button" class="pri" data-a="save">画像を保存${n>1?`（${n}枚）`:''}</button>`}<button type="button" data-a="close">閉じる</button></div>${hold?'<p>画像を長押しして保存してください</p>':''}<div class="sc">${bs.map((x,i)=>`<img alt="マイリストの画像${n>1?` ${i+1}/${n}`:''}"${i?' style="margin-top:12px"':''}>`).join('')}</div>`;
@@ -3824,17 +3824,7 @@ map.on('popupopen',e=>{const g=e.popup._source;if(cur!=='pref'||!g||!g.pref||mar
 /* カード・図案説明に続きがある時だけ、下を薄くぼかして「⌄」を出す（スクロールできると分からなかった。Alice 12-23） */
 function popMore(pp){const n=pp&&pp._contentNode;if(!n)return;const m=e=>e.scrollHeight-e.clientHeight-e.scrollTop>6;n.classList.toggle('more',m(n));const d=n.querySelector('.pop .ds');if(d)d.classList.toggle('more',m(d));const w=n.querySelector('.near .why.wcl');if(w)w.classList.toggle('more',m(w))}
 map.getContainer().addEventListener('scroll',e=>{if(map._popup&&e.target.closest&&e.target.closest('.leaflet-popup'))popMore(map._popup)},{capture:true,passive:true});
-/* 通知は地図の上・中央（Alice 12-22）。戻る・切り替え・再検索のボタン、開いているカードに当たる時はその下。入らなければ見出しの上に重ねる */
-new MutationObserver(()=>{const t=document.querySelector('.toast');if(!t||t._fkp)return;t._fkp=1;
- const m=map.getContainer().getBoundingClientRect(),hd=document.querySelector('header'),hr=hd?hd.getBoundingClientRect():{bottom:0},sd=document.getElementById('side').getBoundingClientRect(),W=document.documentElement.clientWidth;
- /* 画像の保存の通知は、どの画面でも同じ場所（画面の中央・上から152px。Alice 12-25） */if(t.classList.contains('pic')){t.style.maxWidth=Math.min(360,W-32)+'px';t.style.margin='0';t.style.right=t.style.bottom='auto';t.style.left=Math.round((W-t.offsetWidth)/2)+'px';t.style.top='calc(env(safe-area-inset-top) + 152px)';return}
- const T=Math.max(m.top,hd&&/fixed|sticky/.test(getComputedStyle(hd).position)?hr.bottom:0,0),B=Math.min(m.bottom,innerHeight),on=B-T>=90&&m.width>200;
- const l=on?Math.max(0,m.left):0,rt=on?(sd.top<T+60&&sd.left>l+200?Math.min(m.right,sd.left):Math.min(W,m.right)):W;
- t.style.maxWidth=Math.min(360,rt-l-32)+'px';t.style.margin='0';t.style.right='auto';t.style.bottom='auto';
- const w=t.offsetWidth,h=t.offsetHeight,x=Math.round(l+(rt-l-w)/2);let y=T+12;
- if(on){const ob=[...document.querySelectorAll('#map .mapback,#map .mapgo,#rsr,#map .leaflet-popup,#map .ashlg')].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height).sort((p,q)=>p.top-q.top);
-  ob.forEach(r=>{if(x<r.right+4&&x+w>r.left-4&&y<r.bottom&&y+h>r.top-4)y=r.bottom+8});if(y+h>B-4)y=8}
- t.style.left=x+'px';t.style.top=`max(${Math.round(y)}px,calc(env(safe-area-inset-top) + 8px))`}).observe(document.body,{childList:true});
+/* 通知（.toast）の場所は CSS だけで決める：全部、画面の中央・上から152px（Alice 12-25。前は地図の上でカードやボタンをよけて動いていた） */
 /* カードの位置は fitPop だけで決める（Leaflet の自動移動と二重に動かない） */
 L.Popup.prototype.options.autoPan=false;
 /* 地図が動いている間（飛ぶ・ずらす・ドラッグ）は印をつける。Leaflet の _flyToFrame は飛び終わっても残るので使わない */
