@@ -2771,17 +2771,19 @@ async function makeListImage(ids){
    y+=h+14})});
  c.fillStyle='#8a94a3';c.font='12px '+F;c.fillText('風景印の図案・説明：日本郵便（AI印の説明は当サイト） ・ 風景印マップ analyzer2025.github.io/fukeiin_map',P,H-40);
  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));showShot(blob)}
-/* 画像の保存（リスト・足あとマップ共通）と、そのあとの通知（Alice 12-25）。ページから分かることだけを書く：
-   iPhone の共有メニュー＝終わった時だけ知らせが来る（保存か送信かは分からない。やめた時は AbortError ＝何も出さない）
-   Android の共有メニュー＝アプリを選んだところまで分かる／ダウンロード＝始めたことだけ分かる
+/* 画像の保存（リスト・足あとマップ共通）と、そのあとの通知。文は Alice 12-25 決定：
+   スマホの共有メニュー＝終わったら「画像の保存が完了しました」（保存か送信かはページから分からない。やめた時は AbortError ＝何も出さない）
+   ダウンロード＝「ダウンロード中」→「完了」。画像はもう手元にあるので一瞬で終わる。ブラウザは完了を知らせないので、少し待ち、保存先を聞く窓が開いていれば（＝ページが前面でない）閉じてから「完了」
    WeChat・LINE などアプリの中の画面＝共有もダウンロードも使えないことが多いので、画像を開いて長押しで保存してもらう（結果は分からない） */
-const PIC_T=()=>matchMedia('(pointer:coarse)').matches,IN_APP=/MicroMessenger|\bLine\/|FBAN|FBAV|Instagram|; wv\)/.test(navigator.userAgent),IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+const PIC_T=()=>matchMedia('(pointer:coarse)').matches,IN_APP=/MicroMessenger|\bLine\/|FBAN|FBAV|Instagram|; wv\)/.test(navigator.userAgent);
 const picShare=files=>PIC_T()&&!!(navigator.canShare&&navigator.canShare({files})),picHold=files=>IN_APP&&PIC_T()&&!picShare(files);
-function picToast(t){toast(t);const d=document.querySelector('.toast');d.classList.add('pic')}
+function picToast(t,ms){toast(t,ms);const d=document.querySelector('.toast');d.classList.add('pic')}
 async function picSave(files){
- if(picShare(files)){try{await navigator.share({files});picToast(IOS?'画像の保存・共有が完了しました':'選んだアプリに画像を渡しました');return}catch(e){if(e&&e.name==='AbortError')return}}
+ if(picShare(files)){try{await navigator.share({files});picToast('画像の保存が完了しました');return}catch(e){if(e&&e.name==='AbortError')return}}
+ picToast('画像をダウンロードしています…',6e5);const t=document.querySelector('.toast');
  for(const f of files){const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);if(files.length>1)await new Promise(q=>setTimeout(q,300))}
- picToast('画像のダウンロードを開始しました')}
+ await new Promise(q=>setTimeout(q,1200));while(t.isConnected&&!document.hasFocus())await new Promise(q=>setTimeout(q,300));
+ if(t.isConnected)picToast('画像のダウンロードが完了しました')}
 function showShot(b){const bs=[].concat(b),n=bs.length,day=new Date().toISOString().slice(0,10),files=bs.map((x,i)=>new File([x],`fukeiin-mylist-${day}${n>1?'-'+(i+1):''}.png`,{type:'image/png'})),hold=picHold(files);
  const d=document.createElement('div');d.className='shot';
  d.innerHTML=`<div class="bar">${hold?'':`<button type="button" class="pri" data-a="save">画像を保存${n>1?`（${n}枚）`:''}</button>`}<button type="button" data-a="close">閉じる</button></div>${hold?'<p>画像を長押しして保存してください</p>':''}<div class="sc">${bs.map((x,i)=>`<img alt="マイリストの画像${n>1?` ${i+1}/${n}`:''}"${i?' style="margin-top:12px"':''}>`).join('')}</div>`;
