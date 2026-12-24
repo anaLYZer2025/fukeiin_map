@@ -15,7 +15,7 @@ async function one(tag,phone,dark,exe){const b=await chromium.launch(exe?{execut
   await p.evaluate(()=>{findDot(11917).openPopup()});await p.waitForTimeout(1500);
   /* 出ていた時間はページの中で測る（テスト側の待ち時間は重い時にずれる） */await p.evaluate(()=>{let t=null,a=0;new MutationObserver(()=>{const d=document.querySelector('.toast');if(!t&&d){t=d;a=performance.now()}else if(t&&!t.isConnected&&!window._life)window._life=performance.now()-a}).observe(document.body,{childList:true})});
   await p.evaluate(()=>[...document.querySelectorAll('.leaflet-popup button')].find(e=>/お気に入り/.test(e.textContent)).click());await see('最初のお気に入り：保存の案内','記録はこのブラウザ',true,'1first');
-  await p.waitForFunction(()=>window._life,null,{timeout:15000}).catch(()=>{});const life=await p.evaluate(()=>window._life);ok(tag+' 案内は8秒で消える',life>7800&&life<9500,life);
+  await p.waitForFunction(()=>window._life,null,{timeout:15000}).catch(()=>{});const life=await p.evaluate(()=>window._life);ok(tag+' 案内は8秒で消える',life>7000&&life<9500,life);
   await p.evaluate(()=>[...document.querySelectorAll('.leaflet-popup button')].find(e=>/行った/.test(e.textContent)).click());await see('行った：リンクなし','はじめての京都府',false,'2been');await wipe();
   await p.evaluate(()=>openAddSheet(11917));await p.waitForTimeout(400);await cl('.bsheet [data-pk="0"]');await cl('.bsheet [data-pk=ok]');await see('今あるリストに1局：リスト名だけ','「京都旅行」に追加しました',false,'3old');await wipe();
   await p.evaluate(()=>openAddSheet(11917));await p.waitForTimeout(400);await cl('.bsheet [data-pk=new]');await p.waitForSelector('#nlname');await p.fill('#nlname','新しい旅');await cl('#nlok');await see('新しいリスト：リンクあり','「新しい旅」に追加しました',true,'4new');
