@@ -10,15 +10,16 @@ F = sys.argv[1] if len(sys.argv) > 1 else os.path.join(H, '../../data/places.jso
 d = json.load(open(F)); n = gone = 0; miss = []
 for line in open(os.path.join(H, 'fix_pos.tsv')):
     if line[0] == '#' or not line.strip(): continue
-    name, ct, la, lo, la2, lo2, ct2, *_ = line.rstrip('\n').split('\t')
+    name, ct, la, lo, la2, lo2, ct2, at, *_ = line.rstrip('\n').split('\t')
     old = [x for x in d['l'] if x[0] == name and x[1] == ct and (x[2], x[3]) == (float(la), float(lo))]
     if not la2:
         d['l'] = [x for x in d['l'] if not any(x is y for y in old)]; gone += len(old); continue
     new = [float(la2), float(lo2)]
+    old = old or [x for x in d['l'] if x[0] == name and x[1] == (ct2 or ct) and x[2:4] == new]
     if not old:
         if not any(x[0] == name and x[1] == (ct2 or ct) and x[2:4] == new for x in d['l']): miss.append(name)
         continue
     for x in old:
-        if x[2:4] != new or x[5:] != [1]: x[2:4] = new; x[5:] = [1]; x[1] = ct2 or ct; n += 1
+        if x[2:4] != new or x[5:] != [1, at]: x[2:4] = new; x[5:] = [1, at]; x[1] = ct2 or ct; n += 1
 json.dump(d, open(F, 'w'), ensure_ascii=False, separators=(',', ':'))
 print('位置', n, '重複', gone, '見つからない', len(miss), miss)
