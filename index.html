@@ -2041,7 +2041,7 @@ const fAny=()=>fFew()||unvOnly||!!muF;
 /* 市区町村：局の住所を、その県の市区町村の名前（長い方を先に）と合わせる */
 const _muC={};function muMap(k){if(_muC[k])return _muC[k];const fs=MUNI[k]&&MUNI[k].features;if(!fs)return new Map();const z=t=>t.replace(/[ヶケｹ]/g,'ヶ').replace(/\s/g,''),N=[...new Set(fs.map(f=>f.properties.name).filter(Boolean))].sort((a,b)=>b.length-a.length).map(n=>[z(n),n]),p=prefName[k],m=new Map();
  (DATA[k]||[]).forEach(o=>{const a=z(o.a||''),b=a.startsWith(p)?a.slice(p.length):a,h=N.find(x=>b.startsWith(x[0]))||N.find(x=>/郡/.test(x[0])&&b.startsWith(x[0].replace(/^.+?郡/,'')));/* 合併前の町名（小県郡真田町）・島の名前つき（三宅島三宅村）は、位置から今の市区町村に */const g=h?0:fs.find(f=>(f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates).some(q=>inRing([o.la,o.lo],q[0])));m.set(o.id,h?h[1]:g?g.properties.name:cityOf(o.a).slice(p.length))});return _muC[k]=m}
-const muCity=n=>{const w=/^(.+?市)(.+区)$/.exec(n);return w?w[1]:''},muShort=n=>n.replace(/^.+?市(?=.+区$)/,'').replace(/^.+?郡/,'');
+const muCity=n=>{const w=/^(.+?市)(.+区)$/.exec(n);return w?w[1]:''},/* 郡名を外すのは町村だけ（大和郡山市・蒲郡市・小郡市の「郡」は市の名前） */muShort=n=>n.replace(/^.+?市(?=.+区$)/,'').replace(/^.+?郡(?=.+[町村]$)/,'');
 function muHit(o){const n=muMap(muF.k).get(o.id);return !!n&&(muF.s.has(n)||muF.s.has(muCity(n)))}
 /* 選んだものの短い名前：1つ目＋「+n」 */const plus=a=>a.length>1?a[0]+' +'+(a.length-1):a[0]||'';
 function muLabel(){return muF?plus([...muF.s].map(muShort)):''}
@@ -2695,13 +2695,13 @@ var _plp=null;function loadPlaces(){if(PLACES)return null;if(_plq)return _plp;_p
 const OFF_SVG='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#d23b24"/><path d="M7.5 7.5h9M7.5 11h9M12 11v6.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
 const CPIN_SVG='<svg viewBox="0 0 34 44" width="16" height="21" aria-hidden="true"><path d="M17 43C17 43 3 26 3 16a14 14 0 0 1 28 0c0 10-14 27-14 27z" fill="#d23b24" stroke="#fff" stroke-width="2.5"/><circle cx="17" cy="16" r="5.5" fill="#fff"/></svg>';
 /* 一覧の縮略図：余白の多い印（東旭川など）は小さく見えるので、wsrv.nl で周りの白を切ってから枠いっぱいに（Alice 12-20）。だめなら元の画像 */
-function cityOf(a){const m=(a||'').match(/^(東京都|北海道|京都府|大阪府|.{2,3}県)(.+?郡.+?[町村]|.+?市.+?区|.+?[市区町村])/);return m?m[1]+m[2]:''}
+function cityOf(a){const m=(a||'').match(/^(東京都|北海道|京都府|大阪府|.{2,3}県)((?:大和郡山|郡山|蒲郡|小郡|郡上)市|.+?郡.+?[町村]|.+?市.+?区|.+?[市区町村])/);return m?m[1]+m[2]:''}
 
 /* 候補のかな検索：市区町村・都道府県の読みは住所の読み（READ_ADR）から作る（手作業の名簿なし） */
 let RMAP=null;function rmap(){if(RMAP)return RMAP;RMAP={};const put=(n,r)=>{if(n&&r&&!RMAP[n])RMAP[n]=r};
  for(const k in DATA)DATA[k].forEach(o=>{const v=READ_ADR[o.id];if(typeof v!=='string')return;const ps=v.split('|'),a=o.a||'';const pm=a.match(/^(東京都|北海道|京都府|大阪府|.{2,3}県)/);if(!pm)return;put(pm[1],ps[0]);const rest=a.slice(pm[1].length);let m;
   if((m=rest.match(/^(.+?市)(.+?区)/))){put(m[1],ps[1]);put(m[1]+m[2],ps[1]+ps[2]);put(m[2]+'@'+m[1],ps[2])}
-  else if((m=rest.match(/^(.+?郡)(.+?[町村])/)))put(m[2]+'@'+pm[1],ps[2]);
+  else if((m=rest.match(/^(?!(?:大和郡山|郡山|蒲郡|小郡|郡上)市)(.+?郡)(.+?[町村])/)))put(m[2]+'@'+pm[1],ps[2]);
   else if((m=rest.match(/^(.+?[市区町村])/)))put(m[1],ps[1])});return RMAP}
 const NEAR_KM=50;
 /* 市区町村の候補：公開版は検索用の索引（名前と範囲）から、全部入り版は市区町村の形から */function muniCand(k){if(LZ)return ((_lzMu||{})[k]||[]).map(([n,s,w,a,e])=>({properties:{name:n},_b:[[s,w],[a,e]]}));const fc=MUNI[k];return fc&&fc.features||[]}function fB(f){return f._b?L.latLngBounds(f._b):L.geoJSON(f).getBounds()}
@@ -2715,8 +2715,8 @@ function cands1(q0,all){const q=q0.normalize('NFKC').replace(/\s/g,'').replace(/
  {const RY={tohoku:'とうほく',kanto:'かんとう',chubu:'ちゅうぶ',kinki:'きんき',chugoku:'ちゅうごく',shikoku:'しこく',kyushu:'きゅうしゅう'},AL={kinki:['関西'],kyushu:['九州','沖縄地方']};REGIONS.forEach(g=>{if(g.p.length<2)return;const ns=[g.n,...g.n.split('・'),...(AL[g.k]||[])],r=kq?rr(RY[g.k]):Math.min(...ns.map(n=>rk(n,n+'地方')));if(r<9)out.push({t:'region',n:g.n+'地方',sub:'',r,d:0,k:g.k})})}
  for(const k in (LZ?_lzMu||{}:MUNI)){const fs=muniCand(k);if(!fs.length)continue;const cityB={};fs.forEach(f=>{const n=f.properties.name;if(!n)return;const w=n.match(/^(.+?市)(.+区)$/);let r;
   /* 政令市の区：区の名前で探す。市の名前（大阪市）は区をまとめた1件にする */
-  if(w){r=kq?rr(R[w[2]+'@'+w[1]]):n===q?0:rk(w[2],w[2].replace(/区$/,''));const b0=fB(f);cityB[w[1]]=cityB[w[1]]?cityB[w[1]].extend(b0):b0}else{const nn=n.replace(/^.+?郡/,'');r=kq?Math.min(rr(R[n]),rr(R[nn+'@'+(prefName[k]||'')])):rk(nn,nn.replace(/(市|区|町|村)$/,''))}
-  if(r<9){const b=fB(f),c=b.getCenter();const g=!w&&n.match(/^(.+?郡)(.+)$/);out.push({t:'muni',n:w?w[2]:g?g[2]:n,full:n,sub:(prefName[k]||'')+(w?w[1]:g?g[1]:''),r,d:D(c.lat,c.lng),b,k:+k})}});
+  if(w){r=kq?rr(R[w[2]+'@'+w[1]]):n===q?0:rk(w[2],w[2].replace(/区$/,''));const b0=fB(f);cityB[w[1]]=cityB[w[1]]?cityB[w[1]].extend(b0):b0}else{const nn=n.replace(/^.+?郡(?=.+[町村]$)/,'');r=kq?Math.min(rr(R[n]),rr(R[nn+'@'+(prefName[k]||'')])):rk(nn,nn.replace(/(市|区|町|村)$/,''))}
+  if(r<9){const b=fB(f),c=b.getCenter();const g=!w&&n.match(/^(.+?郡)(.+[町村])$/);out.push({t:'muni',n:w?w[2]:g?g[2]:n,full:n,sub:(prefName[k]||'')+(w?w[1]:g?g[1]:''),r,d:D(c.lat,c.lng),b,k:+k})}});
  Object.entries(cityB).forEach(([n,b])=>{const r=kq?rr(R[n]):rk(n,n.replace(/市$/,''));if(r<9){const c=b.getCenter();out.push({t:'muni',n,sub:prefName[k]||'',r,d:D(c.lat,c.lng),b,k:+k})}})}
  /* 駅・名所は人気（日本語版ウィキペディアの閲覧数を 0〜99 にしたもの、画面には出さない）を持つ。Alice 12-20 */
  if(PLACES){PLACES.s.forEach(([n,pk,la,lo,p])=>{const r=kq?9:rk(n,n+'駅');if(r<9)out.push({t:'sta',n:n+'駅',sub:prefName[pk]||'',r,d:D(la,lo),la,lo,p:p||0})});
@@ -4055,7 +4055,7 @@ let placeBoth=null,txtOpen=false,placeLocal=null,placeLocalAll=false,placeOther=
 function placeClear(){setTimeout(locSync,0);placeBoth=null;place=null;placeHit=null;placeCands=null;placeLocal=null;placeLocalAll=false;placeOther=null;placeOtherOpen=false;placeNone=0;txtOpen=false;placeLayer.clearLayers();_pq++;clearTimeout(_pt)}
 function distKm(a,o){const r=x=>x*Math.PI/180,dl=r(o.la-a.la),dn=r(o.lo-a.lo);const h=Math.sin(dl/2)**2+Math.cos(r(a.la))*Math.cos(r(o.la))*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h))}
 function fmtKm(d){return d<1?Math.round(d*100)*10+'m':d.toFixed(1)+'km'}
-function placeShort(a){if(!a)return '';const w=a.match(/市([^市]+?区)/);if(w)return w[1];const m=a.replace(/^(東京都|北海道|京都府|大阪府|[^都道府県]{2,3}県)/,'').match(/^(.+?郡)?(.+?[市町村])/);return m?m[2]:''}
+function placeShort(a){if(!a)return '';const w=a.match(/市([^市]+?区)/);if(w)return w[1];const m=a.replace(/^(東京都|北海道|京都府|大阪府|[^都道府県]{2,3}県)/,'').match(/^((?:大和郡山|郡山|蒲郡|小郡|郡上)市)|^(?:.+?郡)?(.+?[市町村])/);return m?m[1]||m[2]:''}
 function placeAddr(a){a=a||{};const parts=[a.province||a.state,a.city||a.town||a.village,a.county&&!(a.city||a.town)?a.county:null,a.city_district,a.suburb,a.quarter,a.neighbourhood,a.house_number].filter(Boolean);return parts.filter((x,i)=>parts.indexOf(x)===i).join('')}
 /* 地名で探す：確定後の判定（GPT ZZ22 の表）
    ・完全な局名（〇〇郵便局）→ その局を優先（近い順にしない）
