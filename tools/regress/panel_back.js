@@ -1,0 +1,31 @@
+#!/usr/bin/env node
+/* 窓（絞り込み・市区町村・一括追加・リストに追加・確認）を開いて戻る：最初の戻るは窓だけ閉じ、後ろの画面・検索・カードは動かない。スマホと PC（12-27）
+   ✕・適用で閉じた後の戻るは1回で前の画面へ（空の段が残らない）。リストだけの復元は「リスト」を開く。地方の件数の「都・府」の書き方。
+   使い方: node tools/regress/panel_back.js [http://localhost:8765/] （約50秒。失敗があれば終了コード1） */
+const {chromium}=require('playwright');const U=process.argv[2]||'http://localhost:8765/';let bad=0;
+(async()=>{const b=await chromium.launch();
+const one=async(ph,name,fn)=>{const c=await b.newContext({viewport:ph?{width:390,height:760}:{width:1440,height:900},isMobile:!!ph,hasTouch:!!ph,locale:'ja-JP'});await c.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
+ await c.addInitScript(()=>{for(const k of ['hint','swipe-hint','zoom-hint','thhint','intro','lsbub','locbub'])localStorage.setItem(`fukeiin-${k}-v1`,'1');localStorage.setItem('fukeiin-gal-v1','0')});
+ const p=await c.newPage();p.setDefaultTimeout(12000);const err=[];p.on('pageerror',e=>err.push(e.message));const n=`${ph?'スマホ':'PC'} ${name}`,ok=(t,v,x)=>{console.log(v?'PASS':'FAIL',n,t,v?'':JSON.stringify(x));if(!v)bad++};
+ const t={p,ph,ok,W:ms=>p.waitForTimeout(ms),ev:(f,a)=>p.evaluate(f,a),js:async s=>{await p.locator(s).first().evaluate(e=>e.click());await p.waitForTimeout(500)},back:async()=>{await p.evaluate(()=>history.back());await p.waitForTimeout(1500)},
+  hash:async h=>{await p.evaluate(h=>{location.hash=h},h);await p.waitForTimeout(1700)},
+  search:async q=>{await p.locator('[data-mode=motif]').first().click();await p.fill('#q',q);await p.press('#q','Enter');await p.waitForTimeout(2000)},
+  st:()=>p.evaluate(()=>({w:!!document.querySelector('.bsheet'),h:location.hash,q:document.getElementById('q')?.value||'',hit:document.getElementById('hit')?.textContent||'',y:Math.round(innerWidth>820?document.getElementById('side').scrollTop:scrollY),pop:fk.map._popup&&fk.map.hasLayer(fk.map._popup)?fk.map._popup._source.o?.id:null,la:+fk.map.getCenter().lat.toFixed(3),gal:document.body.classList.contains('galv')}))};
+ try{await p.goto(U+'#region-kinki');await p.waitForFunction(()=>window.fk&&fk.map._loaded);await t.W(1200);await t.hash('pref-29');await fn(t)}catch(e){ok('動く',false,String(e.message).slice(0,200))}ok('エラーなし',!err.length,err);await c.close()};
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+/* 開く → 戻る（窓だけ）→ もう一度開く → ✕ → 戻る（1回で前の画面） */
+const std=(prep,open,after)=>async t=>{await prep(t);const a=await t.st();await t.js(open);const o=await t.st();t.ok('開く',o.w,o);await t.back();const c=await t.st();t.ok('戻るで窓だけ閉じる',same(a,c),{a,c});await t.js(open);await t.js('.bsheet [data-a=close]');await t.W(300);const x=await t.st();t.ok('✕ の後も同じ画面',same(a,x),{a,x});await t.back();const e=await t.st();t.ok('次の戻るは1回で前の画面',after(e,a),e)};
+const reg=e=>e.h==='#region-kinki'&&!e.w,noq=e=>e.h==='#pref-29'&&!e.w&&!e.q,no=async()=>{};
+const C=[['市区町村',std(no,'[data-fl=p]',reg)],['絞り込み',std(no,'[data-fl=c]',reg)],
+['検索中の絞り込み',std(t=>t.search('鹿'),'[data-fl=c]',noq)],['一括追加',std(t=>t.search('鹿'),'.lsall',noq)],
+['ギャラリーの絞り込み',std(t=>t.js('.gseg [data-gv=g]'),'[data-fl=c]',e=>!e.w)],
+['カードのリストに追加',std(async t=>{await t.ev(()=>{fk.mk().filter(m=>m.o&&m._map)[5].openPopup()});await t.W(2600)},'.leaflet-popup [data-lsadd]',e=>e.h==='#pref-29'&&!e.w&&e.pop==null||reg(e))],
+['マイリストの確認の窓',std(t=>t.hash('mylist'),'[data-rstall]',e=>e.h==='#pref-29'&&!e.w)],
+['県の適用',async t=>{await t.js('[data-fl=c]');await t.js('.bsheet [data-k=cen]');await t.js('.bsheet [data-ok]');await t.W(500);const a=await t.st();t.ok('絞り込まれる',!a.w&&await t.ev(()=>!!document.querySelector('[data-fl=c].on')),a);await t.back();const e=await t.st();t.ok('戻る1回で地方へ',reg(e),e)}],
+['全国の適用と解除',async t=>{await t.hash('japan');await t.search('鹿');const a=await t.st();await t.js('[data-fl=c]');await t.js('.bsheet [data-k=cen]');await t.js('.bsheet [data-ok]');await t.W(600);const f=await t.st();t.ok('件数が変わる',f.hit!==a.hit&&!f.w,[a,f]);await t.js('[data-fl=c]');await t.js('.bsheet [data-clr]');await t.js('.bsheet [data-ok]');await t.W(600);const g=await t.st();t.ok('元の件数',g.hit===a.hit,[a,g]);await t.back();const e=await t.st();t.ok('戻る1回で検索が終わる',!e.q&&!e.w&&/^(#japan)?$/.test(e.h),e);await t.back();const z=await t.st();t.ok('その次は奈良県',z.h==='#pref-29',z)}],
+['条件だけの一覧',async t=>{await t.hash('japan');await t.js('[data-fl=c]');await t.js('.bsheet [data-k=cen]');await t.js('.bsheet [data-ok]');await t.W(900);const a=await t.st();t.ok('一覧が出る',/件/.test(a.hit),a);await t.js('[data-fl=c]');await t.back();const c=await t.st();t.ok('戻るで窓だけ閉じる',same(a,c),{a,c});await t.js('[data-fl=c]');await t.js('.bsheet [data-clr]');await t.js('.bsheet [data-ok]');await t.W(900);await t.back();const z=await t.st();t.ok('解除の後、戻る1回で奈良県',z.h==='#pref-29',z)}],
+['一括追加からリストを見る',async t=>{await t.search('鹿');await t.js('.lsall');await t.js('.bsheet [data-ok], .bsheet .pri');await t.W(700);await t.js('.toast .tlk');await t.W(1700);const a=await t.st();t.ok('リストが開く',a.h==='#mylist'&&!a.w,a);await t.back();const e=await t.st();t.ok('戻る1回で検索結果',e.h==='#pref-29'&&e.q==='鹿'&&!e.w,e)}],
+['リストだけの復元',async t=>{await t.ev(()=>localStorage.setItem('fukeiin-lists-v1',JSON.stringify({lists:[{id:'x1',name:'奈良',memo:'',ids:fk.offs(29).slice(0,3).map(o=>o[0]),v:1}]})));await t.p.reload();await t.W(1500);const u=await t.ev(()=>{const u=backupLink().split('#')[1];localStorage.removeItem('fukeiin-lists-v1');return u});const c=t.p.context(),p=await c.newPage();await p.goto(U+'#'+u);await p.waitForSelector('.bsheet [data-a=ok]');await p.locator('.bsheet [data-a=ok]').evaluate(e=>e.click());await p.waitForTimeout(900);const s=await p.evaluate(()=>[document.querySelector('#side [data-tab][aria-pressed=true]').dataset.tab,/まだありません/.test(document.getElementById('side').innerText),location.hash]);t.ok('リストのタブが開く',s[0]==='list'&&!s[1]&&s[2]==='#mylist',s)}],
+['地方の件数',async t=>{await t.hash('japan');const s=await t.ev(()=>document.body.innerHTML.match(/\d+[都道府]*県・[\d,]+件/g));t.ok('都・府がある地方だけに付く',s&&['6県','7都県','9県','7府県','5県','4県','8県'].every((x,i)=>s[i]&&s[i].startsWith(x+'・')),s)}]];
+const only=process.env.ONLY,J=C.filter(x=>!only||x[0].includes(only)).flatMap(x=>[[1,...x],[0,...x]]);await Promise.all([0,1,2].map(async()=>{while(J.length)await one(...J.shift())}));
+await b.close();console.log(bad?`FAIL ${bad}`:'ALL PASS');process.exit(bad?1:0)})()
