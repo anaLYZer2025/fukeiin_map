@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* 近い順の「もっと遠い郵便局を表示」：押すたびに距離の順で20局増え、件数・ギャラリーも同じ数になる。大きな公園・湖の位置は手元のまま（tools/places/fix_pos.tsv）。Alice 12-27
+/* 近い順の「さらに20件を表示」：押すたびに距離の順で20局増え、件数・ギャラリーも同じ数になる。大きな公園・湖の位置は手元のまま（tools/places/fix_pos.tsv）。Alice 12-27
    使い方：node tools/regress/near_more.js http://localhost:8765/ （約40秒。失敗があれば終了コード1） */
 const {chromium}=require('playwright');const U=process.argv[2]||'http://localhost:8765/';let bad=0;
 const J=[];for(const ph of [1,0])J.push([ph,'地名',29,'奈良公園',12],[ph,'現在地',27],[ph,'地名',25,'琵琶湖'],[ph,'地名',1,'支笏湖']);
