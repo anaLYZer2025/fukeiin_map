@@ -54,7 +54,7 @@ const LS=[{id:'t1',name:'旅A',memo:'メモ',ids:[11951,12009],v:1}];
   const st=async x=>({f:await fav(x),l:await x.evaluate(K=>(JSON.parse(localStorage.getItem(K)||'{}').lists)||[],LST)});
   const diff=s=>{const o=[];if(num(s.f.want)!==num(src2.want))o.push('お気に入り');if(s.f.been.length!==2000||num(s.f.been)!==num(ids))o.push('行った');const da=s.f.beenAt||{};const w=ids.filter(i=>da[i]!==at[i]);if(w.length||Object.keys(da).length!==Object.keys(at).length)o.push('日付 '+w.length+'局');
    /* 初めてのブラウザには例のリスト（ex-kyoto10）が1つ入っている */const ex=s.l.filter(x=>x.id==='ex-kyoto10');if(ex.length!==1||ex[0].ids.length!==10)o.push('例のリスト');if(s.l.length!==3)o.push('リスト数 '+s.l.length);ls.forEach(l=>{const g=s.l.find(x=>x.name===l.name);if(!g||g.memo!==l.memo||g.ids.join()!==l.ids.join())o.push('リスト '+l.name)});return o.join('・')};
-  const read=async x=>{await x.evaluate(()=>document.querySelector('.toast')?.remove());await x.evaluate(t=>importFavs(new File([t],'a.json')),txt);await x.waitForTimeout(900);return x.evaluate(()=>document.querySelector('.toast')?.textContent||'')};
+  const read=async x=>{await x.evaluate(()=>document.querySelector('.toast')?.remove());await x.evaluate(t=>importFavs(new File([t],'a.json')),txt);await x.waitForTimeout(900);return x.evaluate(()=>document.querySelector('.toast .tt')?.textContent||'')};
   const z=await blank();await open(z,'#mylist');ok('別のブラウザは空',!(await fav(z))?.been?.length);
   const m1=await read(z);let e=diff(await st(z));ok('1000局のリストのファイル：'+m1,!e,e);
   const m2=await read(z);e=diff(await st(z));ok('同じファイルを2回目：'+m2,!e&&m2==='追加する記録はありませんでした。',e+m2);
