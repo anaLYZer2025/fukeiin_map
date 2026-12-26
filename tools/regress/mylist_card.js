@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* スマホのマイリスト＝前の画面にかぶさる角丸のカード（Alice 12-25・GPT ZZ253/260）。高さ3段・閉じ方・元の画面へ戻ること・✕ がいつも見えること・足あとマップ・行の展開・PC は今までどおり。
+/* スマホのマイリスト＝前の画面にかぶさる角丸のカード（Alice 12-25・GPT ZZ253/260）。つまみは離した所で止まる・閉じ方・元の画面へ戻ること・✕ がいつも見えること・足あとマップ・行の展開・PC は今までどおり。
    使い方: node tools/regress/mylist_card.js （SITE=http://localhost:8765/ 、約1分。失敗で終了コード1） */
 const {chromium}=require('playwright');const U=process.env.SITE||'http://localhost:8765/';let bad=0;const ok=(n,c,x)=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+JSON.stringify(x)));if(!c)bad=1};
 (async()=>{const b=await chromium.launch({proxy:process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY,bypass:'localhost'}:undefined});
