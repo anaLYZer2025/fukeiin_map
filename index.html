@@ -1803,7 +1803,8 @@ function crTrail(){const e=crParts[crParts.length-1];
  t=crBase(h);
  if(crSrch())t.push('検索結果');
  crLast={h,t};return t}
-function crumbsPh(){if(!phHd.matches||!crParts.length)return;const t=crTrail(),bk=document.getElementById('mapback'),sig=t.join('|')+!!bk+navCan();if(crSig===sig)return;crSig=sig;crumbs.className='bk';
+function crumbsPh(){const k=qKeep();crumbsPh0();k()}
+function crumbsPh0(){if(!phHd.matches||!crParts.length)return;const t=crTrail(),bk=document.getElementById('mapback'),sig=t.join('|')+!!bk+navCan();if(crSig===sig)return;crSig=sig;crumbs.className='bk';
  const lb=crSrch()||navCan()?'戻る':t.length>1?t[t.length-2]+'に戻る':'',gh=crHash(t);
  const put=k=>{crumbs.innerHTML=(lb?`<button type="button" aria-label="${esc(lb)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:'')+`<div class="crt" title="${esc(t.join(' › '))}">${(k?['…',...t.slice(k)]:t).map((x,i,a)=>{const g=gh[k?i-1+k:i];return i<a.length-1?(x==='…'&&k&&!i||g==null?esc(x):`<a href="#${g}"${g==='srx'?' data-srx':g==='back'?' data-nb':''}>${esc(x)}</a>`)+'<i>›</i>':`<b>${esc(x)}</b>`}).join('')}</div>`;const d=crumbs.lastElementChild;return d.scrollWidth<=d.clientWidth};
  for(let k=0;k<t.length&&!put(k);k++);}
@@ -1818,7 +1819,8 @@ phHd.addEventListener('change',()=>setCrumbs(crParts));
    結果が出ている間、右の一番上の見出し（地方を選ぶ・県名）を「‹ 検索をやめる」の1行に替える（マイリストの「‹ リスト一覧」と同じ形）。
    PC は上の道のりにも「検索結果」を足し（スマホと同じ）、今のページ名を押すと検索をやめる。全国・地方・県、地名・図案とも同じ */
 function srxOn(){return crSrch()&&!!side.querySelector('.gseg')}
-const srxT=()=>query||place||aPlace?'検索をやめる':'絞り込みをやめる';let srxS=false;function srxSync(){const on=srxOn(),hd=side.querySelector('.qtabs')?.closest('.pane')?.previousElementSibling;if(hd){hd.classList.toggle('srxp',on);if(on){let b=hd.querySelector('.srx');const t='✕ '+srxT();if(!b){hd.insertAdjacentHTML('afterbegin','<button type="button" class="lback srx"></button>');b=hd.firstChild}if(b.textContent!==t)b.textContent=t}}if(on!==srxS){srxS=on;sbkStep(on);navLbl();if(phHd.matches)setTimeout(crumbsPh,0);else setCrumbs(crParts)}}
+/* スマホ：入力中に上の見出しが替わっても（「✕ 検索をやめる」など）、検索欄は画面の同じ位置に。替える前に呼び、替えた後に戻り値を呼ぶ */function qKeep(){const q=document.activeElement;if(q?.id!=='q'||stkSc())return ()=>{};const y=q.getBoundingClientRect().top;return ()=>{const d=q.getBoundingClientRect().top-y;if(Math.abs(d)>1)scrollBy({top:d,behavior:'instant'})}}
+const srxT=()=>query||place||aPlace?'検索をやめる':'絞り込みをやめる';let srxS=false;function srxSync(){const on=srxOn(),hd=side.querySelector('.qtabs')?.closest('.pane')?.previousElementSibling,kp=qKeep();if(hd){hd.classList.toggle('srxp',on);if(on){let b=hd.querySelector('.srx');const t='✕ '+srxT();if(!b){hd.insertAdjacentHTML('afterbegin','<button type="button" class="lback srx"></button>');b=hd.firstChild}if(b.textContent!==t)b.textContent=t}}if(on!==srxS){srxS=on;sbkStep(on);navLbl();if(phHd.matches)setTimeout(crumbsPh,0);else setCrumbs(crParts)}kp()}
 /* ブラウザの「戻る」（スマホの戻るボタン・スワイプ）＝検索をやめる（Alice 12-23：検索結果から戻るとサイトの外へ出ていた）。
    検索結果が出た時に同じ URL の履歴を1段だけ積む（state.fkS）。戻るでその段が外れたら検索をやめる。
    ✕・「‹ 検索をやめる」で自分でやめた時は、積んだ段を1段戻して履歴を増やさない。語を替えて検索し直しても段は増えない */
@@ -4324,6 +4326,13 @@ function stkBy(d){const s=stkSc();s?s.scrollTop+=d:scrollBy(0,d)}
 /* 見出しを張りついた行のすぐ下へ。画面の外の行は高さが見積もりなので、描かれて変わる間（10コマ）は合わせ直す */function stkGo(h){let n=0;const f=()=>{if(!h.isConnected)return;const d=stkNat(h)-stkV();if(Math.abs(d)>1){stkBy(d);/* 着いた所の行を先に作る（後から作ると、上の行の高さが変わって見出しがずれた） */lrFill()}if(++n<10)requestAnimationFrame(f)};f()}
 function stkOff(){return cur==='mylist'?parseFloat(side.style.getPropertyValue('--mlh'))||0:stkV()}
 /* 上に張りついた帯をたたんだ時：その帯が張りついた位置に来るまで戻す（下の県へ飛ばない） */function stkBar(li){const d=stkNat(li)-stkOff();if(d<0)stkBy(d)}
+/* スマホ：検索欄に入力している間、一覧が1行に減ってもページを短くしない。短くなるとブラウザが上へ戻し、検索欄が下がってキーボードに隠れた（Alice 12-26）。入力が終わったら、画面が動かない時を待って空きを外す */
+{let on=0;const off=()=>{on=0;side.style.minHeight=''},
+ free=()=>{if(!on||document.activeElement?.id==='q')return;if(stkSc())return off();const l=[...side.children].reduce((m,e)=>e.offsetHeight?Math.max(m,e.getBoundingClientRect().bottom):m,0),gap=side.getBoundingClientRect().bottom-l;if(gap<2||document.documentElement.getBoundingClientRect().bottom-gap>=innerHeight)off()};
+ document.addEventListener('focusin',e=>{if(e.target.id!=='q'||stkSc())return;on=1;const r=side.getBoundingClientRect();side.style.minHeight=Math.round(Math.min(r.height,innerHeight*2-r.top))+'px'});
+ document.addEventListener('focusout',e=>{if(e.target.id==='q')setTimeout(free,600)});
+ let f=0;const ask=()=>{if(on&&!f)f=setTimeout(()=>{f=0;free()},300)};addEventListener('scroll',ask,{passive:true});new MutationObserver(ask).observe(side,{childList:true,subtree:true});addEventListener('hashchange',off);
+ new MutationObserver(()=>{if(on&&stkSc())off()}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}
 /* 下の方で絞り込み・タブを押した時：結果の先頭へ（張りついた行のすぐ下）。まだ上の方なら動かさない */function stkTop(){const l=document.getElementById(document.body.classList.contains('galv')&&galPh()?'gview':'list');if(!l)return;const s=stkSc(),d=l.getBoundingClientRect().top-(s?s.getBoundingClientRect().top:0)-stkOff();if(d<0)stkBy(d)}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.hvar [data-hv],.gseg [data-gv],.qtabs [data-mode]'))setTimeout(stkTop,0)});
 /* スマホ：ギャラリーは白い面が下から上がって地図を覆い、リストに戻すと下がって地図がまた出る（切り替えの戻り方が分かるように。Alice 12-25）。深くスクロールしてから戻しても地図が見える所へ */{let from=null,an=null,done=null;
