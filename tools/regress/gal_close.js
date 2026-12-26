@@ -1,0 +1,17 @@
+#!/usr/bin/env node
+/* ギャラリー上の ✕ の帯（Alice 12-27）：いつも見える・印に重ならない・押すと地図／リストへ（検索・絞り込みはそのまま）・県の帯と重ならない・選択中は出ない。スマホ 390・320 と PC。
+   使い方: node tools/regress/gal_close.js （SITE=http://localhost:8765/ 、約40秒。失敗で終了コード1） */
+const {chromium}=require('playwright');const U=process.env.SITE||'http://localhost:8765/';let bad=0;const ok=(n,c,x)=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+JSON.stringify(x)));if(!c)bad=1};
+(async()=>{const b=await chromium.launch(),J=[];for(const v of [[390,740],[320,568],[1440,900]])for(const h of [['#pref-26',''],['','灯台']])J.push([v,...h]);
+const run=async([[w,h],hash,q])=>{const T=`${w} ${hash||'全国'} ${q||'検索なし'}：`,ph=w<=820,c=await b.newContext({viewport:{width:w,height:h},isMobile:ph,hasTouch:ph,locale:'ja-JP'});await c.route(u=>u.hostname!=='localhost'&&!process.env.SITE,r=>r.abort());const p=await c.newPage();p.setDefaultTimeout(15000);p.on('pageerror',e=>ok(T+'エラーなし',false,e.message));const W=t=>p.waitForTimeout(t);
+try{await p.addInitScript(()=>{for(const k of ['intro','hint','lsbub','locbub','zoom-hint','swipe-hint','thhint'])localStorage.setItem(`fukeiin-${k}-v1`,'1');localStorage.setItem('fukeiin-gal-v1','0')});await p.goto(U+hash);await p.waitForFunction(()=>window.fk&&document.querySelector('.qtabs'));await W(1000);
+if(q){await p.locator('[data-mode=motif]').first().click();await p.fill('#q',q);await p.press('#q','Enter');await W(2000)}
+await p.locator('.gseg [data-gv=g]').first().evaluate(e=>e.click());await W(1300);
+const S=()=>p.evaluate(()=>{const x=document.querySelector('#gview .gx');if(!x||!x.offsetWidth)return {gone:1,gal:document.body.classList.contains('galv'),q:document.getElementById('q')?.value};const r=x.getBoundingClientRect(),B=document.querySelector('.gbar').getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);/* 帯の下の端のすぐ下に県の帯があれば、重なっていない */const m=[...document.querySelectorAll('#gview .mkh')].map(e=>e.getBoundingClientRect()).filter(k=>k.top<B.bottom-1.5&&k.bottom>B.top+1.5&&k.top>B.top-31);return {hit:!!t?.closest('.gx'),in:r.top>=0&&r.bottom<=innerHeight&&r.right<=innerWidth,mk:m.length,gal:document.body.classList.contains('galv')}});
+const move=y=>p.evaluate(y=>{if(innerWidth<=820)scrollTo(0,document.getElementById('gview').getBoundingClientRect().top+scrollY-200+y);else document.getElementById('gview').scrollTop=y},y);
+for(const y of [0,700,2600]){await move(y);await W(700);const s=await S();ok(T+`送り ${y}：見えて押せる`,s.hit&&s.in,s)}
+const tb=await p.evaluate(()=>{const T=innerWidth<=820;if(T)scrollTo(0,0);else document.getElementById('gview').scrollTop=0;const a=document.querySelector('.gbar').getBoundingClientRect(),g=document.querySelector('#gview .gt').getBoundingClientRect();return g.top-a.bottom});ok(T+'印に重ならない',tb>=0&&tb<=50,tb);
+/* 選択（一括追加）中は帯を出さない */await p.evaluate(()=>document.body.classList.add('lsel'));ok(T+'選択中は出ない',(await S()).gone,{});await p.evaluate(()=>document.body.classList.remove('lsel'));
+await move(1500);await W(600);await p.locator('#gview .gx').click();await W(1100);const z=await S();ok(T+'✕ で一覧・地図へ、語は残る',z.gone&&!z.gal&&(z.q||'')===q,z);ok(T+'切り替えの表示も戻る',await p.evaluate(()=>document.querySelector('.gseg [data-gv=l]').getAttribute('aria-pressed')==='true'),{})
+}catch(e){ok(T+'最後まで動く',false,String(e).slice(0,300))}await c.close()};
+await Promise.all([0,1,2].map(async()=>{while(J.length)await run(J.shift())}));await b.close();process.exit(bad)})();
