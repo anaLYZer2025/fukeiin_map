@@ -26,7 +26,7 @@ const PAGE=function(){
  const CASES=[['温泉'],['おんせん'],['オンセン'],['おおかみ'],['オオカミ'],['はなのてら'],['ハナノテラ'],['おみずとり'],['オミズトリ'],['きょうとだいがく'],['キョウトダイガク'],['おきしま'],['オキシマ'],['きんかくじ'],['ぎんかくじ'],['ｷﾝｶｸｼﾞ'],['東寺の五重塔'],['とうじのごじゅうのとう'],['梅の花'],['うめのはな'],['お茶'],['おちゃ'],['オチャ'],['茶'],['うめ'],['ウメ'],['亀'],['かめ'],['かめら'],['鶴'],['鹿'],['たぬき'],['あじさい'],['紫陽花'],['しか'],['つる'],['はし'],['火祭り'],['ひまつり'],['舞鶴'],['梅田'],
   ['八幡市',1],['やわたし',1],['近江八幡市',1],['おうみはちまんし',1],['はちまんし',1],['東区',1],['城東区',1],['大阪市',1],['東大阪市',1],['丹波市',1],['本町',1],['京都',1],['京都市',1],['きょうとし',1],['奈良市',1],['ならし',1],['神戸市',1],['こうべし',1],['おおさかし',1],['下京区',1],['しもぎょうく',1],['姫路市',1],['ひめじし',1],['兵庫県',1],['ひょうごけん',1],['鹿児島',1],['かごしま',1],['府中',1],['伊達',1],
   ['京都中央郵便局',1],['きょうとちゅうおう',1],['きょうとちゅうおうゆうびんきょく',1],['きょうと中央郵便局',1],['きょうと中央',1],['京都ちゅうおう',1],['ふしみ稲荷',1],['宇治ばし',1],['ｷｮｳﾄﾁｭｳｵｳ',1]];
- /* ---- 書き方の全数チェック（s＝語ごと、h＝同じ読みの語どうし、n＝中国語の言い方） ---- */
+ /* ---- 書き方の全数チェック（s＝語ごと、h＝同じ読みの語どうし） ---- */
  const SPD=window.__SPD.words,SPX=window.__SPD.except,SPH=window.__SPD.homonyms;const sc=new Map(),SS=q=>{const a=mqOf(q);let r=sc.get(a);if(!r){r=S(q);if(sc.size>4000)sc.clear();sc.set(a,r)}return r},mqOf=q=>qAlias(kstrict(qNorm(q)));
  let _spr=null;const spReads=()=>{if(!_spr){_spr=new Map();const seen=new Set();Object.values(MOTIF_KW).forEach(v=>v&&v.split(' ').forEach(k=>{if(seen.has(k))return;seen.add(k);readOf(k).slice(0,1).forEach(r=>{r=hira(r);if(!_spr.has(r))_spr.set(r,[]);_spr.get(r).push(k)})}))}return _spr};
  /* 普通のヘボン式（サイトの変換とは別に書いたもの）。長音は「ou」のまま・ō・省略の3通り */
@@ -36,12 +36,11 @@ const PAGE=function(){
  const spForms=w=>{const f=new Set(SPD[w]||[]);[0,1,2].forEach(n=>f.add([...w].map(c=>{const r=REVG(c);return r?r[Math.min(n,r.length-1)]:c}).join('')));if(/[\u4e00-\u9fff][ヶケ][\u4e00-\u9fff]/.test(w))'ヶケが'.split('').forEach(x=>f.add(w.replace(/([\u4e00-\u9fff])[ヶケ](?=[\u4e00-\u9fff])/g,'$1'+x)));
   if(!isKana(w)&&hasKana(w)){f.add(hira(w));f.add(kata(w))}SYN.concat(MOTIF_EQ).forEach(g=>{if(g.length>1&&g.includes(w))g.forEach(x=>f.add(x))});f.delete(w);return [...f].filter(x=>!isKana(x))};
  const spRun=(t,k)=>{const iss=[];let n=0,h=0,forms=1;
-  if(t==='n'){const [q,w]=k.split('='),A=SS(q),B=SS(w);n=A.length;if(!n)iss.push('0 件');if(!eq(A,B))iss.push('「'+w+'」'+B.length+' 件')}
-  else if(t==='h'){const ws=spReads().get(k),rs=ws.map(SS.bind(null)),K=SS(k),KS=new Set(K);n=K.length;const ok=new Set((SPH[k]||'').split(' '));
+  if(t==='h'){const ws=spReads().get(k),rs=ws.map(SS.bind(null)),K=SS(k),KS=new Set(K);n=K.length;const ok=new Set((SPH[k]||'').split(' '));
    ws.forEach((w,i)=>{if(!(SPX[w]||{})[k]&&rs[i].some(x=>!KS.has(x)))iss.push('「'+w+'」にあって、かなで出ない局')});
    const g=[];ws.forEach((w,i)=>{if(isKana(w))return;const s=rs[i].join();if(!g.some(x=>x.s===s))g.push({w,s})});if(g.length>1)g.filter(x=>!ok.has(x.w)).forEach(x=>iss.push('同じ読みで件数が違う（同じ物なら MOTIF_EQ、別の物なら spellings.json の homonyms）：'+x.w))}
   else{const A=SS(k),AS=new Set(A),kn=isKana(k),own=kn?A.filter(i=>(kwOf(i)||[]).includes(k)):A;n=A.length;const X=SPX[k]||{};
-   spForms(k).forEach(f=>{if(X[f]||CN_W.has(f))return;forms++;const B=SS(f),BS=new Set(B);if(own.some(i=>!BS.has(i))||B.some(i=>!AS.has(i)))iss.push(f+' '+B.length+'（'+k+' '+n+'）')});
+   spForms(k).forEach(f=>{if(X[f]||ONE_W.has(f))return;forms++;const B=SS(f),BS=new Set(B);if(own.some(i=>!BS.has(i))||B.some(i=>!AS.has(i)))iss.push(f+' '+B.length+'（'+k+' '+n+'）')});
    readOf(k).slice(0,1).forEach(r=>{r=hira(r);if([...r].length<2&&!CAT_Q[r]||X[r])return;const H=SS(r),HS=new Set(H),T=SS(kata(r));forms+=2;const U=new Set(H);readOf(k).slice(1).forEach(x=>SS(hira(x)).forEach(i=>U.add(i)));if(A.some(i=>!U.has(i)))iss.push(r+' '+H.length+'（'+k+' '+n+'）');if(!eq(H,T))iss.push('ひらがな≠カタカナ '+r);
     const e=hep(r);if(!e||e.length<2)return;[e,e.replace(/ou|oo/g,'ō').replace(/uu/g,'ū'),e.replace(/ou|oo/g,'o').replace(/uu/g,'u')].forEach((x,j)=>{if(X[x])return;forms++;const to=mqOf(x);if(to===r)return;/* 別の読みに行った：同じつづりになる別の語（とり／とおり）があるときだけ可 */if(j&&to!==x)return;const B=SS(x);if(!eq(B,H))iss.push(x+' '+B.length+'（'+r+' '+H.length+'）→'+to)})})}
   return{t,k,h:n+':'+forms,n,iss}};
@@ -54,8 +53,8 @@ const PAGE=function(){
   const offs=Object.values(byId);Object.keys(ADMIN).sort().forEach(kj=>{if(!ADMIN[kj])return;const ps=new Set();offs.forEach(o=>{if(o.a.includes(kj))ps.add(o.p)});C.push({t:'a',k:kj,p:[...ps].sort((a,b)=>a-b)})});
   CASES.forEach(([q,pl])=>C.push({t:'c',k:q+(pl?'\t1':''),p:[]}));
   /* 表記ゆれ（MOTIF_EQ）：同じ組の書き方はどれでも同じ局が出る。漢字かな混じり（ゆき達磨＝雪だるま）も */
-  /* 書き方の全数チェック（Alice 12-26：イカ31・烏賊11・ika 0・乌贼 0）。登録済みの組ではなく、図案の語ぜんぶから書き方を作って比べる */
-  [...kwP.keys()].sort().forEach(k=>C.push({t:'s',k,p:[...kwP.get(k)].sort((a,b)=>a-b)}));spReads().forEach((ws,r)=>{if(ws.length>1)C.push({t:'h',k:r,p:[]})});CN_W.forEach((w,q)=>C.push({t:'n',k:q+'='+w,p:[]}));
+  /* 書き方の全数チェック（Alice 12-26：イカ31・烏賊11・ika 0）。登録済みの組ではなく、図案の語ぜんぶから書き方を作って比べる */
+  [...kwP.keys()].sort().forEach(k=>C.push({t:'s',k,p:[...kwP.get(k)].sort((a,b)=>a-b)}));spReads().forEach((ws,r)=>{if(ws.length>1)C.push({t:'h',k:r,p:[]})});
   MOTIF_EQ.forEach(g=>C.push({t:'e',k:g.join('/'),p:[]}));EQ_MIX.forEach(g=>C.push({t:'e',k:g.join('/'),p:[]}));
   /* ていねいな言い方：左の語と右の言い方で同じ局が出る。| の後ろは、右の方が多くてもよい（同音・同義の語を足す） */
   if(typeof polAlt==='function')['墓/お墓/おはか/御墓/墓地/墓所','茶/お茶','堂/お堂','面/お面','遍路/お遍路/お遍路さん/おへんろさん','観音/観音様/観音さま/観音さん','地蔵/お地蔵さん/お地蔵様/おじぞうさま','大仏/大仏さん/大仏様','寺/お寺/お寺さん/寺院','稲荷/お稲荷さん/おいなりさん','猿/お猿さん/おさるさん','馬/お馬さん','象/ゾウさん/ぞうさん','太陽/お日様/おひさま','仏像/仏様/ほとけさま','舞妓/舞妓さん/まいこさん','芭蕉/芭蕉さん','城/お城','月/お月様','神社/お宮さん|','雛人形/お雛様/おひなさま|'].forEach(k=>C.push({t:'p',k,p:[]}));
@@ -80,7 +79,7 @@ const PAGE=function(){
   else if(c.t==='a'){const kj=c.k,rd=ADMIN[kj];const K=S(kj,true),H=S(rd,true),T=S(kata(rd),true);h=fnv(K);n=K.length;
    const miss=K.filter(i=>!H.includes(i)),realMiss=miss.filter(i=>{const o=byId[i],t=(READ_ADR[i]||'').split('|');return (o.n+o.a).includes(kj)&&(t.some(x=>x&&x.startsWith(rd))||o.a.match(new RegExp('(^|[都道府県郡])'+kj))||/区$/.test(kj)&&o.a.match(new RegExp('市'+kj)))});
    if(realMiss.length)iss.push('漢字でしか出ない局 '+realMiss.length+'（'+realMiss.slice(0,3).map(i=>byId[i].n).join('・')+'）');if(!eq(H,T))iss.push('ひらがな≠カタカナ')}
-  else if(c.t==='s'||c.t==='h'||c.t==='n'){const R=spRun(c.t,c.k);h=R.h;n=R.n;iss.push(...R.iss)}
+  else if(c.t==='s'||c.t==='h'){const R=spRun(c.t,c.k);h=R.h;n=R.n;iss.push(...R.iss)}
   else if(c.t==='e'){/* 漢字・混じりの書き方はすべて同じ結果。かなだけの書き方は同音の別の語（ビワ＝琵琶、カシ＝菓子）も出るので、漢字の結果を全部含めば可 */const ws=c.k.split('/'),rs=ws.map(w=>S(w)),kn=ws.map(w=>isKana(w)),b0=ws.findIndex((w,i)=>!kn[i]),base=rs[b0<0?0:b0];h=fnv(base);n=base.length;if(!rs.every((r,i)=>kn[i]&&b0>=0?base.every(x=>r.includes(x)):eq(r,base)))iss.push('書き方で結果が違う：'+ws.map((w,i)=>w+' '+rs[i].length).join('・'))}
   else if(c.t==='p'&&c.k[0]==='?'){/* 「もしかして？」の選択肢と、その漢字で直接探した結果が同じ局（柿と牡蠣が混ざらない。ZZ241） */const q=c.k.slice(1),A=S(q);h=fnv(A);n=A.length;HOMO[q].forEach(([w,re])=>{const X=A.filter(i=>hvHit(byId[i],re)),B=S(w);if(!eq([...X].sort((a,b)=>a-b),[...B].sort((a,b)=>a-b)))iss.push('「'+w+'」選択肢 '+X.length+' 件・直接 '+B.length+' 件')})}
   else if(c.t==='p'){const ne=c.k[0]==='≠',more=c.k.endsWith('|'),ws=c.k.replace(/^≠|\|$/g,'').split('/'),A=S(ws[0]);h=fnv(A);n=A.length;if(!n)iss.push('0 件');
@@ -105,10 +104,10 @@ const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.i
  const ADMIN=JSON.parse(fs.readFileSync(path.join(REPO,'data/readings.json'),'utf8')).admin;
  let C=await p.evaluate(a=>__PLAN(a),ADMIN);
  // 選ぶ：--prefs の県に関わるもの全部 ＋ 個別ケース ＋ ほかの県から 1 県 n 個（図案・局名それぞれ）
- if(PREFS.length||SAMPLE){const R=rnd(SEED),keep=new Set();C.forEach((c,i)=>{if(c.t==='c'||c.t==='e'||c.t==='h'||c.t==='n'||c.t==='k'||c.t==='p'||c.p.some(x=>PREFS.includes(x))||(c.t==='a'&&!SAMPLE))keep.add(i)});
+ if(PREFS.length||SAMPLE){const R=rnd(SEED),keep=new Set();C.forEach((c,i)=>{if(c.t==='c'||c.t==='e'||c.t==='h'||c.t==='k'||c.t==='p'||c.p.some(x=>PREFS.includes(x))||(c.t==='a'&&!SAMPLE))keep.add(i)});
   if(SAMPLE)for(let k=1;k<=47;k++){if(PREFS.includes(k))continue;for(const t of ['m','o','a','s']){const idx=C.map((c,i)=>c.t===t&&c.p.includes(k)?i:-1).filter(i=>i>=0);for(let j=idx.length-1;j>0;j--){const r=Math.floor(R()*(j+1));[idx[j],idx[r]]=[idx[r],idx[j]]}idx.slice(0,t==='a'?Math.ceil(SAMPLE/3):SAMPLE).forEach(i=>keep.add(i))}}
   C=C.filter((c,i)=>keep.has(i))}
- if(opt('types'))C=C.filter(c=>opt('types').includes(c.t));/* --types shn ＝ その種類だけ */
+ if(opt('types'))C=C.filter(c=>opt('types').includes(c.t));/* --types sh ＝ その種類だけ */
  if(KEYS.length)C=C.filter(c=>KEYS.includes(c.t+'|'+c.k));/* --keys m|亀山,a|明和町 ＝ その語だけ（直したかの確認用） */
  C=C.filter((c,i)=>i%SN===SI);
  const F=path.join(OUT,`shard_${SI}.jsonl`),META=path.join(OUT,`shard_${SI}.meta.json`);
