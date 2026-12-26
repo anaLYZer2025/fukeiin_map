@@ -11,9 +11,9 @@ const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const pts = []; { const re = /"la":(-?[\d.]+),"lo":(-?[\d.]+)/g; let m; while ((m = re.exec(html))) pts.push([+m[2], +m[1]]); }
 if (pts.length < 10000) throw new Error('局の座標が読めません: ' + pts.length);
 /* サイトの印（Alice が 12-27 に選んだ形）。形は marks.json：
-     header = ページの見出し（折りたたんだ地図に丸い風景印）→ index.html の h1 i
+     header = ページの見出し（折りたたんだ地図に「風」の丸い印）→ index.html の h1 i
      icon   = タブ・ホーム画面（朱の方印「風」）→ icon/
-     share  = 共有画像（日本地図の切手に「風」の印）→ ogp.png ／ foot = その軽い版 → index.html の ALB_MK（リストの画像の下）
+     share  = 共有画像（日本地図の切手に「風」の丸い印）→ ogp.png ／ foot = その軽い版 → index.html の ALB_MK（リストの画像の下）
    「風」の字は New Tegomin（SIL Open Font License 1.1）の輪郭に手を入れたもの */
 const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'marks.json'), 'utf8'));
 const inner = k => M[k].p.map(([c, d]) => `<path fill="${c}" fill-rule="evenodd" d="${d}"/>`).join('');
