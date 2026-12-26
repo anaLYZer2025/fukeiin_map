@@ -1293,7 +1293,7 @@ header .hisb+.mlbtn{margin-inline-start:-6px;order:3}
 /* 通知は1つの形・1つの場所（Alice 12-25）：地図の中央（12-27。前は画面の中央）、見出し（紺）のすぐ下に8pxあけて。明るい画面では濃い色、深色では白。画像や下からの画面（5000）より上。押せるものは右端の青い文字だけ。--hdh＝見出しの高さ（toastTop） */
 .toast,.toast.stk,.mzh{position:fixed;top:calc(var(--hdh,96px) + 8px);bottom:auto;background:#18202b;color:#fff;border:1px solid #18202b;box-shadow:0 4px 14px rgba(0,0,0,.25);border-radius:10px;padding:9px 14px;font-size:13px;line-height:18px;max-width:min(360px,calc(100vw - 32px))}.toast{z-index:5100}.toast.stk{padding-right:40px}
 .toast.act,.toast.tun{display:flex;align-items:center;gap:14px;white-space:normal}.toast .tlk,.toast.stk .tlk,.toast .tua{margin:0;font-weight:700;text-decoration:none;color:#8ab4f8;white-space:nowrap}
-.mzh{z-index:1300;left:calc((100vw + var(--tl,0px) - var(--tr,0px))/2)}.toast,.toast.stk{left:calc(var(--tl,0px) + 16px);right:calc(var(--tr,0px) + 16px)}/* 左右は地図の真ん中（パソコンは右の一覧の幅を引く。Alice 12-27）。地図が見えない画面では画面の真ん中 */
+.mzh{z-index:1300;left:calc((100vw + var(--tl,0px) - var(--tr,0px))/2)}.toast,.toast.stk{left:calc(var(--tl,0px) + 16px);right:calc(var(--tr,0px) + 16px)}@media(min-width:821px){.toast,.toast.stk,.mzh{top:calc(var(--hdh,72px) + 70px)}}/* パソコンは見出しから70px下（上に寄りすぎ。Alice 12-27） *//* 左右は地図の真ん中（パソコンは右の一覧の幅を引く。Alice 12-27）。地図が見えない画面では画面の真ん中 */
 html.xpv.xphd{--hdh:env(safe-area-inset-top,0px)!important}/* スマホで見出しが隠れている間は、画面の上から8px */
 @media(prefers-color-scheme:dark){.toast,.toast.stk,.mzh{background:#fff;color:#18202b;border-color:#d6dde6}.toast .tlk,.toast.stk .tlk,.toast .tua{color:#1f5fbf}}
 
