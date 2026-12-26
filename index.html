@@ -1143,7 +1143,7 @@ html.xpv #xph{display:flex;align-items:center;justify-content:center;height:12px
 :is(#list,.gxl) li.xp .xn b.xl{display:block;font-size:13px;line-height:1.25;margin:0 0 3px;color:var(--mute);font-weight:700}
 :is(#list,.gxl) li.xp .xn div.xv{font-size:13px;line-height:1.45;margin:1px 0 6px}
 :is(#list,.gxl) li.xp .xn .ns{display:inline-block;white-space:nowrap;font-size:13px;margin-right:12px}:is(#list,.gxl) li.xp .xn .ns .wk{color:var(--mute);font-size:13px}
-:is(#list,.gxl) li.xp .xn p{font-size:12px;line-height:1.45;margin:0 0 2px;color:var(--mute)}
+:is(#list,.gxl) li.xp .xn p{font-size:12px;line-height:1.45;margin:0 0 2px;color:var(--mute)}/* 文の中の太字（※押印は郵送のみ…）は改行しない。li b{display:block} は局名用（Alice 12-27） */:is(#list,.gxl) li.xp .xn p b{display:inline;font-weight:700}@media(max-width:374px){:is(#list,.gxl) li.xp:not(.xpt) .xn p:has(>.yrb){font-size:11px}}
 :is(#list,.gxl) li.xp .xn p.xm{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}:is(#list,.gxl) li.xp .xn p.xm a{color:#2a6fd6;white-space:nowrap;margin-left:auto}
 :is(#list,.gxl) li.xp .xpfv{padding:0;margin:0}:is(#list,.gxl) li.xp .xpfv .favs{margin:0;gap:6px;flex-wrap:wrap}
 :is(#list,.gxl) li.xp .xpfv .fv{border-style:solid;border-width:1.5px;text-align:center;display:flex;align-items:center;justify-content:center;min-height:36px;padding:0 4px}
@@ -1291,11 +1291,10 @@ header .hisb+.mlbtn{margin-inline-start:-6px;order:3}
 @media(max-width:820px){.leaflet-container:has(.mapgo) #rsr{top:50px}}
 @media(prefers-color-scheme:dark){.leaflet-container .locb a,.leaflet-container .locb a:hover{background:#1a2638;color:#e8ecf2}.leaflet-container .locb a.on{background:#7fb0ff;color:#0f1622}.lkb{background:#e8ecf2;color:#0e1420}#rsr{background:#1a2638;color:#e8ecf2}#nrow{background:#1a2433}#nrow i,#nrow .nrg svg:first-child{color:#7fb0ff}}
 /* 通知（Alice 12-22）：地図の上・中央、浅色も深色も暗い地 */
-/* 通知は1つの形・1つの場所（Alice 12-25）：地図の中央（12-27。前は画面の中央）、見出し（紺）のすぐ下に8pxあけて。明るい画面では濃い色、深色では白。画像や下からの画面（5000）より上。押せるものは右端の青い文字だけ。--hdh＝見出しの高さ（toastTop） */
-.toast,.toast.stk,.mzh{position:fixed;top:calc(var(--hdh,96px) + 8px);bottom:auto;background:#18202b;color:#fff;border:1px solid #18202b;box-shadow:0 4px 14px rgba(0,0,0,.25);border-radius:10px;padding:9px 14px;font-size:13px;line-height:18px;max-width:min(360px,calc(100vw - 32px))}.toast{z-index:5100}.toast.stk{padding-right:40px}
+/* 通知は1つの形・1つの場所（Alice 12-25）：地図の中央（12-27。前は画面の中央）、見出し（紺）の下。明るい画面では濃い色、深色では白。画像や下からの画面（5000）より上。押せるものは右端の青い文字だけ。*/
+.toast,.toast.stk,.mzh{position:fixed;top:calc(104px + env(safe-area-inset-top,0px));bottom:auto;background:#18202b;color:#fff;border:1px solid #18202b;box-shadow:0 4px 14px rgba(0,0,0,.25);border-radius:10px;padding:9px 14px;font-size:13px;line-height:18px;max-width:min(360px,calc(100vw - 32px))}.toast{z-index:5100}.toast.stk{padding-right:40px}
 .toast.act,.toast.tun{display:flex;align-items:center;gap:14px;white-space:normal}.toast .tlk,.toast.stk .tlk,.toast .tua{margin:0;font-weight:700;text-decoration:none;color:#8ab4f8;white-space:nowrap}
-.mzh{z-index:1300;left:calc((100vw + var(--tl,0px) - var(--tr,0px))/2)}.toast,.toast.stk{left:calc(var(--tl,0px) + 16px);right:calc(var(--tr,0px) + 16px)}@media(min-width:821px){.toast,.toast.stk,.mzh{top:calc(var(--hdh,72px) + 70px)}}/* パソコンは見出しから70px下（上に寄りすぎ。Alice 12-27） *//* 左右は地図の真ん中（パソコンは右の一覧の幅を引く。Alice 12-27）。地図が見えない画面では画面の真ん中 */
-html.xpv.xphd{--hdh:env(safe-area-inset-top,0px)!important}/* スマホで見出しが隠れている間は、画面の上から8px */
+.mzh{z-index:1300;left:calc((100vw + var(--tl,0px) - var(--tr,0px))/2)}.toast,.toast.stk{left:calc(var(--tl,0px) + 16px);right:calc(var(--tr,0px) + 16px)}@media(min-width:821px){.toast,.toast.stk,.mzh{top:142px}}/* 上からの位置は決まった数字（スマホ 104px・パソコン 142px）。見出しの高さや、見出しが隠れたかどうかで動かさない（Alice 12-27：「上下位置也要稳定」） *//* 左右は地図の真ん中（パソコンは右の一覧の幅を引く。Alice 12-27）。地図が見えない画面では画面の真ん中 */
 @media(prefers-color-scheme:dark){.toast,.toast.stk,.mzh{background:#fff;color:#18202b;border-color:#d6dde6}.toast .tlk,.toast.stk .tlk,.toast .tua{color:#1f5fbf}}
 
 /* リストの並べ替え */
@@ -1766,7 +1765,7 @@ try{const j=JSON.parse(localStorage.getItem(FAV_KEY)||'{}');(j.want||[]).forEach
    日付のないもの＝この仕組みより前の記録・古い復元用リンク（r1〜r3）から足したもの。今日の日付は入れない（_beenOld） */
 function beenAtIn(a){if(a&&typeof a==='object')for(const i in a)if(favs.been.has(+i)&&!beenAt[i]&&/^\d{4}-\d\d-\d\d$/.test(a[i]))beenAt[i]=a[i];_beenOld=new Set(favs.been)}
 function saveFavs(){try{const d=new Date(),day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,at={};favs.been.forEach(i=>{const x=_beenOld.has(i)?beenAt[i]:day;if(x)at[i]=x});
- const v=JSON.stringify({want:[...favs.want],been:[...favs.been],beenAt:at,saved:d.toISOString()});localStorage.setItem(FAV_KEY,v);if(localStorage.getItem(FAV_KEY)!==v)return false;beenAt=at;_beenOld=new Set(favs.been);shaPut(shaGet());return true}catch(e){return false}}
+ const v=JSON.stringify({want:[...favs.want],been:[...favs.been],beenAt:at,saved:d.toISOString()});localStorage.setItem(FAV_KEY,v);if(localStorage.getItem(FAV_KEY)!==v)return false;beenAt=at;_beenOld=new Set(favs.been);shaPut(shaGet());return true}catch(e){return false}finally{stSync()}}
 /* 共有リストの「全n局を★お気に入りに」で足した局の控え {リストの印:[局ID]}。チェックを外した時、前から★だった局は残すため（Alice 12-23）。★を外した局はここからも消える。書けなくても本体の保存には影響しない */
 const SHA_KEY='fukeiin-shadd-v1',SHA_MAX=20;
 function shaGet(){try{const o=JSON.parse(localStorage.getItem(SHA_KEY));return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}}
@@ -2633,7 +2632,7 @@ function cull(all){if(cur!=='pref')return;gNear();const b=map.getBounds().pad(.5
 map.on('moveend',()=>{cull();if(cur==='pref')updateMuniLabels()});
 /* 地図に載っていない点のカードを開くとき（一覧から）は先に載せる */
 {const _op=L.Layer.prototype.openPopup;L.Layer.prototype.openPopup=function(...a){const tk=++_lzOp;if(LZ&&this.o&&!lzHas(lzPref(this.o.id))){const h0=location.hash;lzNeed([lzPref(this.o.id)]).then(()=>{if(tk===_lzOp&&h0===location.hash)this.openPopup(...a)},()=>{});return this}if(this._bindLazy)this._bindLazy();if(this._want&&!this._map)layers.addLayer(this);return _op.apply(this,a)}}
-/* 同じ一覧の描き直しなら、見ていた行を動かさない */let lrSig='';function render(fit){if(cur!=='pref'){render0(fit);hvRow();prefGal();return}const g=[curPref,query,searchAll,chipQuery,muLabel(),fKeys().join()].join('|');lrAn=lrSig===g&&document.querySelector('#list>li.lrc')?lrMark():null;lrSig=g;lrQ=[];render0(fit);hvRow();prefGal();lrInit()}
+/* 同じ一覧の描き直しなら、見ていた行を動かさない */let lrSig='';function render(fit){/* 全国・地方で県ページ用の一覧を描くと、県がないので件数の行に「0件」だけ出た（ファイルの読み込み・「元に戻す」の後。Alice 12-27） */if(cur==='japan'||cur==='region'){areaRender();return}if(cur!=='pref'){render0(fit);hvRow();prefGal();return}const g=[curPref,query,searchAll,chipQuery,muLabel(),fKeys().join()].join('|');lrAn=lrSig===g&&document.querySelector('#list>li.lrc')?lrMark():null;lrSig=g;lrQ=[];render0(fit);hvRow();prefGal();lrInit()}
 function render0(fit){setTimeout(locSync,0);mpOn=false;/* 地名で探す・入力中（🔍の前）は候補の一覧だけ。地図の点は🔍まで動かさない（図案で探すと同じ。全国の局を毎回ふるい直すと手机で1文字ごとに約0.5秒かかっていた） */if(cur==='pref'&&query&&searchAll&&!chipQuery&&!placeCommit&&!place&&!(LZ&&!lzSOk())){const hit=document.getElementById('hit'),ul=document.getElementById('list');if(ul){_cands=cands(query);if(hit)hit.textContent='';const qs=document.getElementById('qstop');if(qs&&!(fAny()))qs.hidden=true;ul.innerHTML=candHtml(_cands)+`<li class="mapq"><button type="button" data-mapq="1"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>「${esc(query)}」を検索</span></button></li>`;loadPlaces();return}}
  if(LZ&&(query||place&&place.q)&&!lzSOk()){lzWaitS(()=>render(fit));return}if(cur==='pref'&&(query||place))gAll();const _q=query;if(place)query='';try{_render(fit)}finally{query=_q}if(cur==='pref')markers.concat(ghosts).forEach(m=>{if(m._map)m.setStyle(dotStyle(m))});/* 検索・絞り込みの開始／終了で色（命中は元の色・それ以外は県の明るさ）を塗り直す */fitNst();if(cur==='pref'&&muniLabels.length)updateMuniLabels();haiSync()}
 /* 地名で探す中：同じ語が図案にある局の数（押すと「図案で探す」へ） */
@@ -3285,7 +3284,7 @@ function lsOrder(){return [...lists].sort((a,b)=>(b.m||0)-(a.m||0))}
 lists.forEach(l=>_lsig.set(l.id,lsSig(l)));
 /* 保存に失敗した変更があれば listsDirty。次の保存（追加0件でも）で書き直して読み戻す */
 var listsDirty=false;
-function saveLists(){let ok=false;lists.forEach(l=>{const g=lsSig(l);if(_lsig.get(l.id)!==g)l.m=Date.now();_lsig.set(l.id,g)});try{const v=JSON.stringify({lists,saved:new Date().toISOString()});localStorage.setItem(LS_KEY,v);ok=localStorage.getItem(LS_KEY)===v}catch(e){}listsDirty=!ok;return ok}
+function saveLists(){let ok=false;lists.forEach(l=>{const g=lsSig(l);if(_lsig.get(l.id)!==g)l.m=Date.now();_lsig.set(l.id,g)});try{const v=JSON.stringify({lists,saved:new Date().toISOString()});localStorage.setItem(LS_KEY,v);ok=localStorage.getItem(LS_KEY)===v}catch(e){}listsDirty=!ok;stSync();return ok}
 function newListId(){return 'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 /* 日本語入力（変換中）は maxlength が効かないことがあるので、確定後に字数で切る */
 /* 字数は見た目の1文字（書記素）で数える。絵文字や結合文字を途中で切らない */
@@ -3312,6 +3311,17 @@ const LSI_SVG='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true
 /* Alice 12-21：地図のカードで、この局がもうどのリストに入っているか分かるように。入っていればボタンを塗り、アイコンを ≡✓ に */
 const LSI_ON_SVG='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 12h10M4 18h7"/><path d="M14.5 18l2.6 2.6L22 15.5"/></svg>';
 function lsBtn(o){const inL=lists.filter(l=>l.ids.includes(o.id));const t=inL.length?'リスト：'+inL.map(l=>l.name).join('・'):'リストに追加';return `<button type="button" class="fv lsi${inL.length?' on':''}" data-lsadd="${o.id}" aria-label="${esc(t)}" title="${esc(t)}">${inL.length?LSI_ON_SVG:LSI_SVG}</button>`}
+/* 保存の状態を表すボタン（≡+／≡✓・お気に入り・行った）と行・格子の印は、saveLists／saveFavs のたびにここで全部そろえる（Alice 12-27：新しいリストに入れても展開した行が ≡+ のままだった）。
+   保存した側の処理（失敗した時に戻す分も）が終わってから動く。新しい画面を足す時も、ボタンに data-lsadd／data-fav／data-xfav があれば何も書かなくてよい */
+var _stQ=false;function stSync(){if(_stQ)return;_stQ=true;Promise.resolve().then(()=>{_stQ=false;let pop=false;
+ document.querySelectorAll('.fv.lsi[data-lsadd]').forEach(b=>{const t=document.createElement('template');t.innerHTML=lsBtn({id:+b.dataset.lsadd});const n=t.content.firstChild,l=n.title,on=n.classList.contains('on');if(b.classList.contains('on')===on&&b.getAttribute('aria-label')===l)return;
+  b.classList.toggle('on',on);b.setAttribute('aria-label',l);if(b.dataset.tt)b.dataset.tt=l;else b.title=l;b.innerHTML=n.innerHTML;if(b.closest('.leaflet-popup'))pop=true});
+ document.querySelectorAll('.fv[data-fav],.fv[data-xfav]').forEach(b=>{const k=b.dataset.fav||b.dataset.xfav,id=+(b.dataset.id||b.closest('li.xp')?.dataset.xp||b.closest('.favs')?.querySelector('[data-lsadd]')?.dataset.lsadd);if(!id)return;const on=favs[k].has(id);if((b.getAttribute('aria-pressed')==='true')===on)return;
+  b.setAttribute('aria-pressed',on);b.textContent=k==='want'?(on?'★':'☆')+' お気に入り':(on?'✓':'○')+' 行った';if(b.closest('.leaflet-popup'))pop=true});
+ if(pop)popRefresh();
+ /* 行・格子の ★／✓（マイリストの画面は印を出さない所があるので、その画面の描き直しに任せる）。局を選んでいる間は触らない */
+ if(cur!=='mylist'&&!lsS){const ng=new Set();document.querySelectorAll('#list>li>button[data-id],#gview .gt[data-gid]').forEach(b=>{const id=+(b.dataset.id||b.dataset.gid);if(!!b.querySelector('em.want')!==favs.want.has(id)||!!b.querySelector('em.been')!==favs.been.has(id))ng.add(id)});ng.forEach(galFavSync)}
+ histTags()})}
 function popRefresh(){const s=map._popup&&map.hasLayer(map._popup)&&map._popup._source;if(s&&s.o&&s.getPopup&&!HIST.has(s.o.id)&&typeof s.getPopup()._content==='function'){s.getPopup().update();return}if(s&&s.o&&s.getPopup)s.getPopup().setContent(HIST.has(s.o.id)?haiPop(s.o):popup(s.o,s.pref))}
 const X_SVG='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
 /* はじめての方へ（Alice 12-21）：初回だけ地図の下に小さな窓。✕ か「風景印とは？」で消え、以後は出ない。同じ説明は一番下の灰色の帯「風景印について」 */
@@ -3334,10 +3344,10 @@ function toastGo(t,tab,lid,oid){toast(t,6000);if(cur==='mylist'&&!mlShared&&mlTa
 /* 1つのリストに入る上限（Alice 12-24。いちばん多い北海道 916件は丸ごと入る）。止めるのは追加だけ：もっと多い前からのリスト・ファイルの復元・共有リンクの保存は減らさずそのまま。お気に入り・行ったに上限は無い */
 const LS_CAP=1000,LS_OVER='上限を超えます';
 /* 「リストを見る」は、新しいリストを作った時・一括追加・上限に当たった時（減らしに行けるように、ZZ251）だけ（ZZ254、Alice 12-25）。お気に入り・行った・今あるリストに1局は文だけ */
-function addToList(l,id,nw){if(l.ids.includes(id)){toast(`「${l.name}」にすでに入っています`);return}if(l.ids.length>=LS_CAP){toastGo(`「${l.name}」は上限の${LS_CAP}件です`,'list',l.id,id);return}l.ids.push(id);l.v++;if(!saveLists()){saveFail();return}popRefresh();flashTip(findDot(id));{const m=`「${l.name}」に追加しました`;nw?toastGo(m,'list',l.id,id):toast(m)}if(cur==='mylist'&&mlTab==='list'&&!mlEdit)viewMylist(true)}
+function addToList(l,id,nw){if(l.ids.includes(id)){toast(`「${l.name}」にすでに入っています`);return}if(l.ids.length>=LS_CAP){toastGo(`「${l.name}」は上限の${LS_CAP}件です`,'list',l.id,id);return}l.ids.push(id);l.v++;if(!saveLists()){saveFail();return}popRefresh();flashTip(findDot(id));{const m=`「${l.name}」に追加しました`;nw?toastGo(m,'list',l.id,id):toast(m)}if(cur==='mylist'&&mlTab==='list'&&!mlEdit&&(!mlList||l.id===mlList))viewMylist(true)}
 function openAddSheet(id){const sel=new Set(lists.map((l,i)=>l.ids.includes(id)?i:-1).filter(i=>i>=0));const row=(l,i)=>{const on=sel.has(i),n=l.ids.length+(on&&!l.ids.includes(id)?1:!on&&l.ids.includes(id)?-1:0);const x=!on&&!l.ids.includes(id)&&n>=LS_CAP;return `<li><button type="button" data-pk="${i}"${on?' class="in"':''} aria-pressed="${on}"${x?' disabled':''}><span class="ck" aria-hidden="true">${on?'✓':''}</span><span>${esc(l.name)}</span><small>${x?LS_OVER+'・':''}${n}件</small></button></li>`};const d=sheet(`<button type="button" class="bx" data-a="close" aria-label="閉じる">✕</button><h3>リストに追加</h3><ul class="lpick">${lsOrder().map(l=>row(l,lists.indexOf(l))).join('')}</ul><div class="lpf"><button type="button" class="glk" data-pk="new">＋ リストを作る</button><button type="button" class="toggle pri" data-pk="ok">保存</button></div>`);d.firstElementChild.classList.add('lpk');
 /* Alice 12-21：チェックは「完了」で保存。✕・外側タップは変更を保存しない */
-const apply=()=>{const bk=lists.map(l=>[l.ids.slice(),l.v]),ad=[],rm=[];let ch=0;lists.forEach((l,i)=>{const has=l.ids.includes(id);if(sel.has(i)&&!has){l.ids.push(id);l.v++;ch=1;ad.push(l)}else if(!sel.has(i)&&has){l.ids.splice(l.ids.indexOf(id),1);l.v++;ch=1;rm.push(l)}});if(!ch)return 0;if(!saveLists()){lists.forEach((l,i)=>{l.ids=bk[i][0];l.v=bk[i][1]});saveFail();return -1}popRefresh();/* 展開した行の ≡+ も ≡✓ に（Alice 12-22） */document.querySelectorAll('li.xp .fv.lsi[data-lsadd="'+id+'"]').forEach(b=>{b.outerHTML=lsBtn({id})});/* GPT ZZ138：お気に入り・行ったのタブはリストと関係ないので作り直さない */if(cur==='mylist'&&mlTab==='list')viewMylist(true);return {ad,rm}};
+const apply=()=>{const bk=lists.map(l=>[l.ids.slice(),l.v]),ad=[],rm=[];let ch=0;lists.forEach((l,i)=>{const has=l.ids.includes(id);if(sel.has(i)&&!has){l.ids.push(id);l.v++;ch=1;ad.push(l)}else if(!sel.has(i)&&has){l.ids.splice(l.ids.indexOf(id),1);l.v++;ch=1;rm.push(l)}});if(!ch)return 0;if(!saveLists()){lists.forEach((l,i)=>{l.ids=bk[i][0];l.v=bk[i][1]});saveFail();return -1}popRefresh();/* GPT ZZ138：お気に入り・行ったのタブはリストと関係ないので作り直さない。開いているのと別のリストだけが変わった時も同じ（作り直すとカードが消え、≡✓ が見えなかった。Alice 12-27） */if(cur==='mylist'&&mlTab==='list'&&(!mlList||[...ad,...rm].some(l=>l.id===mlList)))viewMylist(true);return {ad,rm}};
 d.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;const k=b.dataset.pk;if(k==='ok'){const r=apply();d.remove();if(r&&r.ad){const {ad,rm}=r,q=a=>a.length===1?`「${a[0].name}」`:`${a.length}つのリスト`;toast(ad.length?q(ad)+(rm.length?'に追加、'+q(rm)+'から外しました':'に追加しました'):q(rm)+'から外しました')}return}if(k==='new'){apply();d.remove();askNewList(l=>{addToList(l,id,1);openAddSheet(id)});return}const n=+k;sel.has(n)?sel.delete(n):sel.add(n);b.parentNode.outerHTML=row(lists[n],n)})}
 document.addEventListener('click',e=>{if(e.target.closest('[data-mlclose]')){const dn=document.getElementById('ldone');if(dn)dn.click();if(mlRetGo())return;mlLeave();return}if(e.target.closest('[data-bkt]')){openBackup();return}if(e.target.closest('[data-mlclr]')){mlPrefs=new Set();fSet(new Set());viewMylist();return}const b=e.target.closest('[data-lsadd]');if(b){e.preventDefault();openAddSheet(+b.dataset.lsadd)}});
 let mlList=null,mlEdit=null,mlUnv=false,mlShared=null;
@@ -3907,16 +3917,10 @@ map.on('popupopen',e=>{const g=e.popup._source;if(cur!=='pref'||!g||!g.pref||mar
 /* カード・図案説明に続きがある時だけ、下を薄くぼかして「⌄」を出す（スクロールできると分からなかった。Alice 12-23） */
 function popMore(pp){const n=pp&&pp._contentNode;if(!n)return;const m=e=>e.scrollHeight-e.clientHeight-e.scrollTop>6;n.classList.toggle('more',m(n));const d=n.querySelector('.pop .ds');if(d)d.classList.toggle('more',m(d));const w=n.querySelector('.near .why.wcl');if(w)w.classList.toggle('more',m(w))}
 map.getContainer().addEventListener('scroll',e=>{if(map._popup&&e.target.closest&&e.target.closest('.leaflet-popup'))popMore(map._popup)},{capture:true,passive:true});
-/* 通知の場所：見出しの下（Alice 12-25）。見出しの高さは画面の幅・文字の大きさ・切り欠きで変わるので測って渡す */
-{const hd=document.querySelector('header'),toastTop=()=>document.documentElement.style.setProperty('--hdh',hd.offsetHeight+'px');toastTop();if(window.ResizeObserver)new ResizeObserver(toastTop).observe(hd);else addEventListener('resize',toastTop)}
 /* 地図の左右のあき（--tl・--tr）。通知はその間の真ん中に出す */
 function toastX(){const W=document.documentElement.clientWidth,q=map.getContainer().getBoundingClientRect(),on=W>820&&q.width>200&&q.height>0,S=document.documentElement.style;S.setProperty('--tl',(on?Math.max(0,Math.round(q.left)):0)+'px');S.setProperty('--tr',(on?Math.max(0,Math.round(W-q.right)):0)+'px');return on?(q.left+q.right)/2:W/2}
 toastX();if(window.ResizeObserver)new ResizeObserver(toastX).observe(map.getContainer());addEventListener('resize',toastX);
-/* 通知は、押せる「閉じる」（カード・下からの画面の ✕）を隠さない：重なる時だけ、高さは同じまま左へ寄せ、入らなければ折り返す（ZZ251） */
-function toastFit(d){const cx=toastX();for(let k=0;k<2;k++){const r=d.getBoundingClientRect();d.style.visibility='hidden';
-  const x=[...document.querySelectorAll('[aria-label="閉じる"],[aria-label="マイリストを閉じる"],.leaflet-popup-close-button')].filter(b=>{if(d.contains(b))return false;const q=b.getBoundingClientRect();if(!q.width||q.left>r.right+4||q.right<r.left-4||q.top>r.bottom+4||q.bottom<r.top-4)return false;const e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return e&&b.contains(e)}).map(b=>b.getBoundingClientRect().left);
-  d.style.visibility='';const R=Math.min(...x)-4;if(!x.length||R<208)return;d.style.margin='0';d.style.right='auto';d.style.left='8px';d.style.maxWidth=Math.min(360,R-8)+'px';d.style.left=Math.max(8,Math.min(cx-d.offsetWidth/2,R-d.offsetWidth))+'px'}}
-new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.classList&&n.classList.contains('toast')&&n.isConnected)toastFit(n)}))).observe(document.body,{childList:true});
+/* 通知の場所は動かさない：カードや ✕ に重なっても、いつも同じ所（Alice 12-27：「弹的位置一定要稳定」）。ずらす処理は入れない */
 /* カードの位置は fitPop だけで決める（Leaflet の自動移動と二重に動かない） */
 L.Popup.prototype.options.autoPan=false;
 /* 地図が動いている間（飛ぶ・ずらす・ドラッグ）は印をつける。Leaflet の _flyToFrame は飛び終わっても残るので使わない */
