@@ -1,4 +1,4 @@
-// 旧形式の互換チェック：復元リンク r1/r2/r3・共有リスト l1／l2・壊れたリンク・JSON（リストなし／あり／壊れた）・古い保存形式。使い方: node tools/compat_links.js http://localhost:8765/
+// 旧形式の互換チェック：復元リンク r1〜r5・共有リスト l1／l2・壊れたリンク・JSON（リストなし／あり／壊れた）・古い保存形式。使い方: node tools/compat_links.js http://localhost:8765/
 const {chromium}=require('playwright');const fs=require('fs');
 const B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const ck36=t=>{let h=2166136261;for(const c of t){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)};
@@ -10,7 +10,8 @@ const r2b=encIds(W)+'~'+encIds(Bn);
 const r3b=r2b+'~'+LS.map(l=>u8(l.name)+'*'+u8(l.memo)+'*'+l.ids.map(i=>i.toString(36)).join('.')).join('!');
 const l1b=u8('共有テスト')+'~'+u8('memo')+'~'+[11951,12009,399].map(i=>i.toString(36)).join('.');
 const l2h='#l2=CIBWUL9zKL8tHkzdF8UdmMX5ZR3G-MuMOcQDmUX5ZR3G-HqEOcRrf_1fK-NfgBUBIAUAIDEAQAIAMAk5vdg';
-const cases=[['l2',l2h,'share'],['r1','#r1='+r1b+'~'+ck36(r1b),'link'],['r2','#r2='+r2b+'~'+ck36(r2b),'link'],['r3','#r3='+r3b+'~'+ck36(r3b),'link'],['l1','#l1='+l1b+'~'+ck36(l1b),'share'],['r3bad','#r3='+r3b.slice(0,-3)+'~'+ck36(r3b),'link'],
+const r4h='#r4=vMvpL~vMsE0Hz-K~5peFQQ*44Oh44Oi*97z.99l~1ys.AD!1yt.B~1497gjp';
+const cases=[['r4',r4h,'link'],['r4bad',r4h.slice(0,-3),'link'],['l2',l2h,'share'],['r1','#r1='+r1b+'~'+ck36(r1b),'link'],['r2','#r2='+r2b+'~'+ck36(r2b),'link'],['r3','#r3='+r3b+'~'+ck36(r3b),'link'],['l1','#l1='+l1b+'~'+ck36(l1b),'share'],['r3bad','#r3='+r3b.slice(0,-3)+'~'+ck36(r3b),'link'],
  ['json1',JSON.stringify({app:'fukeiin-map',want:W,been:Bn,exported:'2026-12-17T00:00:00Z'}),'file'],['json2',JSON.stringify({app:'fukeiin-map',want:W.map(String),been:Bn,lists:[{id:'lx',name:'旅A',memo:'メモ',ids:[11951,12009],v:3,on:'旅A'}],exported:'x'}),'file'],['json_bad','{oops','file'],
  ['oldstore',JSON.stringify({lists:[{id:'l1abc',name:'古い',ids:['11951',12009]}],saved:'2026-12-18'}),'store']];
 (async()=>{const url=process.argv[2];const b=await chromium.launch();

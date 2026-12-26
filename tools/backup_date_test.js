@@ -1,4 +1,4 @@
-/* 復元用リンク r4（「行った」を付けた日つき）とファイルの点検。使い方: node tools/backup_date_test.js http://localhost:8765/ */
+/* 復元用リンク r5（「行った」を付けた日つき。昔の r3・r4 も）とファイルの点検。使い方: node tools/backup_date_test.js http://localhost:8765/ */
 const {chromium}=require('playwright');const fs=require('fs'),os=require('os'),path=require('path');
 const U=process.argv[2]||'http://localhost:8765/';
 const FAV='fukeiin-mylist-v1',LST='fukeiin-lists-v1';
@@ -14,16 +14,17 @@ const LS=[{id:'t1',name:'旅A',memo:'メモ',ids:[11951,12009],v:1}];
  const restore=async(h,f={want:[],been:[]},tz)=>{const p=await env(f,[],tz);await open(p,h);const w=await p.waitForSelector('.bsheet .bcard');const t=await w.innerText();const k=await p.$('.bsheet [data-a=ok]');if(k){await k.click();await p.waitForTimeout(300)}const r={t,f:await fav(p),l:await p.evaluate(L=>JSON.parse(localStorage.getItem(L)).lists,LST),h:await p.evaluate(()=>location.hash),errs:p.errs};await p.context().close();return r};
  /* 1. 日付あり・なしが混ざる。順番がばらばらでも局と日付が合う */
  const at={12002:'2026-12-23',539:'2026-12-24',399:'2026-12-23'},src={want:[399,11966],been:[12002,539,783,399],beenAt:at};
- const h=await link(src,LS);ok('日付があれば r4',h.startsWith('#r4='),h);
+ const h=await link(src,LS);ok('作るのは r5',h.startsWith('#r5='),h);
  let r=await restore(h);ok('日付が戻る',srt(r.f.beenAt)===srt(at),JSON.stringify(r.f));
  ok('日付のない局に今日を入れない',!r.f.beenAt[783]);
  ok('お気に入り・行った・リスト',r.f.want.length===2&&r.f.been.length===4&&r.l.length===1&&r.l[0].memo==='メモ'&&r.l[0].ids.join()==='11951,12009',JSON.stringify(r));
  ok('済んだらリンクを消す',r.h==='#mylist',r.h);ok('エラーなし',!r.errs.length,r.errs.join());
  /* 2. すでにある日付は上書きしない。日付のない局には足す */
  r=await restore(h,{want:[],been:[539,12002],beenAt:{539:'2026-01-02'}});ok('前からの日付を守り、ない分だけ足す',r.f.beenAt[539]==='2026-01-02'&&r.f.beenAt[12002]==='2026-12-23',JSON.stringify(r.f));
- /* 3. 日付が1つもなければ r3 のまま */
- const h3=await link({want:[399],been:[539]},LS);ok('日付がなければ r3',h3.startsWith('#r3='),h3);
- r=await restore(h3);ok('r3 も読める・日付は入れない',r.f.been.join()==='539'&&srt(r.f.beenAt)==='[]',JSON.stringify(r.f));
+ /* 3. 日付が1つもない時。昔の r3・r4（この2つは書き換えない） */
+ r=await restore(await link({want:[399],been:[539]},LS));ok('日付なしの r5',r.f.been.join()==='539'&&srt(r.f.beenAt)==='[]'&&r.l.length===1,JSON.stringify(r.f));
+ r=await restore('#r3=vM~7Q~5peFQQ*44Oh44Oi*97z.99l~wmlykd');ok('r3 も読める・日付は入れない',r.f.been.join()==='539'&&srt(r.f.beenAt)==='[]'&&r.l[0].ids.join()==='11951,12009',JSON.stringify(r.f));
+ r=await restore('#r4=vMvpL~vMsE0Hz-K~5peFQQ*44Oh44Oi*97z.99l~1ys.AD!1yt.B~1497gjp');ok('r4 も読める・日付も戻る',srt(r.f.beenAt)===srt(at)&&r.f.been.length===4&&r.f.want.length===2&&r.l[0].memo==='メモ',JSON.stringify(r.f));
  /* 4. 途中で切れたリンクは読み込まない */
  r=await restore(h.slice(0,-6));ok('切れたリンク',/読み込めませんでした/.test(r.t)&&!r.f.been.length,r.t);
  /* 5. 2020年より前・うるう日・日付なしの混在。作る側と開く側の時差が違っても日がずれない */
