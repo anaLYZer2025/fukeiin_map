@@ -3910,7 +3910,7 @@ map.on('dragstart',()=>{const pp=map._popup;if(pp)pp._usr=1});
 /* つまみを離した後：カードが面やボタンに隠れていなければ動かさない */
 function popClear(){const c=map._popup&&map._popup.isOpen()&&map._popup.getElement()?.querySelector('.leaflet-popup-content-wrapper');if(!c)return true;const r=c.getBoundingClientRect(),m=map.getContainer().getBoundingClientRect();return r.top>=m.top+mapHid()&&r.bottom<=m.bottom-lbkH()}
 function popRefit(){const pp=map._popup;if(!pp||!pp.isOpen()||pp._usr||growPop.dr)return;tightOff(pp);pp._shr=pp._fitN=pp._imH=pp._dsH=pp._whH=0;pp._container?.querySelectorAll('.im .imc,.pop .ds,.near .why').forEach(x=>{x.style.height=x.style.width=x.style.maxHeight='';x.classList.remove('wcl')});pp._updateLayout();pp._updatePosition();fitPop(pp)}
-function fitPop(pp){if(!pp||!pp.isOpen()||pp._usr||map._fk_fit||growPop.dr||(growPop.bar&&popClear()))return;const el=pp.getElement();if(!el)return;
+function fitPop(pp){if(!pp||!pp.isOpen()||pp._usr||growPop.dr||(growPop.bar&&popClear()))return;/* 動かしている間は待って、着いた後にもう一度確かめる */if(map._fk_fit){clearTimeout(pp._fitR);pp._fitR=setTimeout(()=>fitPop(pp),500);return}const el=pp.getElement();if(!el)return;
  /* 地図がまだ動いている途中は測らない（途中の位置で測ると、ずれた分だけ余計に動いて揺れる） */
  if(map._animatingZoom||map._fkMv||(map._panAnim&&map._panAnim._inProgress)){clearTimeout(pp._fitT);if((pp._fitW=(pp._fitW||0)+1)<40)pp._fitT=setTimeout(()=>fitPop(pp),120);return}pp._fitW=0;
  if(!pp._shr){growPop(pp);tightPop(pp)}
@@ -4150,7 +4150,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shar
  function mkFind(id){return markers.find(x=>x.o.id===id)||ghosts.find(x=>x.o.id===id)||(typeof mlXdots!=='undefined'&&mlXdots.find(x=>x.o.id===id))||(()=>{let m=null;areaLayer&&areaLayer.eachLayer(x=>{if(x.o&&x.o.id===id)m=x});return m})()}
  function setF(f,anim,keep){/* カードを開いたままつまみで上げた時は、戻るボタンを残す */if(f>=.5&&!(growPop.bar&&f<.7))lbkSet();xpF=f;const a=avail(),mh=Math.round(a*(1-f));const hh=Math.round(document.querySelector('header').offsetHeight);R.style.setProperty('--xhd0',hh+'px');
   R.classList.toggle('xpan',!!anim);R.style.setProperty('--xmh',mh+'px');R.classList.toggle('xps',f>=.5);
-  const fin=()=>{const y0=map.getSize().y;map.invalidateSize({pan:false});if(Math.abs(map.getSize().y-y0)>1||(growPop.bar&&!popClear()))requestAnimationFrame(popRefit);const o=xpId&&offById(xpId);if(o&&keep!==false){map.stop();ctr(o,map.getZoom());requestAnimationFrame(()=>{map.invalidateSize({pan:false});ctr(o,map.getZoom())})}};
+  const fin=()=>{const y0=map.getSize().y;map.invalidateSize({pan:false});if(Math.abs(map.getSize().y-y0)>1||(growPop.bar&&!popClear()))requestAnimationFrame(popRefit);const o=xpId&&offById(xpId);if(o&&keep!==false){map.stop();ctr(o,map.getZoom());requestAnimationFrame(()=>{/* もうカードが開いていたら、カードを見える所へ動かしている途中なので中心を戻さない（上半分が切れたまま止まることがあった。12-26） */if(map._popup&&map._popup.isOpen())return;map.invalidateSize({pan:false});ctr(o,map.getZoom())})}};
   if(anim)setTimeout(()=>{fin();R.classList.remove('xpan')},240);else fin()}
  /* 一覧から局を選んでも縮尺は変えず、真ん中へ動かすだけ（まわりに何があるか分かるように。Alice 12-23）。全国・地方・マイリストで引きすぎている時だけ、市の名前が読める 10 まで寄る */
  const xpZ=()=>cur==='pref'?map.getZoom():Math.max(map.getZoom(),10);
