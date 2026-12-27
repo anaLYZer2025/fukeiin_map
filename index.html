@@ -1138,7 +1138,7 @@ html.xpv body.mlv #side{margin-top:0;border-radius:0}
 html.mlcd header #crumbs{display:none!important}
 html.xpv.mlcd body #xph{height:16px;margin-top:-16px;border-top:0;border-radius:16px 16px 0 0;box-shadow:none}html.xpv.mlcd body #xph.cut{box-shadow:none}/* 影は地図の側（上）だけ。下の一覧に落ちると2枚に見える（Alice 12-25） */html.mlcd #xph:after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;box-shadow:0 -4px 14px rgba(0,0,0,.18);clip-path:inset(-24px 0 0 0);pointer-events:none}
 html.mlcd #map .ashmk{margin-bottom:24px}html.xpv.mlcd body.mlv #side{height:calc(100svh - var(--xhd0) - var(--xmh));box-shadow:none}
-/* 版権表示はつまみの面のすぐ上に（すき間なし。Alice 12-27）。つまみの当たりは上へはみ出させず、版権のリンクも押せる */html.mlcd #map .leaflet-bottom{bottom:0;margin-bottom:16px}html.xpv.mlcd #xph:before{top:0;bottom:-12px}html.mlcd #map #lbk{margin-bottom:21px}
+/* 版権表示はつまみの面のすぐ上に（すき間なし。Alice 12-27）。つまみの当たりは上へはみ出させず、版権のリンクも押せる */html.mlcd #map .leaflet-bottom{bottom:0;margin-bottom:16px}html.xpv.mlcd #xph:before{top:0;bottom:-12px}html.mlcd #map #lbk,html.mlcd #map .fkin{margin-bottom:21px}
 html.mlcd body.mlv .mkt .mlcl{display:inline-flex}html.mlcd .mkt .gs1 span{display:none}
 html.mlcd #side>.lbs{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;height:44px;padding:2px 16px 0;background:var(--bg);box-sizing:border-box}html.mlcd .lbs .lback{all:unset;cursor:pointer;font-size:13px;color:var(--mute);padding:9px 14px 9px 0}html.mlcd .lbs .lback:focus-visible{outline:2px solid #2a6fd6}html.mlcd .lbs+.lvh{padding-top:2px}html.mlcd .lbs~#list li.lsg{top:44px}
 html.mlcd.mlup #side,html.mlcd.mlup #xph{animation:mlup .28s cubic-bezier(.2,.8,.3,1)}@keyframes mlup{from{transform:translateY(60vh)}}
@@ -1278,7 +1278,7 @@ header .mlbtn{position:static!important;flex:none;order:3;padding-top:4px!import
 #side .gseg+.hrow.bar{background:#faf7f0;margin:0 -16px;padding-left:16px;padding-right:16px}
 #side .pane.tbp{border-bottom-color:#faf7f0}#side .pane.tbp>.gln{display:none}
 #gview{background:#faf7f0}
-/* ギャラリーから地図へ来た時：戻るボタンは見せず、「ギャラリー」のタブで元の図案へ */#lbk.gb{display:none}
+/* ギャラリーから地図へ来た時：戻るボタンは見せず、「ギャラリー」のタブで元の図案へ */#lbk.gb{display:none}/* 「〇〇に戻る」が出ている間は、同じ所の「はじめての方へ」を隠す（消した扱いにはせず、戻るとまた出る。12-28）。lbkSet で #lbk を #fkin の前に入れている */@media(max-width:820px){#lbk:not(.gb)~.fkin{display:none}}
 #side>.gstk.stkgv .qtabs{position:static;box-shadow:none}
 @media(prefers-color-scheme:dark){#side .pane>.gseg{--gc:#1f3346;--gt:#bfdcf2;--ge:#bfdcf2}#side .gseg+.hrow.bar,#gview{background:#1f3346}#side .pane.tbp{border-bottom-color:#1f3346}}
 </style>
@@ -4710,7 +4710,7 @@ const LBK_AR=false;
 function lbkTxt(){const n=cur==='mylist'?(mlShared?'一覧':'マイリスト'):srxOn()?'検索結果':(cur==='pref'?prefName[curPref]:cur==='region'?REGIONS.find(x=>x.k===location.hash.slice(8))?.n:cur==='japan'?'全国':'');return (n?/一覧|リスト|結果/.test(n)?n:n+'の一覧':'一覧')+'に戻る'}
 /* カードの下に空けておく高さ（ボタンの上の端から地図の下の端まで）。ボタンが無い時は 0 */
 function lbkH(){const l=document.getElementById('lbk');return l&&l.offsetWidth?map.getContainer().getBoundingClientRect().bottom-l.getBoundingClientRect().top+6:0}
-function lbkSet(t,fn){if(innerWidth>820)setTimeout(navLbl,0);const b0=document.getElementById('lbk');if(b0){b0.remove();window.xpMark&&xpMark(null);if(!t)lbkStep(false)}if(!t)return;lbkStep(true);const b=document.createElement('button');b.type='button';b.id='lbk';b.innerHTML=(LBK_AR?'<svg viewBox="0 0 16 16" width="14" height="14" style="margin-left:-5px" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>':'')+esc(t);map.getContainer().appendChild(b);L.DomEvent.disableClickPropagation(b);b.addEventListener('click',()=>{lbkSet();fn()})}
+function lbkSet(t,fn){if(innerWidth>820)setTimeout(navLbl,0);const b0=document.getElementById('lbk');if(b0){b0.remove();window.xpMark&&xpMark(null);if(!t)lbkStep(false)}if(!t)return;lbkStep(true);const b=document.createElement('button');b.type='button';b.id='lbk';b.innerHTML=(LBK_AR?'<svg viewBox="0 0 16 16" width="14" height="14" style="margin-left:-5px" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>':'')+esc(t);{const C=map.getContainer();C.insertBefore(b,C.querySelector('#fkin'))}L.DomEvent.disableClickPropagation(b);b.addEventListener('click',()=>{lbkSet();fn()})}
 addEventListener('hashchange',()=>lbkSet());
 /* PC も同じ：カードを閉じても地図のまま、戻るのは地図の下の「ギャラリーに戻る」（スマホと同じ場所。左上は上の階層。Alice 12-27。12-22 の「閉じるとギャラリーへ」をやめた） */
 /* 「ギャラリーに戻る」：id＝開いていた図案（無ければ null）、y0＝元のスクロール位置。gl＝閲覧履歴から来た（図案ではなく位置だけ戻す） */
