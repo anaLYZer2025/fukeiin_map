@@ -2550,8 +2550,10 @@ function updateMuniLabels(){
    const ok=ll=>{const q=map.latLngToContainerPoint(ll);if(q.x<bw+M||q.y<bh+M||q.x>S.x-bw-M||q.y>S.y-bh-M)return false;const bx=[q.x-bw,q.y-bh,q.x+bw,q.y+bh];return !ctl_().some(o=>bx[0]<o[2]+6&&o[0]-6<bx[2]&&bx[1]<o[3]+6&&o[1]-6<bx[3])};
    let A=on&&mk.anc&&ok(mk.anc)?mk.anc:null;
    if(on&&!A){let bd=1e9;for(const ll of npAnch(mk)){if(!ok(ll))continue;const q=map.latLngToContainerPoint(ll),d=Math.hypot(q.x-S.x/2,q.y-S.y/2);if(d<bd){bd=d;A=ll}}}
+   /* 近くで見て端に出した名前は、縮小して県の代表点が見えるようになったら、そこへ1回だけ移す（京都府から直接山形県へ来て縮小すると、秋田・新潟・福島の名前が山形に寄ったまま、重なりもした。12-28）。動かすだけなら移さない */
+   if(A&&A!==mk.ll0&&A===mk.anc&&z<mk.az-.4&&ok(mk.ll0))A=mk.ll0;
    if(!A){mk.anc=null;if(layers.hasLayer(mk))layers.removeLayer(mk);return}
-   const nw=!layers.hasLayer(mk)||A!==mk.anc;if(A!==mk.anc){mk.anc=A;mk.setLatLng(A)}if(!layers.hasLayer(mk))layers.addLayer(mk);
+   const nw=!layers.hasLayer(mk)||A!==mk.anc;if(A!==mk.anc){mk.anc=A;mk.az=z;mk.setLatLng(A)}if(!layers.hasLayer(mk))layers.addLayer(mk);
    const q=map.latLngToContainerPoint(A),bx=[q.x-bw,q.y-bh,q.x+bw,q.y+bh];boxes.push(bx);
    /* 名前の下にあるその県の普通の点（暗い灰色）は隠して、名前を押せるように（GPT ZZ102）。名前は地図に固定なので、隠れる点も動かしても変わらない。マイリスト・定番局・本県の点は隠さない */
    if(!flt_)dots.forEach(d=>{if(d[5]&&d[4].pref===mk.p&&d[4]!==pop&&d[0]+d[2]>bx[0]&&d[0]-d[2]<bx[2]&&d[1]+d[2]>bx[1]&&d[1]-d[2]<bx[3]){d[4]._lh=true;layers.removeLayer(d[4])}});
@@ -4229,7 +4231,7 @@ function fitPop(pp){if(!pp||!pp.isOpen()||pp._usr||growPop.dr||(growPop.bar&&pop
  const src=pp._source,ll=src&&src.getLatLng?src.getLatLng():pp.getLatLng(),H=map.getSize().y,ph=r.height;
  for(let z2=Math.ceil(z+.5);z2<=Math.max(z+.5,map.getMaxZoom());z2++){const c=map.unproject(map.project(ll,z2).add([0,H/2-Math.min(ph+24,H-30)]),z2);if(!mb||map._limitCenter(c,z2,mb).distanceTo(c)<1){map.setView(c,z2,{animate:false});return}}}
 map.on('popupopen',e=>{tightOff(e.popup);const pp=e.popup,t0=(pp._fitN=0,pp._usr=0,pp._shr=0,pp._imH=pp._dsH=0,pp._container?.querySelectorAll('.im .imc,.pop .ds').forEach(x=>{x.style.height=x.style.width=x.style.maxHeight=''}),Date.now()),im=pp.getElement()?.querySelector('.im img');
- if(im&&!im.complete)['load','error'].forEach(ev=>im.addEventListener(ev,()=>{if(pp.isOpen()){pp._updateLayout();pp._updatePosition();setTimeout(()=>fitPop(pp),30)}},{once:true}));
+ if(im&&!im.complete)['load','error'].forEach(ev=>im.addEventListener(ev,()=>{if(pp.isOpen()){pp._updateLayout();pp._updatePosition();/* 画像が読めないと「画像を読み込めませんでした」の行で背が伸びる：大きさを決め直す（390×664 の一番長いカードで 12px 足りなかった。12-28） */setTimeout(()=>ev==='error'?popRefit():fitPop(pp),30)}},{once:true}));
  requestAnimationFrame(()=>requestAnimationFrame(()=>fitPop(pp)));setTimeout(()=>fitPop(pp),350);
  /* 移動が終わった後にも、開いて2秒以内なら上が切れていないか確かめる */
  const me=()=>{if(Date.now()-t0>2000||!pp.isOpen())return map.off('moveend',me);setTimeout(()=>fitPop(pp),30)};map.on('moveend',me)});
