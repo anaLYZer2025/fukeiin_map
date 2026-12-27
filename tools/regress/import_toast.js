@@ -22,7 +22,7 @@ async function one(tag,phone,dark,exe,w){const b=await chromium.launch(exe?{exec
   await see('もう一度同じファイル',f('a.json',bk),'追加する記録はありませんでした','2same');
   await see('リストだけ新しい',f('a.json',{...bk,lists:L(0,25)}),'リスト2件を追加しました（リスト23件は保存済み）','3part');
   await p.evaluate(()=>openBackup());await p.waitForTimeout(300);await see('小画面から',f('a.json',bk),'追加する記録はありませんでした','5sheet');
-  await p.evaluate(()=>{Storage.prototype.setItem=function(){throw new Error('full')}});await see('保存できない',f('a.json',{...bk,lists:L(30,31)}),'普段お使いのブラウザでファイルを読み込んでください。','6nosave',true);
+  await p.evaluate(()=>{Storage.prototype.setItem=function(){throw new Error('full')}});await see('保存できない',f('a.json',{...bk,lists:L(30,31)}),'普段お使いのブラウザでもう一度お試しください。','6nosave',true);
  }catch(e){ok(tag+' 操作',false,e.message.split('\n')[0])}
  ok(tag+' エラーなし',!er.length,[...new Set(er)].slice(0,3).join(' | '));await b.close()}
 (async()=>{const J=[['スマホ',1,0],['スマホ深色',1,1],['パソコン',0,0],['パソコン深色',0,1],['スマホ320',1,0,null,320]];if(process.env.OLD)J.push(['古い',0,0,process.env.OLD],['古いスマホ',1,0,process.env.OLD]);
