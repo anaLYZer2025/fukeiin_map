@@ -21,7 +21,7 @@ await Promise.all([true,false].map(async ph=>{
  // quit by button, then back leaves at once
  p=await mk('#pref-22');await srch(p,'motif','城');await p.locator('.srx').first().click();await p.waitForTimeout(1500);s=await st(p);ok(T+'quit by button',!s.srx&&!s.fk&&s.h==='/#pref-22',s);await back(p);s=await p.evaluate(()=>location.pathname);ok(T+'back after button-quit leaves',s.includes('README'),s);await p.context().close();
  // quit by ✕ in box
- p=await mk('');await srch(p,'motif','城');await p.locator('#qclr').click();await p.waitForTimeout(1500);s=await st(p);ok(T+'quit by ✕',!s.srx&&!s.fk,s);await back(p);s=await p.evaluate(()=>location.pathname);ok(T+'back after ✕ leaves',s.includes('README'),s);await p.context().close();
+ p=await mk('');await srch(p,'motif','城');await p.locator('#qclr:visible, [data-qx=w]').click();await p.waitForTimeout(1500);s=await st(p);ok(T+'quit by ✕',!s.srx&&!s.fk,s);await back(p);s=await p.evaluate(()=>location.pathname);ok(T+'back after ✕ leaves',s.includes('README'),s);await p.context().close();
  // search -> mylist -> back -> search restored -> back -> quit
  p=await mk('#pref-22');await srch(p,'motif','城');await p.evaluate(()=>location.hash='mylist');await p.waitForTimeout(2000);await back(p);s=await st(p);ok(T+'mylist back restores search',s.srx&&s.h==='/#pref-22',s);await back(p);s=await st(p);ok(T+'then back quits',!s.srx&&s.h==='/#pref-22',s);await p.context().close();
  // search -> other region page -> back -> back
