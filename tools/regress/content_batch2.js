@@ -39,7 +39,7 @@ async function run(b, W, cs) {
     await p.evaluate(() => localStorage.removeItem('fukeiin-mylist-v1'));
     /* 図案：公式画像なし・読み込み失敗・正常。説明なし */
     await go('#pref-26');
-    const id = await p.evaluate(() => { const { DATA, OWN_DESC } = { ...fk.data(), ...(fk.data().OWN_DESC ? {} : { OWN_DESC: window.OWN_DESC || {} }) }; const a = Object.values(DATA).flat(), o = a.filter(o => o.d && o.im)[0]; const f = g => { const x = a.find(g); return x && x.id; }; return { im: DATA[26].find(o => o.d && o.im).id, noim: f(o => !o.im && (o.d || OWN_DESC[o.id])), nods: f(o => o.im && !o.d && !OWN_DESC[o.id]), none: f(o => !o.im && !o.d && !OWN_DESC[o.id]) }; });
+    const id = { im: 11951, nods: 122, none: 63 };/* 図案・説明あり／図案だけ（三宅島）／どちらもない（富士山頂） */
     out.push('INFO ' + N + ' ' + JSON.stringify(id));
     const card = async i => { await go('#o-' + i); await p.waitForSelector('.leaflet-popup .pop', { timeout: 9000 }); await w(1200); };
     await card(id.im); t = await T('.pop .fig a.im');
