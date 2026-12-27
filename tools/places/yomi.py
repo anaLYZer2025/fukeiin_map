@@ -62,6 +62,22 @@ def solve(n, p, T, deep=2):
             t = solve(k[:-len(a)], p, T, deep - 1)
             if t: return {x + r for x in t for r in SUF[a]}
     return o
+def munis(ken):
+    '''市区町村の読み：{県名+名前: 読み}。郡と島の名前は除く。政令市の区は「県名+市+区」に区だけの読み（Alice 2026-12-28：四日市市・廿日市市など約100が、かなで出なかった）'''
+    raw = {}; w = defaultdict(list); o = {}
+    for x in csv.reader(open(ken, encoding='utf-8')): raw[(x[6], x[7])] = hira(x[4])
+    for (p, n), k in raw.items():
+        g = re.match(r'(?!(?:大和郡山|郡山|蒲郡|小郡|郡上)市)(.+?郡|三宅島|八丈島)(.+[町村])$', n); c = re.match(r'(.+?市)(.+区)$', n)
+        if c: w[(p, c[1])].append((c[2], k)); continue
+        if g:
+            n = g[2]
+            i = {'三宅島': len('みやけじま'), '八丈島': len('はちじょうじま'), '北群馬郡': len('きたぐんまぐん')}.get(g[1]) or k.index('ぐん') + 2
+            k = k[i:]
+        o[p + {'檮原町': '梼原町'}.get(n, n)] = k
+    for (p, c), v in w.items():
+        z = os.path.commonprefix([k for _, k in v]); z = z[:z.rindex('し') + 1]; o[p + c] = z
+        for n, k in v: o[p + c + n] = k[len(z):]
+    return o
 def main():
     ken, sud, osm = sys.argv[1:4]; check = '--check' in sys.argv
     P = json.load(open(os.path.join(ROOT, 'data', 'places.json'), encoding='utf-8')); S, L = json.load(open(sud)); T = table(ken)
@@ -99,6 +115,7 @@ def main():
         p = next((v for k, v in PN.items() if x[1].startswith(k)), 0); v = L.get(x[0]); yl.append('|'.join(pick(x[0], p, sorted(H.get(x[0], [])) + ([v[0]] if v else []), '名所')) if (v or x[0] in H or x[4] > 0 or (x[0], 0) in fix) else '')
     print(dict(st), '読みなし 駅', sum(1 for a, x in zip(ys, P['s']) if not a and KANJI.search(x[0])), '名所', sum(1 for a, x in zip(yl, P['l']) if not a and KANJI.search(x[0])))
     json.dump(weak, open('/tmp/yomi/weak.json', 'w'), ensure_ascii=False) if os.path.isdir('/tmp/yomi') else None
+    m = munis(ken); print('市区町村', len(m))
     if check: return
-    json.dump({'s': ys, 'l': yl}, open(os.path.join(ROOT, 'data', 'yomi.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump({'s': ys, 'l': yl, 'm': m}, open(os.path.join(ROOT, 'data', 'yomi.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 main()

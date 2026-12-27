@@ -28,6 +28,10 @@ const kata = s => s.replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(
         for (const [name, rs] of S) { if (!rs) continue; n++; const t = performance.now(), A = cands(rs[0], true).map(c => c.n); mx = Math.max(mx, performance.now() - t); if (!A.includes(name)) miss.push(name + '=' + rs[0]); } return { n, miss, avg: Math.round((performance.now() - t0) / n), mx: Math.round(mx), none: P.s.filter((x, i) => !YOMI.s[i] && /[一-鿿]/.test(x[0])).map(x => x[0]) }; });
       console.log('INFO 平均' + r.avg + 'ms 最大' + r.mx + 'ms'); ok('全体 ' + r.n + '件：読みで同じ所が出る', r.miss.length <= r.n * .01, r.miss); if (r.miss.length) console.log('INFO 出ない ' + r.miss.slice(0, 40).join(' ')); ok('漢字の駅は全部読みがある', !r.none.length, r.none);
     }
+    if (!m) {/* 全国の市区町村（1,900余り）：公式の読みで打って、その名前が候補（全部）に入るか */
+      const r = await p.evaluate(() => { const Y = fk.pl()[1].m, miss = []; for (const k in Y) { const q = Y[k], w = k.match(/^(?:東京都|北海道|京都府|大阪府|.{2,3}県)(?:(.+?市)(?=.+区$))?(.+)$/); if (!cands(q, true).some(c => c.n === w[2])) miss.push(k + '=' + q); } return { n: Object.keys(Y).length, miss }; });
+      ok('市区町村 ' + r.n + '：読みで同じ所が出る', r.n > 1800 && !r.miss.length, r.miss);
+    }
     await c.close();
   }));
   await b.close(); console.log(bad.length ? 'NG ' + bad.length : '全部 PASS'); process.exit(bad.length ? 1 : 0);
