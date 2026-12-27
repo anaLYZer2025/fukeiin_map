@@ -4231,7 +4231,7 @@ function fitPop(pp){if(!pp||!pp.isOpen()||pp._usr||growPop.dr||(growPop.bar&&pop
  const src=pp._source,ll=src&&src.getLatLng?src.getLatLng():pp.getLatLng(),H=map.getSize().y,ph=r.height;
  for(let z2=Math.ceil(z+.5);z2<=Math.max(z+.5,map.getMaxZoom());z2++){const c=map.unproject(map.project(ll,z2).add([0,H/2-Math.min(ph+24,H-30)]),z2);if(!mb||map._limitCenter(c,z2,mb).distanceTo(c)<1){map.setView(c,z2,{animate:false});return}}}
 map.on('popupopen',e=>{tightOff(e.popup);const pp=e.popup,t0=(pp._fitN=0,pp._usr=0,pp._shr=0,pp._imH=pp._dsH=0,pp._container?.querySelectorAll('.im .imc,.pop .ds').forEach(x=>{x.style.height=x.style.width=x.style.maxHeight=''}),Date.now()),im=pp.getElement()?.querySelector('.im img');
- if(im&&!im.complete)['load','error'].forEach(ev=>im.addEventListener(ev,()=>{if(pp.isOpen()){pp._updateLayout();pp._updatePosition();/* 画像が読めないと「画像を読み込めませんでした」の行で背が伸びる：大きさを決め直す（390×664 の一番長いカードで 12px 足りなかった。12-28） */setTimeout(()=>ev==='error'?popRefit():fitPop(pp),30)}},{once:true}));
+ if(im&&!im.complete)['load','error'].forEach(ev=>im.addEventListener(ev,()=>{if(pp.isOpen()){pp._updateLayout();pp._updatePosition();/* 画像が読めないと「画像を読み込めませんでした」の行で背が伸びる：大きさを決め直す（390×664 の一番長いカードで 12px 足りなかった。12-28） */setTimeout(()=>{if(ev==='error')pp._shr=0;fitPop(pp)},30)}},{once:true}));
  requestAnimationFrame(()=>requestAnimationFrame(()=>fitPop(pp)));setTimeout(()=>fitPop(pp),350);
  /* 移動が終わった後にも、開いて2秒以内なら上が切れていないか確かめる */
  const me=()=>{if(Date.now()-t0>2000||!pp.isOpen())return map.off('moveend',me);setTimeout(()=>fitPop(pp),30)};map.on('moveend',me)});
