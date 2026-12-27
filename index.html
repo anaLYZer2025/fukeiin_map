@@ -1702,7 +1702,7 @@ const map=L.map('map',{zoomSnap:0,zoomDelta:1,wheelPxPerZoomLevel:24,wheelDeboun
    それ以外は従来どおりゆっくり飛ぶ。一覧・検索・マイリスト・市区町村・県の切り替えなど flyTo / flyToBounds を使う所すべてに効く */
 {const F0=map.flyTo.bind(map),FB0=map.flyToBounds.bind(map);let _ft=0;
  const far=(c,z)=>{const sz=map.getSize();return map.latLngToContainerPoint(c).distanceTo(sz.divideBy(2))>1.5*Math.max(sz.x,sz.y)||Math.abs(z-map.getZoom())>=2};
- const fade=(c,z)=>{const el=map.getContainer(),t=++_ft;el.classList.add('mfade');setTimeout(()=>{if(t!==_ft)return;map.setView(c,z,{animate:false});requestAnimationFrame(()=>el.classList.remove('mfade'))},220);return map};
+ const fade=(c,z)=>{const el=map.getContainer(),t=++_ft;el.classList.add('mfade');setTimeout(()=>{if(t!==_ft)return;map.setView(c,z,{animate:false});requestAnimationFrame(()=>el.classList.remove('mfade'))},220);return map};map._fadeStop=()=>{_ft++;map.getContainer().classList.remove('mfade')};
  map.flyTo=(c,z,o)=>{c=L.latLng(c);z=z===undefined?map.getZoom():z;return far(c,z)?fade(c,z):F0(c,z,o)};
  map.flyToBounds=(b,o)=>{b=L.latLngBounds(b);o=o||{};const pd=L.point(o.padding||[0,0]),z=Math.min(map.getBoundsZoom(b,false,pd.multiplyBy(2)),o.maxZoom||99),c=b.getCenter();return far(c,z)?fade(c,z):FB0(b,o)}}
 /* 世界地図まで引けないよう、日本周辺だけに制限（与那国・沖ノ鳥島・南鳥島・北海道まで入る範囲） */
@@ -1967,11 +1967,14 @@ function prefFavTag(id){if(!DATA[id])return '';const w=favIn('want',id),b=favIn(
 function natZ(){const z=map.getZoom(),c=map.getContainer().classList;c.toggle('natm',z>=7&&z<9);c.toggle('natz',z>=9);c.toggle('kmoff',z<12)}
 /* 🔍の後、スマホでは検索欄を画面の上に寄せて結果を見せる（前は地図に点が増えるだけで、一覧は画面の下だった。Alice 12-23） */
 function resScroll(){if(!query&&!galFOn()||!matchMedia('(max-width:820px)').matches)return;const h=location.hash,q=query;setTimeout(()=>{const t=document.querySelector('#side .qtabs');if(!t||location.hash!==h||query!==q)return;srxSync();const sx=side.querySelector('.pane.srxp'),y=Math.max(0,sx?sx.getBoundingClientRect().top+scrollY:t.getBoundingClientRect().top+scrollY-8);if(y>scrollY+4)scrollTo({top:y,behavior:calm()?'auto':'smooth'})},80)}
-function hMap(on){const c=document.body.classList;if(c.contains('hmap')===on)return;c.toggle('hmap',on);if(!map._loaded)map._sizeChanged=true;/* 初回は地図の読み込み前で invalidateSize が効かず、九州が切れた。読み込み後に付けると resize が飛ばず、背景地図が県境とずれる */map.invalidateSize({pan:false})}
+/* 拡大・縮小のアニメの途中でページが変わると、Leaflet は新しい範囲への移動を無視する（全国に戻ったのに前の県の縮尺のまま。ZZ298）。先にアニメを終わらせ、
+   0.2秒後に切り替える予約（絞り込みの後など）も取り消す。県のページは、動いている地図を引き継ぐ時（keepView）だけそのまま */
+function zoomDone(){if(map._animatingZoom)map._onZoomTransitionEnd();map._fadeStop()}
+function hMap(on){if(on)zoomDone();const c=document.body.classList;if(c.contains('hmap')===on)return;c.toggle('hmap',on);if(!map._loaded)map._sizeChanged=true;/* 初回は地図の読み込み前で invalidateSize が効かず、九州が切れた。読み込み後に付けると resize が飛ばず、背景地図が県境とずれる */map.invalidateSize({pan:false})}
 /* 全国の地方名・地方ページの県名。検索結果の点をよける（Alice 12-27「文字を避けられないか、点が多い県で字が跳ねないように」）：
    いつもの場所に点が無ければ動かさない。あれば、その地方・県の中（だめなら、すぐ横の海）で点にかからない一番近い場所へ。全部ふさがっていれば、かかる点が一番少ない場所（点はいつも字の上）。画面の外・ボタンの下・小さな島の上には置かない。
    場所は結果が変わった時に1回だけ、ページを開いた時の縮尺で決める。近づくほど点は字から離れるので、動かしても拡大しても選び直さない */
-let rgLs=[],rgHome=null,rgHz=0,rgWait=false;
+let rgLs=[],rgHome=null,rgHz=0,rgWait=false,rgT=0;
 function rgName(n,ll,fs){rgLs.push({n,ll,fs,t:L.tooltip({permanent:true,direction:'center',className:'rg',pane:'rgLbl',interactive:false}).setLatLng(ll).setContent(n).addTo(layers)})}
 function rgPlace(){if(cur!=='japan'&&cur!=='region'||!rgLs.length||!rgHome)return;
  /* 入力中（🔍の前）は点が一時消えるだけなので、そのまま */if(query&&searchAll&&!chipQuery&&!aCommit)return;
@@ -2074,7 +2077,7 @@ const muCity=n=>{const w=/^(.+?市)(.+区)$/.exec(n);return w?w[1]:''},/* 郡名
 function muHit(o){const n=muMap(muF.k).get(o.id);return !!n&&(muF.s.has(n)||muF.s.has(muCity(n)))}
 /* 選んだものの短い名前：1つ目＋「+n」 */const plus=a=>a.length>1?a[0]+' +'+(a.length-1):a[0]||'';
 function muLabel(){return muF?plus([...muF.s].map(muShort)):''}
-function areaRender(){lrQ=[];areaRender0();rgPlace();hvRow()}
+function areaRender(){lrQ=[];areaRender0();rgPlace();/* 念のため：落ち着いてから名前を地図に合わせ直す（iPhone で一度ずれたまま残った。ZZ298） */clearTimeout(rgT);rgT=setTimeout(()=>{if(!map._animatingZoom)rgLs.forEach(g=>g.t._map&&g.t._updatePosition())},500);hvRow()}
 function areaRender0(){mpOn=false;/* 分割版：県ページへ移る途中（県のデータを読んでいる間）は、全国・地方の一覧を描かない（一瞬だけ全国の結果が見えるのを防ぐ） */if(LZ&&/^#pref-\d+$/.test(location.hash)&&cur!=='pref')return;if(LZ&&query&&!lzSOk()){lzWaitS(()=>areaRender());return}if(!query&&galFOn()&&lzWaitA())return;const ul=document.getElementById('list');if(!ul)return;const grid=side.querySelector('.grid'),hit=document.getElementById('hit');hoQ();
  areaLayer.clearLayers();aGs=new Map();aBig=null;document.getElementById('qstop').hidden=!query;
  if(!query&&!galFOn()){ul.hidden=true;ul.innerHTML='';grid.style.display='';hit.textContent='';galSync([],false);regionDots();return}
@@ -2662,7 +2665,7 @@ function buildMask(id,set){if(_mask)layers.removeLayer(_mask);Object.values(_fov
  _mask.bringToBack();Object.values(_fov).forEach(l=>l.bringToBack());_maskSet=set}
 function maskNear(){if(cur!=='pref'||!_maskSet||!MUNI[curPref])return;const need=litNear(map.getBounds().pad(1));if([...need].some(p=>!_maskSet.has(p))){buildMask(curPref,new Set([..._maskSet,...need]));FW={};fadeW()}}map.on('moveend',maskNear);
 function viewPref(id){
- id=+id;const r=regionOf[id];if(!r)return viewJapan();if(cur!=='pref')fltReset();if(muF&&muF.k!==id)muF=null;hMap(false);
+ id=+id;const r=regionOf[id];if(!r)return viewJapan();if(cur!=='pref')fltReset();if(muF&&muF.k!==id)muF=null;if(!keepView)zoomDone();hMap(false);
  islArea=null;islSaved=null;{const lp=map.getPane('muniLbl');if(lp)lp.style.display=''}
  if(cur==='pref'&&curPref&&curPref!==id&&Object.keys(FW).length){/* 県→県：前の明るさから新しい明るさへ 0.7 秒で（Alice 12-21） */_fw0=Object.assign({},FW);_fin=performance.now();_finP=2}
  if(cur==='region'||cur==='japan'){_fw0=null;_fin=performance.now();_finP=2;const P=map.getPane('overlayPane');P.style.transition='none';P.style.opacity=0;requestAnimationFrame(()=>requestAnimationFrame(()=>{P.style.transition='opacity .7s';P.style.opacity=1}))}/* 県の面（薄いクリーム色）と暗い覆いもゆっくり出す *//* 地方・全国（全部明るい）から入ったら、0.7 秒かけて暗くする */

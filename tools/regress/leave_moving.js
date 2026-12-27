@@ -1,0 +1,10 @@
+#!/usr/bin/env node
+/* 地図が動いている途中で「全国」を押しても、全国が収まり、地方名が地図と合っているか（ZZ298）。絞り込み・拡大の直後 0〜1秒に押す。
+   使い方: node tools/regress/leave_moving.js [http://localhost:8765/] （約30秒。失敗で終了コード1） */
+const {chromium}=require('playwright');const U=process.argv[2]||'http://localhost:8765/';let bad=0;(async()=>{const b=await chromium.launch(),J=[];for(const mode of ['絞り込み','拡大'])for(const d of [0,60,120,180,250,350,600,1000])J.push([mode,d]);
+await Promise.all([0,1,2].map(async()=>{while(J.length){const [mode,d]=J.shift(),c=await b.newContext({viewport:{width:390,height:760},isMobile:true,hasTouch:true,locale:'ja-JP'}),p=await c.newPage();await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.addInitScript(()=>{for(const k of ['hint','swipe-hint','zoom-hint','thhint','intro','lsbub','locbub'])localStorage.setItem(`fukeiin-${k}-v1`,'1')});
+await p.goto(U+'#pref-29');await p.waitForFunction(()=>window.fk&&fk.map._loaded);await p.waitForTimeout(1800);
+const r=await p.evaluate(async([mode,d])=>{const W=t=>new Promise(r=>setTimeout(r,t)),ck=(re,s='button,a')=>{const e=[...document.querySelectorAll(s)].find(e=>re.test(e.textContent.trim())&&e.offsetParent);if(!e)throw Error('no '+re);e.click()};
+if(mode==='絞り込み'){ck(/^絞り込み/);await W(500);for(const n of [/^駅近/,/^変形印/])ck(n,'.bsheet button,.bsheet label');await W(300);ck(/適用|表示/,'.bsheet button')}else fk.map.setZoom(fk.map.getZoom()+2);
+await W(d);ck(/^全国$/);await W(1500);const m=fk.map,R=m.getContainer().getBoundingClientRect();let gap=0,n=0;m.eachLayer(l=>{if(l.options&&l.options.className==='rg'&&l.getElement&&l.getElement()){n++;const e=l.getElement().getBoundingClientRect(),q=m.latLngToContainerPoint(l.getLatLng());gap=Math.max(gap,Math.hypot(e.left+e.width/2-R.left-q.x,e.top+e.height/2-R.top-q.y))}});
+return {z:m.getZoom(),all:m.getBounds().contains([[31.5,130.5],[45,142]]),n,gap,fade:m.getContainer().classList.contains('mfade')}},[mode,d]).catch(e=>({e:e.message}));const ok=r.all&&r.n===8&&r.gap<2&&!r.fade;if(!ok)bad++;console.log(ok?'PASS':'FAIL',mode,d+'ms',ok?'':JSON.stringify(r));await c.close()}}));await b.close();console.log(bad?`FAIL ${bad}`:'ALL PASS');process.exit(bad?1:0)})()
