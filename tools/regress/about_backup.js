@@ -39,6 +39,13 @@ async function run(b, W, cs) {
     await noOver('開いた後', S);
     ok('一番下のリンクまで見られる', await p.evaluate(() => { const a = document.querySelector('.bsheet .fkm a'); a.scrollIntoView({ block: 'end' }); const r = a.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1; }));
     await shot('2_about_open'); await p.click(X); await w(200);
+    /* リンクが長い時（ZZ317 第40条）：案内は残し、書き出すボタンは1つだけ。見出しの下4px・節の間14px */
+    { const a = await p.evaluate(() => Object.values(fk.data().DATA).flat().map(o => o.id).filter((x, i) => i * 7919 % 23 < 7)); await setML({ want: a.filter((x, i) => i % 3), been: a.filter((x, i) => i * 17 % 5 < 2) }); }
+    await open('', '#bkd'); await p.evaluate(() => openBackup()); await w(300); t = await T(S);
+    ok('長いリンク：案内は残り、同じボタンは1つ', t.includes('リンクが長いため、ファイルでのバックアップをおすすめします。\n復元用リンクをコピー\nファイルで') && !t.includes('ファイルに保存') && await p.evaluate(() => document.querySelectorAll('.bsheet [data-bk=exp]').length === 1), t);
+    const sp = await p.evaluate(() => { const g = e => e.getBoundingClientRect(), b = [...document.querySelectorAll('.bsheet b.nh')]; return [getComputedStyle(b[0]).marginBottom, getComputedStyle(b[1]).marginBottom, g(b[1]).top - g(document.querySelector('.bsheet .bksv')).bottom, g(document.querySelector('.bsheet .bkt')).top - g(b[1]).bottom]; });
+    ok('間隔 4px・14px', sp.join() === '4px,4px,14,4', sp); await noOver('長いリンク', S); await shot('10_long', S);
+    await p.evaluate(k => localStorage.removeItem(k), ML); await open('', '#bkd');
     /* 一番下の欄 */
     await p.click('#fkd>summary'); await w(700);
     t = await T('#fkd'); ok('欄も同じ文', t.includes('集めてみませんか？\n風景印の押印例\nもっと詳しく'), t);
@@ -64,7 +71,7 @@ async function run(b, W, cs) {
       await c2.route(/^https?:\/\/(?!localhost)/, r => r.abort());
       const q = await c2.newPage(); q.setDefaultTimeout(12000);
       await q.goto(U + '#pref-29'); await q.waitForFunction(() => window.fk && document.querySelector('#list button[data-id]')); await q.waitForTimeout(1500);
-      await q.evaluate(() => findDot(+document.querySelector('#list>li>button[data-id]').dataset.id).openPopup()); await q.waitForTimeout(1100);/* 最初の案内は地図のカードから記録した時に出る */
+      await q.evaluate(() => { findDot(+document.querySelector('#list>li>button[data-id]').dataset.id).openPopup(); }); await q.waitForTimeout(1100);/* 最初の案内は地図のカードから記録した時に出る */
       await q.evaluate(k => document.querySelector(`.pop .fv[data-fav=${k}]`).click(), k); await q.waitForSelector('.toast.stk', { timeout: 5000 }).catch(() => {}); await q.waitForTimeout(300);
       const Q = s => q.evaluate(s => { const e = document.querySelector(s); return e ? e.innerText.replace(/\n+/g, '\n').replace('✕', '').trim() : ''; }, s);
       t = await Q('.toast.stk'); ok('最初の記録 ' + k, t === h + '\n記録はこのブラウザにのみ保存されます。\n詳しくはこちら', t);
