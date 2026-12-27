@@ -4025,7 +4025,7 @@ function ashSet(on){if(ashOn===on)return;ashOn=on;try{localStorage.setItem('fuke
 function ashShot(){return new Promise(res=>{const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
  const ink='#1f2a3a',mute='#6b7686',bg='#f6f4ee',font=(w,s)=>`${w} ${s}px "Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic",sans-serif`;
  g.fillStyle=bg;g.fillRect(0,0,W,H);let nP=0,nO=0;const cnt={};JAPAN.features.forEach(f=>{const k=f.properties.id,n=ashPrefCnt(k);cnt[k]=n;if(n){nP++;nO+=n}});
- g.fillStyle=mute;g.font=font(500,34);g.fillText('わたしの風景印マップ',72,110);
+ g.fillStyle=mute;g.font=font(700,34);g.fillText('わたしの風景印マップ',72,110);
  const now=new Date(),ds=`${now.getFullYear()}.${now.getMonth()+1}.${now.getDate()}`;
  {const cx=190,cy=262,R=106,red='#c8402a';g.save();g.translate(cx,cy);g.rotate(-0.08);g.strokeStyle=red;g.fillStyle=red;g.globalAlpha=.92;
   g.lineWidth=5;g.beginPath();g.arc(0,0,R,0,7);g.stroke();g.lineWidth=1.8;g.beginPath();g.arc(0,0,R-10,0,7);g.stroke();
