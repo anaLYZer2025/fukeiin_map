@@ -22,3 +22,11 @@
 - 3か所以上・5km 以上に散らばる記事（チェーン・団体・大学・街道・古墳群）→ same_title_report.json の review_multi で復核。店・銀行・会社・ホテルは人気を持たず、人気 0 の点としても残さない。
 - 一致する点がなく全部 5km 以内（金閣寺 ↔ 鹿苑寺）→ 従来どおり1点が人気を持つ。
 - 報告 same_title_report.json：review_multi（復核）、merged（まとめた id）、zero_popularity（人気を外した点と理由）、dropped（落とした店など）。
+
+## 読み data/yomi.json（かなで打っても見つかるように。Alice 2026-12-27）
+places.json を直したら必ず作り直す（同じ順の配列。件数が違うと tools/split.js が止まる）。
+1. 日本郵便の郵便番号データ（UTF-8 の utf_ken_all.zip、https://www.post.japanpost.jp/service/search/zipcode/download/utf-zip.html）
+2. Sudachi core の読み sud.json（[駅, 名所]。駅は「〇〇駅」と「〇〇」の2通り）、OSM の name:ja-Hira（osm_raw.json）
+3. `python3 -I tools/places/yomi.py utf_ken_all.csv sud.json osm_raw.json`
+違う読みを見つけたら tools/places/yomi_fix.tsv に1行足して 3 をやり直す。解析だけの読み（名所の多く）には間違いが残っている。
+点検：`node tools/regress/place_yomi.js URL`。
