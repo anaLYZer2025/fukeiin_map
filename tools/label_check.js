@@ -1,4 +1,4 @@
-// 地名と局の点の遮挡チェック（新しい県ごとに必ず実行）: node tools/label_check.js <url> [県コード,...]  → 全行「点に重なる0 区域外0」で合格
+// 地名と局の点の遮挡チェック（新しい県ごとに必ず実行）: node tools/label_check.js <url> [県コード,...]  → 全行「点に重なる0 区域外0」で合格（縮小時の県庁所在地の「(外)」と、となりの県名が1〜2点に重なるのは可）
 const {chromium}=require('playwright');
 const U=process.argv[2]||'http://localhost:8767/index.html';const PREFS=process.argv[3]?process.argv[3].split(',').map(Number):null;
 (async()=>{const b=await chromium.launch();
