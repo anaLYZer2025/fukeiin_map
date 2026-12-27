@@ -808,7 +808,8 @@ aside details.note>summary{min-height:36px;box-sizing:border-box;padding:8px 16p
 .lzep p{margin:6px 0;font-size:14px;line-height:1.7}.lzep button{all:unset;cursor:pointer;color:#2a6fd6;text-decoration:underline;text-underline-offset:3px;font-size:14px}
 #list li.lzerr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;font-size:13px;color:var(--mute)}#list li.lzerr button{all:unset;cursor:pointer;color:#2a6fd6;text-decoration:underline;text-underline-offset:3px;font-size:13px}
 .lzh{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:1200;white-space:nowrap;background:rgba(31,42,58,.88);color:#fff;font-size:12px;line-height:1;padding:7px 12px;border-radius:999px;pointer-events:none}
-.toast.stk{pointer-events:auto;text-align:left;width:auto;max-width:440px;padding:12px 40px 12px 16px;line-height:1.6}.toast.stk b{font-weight:700}
+.toast.stk{pointer-events:auto;text-align:left;width:auto;max-width:440px;padding:12px 40px 12px 16px;line-height:1.6}.bcard dl.tbd{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0 16px;font-size:14px}.tbd dt{grid-column:1;color:var(--mute)}.tbd dd{grid-column:2;margin:0;overflow-wrap:anywhere}.tbd small{display:inline-block;width:5.2em;color:var(--mute);font-size:12px}
+.toast.stk b{font-weight:700;display:inline-block;margin-bottom:4px}
 .toast .tx{all:unset;position:absolute;top:6px;right:6px;width:30px;height:30px;text-align:center;line-height:30px;cursor:pointer;opacity:.75;font-size:14px}
 .toast.stk .tlr{text-align:right;margin:4px -24px 0 0}.toast.stk .tlk{margin:0}
 details.note ul.bul,.bcard ul.bul{margin:2px 0 4px;padding-inline-start:1.3em}ul.bul li{display:list-item;list-style:disc;border:0;padding:0;font-size:inherit;color:inherit}
@@ -1796,15 +1797,15 @@ const HENKEI=new Set([1010,1013,1014,1015,1016,1040,10879,10890,10920,10931,1098
    自分の直前の保存が入っていなければ、その変更だけをもう一度当てる（stRedo）。当て直しは navigator.locks がある所では1つのタブずつ。ないブラウザでも同じ計算を時間をおいて行う。
    S = {k:保存キー, raw:前に読み書きした文字列, w, pend:直前の自分の保存, parse, str, get, set, merge}
    保存できなかった時は、画面の中身も最後に保存できた内容へ戻す（GPT ZZ312：★ が付いたまま、開き直すと消えていた）。呼ぶ側は saveFail を出すだけでよい */
-const ST_TAB='t'+Math.random().toString(36).slice(2,8),ST_KEEP=20000;let stSeq=0;const stAll=[];
+const ST_TAB='t'+Math.random().toString(36).slice(2,8),ST_KEEP=120000/* 端末が重いと、別のタブの知らせが数十秒おくれて届く */,ST_CLR='fukeiin-clr-v1';let stSeq=0;const stAll=[];
 const stHas=(w,t,n)=>!!w&&w[t]>=n;
 /* w の最後が書いたタブ。古いタブの分は40個まで */
 function stBump(w){const o={};Object.keys(w||{}).filter(k=>k!==ST_TAB).slice(-39).forEach(k=>o[k]=w[k]);o[ST_TAB]=++stSeq;return o}
 function stW(raw){try{const w=JSON.parse(raw).w;return w&&typeof w==='object'&&!Array.isArray(w)?w:{}}catch(e){return{}}}
 /* 中身が同じか（リストの版 v・時刻 m は比べない） */const stKey=(S,x)=>S.key?S.key(x):S.str(x);
 /* ほぼ同時の保存で上書きされた自分の変更を当て直す。中身が変わらなければ何もしない（タブ同士で書き合いにならない） */
-function stRedo(S,raw,c){const now=Date.now();S.pend=S.pend.filter(o=>now-o.t<ST_KEEP);if(raw===null)S.pend=[];if(!S.pend.length)return c;const w=stW(raw);S.pend.forEach(o=>{if(stHas(w,ST_TAB,o.n))return;const b=S.parse(o.b),a=S.parse(o.a);if(b&&a)c=S.merge(b,a,c)});return c}
-function stPut(S,raw,x,w){const w2=stBump(w),v=S.str(x,w2);localStorage.setItem(S.k,v);if(localStorage.getItem(S.k)!==v)return false;/* 当て直した分は、この1回にまとめて入っている */S.pend=S.pend.filter(o=>stHas(w,ST_TAB,o.n));S.pend.push({n:stSeq,t:Date.now(),b:raw,a:v});while(S.pend.length>300||S.pend.length>8&&S.pend.length*v.length>2e7)S.pend.shift();S.raw=v;stLater();return true}
+function stRedo(S,raw,c){const now=Date.now();const cl=+localStorage.getItem(ST_CLR)||0;/* 「すべて消去」より前の保存は当て直さない（止まっていたタブが消した記録を戻さないように） */S.pend=S.pend.filter(o=>now-o.t<ST_KEEP&&o.t>cl);if(raw===null)S.pend=[];if(!S.pend.length)return c;const w=stW(raw);S.pend.forEach(o=>{if(stHas(w,ST_TAB,o.n))return;const b=S.parse(o.b),a=S.parse(o.a);if(b&&a)c=S.merge(b,a,c)});return c}
+function stPut(S,raw,x,w){const w2=stBump(w),v=S.str(x,w2);localStorage.setItem(S.k,v);if(localStorage.getItem(S.k)!==v)return false;S.pend.push({n:stSeq,t:Date.now(),b:raw,a:v});while(S.pend.length>300||S.pend.length>8&&S.pend.length*v.length>2e7)S.pend.shift();S.raw=v;stLater();return true}
 function stSave(S){try{const raw=localStorage.getItem(S.k),me=S.get();let x=me;
   if(raw!==S.raw){const c=S.parse(raw),b=S.parse(S.raw);if(c&&b)x=S.merge(b,me,stRedo(S,raw,c))}
   if(!stPut(S,raw,x,stW(raw)))throw 0;S.set(x);if(x!==me)stShow();return true}catch(e){S.set(S.parse(S.raw)||S.parse(null));return false}}
@@ -1893,13 +1894,25 @@ const srxT=()=>query||place||aPlace?'検索をやめる':'絞り込みをやめ�
    検索結果が出た時に同じ URL の履歴を1段だけ積む（state.fkS）。戻るでその段が外れたら検索をやめる。
    ✕・「‹ 検索をやめる」で自分でやめた時は、積んだ段を1段戻して履歴を増やさない。語を替えて検索し直しても段は増えない */
 let sbkIg=0,sbkPop=0,sbkH=location.hash;const hSt=()=>history.state||{};
+/* サイトの中のボタンでは、サイトの外へ出ない（Alice 12-27：iPhone でマイリストの ✕ を押すと Google の検索結果へ出た。GPT ZZ308）。
+   履歴の1段ごとに「サイトの中で何段目か」（state.fkD。入ってきた段が0）と、その時の履歴の長さ（fkP）を付ける。戻るのは必ず hBack から：前の段がこのサイトの物と確かめられる時だけ戻り、分からなければ false（呼んだ側がサイトの中で移る）。
+   hBack(段数,1) は ✕・‹ 用で、前に押した分の戻るが終わるまで、続けて押した分は無視する（2回押すと2段戻って外へ出ていた）。ブラウザ自身の戻るは今までどおり */
+let hD=0,hP=history.length,hL=hP,hI=window.navigation?.currentEntry?.index,hW=null;{const s=hSt();if(s.fkP&&s.fkP<=hP){hD=s.fkD||0;hP=s.fkP}}
+const hMk=()=>({fkD:hD,fkP:hP}),hCan=(n=1)=>{const i=window.navigation?.currentEntry?.index;return hD>=n&&!(i!=null&&i<n)};
+function hPush(x){hD++;history.pushState({...hSt(),...x,fkD:hD},'',location.href);hP=hL=history.length;hI=window.navigation?.currentEntry?.index;history.replaceState({...hSt(),fkP:hP},'',location.href)}
+/* # が変わって新しい段になった時。読み込み中などは、ブラウザが段を増やさずに置き換えることがある（置き換えなら false） */
+function hNew(){const L=history.length,i=window.navigation?.currentEntry?.index,p=i!=null&&hI!=null?i>hI:L===hP+1||L<hL;if(p){hD++;hP=L}hL=L;hI=i;return p}
+function hBack(n,leave){n=n||1;const w=hW&&Date.now()-hW.t<4000?hW:null;if(leave&&w&&w.leave)return true;const k=n+(w?w.n:0);if(!hCan(k))return false;hW={t:Date.now(),n:k,leave:!!leave||!!(w&&w.leave)};history.go(-n);return true}
+/* 前の段が無い（または分からない）時：移らずに、いちばん上の段の印だけ外す。go＝戻るを押したのと同じ動きをさせる */
+function hStrip(go){const s={...hSt()},k=['fkB','fkV','fkH','fkC','fkS'].find(k=>s[k]);if(!k)return;delete s[k];history.replaceState(s,'',location.href);if(go)dispatchEvent(new PopStateEvent('popstate',{state:s}))}
+addEventListener('popstate',()=>{const s=hSt();if(s.fkP){hD=s.fkD||0;hP=s.fkP;hL=history.length;hI=window.navigation?.currentEntry?.index}if(location.hash===navH)hW=null},true);addEventListener('pageshow',()=>{hW=null});
 /* 開いている窓（絞り込み・市区町村・一括追加など .bsheet と .shot）も1段（state.fkB）：ブラウザの戻るは、後ろのページを動かさずに窓だけ閉じる（12-27。スマホの閲覧履歴と同じ）。
    ✕・適用などで閉じた時は、その段を消す。適用が検索や「地図へ」の段を作る時は、窓の段をそのまま使う（stPush） */
 let shOn=false,shBk=0,shH='';const shQ=[],shEl=()=>document.querySelector('.bsheet:not([data-nb]),.shot'),shWait=f=>shBk&&shQ.push(f);
-function stPush(x){const s=hSt();if(s.fkB)history.replaceState({...s,fkB:undefined,...x},'',location.href);else history.pushState({...s,...x},'',location.href)}
-/* 上の段を1つ消す。窓の段が残っていれば一緒に */function stPop(){sbkIg=1;history.go(hSt().fkB?-2:-1)}
-function shBack(){shBk=1;history.back()}
-new MutationObserver(()=>{const on=!!shEl();if(on===shOn)return;shOn=on;try{if(on){shH=location.href;if(!hSt().fkB)history.pushState({...hSt(),fkB:1},'',location.href)}else if(hSt().fkB&&!sbkIg&&!shBk){if(location.href===shH)shBack();else history.replaceState({...hSt(),fkB:undefined},'',location.href)}}catch(e){}}).observe(document.body,{childList:true});
+function stPush(x){const s=hSt();if(s.fkB)history.replaceState({...s,fkB:undefined,...x},'',location.href);else hPush(x)}
+/* 上の段を1つ消す。窓の段が残っていれば一緒に */function stPop(){sbkIg=1;if(!hBack(hSt().fkB?2:1)){sbkIg=0;if(hSt().fkB)hStrip();hStrip()}}
+function shBack(){shBk=1;if(!hBack()){shBk=0;hStrip();shQ.splice(0).forEach(f=>f())}}
+new MutationObserver(()=>{const on=!!shEl();if(on===shOn)return;shOn=on;try{if(on){shH=location.href;if(!hSt().fkB)hPush({fkB:1})}else if(hSt().fkB&&!sbkIg&&!shBk){if(location.href===shH)shBack();else history.replaceState({...hSt(),fkB:undefined},'',location.href)}}catch(e){}}).observe(document.body,{childList:true});
 try{if(hSt().fkB)history.replaceState({...hSt(),fkB:undefined},'',location.href)}catch(e){}
 function sbkStep(on){if(shWait(()=>sbkStep(on)))return;try{if(on){if(!hSt().fkS)stPush({fkS:1})}else if(hSt().fkS&&!sbkPop&&!navBusy&&location.hash===sbkH)stPop()}catch(e){}}
 /* 図案を押すと、その場で黒い背景に大きく（カード・展開した行とも。Alice 12-24・GPT ZZ178）。2本指・ホイールで拡大、拡大中はずらせる。
@@ -1924,8 +1937,8 @@ function imvOpen(a){if(imvX||imvIg)return;const t=a.querySelector('img'),d=docum
  ['touchstart','touchmove','gesturestart'].forEach(k=>d.addEventListener(k,e=>{e.stopPropagation();if(k!=='touchstart'&&e.cancelable)e.preventDefault()},{passive:false}));
  /* ずらした・つまんだ指を離しただけでは閉じない */d.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('a'))return;if(e.target.closest('.vx')||!mv||!e.detail)close()});
  const rs=()=>draw(),key=e=>{if(e.key==='Tab'){const f=[...d.querySelectorAll('a,button')],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}else if(e.key==='Escape'){e.preventDefault();close()}else if(e.key==='Enter'||e.key===' '){e.stopImmediatePropagation();return}else if(e.ctrlKey||e.metaKey)return;e.stopImmediatePropagation()};
- let step=0;const close=pop=>{if(imvX!==close)return;imvX=null;d.remove();removeEventListener('keydown',key,true);removeEventListener('resize',rs);if(a.isConnected)a.focus({preventScroll:true});if(pop!==1&&step&&hSt().fkV){imvIg=1;history.back()}};
- imvX=close;addEventListener('keydown',key,true);addEventListener('resize',rs);document.body.appendChild(d);d.querySelector('.vx').focus({preventScroll:true});try{history.pushState({...hSt(),fkV:1},'',location.href);step=1}catch(e){}}
+ let step=0;const close=pop=>{if(imvX!==close)return;imvX=null;d.remove();removeEventListener('keydown',key,true);removeEventListener('resize',rs);if(a.isConnected)a.focus({preventScroll:true});if(pop!==1&&step&&hSt().fkV){imvIg=1;if(!hBack()){imvIg=0;hStrip()}}};
+ imvX=close;addEventListener('keydown',key,true);addEventListener('resize',rs);document.body.appendChild(d);d.querySelector('.vx').focus({preventScroll:true});try{hPush({fkV:1});step=1}catch(e){}}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.im[href]');if(!a||e.button||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();e.stopImmediatePropagation();imvOpen(a)},true);
 /* スマホの「地図へ」も1段（state.fkC）：戻ると一覧・ギャラリーの元の行へ */
 function lbkStep(on){if(shWait(()=>lbkStep(on)))return;try{if(on){if(!hSt().fkC)stPush({fkC:1})}else if(hSt().fkC&&!navBusy&&location.hash===sbkH)stPop()}catch(e){}}
@@ -1935,8 +1948,8 @@ addEventListener('popstate',()=>{setTimeout(navLbl,0);if(sbkIg){sbkIg=0;return}i
 /* ===== 戻る（Alice 12-24・GPT ZZ208）：「‹」・マイリストの✕・ブラウザの戻るは、どれも「直前の画面」へ。上の階層へは道のりを押す。
    履歴の1段ごとに番号（state.fkN）を付け、離れる時の画面（検索・絞り込み・ギャラリー・一覧の位置・地図・マイリストのタブ）を覚えておき、戻った時にそのまま出す。
    直前の画面が無い時（共有リンクなどで直接開いた時）だけ、「‹」は上の階層へ */
-let navPos=hSt().fkN||1,navH=location.hash,navIn=null,navPre=null,navBusy=false,navRep=false,navAfter=null;const navS={};
-try{if(!hSt().fkN)history.replaceState({...hSt(),fkN:navPos},'',location.href)}catch(e){}
+let navPos=hD>0&&hSt().fkN||1,navAt=0,navH=location.hash,navIn=null,navPre=null,navBusy=false,navRep=false,navAfter=null;const navS={};
+try{history.replaceState({...hSt(),fkN:navPos,...hMk()},'',location.href)}catch(e){}
 /* 戻る・進むの時にブラウザが先に頁を動かすと、離れる画面の位置を覚えられない。再読込の時だけブラウザに任せる */
 try{history.scrollRestoration='manual';addEventListener('pagehide',()=>{history.scrollRestoration='auto'});addEventListener('pageshow',()=>{history.scrollRestoration='manual'})}catch(e){}
 /* カードから別の県へ切り替えた時は、戻ると 1.そのカード 2.元の検索結果 の順（Alice 12-24・GPT ZZ222）。地図で次々に開いた途中のカードは数えない */
@@ -1956,18 +1969,18 @@ function navSnap(){const g=document.getElementById('gview'),sd=side,ss=srchSnap(
 /* 地図が先に動く移り方（となりの県・「〇〇に切り替える」）は、動く前に覚える */
 function navMark(){navPre=map._loaded?navSnap():null}
 addEventListener('hashchange',()=>{navBusy=true;setTimeout(()=>{navBusy=false},0);const p=navPre&&navPre.h===navH&&Date.now()-navPre.t<9000?navPre:null;navPre=null;cOn=null;cLs=null;if(!navRep&&map._loaded)navS[navPos]=p||navSnap();/* 都道府県の絞り込みだけは行き先と食い違うので外す。ほかの条件は持っていき、持ってきた条件の一覧は「戻る」で直前の画面へ（検索の段を積まない） */if(location.hash!=='#mylist')gPrefs.clear();if(!hSt().fkN&&!/^#(pref-|mylist)/.test(location.hash)&&(fFew()||unvOnly)){srxS=true;setTimeout(()=>{if(srxOn()&&!phHd.matches)setCrumbs(crParts)},0)}const n=hSt().fkN;navIn=null;
- if(navRep){navRep=false;try{history.replaceState({...hSt(),fkN:navPos},'',location.href)}catch(e){}}
+ if(navRep){navRep=false;hL=history.length;try{history.replaceState({...hSt(),fkN:navPos,...hMk()},'',location.href)}catch(e){}}
  else if(n){navPos=n;navIn=navS[n]&&navS[n].h===location.hash?navS[n]:null}
- else{navPos++;try{history.replaceState({...hSt(),fkN:navPos},'',location.href)}catch(e){}}
- navH=location.hash},true);
+ else{if(hNew())navPos++;try{history.replaceState({...hSt(),fkN:navPos,...hMk()},'',location.href)}catch(e){}}
+ navH=location.hash;navAt=Date.now();hW=null},true);
 /* PC：左上は上の階層（Alice 12-21・12-27）。「ギャラリーに戻る」が出ていて、その前に戻れる画面が無い時は、左上は「‹ 関東」のまま上の階層へ */
 const navUp=()=>innerWidth>820&&!!document.getElementById('lbk')&&navPos<2&&!hSt().fkS&&!cOn&&crParts.length>1;
-function navBack(){if(navUp()){window._noBack=1;map.closePopup();window._noBack=0;location.hash=crParts[crParts.length-2][1];return}const lb=document.getElementById('lbk');if((cOn||cLs)&&hSt().fkC){history.back();return}if(lb){lb.click();return}
+function navBack(){if(navUp()){window._noBack=1;map.closePopup();window._noBack=0;location.hash=crParts[crParts.length-2][1];return}const lb=document.getElementById('lbk');if((cOn||cLs)&&hSt().fkC){if(!hBack(1,1))hStrip(1);return}if(lb){lb.click();return}
  if(crSrch()&&!srxOn()){document.getElementById('qstop')?.click();crumbsPh();return}
  document.body.classList.remove('mled');
- if(hSt().fkS){history.back();return}
+ if(hSt().fkS){if(!hBack(1,1))hStrip(1);return}
  window._noBack=1;map.closePopup();window._noBack=0;
- if(navPos>1){history.back();return}
+ if(navPos>1&&hBack(1,1))return;
  if(cur==='mylist'){mlLeave();return}
  if(srxOn()){srxQuit();return}
  if(crParts.length>1)location.hash=crParts[crParts.length-2][1]}
@@ -3068,7 +3081,7 @@ function backupLink(){return location.origin+location.pathname+'#r5='+encBk()}
 function mlFill(){if(mlShared||mlSel||mlEdit)return false;const has=t=>t==='list'?lists.length:favTotal(t);if(has(mlTab))return false;const t=['want','been','list'].find(has);if(!t)return false;mlTab=t;mlList=null;return true}
 function mergeFavs(want,been,at){stPull();cplPrev=null;let n=0;want.forEach(i=>{if(!favs.want.has(i)){favs.want.add(i);n++}});been.forEach(i=>{if(!favs.been.has(i)){favs.been.add(i);n++}});beenAtIn(at);return{n,saved:saveFavs()}}
 /* バックアップを読み込んだ結果（復元用リンク・ファイル共通） */
-function mergeTell(n,saved,lr,how){if(!saved||!lr.ok)toastStick('<b>保存できませんでした。</b><br>このブラウザでは記録を保存できないため、ページを閉じると消えます。普段お使いのブラウザで'+how+'ください。');else toast(n||lr.add?[n?`マイリストに${n}件`:'',lr.add?`リスト${lr.add}件`:''].filter(Boolean).join('・')+'を追加しました'+(lr.same?`（リスト${lr.same}件は保存済み）`:''):'追加する記録はありませんでした',4000);
+function mergeTell(n,saved,lr,how){if(!saved||!lr.ok)toastStick('<b>保存できませんでした。</b><br>普段お使いのブラウザでもう一度お試しください。');else toast(n||lr.add?[n?`マイリストに${n}件`:'',lr.add?`リスト${lr.add}件`:''].filter(Boolean).join('・')+'を追加しました'+(lr.same?`（リスト${lr.same}件は保存済み）`:''):'追加する記録はありませんでした',4000);
  /* かっこの中は途中で折り返さない */const d=document.querySelector('.toast:not(.stk) .tt'),i=d?d.textContent.indexOf('（'):-1;if(i>0){const x=document.createElement('span');x.style.cssText='display:inline-block';x.textContent=d.textContent.slice(i);d.textContent=d.textContent.slice(0,i);d.appendChild(x)}}
 function restoreFromHash(h){const b5=h.startsWith('r5=')?decBk(h.slice(3)):null,v4=h.startsWith('r4='),v3=v4||/^r[35]=/.test(h),v2=v3||h.startsWith('r2=');const parts=h.slice(3).split('~');const clr=()=>{if(/^#r[1-5]=/.test(location.hash))history.replaceState(history.state,'',location.pathname+location.search+'#mylist')};
  const dec=v2?decIds:(s=>(s||'').split('-').filter(Boolean).map(x=>parseInt(x,36)).filter(Number.isFinite));const np=v4?5:v3?4:3;
@@ -3087,7 +3100,7 @@ function backup(){return `<details class="note" id="bkd"><summary>保存とバ�
 document.addEventListener('click',e=>{if(!e.target.closest('[data-rstall]'))return;const nw=favs.want.size,nb=favs.been.size,nl=lists.length;
  const d=sheet(`<h3>すべての記録を消去しますか？</h3><p class="rnote">このブラウザから次の記録を消去し、はじめて開いたときの状態に戻します。元に戻すことはできません。</p><ul class="rsl"><li>お気に入り ${nw}件・行った ${nb}件</li><li>リスト ${nl}件</li><li>閲覧履歴 ${histGet().length}件</li><li>表示の設定</li></ul><p class="rnote">残したい記録は、先にバックアップしてください。<br>閲覧履歴と表示の設定は含まれません。<br><button type="button" class="glk rsbk" data-opbk>バックアップを開く ›</button></p><div class="rbt"><button type="button" class="toggle" data-a="close" id="rstno">キャンセル</button><button type="button" class="toggle dng" id="rstok">消去する</button></div>`);setTimeout(()=>{const c=d.firstElementChild;c.tabIndex=-1;c.style.outline='none';c.focus({preventScroll:true})},50)/* 開いた時にボタンへ赤い枠を出さない（Alice 12-27）。Tab で動かした時だけ出る */;
  d.querySelector('[data-opbk]').addEventListener('click',()=>openBackup());
- d.querySelector('#rstok').addEventListener('click',()=>{/* GPT ZZ104：本サイトが使うキーだけを明示して消す */try{RESET_KEYS.forEach(k=>localStorage.removeItem(k))}catch(e){}location.replace(location.pathname+location.search+'#japan');location.reload()})});
+ d.querySelector('#rstok').addEventListener('click',()=>{/* GPT ZZ104：本サイトが使うキーだけを明示して消す */try{RESET_KEYS.forEach(k=>localStorage.removeItem(k));localStorage.setItem(ST_CLR,Date.now())}catch(e){}location.replace(location.pathname+location.search+'#japan');location.reload()})});
 function syncChips(){document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===query))}
 /* ご意見・情報の誤りの報告（Alice 12-23）：サイトの中で書いて、そのまま Alice の Google スプレッドシートへ送る（外部ページは開かない）。
    FB_URL は Apps Script のウェブアプリの URL。空なら入口ごと出さない。送るのは本文・メール（任意）・局だけ */
@@ -3250,11 +3263,11 @@ let _hisIO=null;function histDraw(){const v=document.getElementById('hisv');if(!
  /* 分割版：まだ読んでいない県の住所・図案は、行が見えたら読む */if(_hisIO)_hisIO.disconnect();const q=ul.querySelectorAll('[data-hlz]');if(q.length&&'IntersectionObserver' in window){_hisIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;_hisIO.unobserve(e.target);const k=+e.target.dataset.hlz;lzPrefLoad(k).then(()=>ul.querySelectorAll(`[data-hlz="${k}"]`).forEach(b=>{const o=offById(+b.dataset.hid),li=b.closest('li');if(!o||!li)return;const n=histRow(o);b.replaceWith(n.querySelector('.hr'))}),()=>{})}),{root:ul,rootMargin:'300px 0px'});q.forEach(b=>_hisIO.observe(b))}}
 function histTags(){document.querySelectorAll('#hisv .hr').forEach(b=>{const h=galFv(+b.dataset.hid),x=b.querySelector('b');x.querySelectorAll('em.want,em.been').forEach(e=>e.remove());let t=x.querySelector('.tgs');if(h){if(!t){x.insertAdjacentHTML('beforeend',' <span class="tgs"></span>');t=x.querySelector('.tgs')}t.insertAdjacentHTML('beforeend',h)}else if(t&&!t.children.length)t.remove()})}
 /* スマホの閲覧履歴は画面いっぱいなので1段（state.fkH）：ブラウザの戻るは、下のページを動かさずに履歴だけ閉じる（Alice 12-27）。go＝そのまま地図のカードへ：段を「地図へ」の段（fkC）として使う */
-function histClose(go){const v=document.getElementById('hisv');if(!v)return;const s=hSt();if(s.fkH&&!navBusy&&location.hash===sbkH)try{if(go===1&&!v._c)history.replaceState({...s,fkH:undefined,fkC:1},'',location.href);else{sbkIg=1;history.back()}}catch(e){}v.remove();_hisGo=null;if(_hisIO)_hisIO.disconnect();document.getElementById('hisb').setAttribute('aria-expanded','false')}
+function histClose(go){const v=document.getElementById('hisv');if(!v)return;const s=hSt();if(s.fkH&&!navBusy&&location.hash===sbkH)try{if(go===1&&!v._c)history.replaceState({...s,fkH:undefined,fkC:1},'',location.href);else{sbkIg=1;if(!hBack()){sbkIg=0;hStrip()}}}catch(e){}v.remove();_hisGo=null;if(_hisIO)_hisIO.disconnect();document.getElementById('hisb').setAttribute('aria-expanded','false')}
 function histFold(v){const rs=()=>v.querySelectorAll('li.xpo').forEach(li=>{li.classList.remove('xpo');const o=offById(+li.querySelector('.hr').dataset.hid);li.querySelector('small').textContent=adrT(o,prefOfId(o.id),1)}),x=v.querySelector('li.xp:not(.xpz)');if(x)xpFold(x,x.previousElementSibling,rs);else rs()}
 function histOpen(){if(document.getElementById('hisv'))return histClose();const ph=matchMedia('(max-width:820px)').matches,v=document.createElement('div');v.id='hisv';v.className=ph?'ph':'pc';
  v.innerHTML=`<div class="hc" role="dialog" aria-label="閲覧履歴"><div class="hh"><h3>閲覧履歴</h3><button type="button" class="hcl">すべて消去</button><button type="button" class="hx" aria-label="閉じる">${X_SVG}</button></div><ul class="hl gxl"></ul></div>`;document.body.appendChild(v);document.getElementById('hisb').setAttribute('aria-expanded','true');
- const c=v.firstElementChild,hh=v.querySelector('.hh');histDraw();if(ph){v._c=!!hSt().fkC;try{history.pushState({...hSt(),fkH:1},'',location.href)}catch(e){}_swAt='';swipeHint(1)}
+ const c=v.firstElementChild,hh=v.querySelector('.hh');histDraw();if(ph){v._c=!!hSt().fkC;try{hPush({fkH:1})}catch(e){}_swAt='';swipeHint(1)}
  if(!ph){const place=(x,y)=>{c.style.left=Math.max(8,Math.min(innerWidth-c.offsetWidth-8,x))+'px';c.style.top=Math.max(8,Math.min(innerHeight-hh.offsetHeight-8,y))+'px'};
   const m=document.querySelector('header .mlbtn').getBoundingClientRect();place(m.right-c.offsetWidth,document.querySelector('header').getBoundingClientRect().bottom+6);
   let g=null;hh.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('button'))return;const r=c.getBoundingClientRect();g={x:e.clientX-r.left,y:e.clientY-r.top};hh.setPointerCapture(e.pointerId);v.classList.add('drag');e.preventDefault()});
@@ -3319,8 +3332,8 @@ function mlFit(b){const pd={paddingTopLeft:L.point(40,40+mapHid()),paddingBottom
 /* カードを閉じたら、その点の上に局名を2.5秒だけ出す（暗い所で点を見失わないように。Alice 12-19） */
 function flashTip(m){if(!m||!m.getTooltip||!m.getTooltip()||!map.hasLayer(m))return;m.openTooltip();clearTimeout(m._flt);m._flt=setTimeout(()=>m.closeTooltip(),2500)}
 map.on('popupclose',e=>{const m=e.popup._source;setTimeout(()=>{if(map._popup&&map.hasLayer(map._popup))return;flashTip(m)},60)});
-function mlRetGo(){const r=window._mlRet,p=navS[navPos-1];window._mlRet=null;if(!r||!p||(p.h.slice(1)||'japan')!==r.h||p.gv)return false;/* カードを開き直すので、ギャラリーは出さない */p.ss.ar.gal=false;p.ss.ar.gSel=null;p.c=r.c;p.z=r.z;window._noBack=1;map.closePopup();window._noBack=0;
- navAfter=()=>{const m=findDot(r.id);if(m){if(!map.hasLayer(m))layers.addLayer(m);m.openPopup()}};history.back();return true}
+function mlRetGo(){if(!hCan()||mlGone())return false;const r=window._mlRet,p=navS[navPos-1];window._mlRet=null;if(!r||!p||(p.h.slice(1)||'japan')!==r.h||p.gv)return false;/* カードを開き直すので、ギャラリーは出さない */p.ss.ar.gal=false;p.ss.ar.gSel=null;p.c=r.c;p.z=r.z;window._noBack=1;map.closePopup();window._noBack=0;
+ navAfter=()=>{const m=findDot(r.id);if(m){if(!map.hasLayer(m))layers.addLayer(m);m.openPopup()}};hBack(1,1);return true}
 /* マイリストを閉じたら、地図の位置に関係なく、開いた時の画面（一覧・ギャラリー）へ戻る（Alice 12-23。12-19 の「地図の中心の県へ」はやめた）。mlGal：ギャラリーが出ていた時 */function mlFrom(){return !!(mlBack&&mlBack.s&&mlBack.h!=='mylist')}function mlGal(){return mlFrom()&&mlBack.gv}
 function mlBackTo(){if(!map._loaded)return null;if(mlFrom())return mlBack;const c=map.getCenter(),z=map.getZoom(),id=prefAt(c);if(cur==='mylist'&&mlFocus&&DATA[mlFocus])return{h:'pref-'+mlFocus,c,z};/* Alice 12-19：マイリストを出ても地図はそのまま。中心の県（縮尺が近ければ）→地方→全国の順でページだけ切り替える */if(id&&DATA[id]&&z>=prefFitZoom(id)-1)return{h:'pref-'+id,c,z};const r=id&&regionOf[id];if(r&&r.p.length===1&&DATA[r.p[0]])return{h:'pref-'+r.p[0],c,z};/* 北海道のように1地方=1道県なら地方ではなくその道県へ */if(r&&z>=regionFitZoom(r.k)-1.2)return{h:'region-'+r.k,c,z};return{h:'japan',c,z}}
 function mlBackLbl(){const bk=document.getElementById('mapback');if(!bk||cur!=='mylist'||bk.dataset.ub)return;/* Alice 12-19：マイリストの地図ボタンは「戻る」ではなく、地図の中心の地方・県へ入る入口 */const b=mlBackTo();bk.textContent=(b?backName(b.h).replace(/地方$/,''):'日本全国')+'へ ›'}
@@ -3826,7 +3839,8 @@ function mlShare(lb){/* お気に入り・行ったの一覧の画像（makeList
 function mlTbx(){return '<button type="button" class="mlcl" data-mlclose aria-label="マイリストを閉じる"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>'}
 function mlTabs(x,n){return `<div class="pane mkt"><div class="tbw"><div class="tb">${[['want','お気に入り'],['been','行った'],['list','リスト']].map(([k,l])=>`<button type="button" data-tab="${k}" aria-pressed="${mlTab===k}">${l}${mlTab===k&&n!=null?`<span class="tcn">${n}</span>`:''}</button>`).join('')}</div>${x?`<div class="tbx">${x}</div>`:''}</div></div>`}
 /* Alice 12-19：マイリストの地図には「〇〇へ」ボタンを出さない。閉じる（✕）と地図の中心の県・地方・全国へ */
-function mlLeave(){window._noBack=1;map.closePopup();window._noBack=0;if(navPos>1){history.back();return}/* 共有リンクなどで直接開いた時：地図の中心と縮尺はそのまま、県には入らない（Alice 12-24・GPT ZZ222） */const c=map.getCenter(),z=map.getZoom();keepView=true;location.hash='japan';setTimeout(()=>map.setView(c,z,{animate:false}),0)}
+/* もう前の画面へ移っていて、その画面のデータを待っている間（✕ がまだ見えている） */const mlGone=()=>!location.hash||/^#(japan$|pref-|region-)/.test(location.hash);
+function mlLeave(){if(mlGone()){if(Date.now()-navAt>1500)route();return}window._noBack=1;map.closePopup();window._noBack=0;if(navPos>1&&hBack(1,1))return;/* 共有リンクなどで直接開いた時：地図の中心と縮尺はそのまま、県には入らない（Alice 12-24・GPT ZZ222） */const c=map.getCenter(),z=map.getZoom();keepView=true;location.hash='japan';setTimeout(()=>map.setView(c,z,{animate:false}),0)}
 /* 初めてマイリストの地図を見たとき1回だけ：拡大すると他の局も出ることを知らせる */
 function zoomHint(){if(cur!=='mylist'||mlShared)return;try{if(localStorage.getItem('fukeiin-zoom-hint-v1'))return}catch(e){return}setTimeout(()=>{if(cur!=='mylist'||map.getZoom()>=ML_XZ||document.querySelector('.mzh'))return;try{localStorage.setItem('fukeiin-zoom-hint-v1','1')}catch(e){}{const h=document.createElement('div');h.className='mzh';h.setAttribute('role','status');h.textContent='拡大すると他の局も表示';map.getContainer().appendChild(h);setTimeout(()=>h.classList.add('out'),3500);setTimeout(()=>h.remove(),4000);map.once('zoomstart',()=>h.remove())}},900)}
 function mlMapBack(){const bk=document.createElement('button');bk.type='button';bk.className='mapback';bk.id='mapback';map.getContainer().appendChild(bk);L.DomEvent.disableClickPropagation(bk);mlBackLbl();
@@ -3905,10 +3919,10 @@ function viewLists(keep){
   /* 編集を始めた時（E.b）から変えた所だけを、今の保存内容に当てる。別のタブで同じ所が変わっていた・リストが消されていた時は、下書きを残したまま確かめる */
   document.getElementById('ldone').addEventListener('click',()=>{stPull();const B=E.b,n=clip(E.name.trim(),LN_MAX);E.memo=clip(E.memo,LM_MAX);const N=Object.assign({},B,{ids:B.ids.slice()});if(n&&n!==B.name){N.name=n;delete N.on}N.memo=E.memo.trim();/* 今の地図に無い局はその位置のまま残す */if(E.ids.length>1){const q=[...E.ids];N.ids=B.ids.map(i=>offById(i)?q.shift():i)}
    const x=lists.find(y=>y.id===l.id),ch=lsSig(N)!==lsSig(B);if(!ch){mlEdit=null;viewMylist(true);return}
-   const cf=!x?null:['name','memo'].filter(k=>N[k]!==B[k]&&x[k]!==B[k]&&x[k]!==N[k]).map(k=>k==='name'?['名前',x.name]:['メモ',x.memo||'（なし）']).concat(stSeqClash(B.ids,N.ids,x.ids)?[['並び順','変更あり']]:[]);
+   const cf=!x?null:['name','memo'].filter(k=>N[k]!==B[k]&&x[k]!==B[k]&&x[k]!==N[k]).map(k=>[k==='name'?'名前':'メモ',x[k]||'（なし）',N[k]||'（なし）']).concat(stSeqClash(B.ids,N.ids,x.ids)?[['並び順']]:[]);
    const go=()=>{stPull();const y=lists.find(z=>z.id===l.id);N.v=B.v+1;if(y){const r=lsMerge(B,N,y);r.name=uniqName(r.name,y);if(r.name===y.name&&y.on)r.on=y.on;if(!r.on)delete y.on;Object.assign(y,r)}else{N.name=uniqName(N.name);lists.push(N)}/* 保存できない時は、下書きを残したまま編集を続けられる */if(!saveLists()){saveFail();return}mlEdit=null;viewMylist(true)};
    if(x&&!cf.length){go();return}
-   const d=sheet(`<h3>${x?'別のタブで変更されています':'別のタブで削除されています'}</h3>${x?`<p class="rnote">このリストは、編集中に別のタブで次のように変更されました。保存すると、今の編集内容に置き換わります。</p><ul class="rsl">${cf.map(c=>`<li>${c[0]}：${esc(c[1])}</li>`).join('')}</ul>`:`<p class="rnote">「${esc(B.name)}」は、編集中に別のタブで削除されました。今の編集内容で、もう一度リストを作れます。</p>`}<div class="rbt"><button type="button" class="toggle" data-a="close">編集に戻る</button><button type="button" class="toggle pri" data-ok>${x?'この内容で保存':'リストを作り直す'}</button></div>`);d.querySelector('[data-ok]').addEventListener('click',()=>{d.remove();go()})})}
+   const d=sheet(`<h3>${x?'別のタブでも変更されました':'別のタブで削除されています'}</h3>${x?`<p class="rnote">どちらかを選んでください。</p><dl class="tbd">${cf.map(c=>c.length<2?`<dt>${c[0]}</dt><dd>両方で変更</dd>`:`<dt>${c[0]}</dt><dd><small>別のタブ</small>${esc(c[1])}</dd><dd><small>この画面</small>${esc(c[2])}</dd>`).join('')}</dl>`:`<p class="rnote">「${esc(B.name)}」は、編集中に別のタブで削除されました。今の編集内容で、もう一度リストを作れます。</p>`}<div class="rbt">${x?'<button type="button" class="toggle" data-oth>別のタブの内容</button>':'<button type="button" class="toggle" data-a="close">編集に戻る</button>'}<button type="button" class="toggle pri" data-ok>${x?'この画面の内容':'リストを作り直す'}</button></div>`);/* ぶつかった所だけ別のタブのまま。ほかの編集は保存する */d.querySelector('[data-oth]')?.addEventListener('click',()=>{cf.forEach(c=>{if(c[0]==='名前'){N.name=B.name;if(B.on)N.on=B.on}else if(c[0]==='メモ')N.memo=B.memo;else N.ids=B.ids.slice()});d.remove();go()});d.querySelector('[data-ok]').addEventListener('click',()=>{d.remove();go()})})}
  side.querySelectorAll('[data-tab]').forEach(bt=>bt.addEventListener('click',()=>{mlTab=bt.dataset.tab;mlList=null;mlEdit=null;if(mlShared)shExit();viewMylist()}));
  /* 共有リンクを受け取った人には「〇〇に戻る」を出さない（行ったことのない県名になるため）。✕で全国へ */
  /* スマホのカード：「‹ リスト一覧」と ✕ の行は、一覧を送っても上に残す */if(document.documentElement.classList.contains('mlcd')){const b=side.querySelector('.lvh>.lbr');if(b){b.classList.add('lbs');side.prepend(b)}}
