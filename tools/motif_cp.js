@@ -12,7 +12,7 @@ const {chromium}=require('playwright');const fs=require('fs'),path=require('path
 const REPO=path.resolve(process.argv[2]||'.');
 const GEN=function(RULES){
  const allow=new Set(RULES.allow),deny=new Set(RULES.deny),seg=new Intl.Segmenter('ja',{granularity:'word'});
- const prot=new Set(protAll());const lex=new Set();Object.values(MOTIF_KW).forEach(v=>v&&v.split(' ').forEach(k=>lex.add(k)));SYN.forEach(g=>g.forEach(w=>lex.add(w)));
+ const prot=new Set(protAll());const lex=new Set();Object.values(MOTIF_KW).forEach(v=>v&&v.split(' ').forEach(k=>lex.add(k)));SYN.concat(MOTIF_EQ).forEach(g=>g.forEach(w=>lex.add(w)));
  const KATA=/[\u30a1-\u30faー]/,HIRA=/[\u3041-\u3096ー]/,AN=/[A-Za-z0-9]/,NAMED='岩岬崎埼鼻町村区市郡通家山川島寺岳峠池浦浜滝谷湖沼坂丘ヶケ';
  const SUF=/(?:寺|院|神社|大社|神宮|宮|山|岳|峠|川|橋|池|島|浦|浜|滝|淵|谷|公園|駅|城|峰|峯|湖|沼|渓|坂|堂|門|館)/g;
  const bcache=new Map();const bounds=k=>{let b=bcache.get(k);if(!b){b=new Set([0,k.length]);for(const x of seg.segment(k)){b.add(x.index);b.add(x.index+x.segment.length)}bcache.set(k,b)}return b};

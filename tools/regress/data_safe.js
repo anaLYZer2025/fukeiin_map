@@ -1,0 +1,31 @@
+/* 記録の安全：一括追加（新しい・今あるリスト）の重なりと順番、読み直し、バックアップ→何もない別の端末で復元、保存に失敗した時、とても長い共有リンク。
+   使い方：node tools/regress/data_safe.js http://localhost:8765/（外部へは出ない） */
+const {chromium}=require('playwright');const fs=require('fs'),os=require('os'),path=require('path');const U=process.argv[2]||'http://localhost:8765/';
+(async()=>{const b=await chromium.launch();let bad=0;const ok=(n,c,x='')=>{console.log(c?'PASS':'FAIL',n,c?'':JSON.stringify(x));if(!c)bad++};
+const open=async()=>{const c=await b.newContext({viewport:{width:360,height:740},locale:'ja-JP',hasTouch:true,isMobile:true,acceptDownloads:true});await c.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await c.addInitScript(()=>{for(const k of ['hint','swipe-hint','zoom-hint','intro','lsbub','locbub'])localStorage.setItem('fukeiin-'+k+'-v1','1')});
+ const p=await c.newPage();p.setDefaultTimeout(20000);p.on('pageerror',e=>ok('JSエラーなし',0,e.message));await p.goto(U);await p.waitForFunction(()=>window.fk);return p};
+const st=p=>p.evaluate(()=>{const m=JSON.parse(localStorage.getItem('fukeiin-mylist-v1')||'{}'),l=JSON.parse(localStorage.getItem('fukeiin-lists-v1')||'{"lists":[]}').lists;return {want:m.want||[],been:m.been||[],lists:l.map(x=>[x.name,x.memo,x.ids])}});
+const go=async(p,q)=>{await p.goto(U+'?r='+Math.random());await p.waitForSelector('#q');await p.click('[data-mode=motif]');await p.fill('#q',q);await p.click('#qgo');await p.waitForFunction(()=>/\d件/.test(document.getElementById('hit')?.textContent||''));await p.waitForTimeout(500)};
+const p=await open();
+/* 前からの記録：1万件のお気に入り、順番を混ぜたリスト、1,500件の古いリスト */
+await p.evaluate(()=>{const a=[...new Set(Object.values(fk.data().DATA).flat().map(o=>o.id))],mix=a.slice().sort((x,y)=>(x*7919%10007)-(y*7919%10007));localStorage.setItem('fukeiin-mylist-v1',JSON.stringify({want:mix.slice(0,10000),been:mix.slice(500,9500)}));localStorage.setItem('fukeiin-lists-v1',JSON.stringify({lists:[{id:'o',name:'古い順番',memo:'メモ',ids:mix.slice(0,30),v:2,m:3},{id:'b',name:'大きい',memo:'',ids:mix.slice(0,1500),v:2,m:2}]}))});
+await go(p,'羊');const r=await p.evaluate(()=>lsRes());const s0=await st(p);
+await p.click('.lsall');await p.click('[data-lsok]');let s=await st(p);const n1=s.lists.find(x=>x[0]==='羊');ok('新しいリスト：全部・重なりなし・一覧と同じ順',n1&&n1[2].join()===r.join(),n1);
+/* 今あるリスト：前の順番のまま、後ろに足すだけ */
+await p.waitForTimeout(300);await p.click('.lsall');await p.evaluate(()=>[...document.querySelectorAll('.bsheet [data-to]')].find(x=>x.textContent.includes('古い順番')).click());await p.click('[data-lsok]');s=await st(p);const o0=s0.lists[0][2],o1=s.lists.find(x=>x[0]==='古い順番')[2];
+ok('今あるリスト：前の順番のまま、後ろに新しい局だけ',o1.join()===o0.concat(r.filter(x=>!o0.includes(x))).join());ok('ほかの記録は変わらない',s.want.join()===s0.want.join()&&s.been.join()===s0.been.join()&&s.lists.find(x=>x[0]==='大きい')[2].join()===s0.lists[1][2].join());
+await p.reload();await p.waitForFunction(()=>window.fk);ok('読み直しても同じ',JSON.stringify(await st(p))===JSON.stringify(s));
+/* バックアップ → 別の端末 */
+const [d]=await Promise.all([p.waitForEvent('download'),p.evaluate(()=>exportFavs())]);const f=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'fk')),'b.json');await d.saveAs(f);
+const q=await open();ok('別の端末は空',!(await st(q)).want.length);const txt=fs.readFileSync(f,'utf8');await q.evaluate(t=>importFavs(new File([t],'b.json',{type:'application/json'})),txt);await q.waitForTimeout(3000);await q.reload();await q.waitForFunction(()=>window.fk);const z=await st(q),se=(a,c)=>a.slice().sort().join()===c.slice().sort().join();
+ok('復元：お気に入り1万件・行った',se(z.want,s.want)&&se(z.been,s.been),[z.want.length,z.been.length]);ok('復元：お気に入りの順番も同じ',z.want.join()===s.want.join());
+for(const l of s.lists){const m=z.lists.find(x=>x[0]===l[0]);ok(`復元：「${l[0]}」${l[2].length}件 名前・メモ・局・順番`,m&&m[1]===l[1]&&m[2].join()===l[2].join(),m&&m[2].length)}const od=x=>x.evaluate(()=>lsOrder().map(l=>l.name).filter(n=>!/^【例】/.test(n)).join());ok('復元：画面でのリストの並び（はじめからある例は別）',await od(p)===await od(q),[await od(p),await od(q)]);
+await q.evaluate(t=>importFavs(new File([t],'b.json')),txt);await q.waitForTimeout(2500);const y=await st(q);ok('もう一度復元しても増えない',y.lists.length===z.lists.length&&y.want.length===z.want.length,y.lists.length);
+/* こわれたファイル */await q.evaluate(t=>importFavs(new File([t.slice(0,5000)],'b.json')),txt);await q.waitForTimeout(700);ok('こわれたファイル：記録は変わらない',JSON.stringify(await st(q))===JSON.stringify(y));
+/* 保存できない時：前の記録はそのまま、「追加しました」と言わない */
+for(const [t,to] of [['新しいリスト',0],['今あるリスト',1]]){await go(p,'桜島');const b0=await st(p);await p.evaluate(()=>{window._o=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new DOMException('full','QuotaExceededError')}});await p.click('.lsall');if(to)await p.evaluate(()=>[...document.querySelectorAll('.bsheet [data-to]')].find(x=>x.textContent.includes('古い順番')).click());await p.click('[data-lsok]');await p.waitForTimeout(400);const m=await p.evaluate(()=>document.querySelector('.toast')?.textContent||''),e=await p.evaluate(()=>document.querySelector('.bsheet')?.textContent||'');
+ ok(`保存できない時（${t}）：失敗と言う`,/保存できませんでした/.test(m+e)&&!/追加しました/.test(m+e),m+e);ok(`保存できない時（${t}）：前の記録はそのまま`,JSON.stringify(await st(p))===JSON.stringify(b0));await p.evaluate(()=>{Storage.prototype.setItem=window._o})}
+/* 長い共有リンク：1,500件のリスト */
+await p.goto(U+'?r=9#mylist');await p.waitForSelector('[data-tab=list]');await p.click('[data-tab=list]');await p.evaluate(()=>[...document.querySelectorAll('[data-lo]')].find(x=>x.textContent.includes('大きい')).click());await p.waitForTimeout(800);const b1=await st(p);await p.evaluate(()=>{const x=[...document.querySelectorAll('#side button')].find(e=>/リンクで共有|リストを共有/.test(e.textContent+(e.getAttribute('aria-label')||'')));x.click()});await p.waitForTimeout(1200);
+const sh=await p.evaluate(()=>{const d=document.querySelector('.bsheet,.menu');return {t:(d?.textContent||'').slice(0,300),u:[...document.querySelectorAll('.bsheet input,.bsheet textarea,.menu input,.menu textarea')].map(x=>x.value.length)}});console.log('INFO 共有の画面',JSON.stringify(sh));ok('長い共有リンクでも記録はそのまま',JSON.stringify(await st(p))===JSON.stringify(b1));
+console.log(bad?'NG '+bad:'すべて PASS');await b.close();process.exit(bad?1:0)})().catch(e=>{console.log('途中で止まった',e.message.slice(0,500));process.exit(1)});
