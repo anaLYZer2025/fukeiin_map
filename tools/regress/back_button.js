@@ -6,7 +6,7 @@ const {chromium}=require('playwright');const U=process.env.SITE||'http://localho
 const TX={gal:null,srch:'検索結果に戻る',pref:'奈良県の一覧に戻る',ml:'マイリストに戻る',long:null};
 (async()=>{const b=await chromium.launch({proxy:process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY,bypass:'localhost'}:undefined});
 const run=async(k,w,h,cs)=>{const T=`${k} ${w}×${h} ${cs}：`,c=await b.newContext({viewport:{width:w,height:h},isMobile:true,hasTouch:true,locale:'ja-JP',colorScheme:cs,deviceScaleFactor:SH?2:1});await c.route(/script\.google|tile\.openstreetmap/,r=>r.abort());const p=await c.newPage();p.setDefaultTimeout(15000);p.on('pageerror',e=>ok(T+'エラーなし',false,String(e).slice(0,200)));
- try{const ready=()=>p.waitForFunction(()=>window.fk&&document.querySelectorAll('#list button[data-id]').length>5),W=t=>p.waitForTimeout(t),clk=s=>p.locator(s).first().evaluate(e=>e.click());
+ try{const ready=()=>p.waitForFunction(()=>window.fk&&document.querySelectorAll('#list button[data-id]').length>5),W=t=>p.waitForTimeout(t),clk=async s=>{await p.waitForSelector(s,{state:'attached'});/* 探してから押すまでに一覧が描き直されると、外れた方を押してしまう */await p.evaluate(s=>document.querySelector(s).click(),s)};
  await p.addInitScript(()=>{for(const k of ['intro','hint','lsbub','locbub','zoom-hint','swipe-hint','thhint'])localStorage.setItem(`fukeiin-${k}-v1`,'1');localStorage.setItem('fukeiin-gal-v1','0')});
  await p.goto(U+(k==='long'?'#pref-1':'#pref-29'));await ready();await W(700);
  if(k==='ml'){await p.evaluate(()=>localStorage.setItem('fukeiin-mylist-v1',JSON.stringify({want:fk.mk().filter(m=>m.o).map(m=>m.o.id).slice(0,30),been:[]})));await p.reload();await ready();await W(600);await clk('.mlbtn');await W(1000)}
