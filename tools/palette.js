@@ -26,6 +26,7 @@ const P={
  gold:['#f0b400','#ffd65c','お気に入り'],
  goldtx:['#8a6200','#ffd65c','お気に入りの文字'],
  paper:['#f7f4ec','#efe9da','印影の下地'],
+ tab:['#f7f4ec','#1f3346','選んだ「リスト｜ギャラリー」のタブと、続く地（深色は灰色の帯と分ける）'],
  sea:['#dfe9f3','#0b1726','地図の読み込み前']
 };
 /* 配色表の外：地図そのもの・よそのロゴ。見た目は Alice が個別に決めたので変えない */
@@ -34,6 +35,7 @@ const KEEP={
  '下地の地図':['#f2efe9','#aad3df','#7a5c3a'],
  '全国ページの地方':['#8fb3d9','#9cc9b4','#e5b98a','#c7b6dc','#e89a8a','#b9cf8c','#8fd0cf','#e3c46e'],
  '足あとマップ':['#7fd0c4','#58c3b6','#33b4a9','#1ba39e','#109297','#0c8291','#096f87','#085e7b','#e3e6eb','#f3bf45','#dfe3e8'],
+ 'サイトの印':['#cf3a22','#f8f2e4','#e9eff5'],/* tools/brand/marks.json と同じ */
  'Google のロゴ':['#1a73e8','#ea4335','#34a853','#fbbc04'],
  '影・マスク':['#000000']
 };
@@ -68,7 +70,7 @@ to(L('dim'),'a9b2bf b8c0cc');
 to(L('line'),'c9ced6 cdd6e2 c9d1dc d9d4c8 c8d5e6 cfd8e6 dddddd cccccc');
 to(D('line'),'3b4757 44506a 2c394c 2a3d55 1d3550');
 to(L('soft'),'eef3f8 eef1f6 eef1f5 e9edf4 e9edf2 f2f5f9 f4f6f9 f7f8fa dfe7f1 e3e7ed');
-to(D('soft'),'1a2433 1e2836 16202f 152033 1a2538 192438 131b29 2a323d 1f3346 16263d');
+to(D('soft'),'1a2433 1e2836 16202f 152033 1a2538 192438 131b29 2a323d 16263d');
 to(D('navy'),'9db8e0 cfe0f7 8ea6c4 8fa8c8 bfdcf2');
 to(D('btn'),'28497a 4a6fa3 4a5568');
 to(L('blue'),'1a73e8 2b7de9 1f5fbf 1e5aa8');
@@ -79,7 +81,7 @@ to(L('purple'),'5a3f8f 7a4fb8'); to(D('purple'),'9b7ad6');
 to(L('gold'),'e0a400 f5b800 d69e2e d9a23c e6a940 f2b705'); to(D('gold'),'e6b422');
 to(L('goldtx'),'b07d00 b88600 9a6a12');
 to(D('green'),'4fb97f');
-to(L('paper'),'f4f1ea f6f4ee f5efe2'); to(D('paper'),'ece8df e9e6df');
+to(L('paper'),'f4f1ea f6f4ee f5efe2 faf7f0'); to(D('paper'),'ece8df e9e6df');
 to(L('bg'),'fffdf6');
 /* 淡い枠・淡い地は、もとの色を薄めて作る */
 Object.assign(M,{
