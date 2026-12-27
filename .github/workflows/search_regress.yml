@@ -93,3 +93,6 @@ jobs:
           name: search-report
           path: out/
           retention-days: 30
+      - name: 1文字の図案の抜け（津軽凧 → 凧）
+        if: always()
+        run: node tools/motif_tail.js
