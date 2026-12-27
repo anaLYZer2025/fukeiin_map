@@ -7,7 +7,7 @@ const ok = (n, v, d) => { if (!v) bad.push(n); console.log((v ? 'PASS ' : 'FAIL 
   await Promise.all([[360, 0], [1440, 1]].map(async ([w, d]) => {
     const m = w < 820, c = await b.newContext({ viewport: { width: w, height: 800 }, isMobile: m, hasTouch: m, locale: 'ja-JP', colorScheme: d ? 'dark' : 'light' }); await c.route(/^https?:\/\/(?!localhost)/, r => r.abort());
     const p = await c.newPage(); p.setDefaultTimeout(20000);
-    const blue = d ? 'rgb(127, 176, 255)' : 'rgb(42, 111, 214)', red = d ? 'rgb(255, 138, 122)' : 'rgb(198, 59, 43)', navy = d ? 'rgb(169, 192, 224)' : 'rgb(31, 58, 95)';
+    const blue = d ? 'rgb(127, 176, 255)' : 'rgb(42, 111, 214)', red = d ? 'rgb(255, 122, 98)' : 'rgb(210, 59, 36)', navy = d ? 'rgb(169, 192, 224)' : 'rgb(31, 58, 95)';
     const st = async (n, s, t, col, fs = '13px', fw = '400') => { const r = await p.evaluate(s => { const e = document.querySelector(s); if (!e) return []; const c = getComputedStyle(e); return [e.textContent.trim(), c.color, c.fontSize, c.fontWeight, c.borderTopWidth, c.backgroundColor]; }, s); ok(w + ' ' + n, r[0] === t && r[1] === col && r[2] === fs && r[3] === fw && r[4] === '0px' && r[5] === 'rgba(0, 0, 0, 0)', r); };
     const open = async h => { await p.goto('about:blank'); await p.goto(U + h); await p.waitForFunction(() => window.fk && Object.values(fk.data().DATA).flat().length); await p.waitForTimeout(900); };
     await open('#pref-26');
