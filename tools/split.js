@@ -96,7 +96,8 @@ for (const k in MUNI) {
 
 /* 書き出し */
 const J = x => JSON.stringify(x);
-const files = { 'kw.json': J(kw), 'adr.json': J(adr), 'sp.json': J(sp), 'places.json': fs.readFileSync(path.join(ROOT, 'data/places.json'), 'utf8') };
+const files = { 'kw.json': J(kw), 'adr.json': J(adr), 'sp.json': J(sp), 'places.json': fs.readFileSync(path.join(ROOT, 'data/places.json'), 'utf8'), 'yomi.json': fs.readFileSync(path.join(ROOT, 'data/yomi.json'), 'utf8') };
+{ const y = JSON.parse(files['yomi.json']); if (y.s.length !== places.s.length || y.l.length !== places.l.length) { console.error('data/yomi.json の件数が places.json と違います。tools/places/yomi.py で作り直してください'); process.exit(1); } }
 for (const k in per) files['pref/' + String(k).padStart(2, '0') + '.json'] = J(per[k]);
 const h = crypto.createHash('sha1'); Object.keys(files).sort().forEach(f => h.update(f).update(files[f]));
 const VER = h.digest('hex').slice(0, 10), BASE = 'data/v/' + VER + '/';
@@ -126,7 +127,7 @@ fs.mkdirSync(out, { recursive: true });
 let tracked = [];
 try { tracked = cp.execSync('git ls-files', { cwd: ROOT, maxBuffer: 1 << 26 }).toString().split('\n').filter(Boolean); } catch (e) { }
 for (const f of tracked) {
-  if (/^(tools|\.github)\//.test(f) || f === 'index.html' || f === 'data/places.json' || /\.md$/.test(f)) continue;
+  if (/^(tools|\.github)\//.test(f) || f === 'index.html' || f === 'data/places.json' || f === 'data/yomi.json' || /\.md$/.test(f)) continue;
   const to = path.join(out, f); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(ROOT, f), to);
 }
 for (const f in site) { const to = path.join(out, f); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, site[f]); }
@@ -136,6 +137,6 @@ const pf = Object.keys(files).filter(f => f.startsWith('pref/'));
 console.log('版 ' + LAZY.v + '　局 ' + prefOf.size + '　県 ' + pf.length + (DEBUG ? '　（点検用）' : ''));
 console.log('元の index.html      ' + kb(Buffer.byteLength(src)) + ' KB / gzip ' + kb(gz(src)) + ' KB');
 console.log('公開版 index.html    ' + kb(Buffer.byteLength(html)) + ' KB / gzip ' + kb(gz(html)) + ' KB');
-for (const f of ['adr.json', 'sp.json', 'places.json', 'kw.json']) console.log((f + '              ').slice(0, 21) + kb(Buffer.byteLength(files[f])) + ' KB / gzip ' + kb(gz(files[f])) + ' KB');
+for (const f of ['adr.json', 'sp.json', 'places.json', 'yomi.json', 'kw.json']) console.log((f + '              ').slice(0, 21) + kb(Buffer.byteLength(files[f])) + ' KB / gzip ' + kb(gz(files[f])) + ' KB');
 const ps = pf.map(f => [f, gz(files[f])]).sort((a, b) => b[1] - a[1]);
 console.log('pref/*.json          合計 gzip ' + kb(ps.reduce((s, x) => s + x[1], 0)) + ' KB、平均 ' + kb(ps.reduce((s, x) => s + x[1], 0) / ps.length) + ' KB、最大 ' + ps[0][0] + ' ' + kb(ps[0][1]) + ' KB、最小 ' + ps[ps.length - 1][0] + ' ' + kb(ps[ps.length - 1][1]) + ' KB');
