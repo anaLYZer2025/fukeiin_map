@@ -2394,7 +2394,7 @@ const _qaC=new Map();function qAlias(q){let r=_qaC.get(q);if(r!==undefined)retur
    どれかが知らない語なら、今までどおり空白を除いて一語にする（富 士 山＝富士山、大阪 城＝大阪城）。全体で1つの語（羊と雲の丘、かぐや姫）は分けない。
    重なりが0件で、つなげた語がそのまま図案の語なら、その語で探す（金閣 寺＝金閣寺）。2つ以上の時は語を並べ替えて MS でつなぐ＝書く順番によらず同じ */
 const MS='\u0003',_spC=new Map();
-function qKn(w){const o=kstrict(w),k=x=>!!CAT_Q[x]||kwKnown(x)||(polAlt(x)||[]).some(y=>!!CAT_Q[y]||kwKnown(y)),a=qAlias(o);return k(a)?a:k(o)?o:null}
+function qKn(w){const o=kstrict(w),k=x=>!!CAT_Q[x]||kwKnown(x)||/* 書き方の組にある語（かぶと虫＝カブトムシ）*/eqI(x)!==undefined||(polAlt(x)||[]).some(y=>!!CAT_Q[y]||kwKnown(y)),a=qAlias(o);return k(a)?a:k(o)?o:null}
 /* w を区切りで分ける。どの部分も知っている語（key があれば条件の名前も）になる、いちばん少ない分け方。分けられなければ null */
 function qSplit(w,key){const SEP='とや、・,',s=[...w],n=s.length,memo=new Map(),one=p=>{if(key&&key(p))return p;const a=qKn(p);if(a!==null)return a;if([...p].some(c=>SEP.includes(c)))return null;const o=kstrict(p),x=qAlias(o);return kwSeg(x)?x:kwSeg(o)?o:null},
  go=i=>{if(memo.has(i))return memo.get(i);let b=null;for(let j=n;j>i;j--){if(j<n&&!SEP.includes(s[j]))continue;const p=s.slice(i,j).join(''),a=one(p);if(a===null)continue;const e={p,a};if(j===n){b=[e];break}const r=go(j+1);if(r&&(!b||r.length+1<b.length))b=[e,...r]}memo.set(i,b);return b};return n?go(0):null}
