@@ -2,7 +2,7 @@
 /* 「〇〇から近い順」（現在地・地名で探す）は、県を替えたら終わる（Alice 12-25：大阪で現在地を押してから兵庫県へ移っても、一覧が大阪の17局のままだった）。
    県を替えるすべての入口で、行き先の県の全部の局が出ることと、「‹」で元の近い順に戻ることを、スマホと PC で調べる。
    使い方: node tools/regress/near_switch.js （http://localhost:8765/ にこのフォルダを出しておく。約1分。失敗があれば終了コード1） */
-const {chromium}=require('playwright');const U=process.env.SITE||'http://localhost:8765/',ONLY=process.argv[2];let fail=0;
+const {chromium}=require('playwright');const A2=process.argv[2]||'',U=process.env.SITE||(/^http/.test(A2)?A2:'http://localhost:8765/'),ONLY=/^http/.test(A2)?'':A2;let fail=0;
 const ME={latitude:34.6905,longitude:135.5115,accuracy:20};/* 大阪・北浜 */
 const go=(t,id)=>t.p.evaluate(id=>{const x=fk.pts().find(q=>q.id===id);fk.map.setView([x.lat,x.lng],x.pz,{animate:false})},id);
 const S=[
@@ -11,7 +11,7 @@ const S=[
 ['area: となりの県の面を押す',async t=>{await t.ev(()=>{goNeighbor(28)})}],
 ['mapgo: 「兵庫県で探す」',async t=>{await go(t,28);await t.ev(()=>{fk.as()});await t.W(700);await t.click('#mapgo')}],
 ['crumb: 道のり 近畿 → 兵庫県',async t=>{await t.p.locator('#crumbs a',{hasText:'近畿'}).first().evaluate(e=>e.click());await t.W(2000);await t.click('.grid button[data-h="pref-28"]')}],
-['region: 「〇〇地方で探す」→「兵庫県で探す」',async t=>{await go(t,13);await t.ev(()=>{fk.map.setZoom(7,{animate:false});fk.as()});await t.W(700);await t.click('#mapgo');await t.W(2000);const h=await t.ev(()=>location.hash);t.ok('地方・全国へ',/^#(region-|japan)/.test(h),h);
+['region: 「〇〇地方で探す」→「兵庫県で探す」',async t=>{await go(t,13);await t.ev(()=>{fk.map.setZoom(7,{animate:false});fk.as()});await t.W(700);await t.click('#mapup:visible, #mapgo:visible');await t.W(2000);const h=await t.ev(()=>location.hash);t.ok('地方・全国へ',/^#(region-|japan)/.test(h),h);
   await go(t,28);await t.ev(()=>{fk.as()});await t.W(700);await t.click('#mapgo');await t.W(1500);if(/region/.test(await t.ev(()=>location.hash))){await go(t,28);await t.ev(()=>{fk.as()});await t.W(700);await t.click('#mapgo')}}],
 ['card: カードの「兵庫県に切り替える」',async t=>{await t.ev(()=>{const o=fk.offs(28)[0];goPrefOffice(28,o[0],L.latLng(o[1],o[2]))})}],
 ];
