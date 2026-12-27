@@ -808,7 +808,7 @@ aside details.note>summary{min-height:36px;box-sizing:border-box;padding:8px 16p
 .lzep p{margin:6px 0;font-size:14px;line-height:1.7}.lzep button{all:unset;cursor:pointer;color:#2a6fd6;text-decoration:underline;text-underline-offset:3px;font-size:14px}
 #list li.lzerr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;font-size:13px;color:var(--mute)}#list li.lzerr button{all:unset;cursor:pointer;color:#2a6fd6;text-decoration:underline;text-underline-offset:3px;font-size:13px}
 .lzh{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:1200;white-space:nowrap;background:rgba(31,42,58,.88);color:#fff;font-size:12px;line-height:1;padding:7px 12px;border-radius:999px;pointer-events:none}
-.toast.stk{pointer-events:auto;text-align:left;width:auto;max-width:440px;padding:12px 40px 12px 16px;line-height:1.6}.bcard dl.tbd{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0 16px;font-size:14px}.tbd dt{grid-column:1;color:var(--mute)}.tbd dd{grid-column:2;margin:0;overflow-wrap:anywhere}.tbd small{display:inline-block;width:5.2em;color:var(--mute);font-size:12px}
+.toast.stk{pointer-events:auto;text-align:left;width:auto;max-width:440px;padding:12px 40px 12px 16px;line-height:1.6}.bcard.rst dl.tbd{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0 16px;font-size:14px}.tbd dt{grid-column:1;color:var(--mute)}.tbd dd{grid-column:2;margin:0;overflow-wrap:anywhere}.tbd small{display:inline-block;width:5.2em;color:var(--mute);font-size:12px}
 .toast.stk b{font-weight:700;display:inline-block;margin-bottom:4px}
 .toast .tx{all:unset;position:absolute;top:6px;right:6px;width:30px;height:30px;text-align:center;line-height:30px;cursor:pointer;opacity:.75;font-size:14px}
 .toast.stk .tlr{text-align:right;margin:4px -24px 0 0}.toast.stk .tlk{margin:0}
@@ -1137,7 +1137,7 @@ html.xpv body.mlv #side{margin-top:0;border-radius:0}
 html.mlcd header #crumbs{display:none!important}
 html.xpv.mlcd body #xph{height:16px;margin-top:-16px;border-top:0;border-radius:16px 16px 0 0;box-shadow:none}html.xpv.mlcd body #xph.cut{box-shadow:none}/* 影は地図の側（上）だけ。下の一覧に落ちると2枚に見える（Alice 12-25） */html.mlcd #xph:after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;box-shadow:0 -4px 14px rgba(0,0,0,.18);clip-path:inset(-24px 0 0 0);pointer-events:none}
 html.mlcd #map .ashmk{margin-bottom:24px}html.xpv.mlcd body.mlv #side{height:calc(100svh - var(--xhd0) - var(--xmh));box-shadow:none}
-html.mlcd #map .leaflet-bottom{margin-bottom:14px}html.mlcd #map #lbk{margin-bottom:14px}
+/* 版権表示はつまみの面のすぐ上に（すき間なし。Alice 12-27）。つまみの当たりは上へはみ出させず、版権のリンクも押せる */html.mlcd #map .leaflet-bottom{bottom:0;margin-bottom:16px}html.xpv.mlcd #xph:before{top:0;bottom:-12px}html.mlcd #map #lbk{margin-bottom:21px}
 html.mlcd body.mlv .mkt .mlcl{display:inline-flex}html.mlcd .mkt .gs1 span{display:none}
 html.mlcd #side>.lbs{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;height:44px;padding:2px 16px 0;background:var(--bg);box-sizing:border-box}html.mlcd .lbs .lback{all:unset;cursor:pointer;font-size:13px;color:var(--mute);padding:9px 14px 9px 0}html.mlcd .lbs .lback:focus-visible{outline:2px solid #2a6fd6}html.mlcd .lbs+.lvh{padding-top:2px}html.mlcd .lbs~#list li.lsg{top:44px}
 html.mlcd.mlup #side,html.mlcd.mlup #xph{animation:mlup .28s cubic-bezier(.2,.8,.3,1)}@keyframes mlup{from{transform:translateY(60vh)}}
@@ -2626,7 +2626,7 @@ function neighborLayer(l,cp){const hov=!matchMedia('(hover:none)').matches;let t
   l.on('remove',()=>{if(tip&&map.hasLayer(tip))map.removeLayer(tip)})}
  l.on('click',e=>{const id=at(e);if(id){if(tip&&map.hasLayer(tip))map.removeLayer(tip);goNeighbor(id)}});return l}
 /* 暗い県の点：濃色ではマイリストの外の点と同じ明るめの灰色・白い細い縁・1px 小さく（地図の下地は濃色でも明るいので、黒に近い点＋黒い縁は一番目立つ黒い塊になっていた。Alice 12-23） */const DIM=DARK?'#7d8595':'#8a93a3',DIMS='#ffffff';
-const GHOST={color:DIMS,weight:1,opacity:DARK?.5:.9,fillColor:DIM,fillOpacity:DARK?.55:.8};/* 開いたリストの外の局（Alice 12-21：濃色では明るめの灰色、縁なし） */const MLGHOST={color:'#fff',weight:1,opacity:DARK?.5:.9,fillColor:DARK?'#7d8595':DIM,fillOpacity:DARK?.55:.8};/* GPT ZZ93回答・Alice 12-21：マイリストではどのタブでも、表示中の局以外は灰色 */const mlGh=()=>cur==='mylist';const _dots=new Map();
+const GHOST={color:DIMS,weight:1,opacity:DARK?.5:.9,fillColor:DIM,fillOpacity:DARK?.55:.8};/* 開いたリストの外の局（Alice 12-21：濃色では明るめの灰色、縁なし） */const MLGHOST={color:'#fff',weight:1,opacity:DARK?.5:.9,fillColor:DARK?'#7d8595':DIM,fillOpacity:DARK?.55:.8};/* GPT ZZ93回答・Alice 12-21：マイリストではどのタブでも、表示中の局以外は灰色 */const mlGh=()=>cur==='mylist';/* 開いたリストの地図では、リスト外の局をさらに薄く（Alice 12-27・GPT ZZ303。リストの点は今までどおり） */const MLGHOST2={...MLGHOST,opacity:DARK?.39:.5,fillOpacity:DARK?.43:.44},mlGhS=()=>mlTab==='list'&&(mlList||mlShared)?MLGHOST2:MLGHOST;const _dots=new Map();
 /* 点灯：同じ地方のデータのある県はすべて明るく（LIT）。地図の中心からの距離で県ごとに明るさ FW（0〜1）を変える */
 let LIT=new Set(),FW={},_fov={},prefLn=null;const NB_W=.15;
 /* 見えない時（ベクター地図の時・z11以上）は地図から外す：透明でも拡大・縮小のたびに全県の線を計算し直していた（ZZ151） */function prefLnZ(){if(!prefLn||cur!=='pref')return;const on=!VGL&&map.getZoom()<11;if(on&&!layers.hasLayer(prefLn))layers.addLayer(prefLn);else if(!on&&layers.hasLayer(prefLn))layers.removeLayer(prefLn)}
@@ -3235,7 +3235,7 @@ function mlExtra(){if(cur!=='mylist'||!map._loaded||ashActive())return;if(!mlX||
   all.forEach(o=>{const q=map.project([o.la,o.lo],map.getZoom()),k=Math.floor(q.x/cs)+','+Math.floor(q.y/cs);if(cell[k])return;cell[k]=1;keep.add(o.id)})}
  Object.keys(DATA).map(Number).filter(p=>(LZ||MUNI[p])&&prefBC(p).intersects(bp)).forEach(p=>{
   if(z>=ML_LZ)mlXm.add(p);
-  DATA[p].forEach(o=>{if(shown.has(o.id)||!bp.contains([o.la,o.lo])||(thin&&!keep.has(o.id)))return;const d=L.circleMarker([o.la,o.lo],{pane:'pts',radius:mlGh()?Math.max(2.5,r-1):r,...(mlGh()?MLGHOST:markerStyle(o.id))});
+  DATA[p].forEach(o=>{if(shown.has(o.id)||!bp.contains([o.la,o.lo])||(thin&&!keep.has(o.id)))return;const d=L.circleMarker([o.la,o.lo],{pane:'pts',radius:mlGh()?Math.max(2.5,r-1):r,...(mlGh()?mlGhS():markerStyle(o.id))});
    d.bindPopup(()=>popup(o,p),{maxWidth:popW(),autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,10]});d.bindTooltip(o.n,{direction:'top',offset:[0,-6]});d.o=o;d.pref=p;mlXdots.push(d);mlX.addLayer(d)})});
  markers.forEach(m=>m.bringToFront())}
 map.on('moveend',()=>{if(cur==='mylist'&&!(map._popup&&map.hasLayer(map._popup)&&mlXdots.includes(map._popup._source)))mlExtra()});
