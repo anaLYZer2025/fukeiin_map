@@ -106,7 +106,7 @@ const HEAD='/* 配色表：色はここだけで決める（tools/palette.js）�
 const ROOT=()=>HEAD+':root{'+Object.entries(P).map(([k,v])=>`--p-${k}:${v[0]};--p-${k}-d:${v[1]}`).join(';')+'}';
 
 /* 深色の文字。最後の <style> として、古いブラウザ用の <script> の直前に置く */
-const DARKCSS=`<style id="paldark">/* 深色では文字と印に配色表の深色を使う（地の色に沈んで読みにくかった。Alice 2026-12-24） */@media(prefers-color-scheme:dark){.big,.mst b,.fsum b a,.pop p.opf a,li b em,.grid button small .rgn-on{color:var(--p-red-d)}em.fb.want,.grid button small.fv,.sw.want,.row.mylist .fw[data-tab][aria-pressed=true] i.want,#list li .rfv[aria-pressed=true]{color:var(--p-gold-d)}em.fb.been,.sw.been,.row.mylist .fw[data-tab][aria-pressed=true] i.been{color:var(--p-green-d)}.pop p.hk{color:var(--p-purple-d)}.lzep button,#list li.lzerr button{color:var(--p-blue-d)}}
+const DARKCSS=`<style id="paldark">/* 深色では文字と印に配色表の深色を使う。局数 .big は今の赤のまま（Alice 12-28）（地の色に沈んで読みにくかった。Alice 2026-12-24） */@media(prefers-color-scheme:dark){.fsum b a,.pop p.opf a,li b em,.grid button small .rgn-on{color:var(--p-red-d)}em.fb.want,.grid button small.fv,.sw.want,.row.mylist .fw[data-tab][aria-pressed=true] i.want,#list li .rfv[aria-pressed=true]{color:var(--p-gold-d)}em.fb.been,.sw.been,.row.mylist .fw[data-tab][aria-pressed=true] i.been{color:var(--p-green-d)}.pop p.hk{color:var(--p-purple-d)}.lzep button,#list li.lzerr button{color:var(--p-blue-d)}}
 </style>
 `,BEFORE='<script>/* 古いブラウザ（';
 
