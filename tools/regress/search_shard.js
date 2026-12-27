@@ -59,6 +59,11 @@ const PAGE=function(){
   /* ていねいな言い方：左の語と右の言い方で同じ局が出る。| の後ろは、右の方が多くてもよい（同音・同義の語を足す） */
   if(typeof polAlt==='function')['墓/お墓/おはか/御墓/墓地/墓所','茶/お茶','堂/お堂','面/お面','遍路/お遍路/お遍路さん/おへんろさん','観音/観音様/観音さま/観音さん','地蔵/お地蔵さん/お地蔵様/おじぞうさま','大仏/大仏さん/大仏様','寺/お寺/お寺さん/寺院','稲荷/お稲荷さん/おいなりさん','猿/お猿さん/おさるさん','馬/お馬さん','象/ゾウさん/ぞうさん','太陽/お日様/おひさま','仏像/仏様/ほとけさま','舞妓/舞妓さん/まいこさん','芭蕉/芭蕉さん','城/お城','月/お月様','神社/お宮さん|','雛人形/お雛様/おひなさま|'].forEach(k=>C.push({t:'p',k,p:[]}));
   if(typeof polAlt==='function')['お龍/龍','お馬/馬','お釜/釜','おわら/わら','御前山/前山','御崎港/崎港','ふじさん/藤','蓮華/れんげ松','地蔵/地蔵倉'].forEach(k=>C.push({t:'p',k:'≠'+k,p:[]}));if(typeof hvHit==='function')C.push({t:'p',k:'?かき',p:[]});
+  /* 空白は「と」と同じ（Alice 12-27）：半角・全角・続いた空白、語の順番が違っても同じ局。続けて書いた語（桜橋）と、図案の語にならない区切り（富 士 山）は今までどおり */
+  if(typeof qSpace==='function'){const and=(a,b)=>[a+'と'+b,b+'と'+a,a+' '+b,b+' '+a,a+'　'+b,b+'　 '+a+' ',a+' と '+b,a+'と '+b,a+' と'+b].join('/');
+   '富士山と桜 富士山と新幹線 富士山と湖 富士山と鳥居 富士山と松 富士山と海 桜と城 電車と桜 桜と神社 桜と橋 桜と寺 桜と菜の花 桜と五重塔 梅と鶯 月と兎 月とススキ 花火と橋 紅葉と寺 鹿と鳥居 鹿と紅葉 鹿と大仏 鳥居と海 船と灯台 船と橋 山と川 海と山 山と湖 電車と橋 鉄道と駅 駅と蒸気機関車 飛行機と空港 鶴と亀 犬と猫 馬と桜 熊と鮭 牛と牧場 向日葵と太陽 寺と五重塔 神社と鳥居 城と松'.split(' ').forEach(x=>{const [a,b]=x.split('と');C.push({t:'p',k:and(a,b)+(S(a+'と'+b).length?'':'|0'),p:[]})});
+   ['富士山 桜/fujisan sakura/さくら ふじさん/富士山 櫻','桜 富士山 橋/橋 桜 富士山/富士山と桜と橋','桜/桜 桜/桜 と/と 桜','富士山/富 士 山','大阪城/大阪 城/大 阪 城','金閣寺/金閣 寺/寺 金閣','菜の花/菜 の 花'].forEach(k=>C.push({t:'p',k,p:[]}));
+   ['桜橋/桜 橋'].forEach(k=>C.push({t:'p',k:'≠'+k,p:[]}))}
   /* 大分類（MOTIF_CAT）：分類で探すと、その分類の語を持つ局が全部出る。別名は同じ結果。「〇〇の木」は〇〇の局を全部含み、木の絵の局が先 */
   Object.keys(MOTIF_CAT.w||{}).forEach(c=>C.push({t:'k',k:c,p:[]}));['桜の木','松の木','梅の木','もみじの木','サクラの木','さくらのき'].forEach(q=>C.push({t:'k',k:q,p:[]}));
   return C};
@@ -82,7 +87,7 @@ const PAGE=function(){
   else if(c.t==='s'||c.t==='h'){const R=spRun(c.t,c.k);h=R.h;n=R.n;iss.push(...R.iss)}
   else if(c.t==='e'){/* 漢字・混じりの書き方はすべて同じ結果。かなだけの書き方は同音の別の語（ビワ＝琵琶、カシ＝菓子）も出るので、漢字の結果を全部含めば可 */const ws=c.k.split('/'),rs=ws.map(w=>S(w)),kn=ws.map(w=>isKana(w)),b0=ws.findIndex((w,i)=>!kn[i]),base=rs[b0<0?0:b0];h=fnv(base);n=base.length;if(!rs.every((r,i)=>kn[i]&&b0>=0?base.every(x=>r.includes(x)):eq(r,base)))iss.push('書き方で結果が違う：'+ws.map((w,i)=>w+' '+rs[i].length).join('・'))}
   else if(c.t==='p'&&c.k[0]==='?'){/* 「もしかして？」の選択肢と、その漢字で直接探した結果が同じ局（柿と牡蠣が混ざらない。ZZ241） */const q=c.k.slice(1),A=S(q);h=fnv(A);n=A.length;HOMO[q].forEach(([w,re])=>{const X=A.filter(i=>hvHit(byId[i],re)),B=S(w);if(!eq([...X].sort((a,b)=>a-b),[...B].sort((a,b)=>a-b)))iss.push('「'+w+'」選択肢 '+X.length+' 件・直接 '+B.length+' 件')})}
-  else if(c.t==='p'){const ne=c.k[0]==='≠',more=c.k.endsWith('|'),ws=c.k.replace(/^≠|\|$/g,'').split('/'),A=S(ws[0]);h=fnv(A);n=A.length;if(!n)iss.push('0 件');
+  else if(c.t==='p'){const ne=c.k[0]==='≠',more=c.k.endsWith('|'),z=c.k.endsWith('|0'),ws=c.k.replace(/^≠|\|0?$/g,'').split('/'),A=S(ws[0]);h=fnv(A);n=A.length;if(!n&&!z)iss.push('0 件');
    ws.slice(1).forEach(w=>{const B=S(w),X=new Set(B);if(ne){if(eq(A,B)||B.length&&B.every(i=>A.includes(i)))iss.push('「'+w+'」と混ざる')}else if(more?A.some(i=>!X.has(i)):!eq(A,B))iss.push('「'+w+'」'+B.length+' 件（「'+ws[0]+'」'+n+' 件）')})}
   else if(c.t==='k'){const R=S(c.k),RS=new Set(R);h=fnv(R);n=R.length;const nm=a=>a.length+'（'+a.slice(0,3).map(i=>byId[i].n).join('・')+'）';
    if(MOTIF_CAT.w[c.k]){const W=new Set(MOTIF_CAT.w[c.k].join(' ').split(' ')),x0=(MOTIF_CAT.x||{}),mem=i=>(kwOf(i)||[]).some(k=>W.has(k)&&((x0[i]||{})[c.k]||{})[k]!==0),ids=Object.keys(byId).map(Number);
