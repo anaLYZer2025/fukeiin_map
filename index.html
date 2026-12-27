@@ -2789,7 +2789,7 @@ function cands1(q0,all){const qr=q0.normalize('NFKC').replace(/\s/g,'').replace(
  Object.entries(cityB).forEach(([n,b])=>{const r=kq?rr(R[n]):rk(n,n.replace(/市$/,''));if(r<9){const c=b.getCenter();out.push({t:'muni',n,sub:prefName[k]||'',r,d:D(c.lat,c.lng),b,k:+k})}})}
  /* 駅・名所は人気（日本語版ウィキペディアの閲覧数を 0〜99 にしたもの、画面には出さない）を持つ。Alice 12-20 */
  if(PLACES){PLACES.s.forEach(x=>{const [n,pk,la,lo,p]=x,k=x.k||(x.k=plKey(n)),r=kq&&!kl?9:Math.min(r1(k),r1(k+'駅'));if(r<9)out.push({t:'sta',n:n+'駅',sub:prefName[pk]||'',r,d:D(la,lo),la,lo,p:p||0})});
-  PLACES.l.forEach(x=>{const [n,ct,la,lo,p,ok,at]=x,k=x.k||(x.k=plKey(n)),r=n===aL?0:kq?Math.min(rr(READ_KW[n]),kl?r1(k):9):r1(k);if(r<9)out.push({t:'lm',n,sub:ct,r,d:D(la,lo),la,lo,p:p||0,ok:!!ok,at})})}
+  PLACES.l.forEach(x=>{const [n,ct,la,lo,p,ok,at]=x,k=x.k||(x.k=plKey(n));if(aL&&k===q)return;/* 略称そのものの点（USJ）は正式な名前の方だけ出す */const r=n===aL?0:kq?Math.min(rr(READ_KW[n]),kl?r1(k):9):r1(k);if(r<9)out.push({t:'lm',n,sub:ct,r,d:D(la,lo),la,lo,p:p||0,ok:!!ok,at})})}
  const seen=new Set();candOffs().forEach(o=>{if(seen.has(o.id))return;seen.add(o.id);const r=kq?rr(READ_OFF[o.id]):Math.min(r1(o._k||(o._k=plKey(o.n))),r1(o._kf||(o._kf=plKey(fullName(o)))));if(r<9)out.push({t:'off',n:fullName(o),sub:cityOf(o.a),r,d:D(o.la,o.lo),id:o.id})});
  /* 同じ名前の市区町村が重なるもの（政令市の区など）は1つに */
  /* 短すぎる入力（漢字1字・かな2字まで）は完全一致だけ（「大」で全国の候補が出ないように。Alice 12-20） */
