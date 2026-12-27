@@ -1966,15 +1966,42 @@ function natZ(){const z=map.getZoom(),c=map.getContainer().classList;c.toggle('n
 /* 🔍の後、スマホでは検索欄を画面の上に寄せて結果を見せる（前は地図に点が増えるだけで、一覧は画面の下だった。Alice 12-23） */
 function resScroll(){if(!query&&!galFOn()||!matchMedia('(max-width:820px)').matches)return;const h=location.hash,q=query;setTimeout(()=>{const t=document.querySelector('#side .qtabs');if(!t||location.hash!==h||query!==q)return;srxSync();const sx=side.querySelector('.pane.srxp'),y=Math.max(0,sx?sx.getBoundingClientRect().top+scrollY:t.getBoundingClientRect().top+scrollY-8);if(y>scrollY+4)scrollTo({top:y,behavior:calm()?'auto':'smooth'})},80)}
 function hMap(on){const c=document.body.classList;if(c.contains('hmap')===on)return;c.toggle('hmap',on);if(!map._loaded)map._sizeChanged=true;/* 初回は地図の読み込み前で invalidateSize が効かず、九州が切れた。読み込み後に付けると resize が飛ばず、背景地図が県境とずれる */map.invalidateSize({pan:false})}
+/* 全国の地方名・地方ページの県名。検索結果の点をよける（Alice 12-27「文字を避けられないか、点が多い県で字が跳ねないように」）：
+   いつもの場所に点が無ければ動かさない。あれば、その地方・県の中（だめなら、すぐ横の海）で点にかからない一番近い場所へ。全部ふさがっていれば、かかる点が一番少ない場所（点はいつも字の上）。画面の外・ボタンの下・小さな島の上には置かない。
+   場所は結果が変わった時に1回だけ、ページを開いた時の縮尺で決める。近づくほど点は字から離れるので、動かしても拡大しても選び直さない */
+let rgLs=[],rgHome=null,rgHz=0,rgWait=false;
+function rgName(n,ll,fs){rgLs.push({n,ll,fs,t:L.tooltip({permanent:true,direction:'center',className:'rg',pane:'rgLbl',interactive:false}).setLatLng(ll).setContent(n).addTo(layers)})}
+function rgPlace(){if(cur!=='japan'&&cur!=='region'||!rgLs.length||!rgHome)return;
+ /* 入力中（🔍の前）は点が一時消えるだけなので、そのまま */if(query&&searchAll&&!chipQuery&&!aCommit)return;
+ const sz=map.getSize();rgWait=sz.x<80||sz.y<80;if(!rgWait)rgHz=map.getBoundsZoom(rgHome[0],false,L.point(rgHome[1]*2,rgHome[1]*2));const z=rgHz||4.5,P=l=>map.project(l,z),seen=new Set(),ds=[];
+ const add=(la,lo,r)=>{const p=P([la,lo]),k=Math.round(p.x/2)+','+Math.round(p.y/2);if(!seen.has(k)){seen.add(k);ds.push([p.x,p.y,r])}},R=PHQ.matches?DOTQ:4;
+ if(aBig)aBig.forEach(([o])=>add(o.la,o.lo,R+2));else if(areaLayer)areaLayer.eachLayer(m=>{if(m.o)add(m.o.la,m.o.lo,(m.options.radius||R)+2)});
+ const H=9,bx=rgLs.map(g=>{const c=P(g.ll);return [c.x,c.y,g.n.length*7+2]});
+ /* 開いた時の画面の範囲と、地図の上のボタン */const mid=P(rgHome[0].getNorthWest()).add(P(rgHome[0].getSouthEast())).divideBy(2),ox=mid.x-sz.x/2,oy=mid.y-sz.y/2,mr=map.getContainer().getBoundingClientRect(),btn=rgWait?[]:[...map.getContainer().querySelectorAll('.leaflet-control,.mapback,.mapgo')].map(e=>e.getBoundingClientRect()).filter(e=>e.width).map(e=>[e.left-mr.left+ox,e.top-mr.top+oy,e.right-mr.left+ox,e.bottom-mr.top+oy]);
+ const big=f=>{/* 小さな島を除いた形 */const g=f.geometry;if(g.type==='Polygon')return g;const ar=c=>{const b=ringBB(c[0]);return (b[2]-b[0])*(b[3]-b[1])},m=Math.max(...g.coordinates.map(ar));return {type:'MultiPolygon',coordinates:g.coordinates.filter(c=>ar(c)>m*.5)}};
+ const geo=rgLs.map(g=>g.fs.map(big)),at=(x,y,gs)=>inGeoms(map.unproject(L.point(x,y),z),gs);
+ const cst=(D,x,y,w)=>D.reduce((n,d)=>n+(Math.abs(d[0]-x)<w+d[2]&&Math.abs(d[1]-y)<H+d[2]),0),wait=bx.map(([x,y,w])=>cst(ds,x,y,w)>0);
+ /* 長い名前（九州・沖縄）ほど置ける所が少ないので先に */rgLs.map((g,i)=>[g,i]).sort((a,b)=>b[0].n.length-a[0].n.length||a[1]-b[1]).forEach(([g,i])=>{const [cx,cy,w]=bx[i];let D=ds;const cost=(x,y)=>cst(D,x,y,w);
+  let best=[cost(cx,cy),cx,cy];
+  if(best[0]){const gs=geo[i],oth=geo.filter((_,j)=>j!==i),bb=gs.flatMap(q=>(q.type==='Polygon'?[q.coordinates]:q.coordinates).map(c=>ringBB(c[0]))).flatMap(b=>[P([b[3],b[0]]),P([b[1],b[2]])]),lo=k=>Math.min(...bb.map(p=>p[k])),hi=k=>Math.max(...bb.map(p=>p[k])),y0=lo('y')-16,y1=hi('y')+16,x0=lo('x')-w-6,x1=hi('x')+w+6,c=[];D=ds.filter(d=>d[0]>x0-w-9&&d[0]<x1+w+9&&d[1]>y0-20&&d[1]<y1+20);
+   for(let y=cy-Math.ceil((cy-y0)/5)*5;y<=y1;y+=5)for(let x=cx-Math.ceil((cx-x0)/5)*5;x<=x1;x+=5)c.push([Math.hypot(x-cx,y-cy),x,y]);
+   c.sort((a,b)=>a[0]-b[0]);for(const [,x,y] of c){if(best[0]<=0)break;
+    if(!rgWait&&(x-w<ox+4||x+w>ox+sz.x-4||y-H<oy+4||y+H>oy+sz.y-4)||btn.some(e=>x+w>e[0]-4&&x-w<e[2]+4&&y+H>e[1]-4&&y-H<e[3]+4))continue;
+    /* ほかの名前と重ねない */if(bx.some((b,j)=>j!==i&&!(cur==='japan'&&wait[j])&&Math.abs(b[0]-x)<b[2]+w+4&&Math.abs(b[1]-y)<H*2+2))continue;
+    const n=cost(x,y);if(n>=best[0])continue;
+    /* 自分の中なら満点。端が海の上は .4、全体が海の上（自分の形にくっつく所だけ）は 1、端がとなりの地方・県の上は 4 点ぶんわるい */
+    let e=0;if(!at(x,y,gs)){if(oth.some(o=>at(x,y,o))||![[0,H+4],[0,-H-4],[w+4,0],[-w-4,0],[w*.6,H+4],[w*.6,-H-4],[-w*.6,H+4],[-w*.6,-H-4]].some(q=>at(x+q[0],y+q[1],gs)))continue;e=1}
+    if(n+e>=best[0])continue;for(const q of [x-w*.8,x-w*.4,x+w*.4,x+w*.8])if(!at(q,y,gs))e=Math.max(e,oth.some(o=>at(q,y,o))?4:.4);if(n+e<best[0])best=[n+e,x,y]}}
+  wait[i]=false;bx[i]=[best[1],best[2],w];const ll=best[1]===cx&&best[2]===cy?g.ll:map.unproject(L.point(best[1],best[2]),z);if(!g.t.getLatLng().equals(ll))g.t.setLatLng(ll)})}
+map.on('resize',()=>{if(rgWait)rgPlace()});
 function viewJapan(){
- hMap(true);cur='japan';fltReset();vecLbl();layers.clearLayers();prefLn=null;markers=[];
+ rgLs=[];hMap(true);cur='japan';fltReset();vecLbl();layers.clearLayers();prefLn=null;markers=[];
  setCrumbs([['日本全国','japan']]);
  const g=L.geoJSON(JAPAN,{style:f=>prefStyle(f.properties.id,false),
   onEachFeature:(f,l)=>{const r=regionOf[f.properties.id];l.on('click',e=>{/* 検索結果の点の近くなら点を優先 */if(dotTap(e))return;location.hash='region-'+r.k});
    l.on('mouseover',()=>l.setStyle({fillOpacity:1}));l.on('mouseout',()=>l.setStyle({fillOpacity:.85}));
    l.bindTooltip(r.n+' › '+f.properties.nam_ja,{sticky:true})}}).addTo(layers);
- REGIONS.forEach(r=>{/* 九州・沖縄の名前は九州本土の上に（沖縄まで含めた範囲の中心だと海の上・画面の左下の端に出て、現在地ボタンに隠れた。新手テスト 12-20） */const fs=JAPAN.features.filter(f=>r.p.includes(f.properties.id)&&!(r.k==='kyushu'&&f.properties.id===47));const b=fBounds(fs);
-  L.tooltip({permanent:true,direction:'center',className:'rg'}).setLatLng(b.getCenter()).setContent(r.n).addTo(layers)});
+ REGIONS.forEach(r=>{/* 九州・沖縄の名前は九州本土の上に（沖縄まで含めた範囲の中心だと海の上・画面の左下の端に出て、現在地ボタンに隠れた。新手テスト 12-20） */const fs=JAPAN.features.filter(f=>r.p.includes(f.properties.id)&&!(r.k==='kyushu'&&f.properties.id===47));rgName(r.n,fBounds(fs).getCenter(),fs)});rgHome=[L.latLngBounds([[30.5,128.5],[45.6,146]]),0];
  if(!keepView)map.fitBounds([[30.5,128.5],[45.6,146]]);
  side.innerHTML=`<div class="pane"><h2>地方を選ぶ</h2><p>地図か下の一覧から地方を選ぶと、都道府県に進みます。</p></div>
  ${areaBox()}<div class="grid">${REGIONS.map(r=>`<button data-h="region-${r.k}"${r.p.some(k=>DATA[k])?'':' class="pend"'} style="border-inline-start:6px solid ${r.c}">${esc(r.n)}<small>${(()=>{const on=r.p.filter(k=>DATA[k]);return on.length===r.p.length?(r.p.length===1?`${esc(prefName[r.p[0]])} ${DATA[r.p[0]].length.toLocaleString()}件`:`${r.p.length}${(r.p.includes(13)?'都':'')+(r.p.some(k=>k===26||k===27)?'府':'')}県・${on.reduce((a,k)=>a+DATA[k].length,0).toLocaleString()}件`):on.length?`<b class="rgn-on">${on.length}</b> / ${r.p.length}府県 掲載中`:'準備中'})()}</small></button>`).join('')}</div>
@@ -1984,14 +2011,14 @@ function viewJapan(){
 
 function viewRegion(k){
  const r=REGIONS.find(x=>x.k===k);if(!r)return viewJapan();
- hMap(true);cur='region';fltReset();vecLbl();layers.clearLayers();prefLn=null;markers=[];
+ rgLs=[];hMap(true);cur='region';fltReset();vecLbl();layers.clearLayers();prefLn=null;markers=[];
  setCrumbs([['日本全国','japan'],[r.n,'region-'+k]]);
  const fs=JAPAN.features.filter(f=>r.p.includes(f.properties.id));
  L.geoJSON(JAPAN,{style:f=>r.p.includes(f.properties.id)?(DATA[f.properties.id]?{className:'rg-ol',color:'#1f3a5f',weight:2,fillColor:'#1f3a5f',fillOpacity:.12}:{color:'#8a93a3',weight:1,dashArray:'4 4',fillColor:'#8a93a3',fillOpacity:.18}):{color:'#fff',weight:.5,fillColor:'#b8c0cc',fillOpacity:.3},
   onEachFeature:(f,l)=>{const id=f.properties.id;if(r.p.includes(id)){l.on('click',e=>{if(rgTap(e))return;location.hash='pref-'+id});/* 県の面・県名を押すとその県へ。ただし点が出ていて近く（スマホ22px・PC12px）に点があれば点を優先（Alice 12-19） */l.bindTooltip(f.properties.nam_ja+(DATA[id]?`（${DATA[id].length}件）`:'（準備中）'),{sticky:true})}
    else l.on('click',e=>{/* 同じ押下が地図のクリックにも届き、移った先の地方の県まで進んでいた。印を付けて下の map click で見送る */if(e.originalEvent)e.originalEvent._rg=1;location.hash='region-'+regionOf[id].k})}}).addTo(layers);
  const g=L.geoJSON({type:'FeatureCollection',features:fs});
- fs.forEach(f=>L.tooltip({permanent:true,direction:'center',className:'rg',pane:'rgLbl',interactive:false}).setLatLng(PREF_LBL[f.properties.id]||mainCenter(f)).setContent(f.properties.nam_ja).addTo(layers));
+ fs.forEach(f=>rgName(f.properties.nam_ja,L.latLng(PREF_LBL[f.properties.id]||mainCenter(f)),[f]));rgHome=[fBounds(fs),20];
  if(!keepView)map.fitBounds(fBounds(fs),{padding:[20,20]});
  side.innerHTML=`<div class="pane"><h2>${esc(r.n)}地方</h2><p><span style="display:inline-block">都道府県を選んでください。</span><span style="display:inline-block">地図を拡大して探すこともできます。</span></p></div>
  ${areaBox()}<div class="grid">${r.p.map(id=>`<button data-h="pref-${id}" class="${DATA[id]?'on':''}">${esc(prefName[id])}${DATA[id]?'':'<small>準備中</small>'}${prefFavTag(id)}</button>`).join('')}</div>${fkAbout()}${backup()}${notes()}`;
@@ -2045,7 +2072,7 @@ const muCity=n=>{const w=/^(.+?市)(.+区)$/.exec(n);return w?w[1]:''},/* 郡名
 function muHit(o){const n=muMap(muF.k).get(o.id);return !!n&&(muF.s.has(n)||muF.s.has(muCity(n)))}
 /* 選んだものの短い名前：1つ目＋「+n」 */const plus=a=>a.length>1?a[0]+' +'+(a.length-1):a[0]||'';
 function muLabel(){return muF?plus([...muF.s].map(muShort)):''}
-function areaRender(){lrQ=[];areaRender0();hvRow()}
+function areaRender(){lrQ=[];areaRender0();rgPlace();hvRow()}
 function areaRender0(){mpOn=false;/* 分割版：県ページへ移る途中（県のデータを読んでいる間）は、全国・地方の一覧を描かない（一瞬だけ全国の結果が見えるのを防ぐ） */if(LZ&&/^#pref-\d+$/.test(location.hash)&&cur!=='pref')return;if(LZ&&query&&!lzSOk()){lzWaitS(()=>areaRender());return}if(!query&&galFOn()&&lzWaitA())return;const ul=document.getElementById('list');if(!ul)return;const grid=side.querySelector('.grid'),hit=document.getElementById('hit');hoQ();
  areaLayer.clearLayers();aGs=new Map();aBig=null;document.getElementById('qstop').hidden=!query;
  if(!query&&!galFOn()){ul.hidden=true;ul.innerHTML='';grid.style.display='';hit.textContent='';galSync([],false);regionDots();return}
