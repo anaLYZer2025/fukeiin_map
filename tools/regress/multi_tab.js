@@ -87,7 +87,7 @@ const seed=async (c,again)=>{const s0=await c.newPage();await s0.goto(U+'icon/no
 const Q=[];for(const late of [0,1])for(const [nm,fa,fb,chk] of T){const t=nm+(late?'（B は知らされない）':'');if(!ONLY||t.includes(ONLY))Q.push([t,late,fa,fb,chk])}
 for(const [t,f] of X)if(!ONLY||t.includes(ONLY))Q.push([t,0,f]);if(process.env.PART){const [i,m]=process.env.PART.split('/').map(Number);Q.splice(0,1e9,...Q.filter((_,j)=>j%m===i-1))}
 const work=async()=>{for(let q;q=Q.shift();){const [t,late,fa,fb,chk]=q;
- const c=await b.newContext({viewport:{width:390,height:800},locale:'ja-JP'});await c.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
+ const c=await b.newContext({viewport:{width:390,height:800},locale:'ja-JP'});await c.route(u=>!u.href.startsWith(U),r=>r.abort());
  try{await seed(c);if(!fb){await fa(c,t);await c.close();continue}
   const A=await open(c),B=await open(c,late);await fa(A);await A.waitForTimeout(300);
   await fb(B);await B.waitForTimeout(500);const s=await st(B);ok(t,chk(s),s);
