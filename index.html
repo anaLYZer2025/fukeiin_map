@@ -3480,7 +3480,7 @@ const stL={k:LS_KEY,raw:null,pend:[],o:new Map(),
   m.forEach(x=>{if(T.has(x.id))return;const o=B.get(x.id);/* 別のタブで消された：自分が変えていなければ消えたまま */if(o&&lsSig(o)===lsSig(x))return;r.push(x)});
   r.forEach(l=>{if(!T.has(l.id)&&used(l.name,l))l.name=uniqName(l.name,l,r)});return r}};
 /* 並び順のちがい：両方にある局だけで比べ、最初にちがう所の局名 */
-function ordDiff(a,b){const A=new Set(a),B=new Set(b),x=a.filter(i=>B.has(i)),y=b.filter(i=>A.has(i)),k=Math.max(0,x.findIndex((v,i)=>v!==y[i])),nm=i=>{const o=offById(i);return `${k+1}番目 ${o?fullName(o):''}`};return ['並び順',nm(x[k]),nm(y[k])]}
+function ordDiff(a,b){const A=new Set(a),B=new Set(b),x=a.filter(i=>B.has(i)),y=b.filter(i=>A.has(i)),k=Math.max(0,x.findIndex((v,i)=>v!==y[i])),nm=(l,i)=>{const o=offById(i);return `${l.indexOf(i)+1}番目 ${o?fullName(o):''}`};return ['並び順',nm(a,x[k]),nm(b,y[k])]}
 /* 1つのリストの合成：名前・メモ・並び・局をそれぞれ、変えた側に */
 function lsMerge(o,n,x){const f=k=>n[k]!==o[k]?n:x,nm=f('name'),r=Object.assign({},x,{name:nm.name,memo:f('memo').memo,ids:stSeqMerge(o.ids,n.ids,x.ids),v:Math.max(1,x.v+n.v-o.v),m:Math.max(x.m||0,n.m||0)});delete r.on;if(nm.on)r.on=nm.on;return lsSig(r)===lsSig(x)?x:r}
 {let had=true,ok=false;try{const raw=localStorage.getItem(LS_KEY),x=stL.parse(raw);had=raw!==null;stL.raw=raw;if(had&&x){stL.set(x);ok=true}}catch(e){}stAll.push(stL);
