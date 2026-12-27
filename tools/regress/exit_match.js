@@ -10,7 +10,7 @@ const tile=async t=>{const id=await t.ev(()=>{const b=document.querySelectorAll(
 const hist=async t=>{t.a=await t.st();await t.js('#hisb');await t.W(500);const id=await t.ev(()=>+document.querySelectorAll('#hisv .hr')[1].dataset.hid);await t.js(`#hisv .hr[data-hid="${id}"]`);await t.W(t.ph?800:2000);if(t.ph){await t.js('#hisv li.xp .xpm');await t.W(1900)}else{await t.js('#hisv .hx');await t.W(300)}return id};
 const IN={
 pref:async t=>{await t.go('#pref-26');return row(t)},
-region:async t=>{await t.go('#region-kinki');await t.ev(()=>document.querySelector('#list [data-pgk],#list .ohd button[aria-expanded]')?.click());await t.W(700);return await t.ev(()=>!!document.querySelector('#list>li:not(.cand)>button[data-id]'))?row(t):null},
+region:async t=>{await t.go('#region-kinki');/* 地方のページは県のカードだけなので、変形印で絞って局の行を出す */await t.js('#side [data-fl=c]');await t.js('.flsh [data-k=hen]');await t.js('.flsh [data-ok]');await t.W(1500);await t.ev(()=>document.querySelector('#list [data-pgk],#list .ohd button[aria-expanded]')?.click());await t.W(700);return await t.ev(()=>!!document.querySelector('#list>li:not(.cand)>button[data-id]'))?row(t):null},
 search:async t=>{await t.go('');await t.search('灯台');return row(t)},
 psearch:async t=>{await t.go('#pref-28');await t.search('桜');return row(t)},
 /* 地方のページは県の帯だけなので行が無い */
