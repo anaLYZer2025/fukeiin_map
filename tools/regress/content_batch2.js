@@ -10,6 +10,7 @@ async function run(b, W, cs) {
   const c = await b.newContext({ viewport: { width: W, height: ph ? 740 : 900 }, isMobile: ph, hasTouch: ph, colorScheme: cs, locale: 'ja-JP', deviceScaleFactor: OUT ? 2 : 1 });
   let good = false;/* true の間だけ図案の画像を返す */
   await c.route(/^https?:\/\/(?!localhost)/, r => good && /fuke/.test(r.request().url()) && r.request().resourceType() === 'image' ? r.fulfill({ body: PNG, contentType: 'image/png' }) : r.abort());
+  await c.addInitScript(() => { try { for (const k of ['lsbub', 'locbub', 'intro']) localStorage.setItem('fukeiin-' + k + '-v1', '1'); } catch (e) {} });/* 吹き出しを出さない */
   const p = await c.newPage(), err = []; p.setDefaultTimeout(12000); p.on('pageerror', e => err.push(e.message));
   const w = t => p.waitForTimeout(t), T = s => p.evaluate(s => { const e = document.querySelector(s); return e ? e.innerText.replace(/\s+/g, ' ').replace(/見つかり ませ/, '見つかりませ').replace(/読み込め ませ/, '読み込めませ').trim() : ''; }, s);
   const shot = async (n, s) => { if (OUT) await (s ? p.locator(s).first() : p).screenshot({ path: `${OUT}/${N}_${n}.png` }); };
@@ -34,7 +35,7 @@ async function run(b, W, cs) {
     const fl = await p.$('.flb[data-fl=c],.frow .flb:last-of-type,.flb'); ok('絞り込みのボタン', !!fl);
     /* 絞り込みだけで0件 */
     await p.evaluate(() => localStorage.setItem('fukeiin-mylist-v1', JSON.stringify({ want: [], been: fk.data().DATA[26].map(o => o.id) }))); await go('#pref-26'); await p.click('#side [data-fl=c]'); await p.click('.flsh [data-k=unv]'); await p.click('.flsh [data-ok]'); await w(600);
-    t = await T('#list'); ok('16 絞り込みで0件', t.includes('条件に合う郵便局はありません。') && t.includes('絞り込みをクリア'), t); await shot('16_filter_zero');
+    t = await T('#list'); ok('16 絞り込みで0件', t.includes('条件に合う郵便局はありません。') && t.includes('絞り込みをクリア'), t); await p.evaluate(() => document.querySelector('#list').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300); await shot('16_filter_zero');
     await p.click('#list [data-gclr]'); await w(400); ok('16 クリアで戻る', (await p.$$('#list>li>button[data-id]')).length > 20);
     await p.evaluate(() => localStorage.removeItem('fukeiin-mylist-v1'));
     /* 図案：公式画像なし・読み込み失敗・正常。説明なし */
