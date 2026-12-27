@@ -31,7 +31,7 @@ async function run(b, W, cs) {
     let t = await T(S);
     ok('最初の説明', t.endsWith('風景印とは\n風景印は、その土地の名所や特産品などが描かれた消印です。\n郵便局ごとに異なる図柄を、旅の思い出に集めてみませんか？\n風景印の押印例\nもっと詳しく'), t);
     const im = await p.evaluate(() => { const i = document.querySelector('.bsheet .fkph img'), r = i.getBoundingClientRect(); return [i.naturalWidth, r.width / r.height]; });
-    ok('写真は全部・比率そのまま', im[0] === 1536 && Math.abs(im[1] - .75) < .01, im);
+    ok('写真は全部・比率そのまま', im[0] === 960 && Math.abs(im[1] - .75) < .01, im);
     await noOver('最初の説明', S); await shot('1_about');
     await p.click('.bsheet .fkmo>summary'); await w(400);
     t = await T('.bsheet .fkmo');
@@ -48,11 +48,11 @@ async function run(b, W, cs) {
     await noOver('風景印について', '#fkd'); await shot('4_foot_about_open', '#fkd'); await p.click('#fkd>summary');
     await p.click('#bkd>summary'); await w(300);
     t = await T('#bkd');
-    ok('3つの場合はたたむ', t.includes('以下の場合、記録が消えることがあります。') && !t.includes('プライベート'), t);
+    ok('3つの場合はたたむ', t.includes('以下の場合、記録が消えたり、見られなくなったりすることがあります。') && !t.includes('プライベート'), t);
     ok('全部消去のボタン', t.includes('このサイトの記録と設定をすべて消去'), t);
     await shot('5_foot_backup', '#bkd');
     await p.click('#bkd .svr'); t = await T('#bkd');
-    ok('その場で開く', t.includes('長期間サイトを利用しなかった場合（Safariなど）'), t);
+    ok('その場で開く', t.includes('長期間サイトを利用しなかった場合（Safariなど）') && t.includes('LINEやWeChatなどのアプリ内で開いた場合'), t);
     await noOver('保存とバックアップ', '#bkd'); await shot('6_foot_backup_open', '#bkd');
     await p.click('#bkd .svr'); t = await T('#bkd'); ok('もう一度でたたむ', !t.includes('プライベート'), t);
     ok('ファイルの行は1行', await p.evaluate(() => { const a = [...document.querySelectorAll('#bkd .bkf button')].map(x => x.getBoundingClientRect().top); return a.length === 2 && Math.abs(a[0] - a[1]) < 2; }));
@@ -71,8 +71,10 @@ async function run(b, W, cs) {
       if (OUT) await q.screenshot({ path: `${OUT}/${N}_7_first_${k}.png` });
       const url = q.url(); await q.click('.toast.stk .tlk'); await q.waitForTimeout(400);
       t = await Q(S);
-      ok('詳しくはこちら → 3つの場合が開いた状態 ' + k, t.includes('保存とバックアップ') && t.includes('プライベートブラウズ') && t.includes('復元用リンクをコピー') && !t.includes('ブラウザ保存について'), t);
+      ok('詳しくはこちら → 場合はたたんだ状態 ' + k, t.includes('保存とバックアップ') && !t.includes('プライベートブラウズ') && t.includes('復元用リンクをコピー') && !t.includes('ブラウザ保存について'), t);
       if (OUT && k === 'want') await q.screenshot({ path: `${OUT}/${N}_8_details.png` });
+      await q.click('.bsheet .svr'); await q.waitForTimeout(200); t = await Q(S); ok('押すと開く ' + k, t.includes('プライベートブラウズ') && t.includes('LINEやWeChat'), t);
+      if (OUT && k === 'want') await q.screenshot({ path: `${OUT}/${N}_8b_details_open.png` });
       await q.click(X); ok('閉じると元の画面 ' + k, q.url() === url && !(await q.$('.bsheet')));
       await c2.close();
     }
@@ -82,7 +84,7 @@ async function run(b, W, cs) {
     await open('#mylist', '#bkd');
     const ask = async () => { await p.evaluate(() => { document.getElementById('bkd').open = true; document.querySelector('[data-rstall]').click(); }); await w(400); };
     await ask(); t = await T(S);
-    ok('消去の確認', /お気に入り 2件・行った 1件/.test(t) && /リスト \d+件/.test(t) && /閲覧履歴 \d+件/.test(t) && !/\d局/.test(t) && t.includes('閲覧履歴と表示の設定はバックアップに含まれません。') && t.includes('バックアップを開く ›') && t.includes('元に戻すことはできません'), t);
+    ok('消去の確認', /お気に入り 2件・行った 1件/.test(t) && /リスト \d+件/.test(t) && /閲覧履歴 \d+件/.test(t) && !/\d局/.test(t) && t.includes('閲覧履歴と表示の設定は含まれません。') && t.includes('バックアップを開く ›') && t.includes('元に戻すことはできません'), t);
     await noOver('消去の確認', S); await shot('9_reset');
     await p.click('[data-opbk]'); await w(300); t = await T(S);
     ok('バックアップを開く', t.includes('復元用リンクをコピー') && (await p.$$('.bsheet')).length === 1, t);
