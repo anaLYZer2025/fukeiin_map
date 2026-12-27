@@ -1278,7 +1278,7 @@ header .mlbtn{position:static!important;flex:none;order:3;padding-top:4px!import
 #side .gseg+.hrow.bar{background:#faf7f0;margin:0 -16px;padding-left:16px;padding-right:16px}
 #side .pane.tbp{border-bottom-color:#faf7f0}#side .pane.tbp>.gln{display:none}
 #gview{background:#faf7f0}
-/* ギャラリーから地図へ来た時：戻るボタンは見せず、「ギャラリー」のタブで元の図案へ */#lbk.gb{display:none}/* 「〇〇に戻る」が出ている間は、同じ所の「はじめての方へ」を隠す（消した扱いにはせず、戻るとまた出る。12-28）。lbkSet で #lbk を #fkin の前に入れている */@media(max-width:820px){#lbk:not(.gb)~.fkin{display:none}}
+/* ギャラリーから地図へ来た時：戻るボタンは見せず、「ギャラリー」のタブで元の図案へ */#lbk.gb{display:none}/* 「〇〇に戻る」が出ている間は、同じ所の「はじめての方へ」を隠す（消した扱いにはせず、戻るとまた出る。12-28）。lbkSet で #lbk を #fkin の前に入れている。一覧で局を開いて、赤い局名が地図に出ている間も同じ（狭い地図で局名と点に重なっていた。.xpon は mark/unmark）*/@media(max-width:820px){#lbk:not(.gb)~.fkin,#map.xpon .fkin{display:none}}
 #side>.gstk.stkgv .qtabs{position:static;box-shadow:none}
 @media(prefers-color-scheme:dark){#side .pane>.gseg{--gc:#1f3346;--gt:#bfdcf2;--ge:#bfdcf2}#side .gseg+.hrow.bar,#gview{background:#1f3346}#side .pane.tbp{border-bottom-color:#1f3346}}
 </style>
@@ -1967,13 +1967,16 @@ map.on('popupopen',()=>{if(!(window._fromList||window._ls)||innerWidth<=820||cOn
 map.on('popupclose',()=>{const s=cLs;if(!s||window._noBack)return;setTimeout(()=>{if(cLs!==s||popId()!=null||location.hash!==s.h)return;cLs=null;if(document.getElementById('lbk')||cOn)return;lbkStep(false);setTimeout(navLbl,60)},0)});
 function cLsOff(){const v=cLs.v;cLs=null;window._noBack=1;map.closePopup();window._noBack=0;if(v&&v.h===location.hash)map.setView(v.c,v.z,{animate:false})}
 const navCan=()=>navPos>1||!!hSt().fkS||!!hSt().fkC;
-function navSnap(){const g=document.getElementById('gview'),sd=side,ss=srchSnap(),r=listRet&&listRet.h===location.hash?listRet:null,xc=window.xpCur?window.xpCur():null;return {t:Date.now(),h:navH,an:document.querySelector('#list>li.lrc')?lrMark():null,ga:g&&g.offsetHeight?gcMark(g):null,fo:{pg:[...pgTog],pgQ,ho:!document.body.classList.contains('hoshut'),k:['_hoQ','_aGQ','_aOQ','_aSQ'].map(x=>window[x])},c:map.getCenter(),z:map.getZoom(),y:r?r.y:scrollY,st:r&&!xc?r.st:sd.scrollTop,ss,gv:!!g&&!document.body.classList.contains('gvm'),g:g?g.scrollTop:0,xp:xc,pop:popId(),nv:navView&&navView.h===location.hash?navView:null,lb:document.getElementById('lbk')?document.getElementById('lbk')._r||{}:window._galFrom&&!galPh()?{g:window._galFrom,y:0}:null,cf:window.mlCardF?mlCardF():null,ml:cur==='mylist'&&!mlShared?{mlTab,mlList,mlPrefs:new Set(mlPrefs),mlUnv,lsUnv,mlF:new Set(mlF),mlOpen:mlOpen&&new Set(mlOpen),mlBack}:null}}
+/* 「戻る」で行く所（ほかのページへ移る時だけ。検索・カード・一覧へ戻る時や、分からない時は null）。左上の「〇〇全体を見る」が同じ所なら出さない（upSee。Alice 12-28） */
+let navA=hSt().fkA??null;const navTo=()=>navPos>1&&!hSt().fkS&&!hSt().fkC&&!cOn&&!cLs&&!srxOn()&&!crSrch()&&!document.getElementById('lbk')?navA:null;
+function navSnap(){const g=document.getElementById('gview'),sd=side,ss=srchSnap(),r=listRet&&listRet.h===location.hash?listRet:null,xc=window.xpCur?window.xpCur():null;return {t:Date.now(),h:navH,sx:srxOn(),an:document.querySelector('#list>li.lrc')?lrMark():null,ga:g&&g.offsetHeight?gcMark(g):null,fo:{pg:[...pgTog],pgQ,ho:!document.body.classList.contains('hoshut'),k:['_hoQ','_aGQ','_aOQ','_aSQ'].map(x=>window[x])},c:map.getCenter(),z:map.getZoom(),y:r?r.y:scrollY,st:r&&!xc?r.st:sd.scrollTop,ss,gv:!!g&&!document.body.classList.contains('gvm'),g:g?g.scrollTop:0,xp:xc,pop:popId(),nv:navView&&navView.h===location.hash?navView:null,lb:document.getElementById('lbk')?document.getElementById('lbk')._r||{}:window._galFrom&&!galPh()?{g:window._galFrom,y:0}:null,cf:window.mlCardF?mlCardF():null,ml:cur==='mylist'&&!mlShared?{mlTab,mlList,mlPrefs:new Set(mlPrefs),mlUnv,lsUnv,mlF:new Set(mlF),mlOpen:mlOpen&&new Set(mlOpen),mlBack}:null}}
 /* 地図が先に動く移り方（となりの県・「〇〇に切り替える」）は、動く前に覚える */
 function navMark(){navPre=map._loaded?navSnap():null}
 addEventListener('hashchange',()=>{navBusy=true;setTimeout(()=>{navBusy=false},0);const p=navPre&&navPre.h===navH&&Date.now()-navPre.t<9000?navPre:null;navPre=null;cOn=null;cLs=null;if(!navRep&&map._loaded)navS[navPos]=p||navSnap();/* 都道府県の絞り込みだけは行き先と食い違うので外す。ほかの条件は持っていき、持ってきた条件の一覧は「戻る」で直前の画面へ（検索の段を積まない） */if(location.hash!=='#mylist')gPrefs.clear();if(!hSt().fkN&&!/^#(pref-|mylist)/.test(location.hash)&&(fFew()||unvOnly)){srxS=true;setTimeout(()=>{if(srxOn()&&!phHd.matches)setCrumbs(crParts)},0)}const n=hSt().fkN;navIn=null;
- if(navRep){navRep=false;hL=history.length;try{history.replaceState({...hSt(),fkN:navPos,...hMk()},'',location.href)}catch(e){}}
- else if(n){navPos=n;navIn=navS[n]&&navS[n].h===location.hash?navS[n]:null}
- else{if(hNew())navPos++;try{history.replaceState({...hSt(),fkN:navPos,...hMk()},'',location.href)}catch(e){}}
+ const sA=()=>{const q=navS[navPos-1];navA=q&&!q.sx?q.h:null;try{history.replaceState({...hSt(),fkN:navPos,fkA:navA,...hMk()},'',location.href)}catch(e){}};
+ if(navRep){navRep=false;hL=history.length;sA()}
+ else if(n){navPos=n;navA=hSt().fkA??null;navIn=navS[n]&&navS[n].h===location.hash?navS[n]:null}
+ else{if(hNew())navPos++;sA()}
  navH=location.hash;navAt=Date.now();hW=null},true);
 /* PC：左上は上の階層（Alice 12-21・12-27）。「ギャラリーに戻る」が出ていて、その前に戻れる画面が無い時は、左上は「‹ 関東」のまま上の階層へ */
 const navUp=()=>innerWidth>820&&!!document.getElementById('lbk')&&navPos<2&&!hSt().fkS&&!cOn&&crParts.length>1;
@@ -3188,7 +3191,8 @@ function upGo(n,h){let b=document.getElementById('mapgo');if(!b){b=document.crea
 /* 地図を縮小して、今のページより広い範囲が見えている時だけ、左上に「‹ 近畿全体を見る」「‹ 全国を見る」（左上＝上の階層。押した時だけ替わる。GPT ZZ293）。地図の中心ではなく、見えている範囲で決める */
 function upWant(){const z=map.getZoom();let k=null;if(cur==='pref')k=curPref&&regionOf[curPref]&&regionOf[curPref].k;else if(cur==='region')k=location.hash.slice(8);if(!k)return null;const r=REGIONS.find(x=>x.k===k);if(!r)return null;const rb=fBounds(JAPAN.features.filter(f=>r.p.includes(f.properties.id))),v=map.getBounds(),P=ll=>map.project(ll,8),bx=b=>{const a=P(b.getNorthWest()),c=P(b.getSouthEast());return [a.x,a.y,c.x,c.y]},A=bx(rb),V=bx(v),w=Math.min(A[2],V[2])-Math.max(A[0],V[0]),h=Math.min(A[3],V[3])-Math.max(A[1],V[1]),cov=w>0&&h>0?w*h/((A[2]-A[0])*(A[3]-A[1])):0;
  if(z<regionFitZoom(k)-1.2)return ['全国を見る','japan'];if(cur==='pref'&&r.p.length>1&&z<prefFitZoom(curPref)-.6&&cov>=.7)return [r.n+'全体を見る','region-'+k];return null}
-function upSee(){const w=upWant(),C=map.getContainer();let b=document.getElementById('mapup');C.classList.toggle('hasup',!!w);if(!w){b?.remove();return null}if(!b){b=document.createElement('button');b.type='button';b.className='mapup';b.id='mapup';C.appendChild(b);L.DomEvent.disableClickPropagation(b);b.addEventListener('click',()=>goKeep(b.dataset.h))}const m=document.getElementById('mapback'),t=m&&m.querySelector('.bkt');C.classList.toggle('upbk',!!t&&t.textContent==='戻る');if(b.dataset.h!==w[1]||!b.firstChild){b.dataset.h=w[1];b.innerHTML='<svg class="bka" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'+esc(w[0])}return w}
+/* 「戻る」と行き先が同じ時は「戻る」だけ（Alice 12-28） */const upSame=h=>{const a=navTo();return a!=null&&(a.slice(1)||'japan')===h};
+function upSee(){const w=upWant(),C=map.getContainer();let b=document.getElementById('mapup');const on=!!w&&!upSame(w[1]);C.classList.toggle('hasup',on);if(!on){b?.remove();return w}if(!b){b=document.createElement('button');b.type='button';b.className='mapup';b.id='mapup';C.appendChild(b);L.DomEvent.disableClickPropagation(b);b.addEventListener('click',()=>goKeep(b.dataset.h))}const m=document.getElementById('mapback'),t=m&&m.querySelector('.bkt');C.classList.toggle('upbk',!!t&&t.textContent==='戻る');if(b.dataset.h!==w[1]||!b.firstChild){b.dataset.h=w[1];b.innerHTML='<svg class="bka" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'+esc(w[0])}return w}
 function autoSwitch(){if(cur==='pref'&&!curPref)return;const up=upSee(),sd=k=>!up||(up[1]==='japan'&&map.getZoom()>=regionFitZoom(k)-.3);/* 広く見ていても、別の地方（北海道など広い所）がちょうど収まっている時は右上にその地方を出す */const z=map.getZoom(),c=map.getCenter(),id=prefAt(c);
  const pop=map._popup&&map.hasLayer(map._popup)&&map.getBounds().contains(map._popup.getLatLng());
  /* 縮小したら上の階層へ（ポップアップが開いていても戻る） */
@@ -4480,9 +4484,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shar
  /* 赤い輪は点の下（ほかの点に色がかぶらない）、選んだ局の点は縮尺によらず大きく、局名の札はその上（Alice 12-24：点が小さい）。どれも押す操作は受けない */
  function mark(o){unmark();const bl=/[?&]xr=b/.test(location.search)?' xpb':'';[['xpR',619],['xpP',625]].forEach(([n,z])=>{if(!map.getPane(n)){const p=map.createPane(n);p.style.zIndex=z;p.style.pointerEvents='none'}});
   const st=markerStyle(o.id),mk=(pane,html)=>L.marker([o.la,o.lo],{pane,interactive:false,keyboard:false,icon:L.divIcon({className:'xpic'+bl,iconSize:[0,0],html})});
-  ring=L.layerGroup([mk('xpR','<i class="xpring"></i>'),mk('xpP',`<i class="xpdot" style="background:${st.fillColor};border-color:${st.color}"></i><b class="xplb">${esc(fullName(o))}</b>`)]).addTo(map)}
+  ring=L.layerGroup([mk('xpR','<i class="xpring"></i>'),mk('xpP',`<i class="xpdot" style="background:${st.fillColor};border-color:${st.color}"></i><b class="xplb">${esc(fullName(o))}</b>`)]).addTo(map);map.getContainer().classList.add('xpon')}
  window.xpMark=o=>o?mark(o):xpId||unmark();
- function unmark(){ring&&map.removeLayer(ring);tt&&map.removeLayer(tt);ring=tt=null}
+ function unmark(){map.getContainer().classList.remove('xpon');ring&&map.removeLayer(ring);tt&&map.removeLayer(tt);ring=tt=null}
  function fullDesc(o){return o.d?nwd(hl(o.d)):OWN_DESC[o.id]?nwd(hl(OWN_DESC[o.id])):''}
  function build(o){const pk=(()=>{for(const k in DATA)if(DATA[k].includes(o))return +k})();const t=document.createElement('div');t.innerHTML=HIST.has(o.id)&&typeof haiPop==='function'?haiPop(o):popup(o,pk&&pk!==curPref?pk:undefined);
   const pop=t.firstElementChild,x=document.createElement('li');x.className='xp';x.dataset.xp=o.id;
