@@ -15,14 +15,14 @@ async function one(tag,phone,dark,exe,w){const b=await chromium.launch(exe?{exec
   const ids=await p.evaluate(()=>Object.values(fk.data().DATA).flat().map(o=>o.id).filter(Number.isFinite).slice(0,183));ok(tag+' 局のデータ',ids.length===183,ids.length);
   const L=(a,z)=>Array.from({length:z-a},(_,i)=>({id:'t'+(a+i),name:'旅'+(a+i+1),memo:'',ids:ids.slice(i,i+3),v:1})),bk={app:'fukeiin-map',want:ids.slice(0,150),been:ids.slice(150),lists:L(0,23)};
   await p.evaluate(()=>{HTMLInputElement.prototype.click=function(){};const d=document.getElementById('bkd');d.open=true;d.querySelector('[data-bk=imp]').click();d.querySelector('[data-bk=imp]').scrollIntoView({block:'center'})});
-  await see('壊れたファイル',f('a.json','こわれた'),'ファイルを読み込めませんでした。','4bad');
-  await see('別の JSON',f('a.json',{a:1}),'ファイルを読み込めませんでした。');await see('null の JSON',f('a.json','null'),'ファイルを読み込めませんでした。');
-  await see('読み込んだ',f('a.json',bk),'マイリストに183件・リスト23件を追加しました。','1ok');
+  await see('壊れたファイル',f('a.json','こわれた'),'ファイルを読み込めませんでした','4bad');
+  await see('別の JSON',f('a.json',{a:1}),'ファイルを読み込めませんでした');await see('null の JSON',f('a.json','null'),'ファイルを読み込めませんでした');
+  await see('読み込んだ',f('a.json',bk),'マイリストに183件・リスト23件を追加しました','1ok');
   ok(tag+' 中身',await p.evaluate(()=>{const m=JSON.parse(localStorage.getItem('fukeiin-mylist-v1'));return m.want.length===150&&m.been.length===33&&JSON.parse(localStorage.getItem('fukeiin-lists-v1')).lists.filter(l=>/^旅/.test(l.name)).length===23}));
-  await see('もう一度同じファイル',f('a.json',bk),'追加する記録はありませんでした。','2same');
-  await see('リストだけ新しい',f('a.json',{...bk,lists:L(0,25)}),'リスト2件を追加しました。（リスト23件は保存済み）','3part');
-  await p.evaluate(()=>openBackup());await p.waitForTimeout(300);await see('小画面から',f('a.json',bk),'追加する記録はありませんでした。','5sheet');
-  await p.evaluate(()=>{Storage.prototype.setItem=function(){throw new Error('full')}});await see('保存できない',f('a.json',{...bk,lists:L(30,31)}),'普段お使いのブラウザでファイルを読み込んでください。','6nosave',true);
+  await see('もう一度同じファイル',f('a.json',bk),'追加する記録はありませんでした','2same');
+  await see('リストだけ新しい',f('a.json',{...bk,lists:L(0,25)}),'リスト2件を追加しました（リスト23件は保存済み）','3part');
+  await p.evaluate(()=>openBackup());await p.waitForTimeout(300);await see('小画面から',f('a.json',bk),'追加する記録はありませんでした','5sheet');
+  await p.evaluate(()=>{Storage.prototype.setItem=function(){throw new Error('full')}});await see('保存できない',f('a.json',{...bk,lists:L(30,31)}),'普段お使いのブラウザでもう一度お試しください。','6nosave',true);
  }catch(e){ok(tag+' 操作',false,e.message.split('\n')[0])}
  ok(tag+' エラーなし',!er.length,[...new Set(er)].slice(0,3).join(' | '));await b.close()}
 (async()=>{const J=[['スマホ',1,0],['スマホ深色',1,1],['パソコン',0,0],['パソコン深色',0,1],['スマホ320',1,0,null,320]];if(process.env.OLD)J.push(['古い',0,0,process.env.OLD],['古いスマホ',1,0,process.env.OLD]);
