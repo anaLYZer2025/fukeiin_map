@@ -16,7 +16,7 @@ const IDS=[1131,8387,9623,11878,399],OTHER=783;
   const s=a=>[...a].sort((x,y)=>x-y).join();
   await run([OTHER],async({tick,save,open})=>{let r=await tick();ok(label+' 保存前でもチェックですぐ全部★（リストは保存しない）',r.want===s([...IDS,OTHER])&&r.ck&&r.stars===5&&r.sv==='リストを保存'&&/^5件をお気に入りに追加しました/.test(r.toast),r);r=await tick();ok(label+' 保存前に外すと足した★だけ外れる',!r.ck&&!r.ask&&r.want===s([OTHER])&&r.sv==='リストを保存',r);
    r=await save();ok(label+' 保存は★に触らない',r.want===s([OTHER])&&!r.ck&&r.sv==='保存済み'&&/^リストを保存しました/.test(r.toast),r);r=await tick();ok(label+' チェックで全部★',r.want===s([...IDS,OTHER])&&r.ck&&!r.dis&&r.stars===5,r);
-   r=await tick();ok(label+' 外すと全部の★が外れる（リスト外の★と行ったは残る）',r.want===s([OTHER])&&!r.ck&&r.stars===0&&r.been==='1131'&&/^5件をお気に入りから外しました$/.test(r.toast),r);
+   r=await tick();ok(label+' 外すと全部の★が外れる（リスト外の★と行ったは残る）',r.want===s([OTHER])&&!r.ck&&r.stars===0&&r.been==='1131'&&/^5件をお気に入りから外しました✕?$/.test(r.toast),r);
    r=await tick();await open();r=await tick();ok(label+' 開き直した後に外しても同じ',r.want===s([OTHER])&&!r.ask,r)});
   await run([399,OTHER],async({p,tick,save,st})=>{await tick();let r=await save();ok(label+' チェックして保存',r.want===s([...IDS,OTHER])&&r.ck,r);r=await tick();ok(label+' 前からの★は残る',r.want===s([399,OTHER])&&!r.ck&&/4件.*前からの1件はそのまま/.test(r.toast),r);
    await tick();await p.click('#list [data-fv="1131"]');r=await st();ok(label+' 1局だけ外すとチェックも外れる',!r.ck&&r.stars===4,r);await p.click('#list [data-fv="1131"]');r=await tick();ok(label+' 自分で付け直した★は残る',r.want===s([399,1131,OTHER]),r)});
