@@ -2513,7 +2513,7 @@ function updateMuniLabels(){
    /* 有名な市が海に面していて中に入らない時は、すぐ横の海へ（函館市）。自分の市に接する所だけ。ほかの市町村・ほかの県の上には置かない */
    if(key&&z<10&&!T1&&!mk.city&&(!best||bs>=100||mk.sea&&mk.seaZ===z&&layers.hasLayer(mk)/* 動かしただけなら、海の上のまま */)){const w=seaLbl(mk,bw,bh,boxes,dots,ctl_);if(w){mk.seaZ=z;best=[w[0]-pt.x,w[1]-pt.y,[w[0]-bw,w[1]-bh,w[0]+bw,w[1]+bh]];bs=0}}
    /* 県庁所在地は、それでも置けなければ、自分の市にかかる所で定番局・マイリストの点の無い所へ（札幌市） */
-   if(km&&z<10&&!faint&&CAP_LBL.has(mk.p+':'+mk.nm)&&(!best||bs>=100)){mk.sm=true;bw=n*12.3/2+5;bh=11;const w=seaLbl(mk,bw,bh,boxes,dots,ctl_,true);if(w){best=[w[0]-pt.x,w[1]-pt.y,[w[0]-bw,w[1]-bh,w[0]+bw,w[1]+bh]];bs=0}}
+   if(km&&z<10&&!faint&&CAP_LBL.has(mk.p+':'+mk.nm)&&(!best||bs>=100||mk.sea&&mk.landZ===z&&layers.hasLayer(mk))){mk.sm=true;bw=n*12.3/2+5;bh=11;const w=seaLbl(mk,bw,bh,boxes,dots,ctl_,true);if(w){mk.landZ=z;best=[w[0]-pt.x,w[1]-pt.y,[w[0]-bw,w[1]-bh,w[0]+bw,w[1]+bh]];bs=0}}
    if(!best||bs>=(faint?1e9:key?100:yield_?13:100))on=false;else{boxes.push(best[2]);if(key||yield_||mk.np){const bx=best[2];dots.forEach(d=>{if(!mk.np&&d[5]&&d[4]!==pop&&d[0]+d[2]>bx[0]&&d[0]-d[2]<bx[2]&&d[1]+d[2]>bx[1]&&d[1]-d[2]<bx[3]){d[4]._lh=true;layers.removeLayer(d[4])}})}mk.lo=[best[0],best[1]];mk.pll=map.containerPointToLatLng([pt.x+best[0],pt.y+best[1]]);if(mk.np){/* 印そのものをその地点へ移す：拡大・縮小しても地図からずれない */mk.setLatLng(mk.pll);mk.lo=[0,0]}}}
   if(on&&!layers.hasLayer(mk))layers.addLayer(mk);
   if(!on&&layers.hasLayer(mk))layers.removeLayer(mk);
