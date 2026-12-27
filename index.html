@@ -1974,7 +1974,7 @@ function viewJapan(){
    l.on('mouseover',()=>l.setStyle({fillOpacity:1}));l.on('mouseout',()=>l.setStyle({fillOpacity:.85}));
    l.bindTooltip(r.n+' › '+f.properties.nam_ja,{sticky:true})}}).addTo(layers);
  REGIONS.forEach(r=>{/* 九州・沖縄の名前は九州本土の上に（沖縄まで含めた範囲の中心だと海の上・画面の左下の端に出て、現在地ボタンに隠れた。新手テスト 12-20） */const fs=JAPAN.features.filter(f=>r.p.includes(f.properties.id)&&!(r.k==='kyushu'&&f.properties.id===47));const b=fBounds(fs);
-  L.tooltip({permanent:true,direction:'center',className:'rg',pane:'rgLbl',interactive:false/* 地方名は局の点の下（検索結果の奈良の6局が「近畿」の字に隠れていた。12-27） */}).setLatLng(b.getCenter()).setContent(r.n).addTo(layers)});
+  L.tooltip({permanent:true,direction:'center',className:'rg'}).setLatLng(b.getCenter()).setContent(r.n).addTo(layers)});
  if(!keepView)map.fitBounds([[30.5,128.5],[45.6,146]]);
  side.innerHTML=`<div class="pane"><h2>地方を選ぶ</h2><p>地図か下の一覧から地方を選ぶと、都道府県に進みます。</p></div>
  ${areaBox()}<div class="grid">${REGIONS.map(r=>`<button data-h="region-${r.k}"${r.p.some(k=>DATA[k])?'':' class="pend"'} style="border-inline-start:6px solid ${r.c}">${esc(r.n)}<small>${(()=>{const on=r.p.filter(k=>DATA[k]);return on.length===r.p.length?(r.p.length===1?`${esc(prefName[r.p[0]])} ${DATA[r.p[0]].length.toLocaleString()}件`:`${r.p.length}${(r.p.includes(13)?'都':'')+(r.p.some(k=>k===26||k===27)?'府':'')}県・${on.reduce((a,k)=>a+DATA[k].length,0).toLocaleString()}件`):on.length?`<b class="rgn-on">${on.length}</b> / ${r.p.length}府県 掲載中`:'準備中'})()}</small></button>`).join('')}</div>
