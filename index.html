@@ -808,7 +808,7 @@ aside details.note>summary{min-height:36px;box-sizing:border-box;padding:8px 16p
 .lzep p{margin:6px 0;font-size:14px;line-height:1.7}.lzep button{all:unset;cursor:pointer;color:#2a6fd6;text-decoration:underline;text-underline-offset:3px;font-size:14px}
 #list li.lzerr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;font-size:13px;color:var(--mute)}#list li.lzerr button{all:unset;cursor:pointer;color:#2a6fd6;text-decoration:underline;text-underline-offset:3px;font-size:13px}
 .lzh{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:1200;white-space:nowrap;background:rgba(31,42,58,.88);color:#fff;font-size:12px;line-height:1;padding:7px 12px;border-radius:999px;pointer-events:none}
-.toast.stk{pointer-events:auto;text-align:left;width:auto;max-width:440px;padding:12px 40px 12px 16px;line-height:1.6}.bcard .tbd{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0 16px;font-size:14px}.tbd dt{grid-column:1;color:var(--mute)}.tbd dd{grid-column:2;margin:0;overflow-wrap:anywhere}.tbd small{display:inline-block;width:5.2em;color:var(--mute);font-size:12px}
+.toast.stk{pointer-events:auto;text-align:left;width:auto;max-width:440px;padding:12px 40px 12px 16px;line-height:1.6}.bcard dl.tbd{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0 16px;font-size:14px}.tbd dt{grid-column:1;color:var(--mute)}.tbd dd{grid-column:2;margin:0;overflow-wrap:anywhere}.tbd small{display:inline-block;width:5.2em;color:var(--mute);font-size:12px}
 .toast.stk b{font-weight:700;display:inline-block;margin-bottom:4px}
 .toast .tx{all:unset;position:absolute;top:6px;right:6px;width:30px;height:30px;text-align:center;line-height:30px;cursor:pointer;opacity:.75;font-size:14px}
 .toast.stk .tlr{text-align:right;margin:4px -24px 0 0}.toast.stk .tlk{margin:0}
@@ -1796,15 +1796,15 @@ const HENKEI=new Set([1010,1013,1014,1015,1016,1040,10879,10890,10920,10931,1098
    自分の直前の保存が入っていなければ、その変更だけをもう一度当てる（stRedo）。当て直しは navigator.locks がある所では1つのタブずつ。ないブラウザでも同じ計算を時間をおいて行う。
    S = {k:保存キー, raw:前に読み書きした文字列, w, pend:直前の自分の保存, parse, str, get, set, merge}
    保存できなかった時は、画面の中身も最後に保存できた内容へ戻す（GPT ZZ312：★ が付いたまま、開き直すと消えていた）。呼ぶ側は saveFail を出すだけでよい */
-const ST_TAB='t'+Math.random().toString(36).slice(2,8),ST_KEEP=20000;let stSeq=0;const stAll=[];
+const ST_TAB='t'+Math.random().toString(36).slice(2,8),ST_KEEP=120000/* 端末が重いと、別のタブの知らせが数十秒おくれて届く */,ST_CLR='fukeiin-clr-v1';let stSeq=0;const stAll=[];
 const stHas=(w,t,n)=>!!w&&w[t]>=n;
 /* w の最後が書いたタブ。古いタブの分は40個まで */
 function stBump(w){const o={};Object.keys(w||{}).filter(k=>k!==ST_TAB).slice(-39).forEach(k=>o[k]=w[k]);o[ST_TAB]=++stSeq;return o}
 function stW(raw){try{const w=JSON.parse(raw).w;return w&&typeof w==='object'&&!Array.isArray(w)?w:{}}catch(e){return{}}}
 /* 中身が同じか（リストの版 v・時刻 m は比べない） */const stKey=(S,x)=>S.key?S.key(x):S.str(x);
 /* ほぼ同時の保存で上書きされた自分の変更を当て直す。中身が変わらなければ何もしない（タブ同士で書き合いにならない） */
-function stRedo(S,raw,c){const now=Date.now();S.pend=S.pend.filter(o=>now-o.t<ST_KEEP);if(raw===null)S.pend=[];if(!S.pend.length)return c;const w=stW(raw);S.pend.forEach(o=>{if(stHas(w,ST_TAB,o.n))return;const b=S.parse(o.b),a=S.parse(o.a);if(b&&a)c=S.merge(b,a,c)});return c}
-function stPut(S,raw,x,w){const w2=stBump(w),v=S.str(x,w2);localStorage.setItem(S.k,v);if(localStorage.getItem(S.k)!==v)return false;/* 当て直した分は、この1回にまとめて入っている */S.pend=S.pend.filter(o=>stHas(w,ST_TAB,o.n));S.pend.push({n:stSeq,t:Date.now(),b:raw,a:v});while(S.pend.length>300||S.pend.length>8&&S.pend.length*v.length>2e7)S.pend.shift();S.raw=v;stLater();return true}
+function stRedo(S,raw,c){const now=Date.now();const cl=+localStorage.getItem(ST_CLR)||0;/* 「すべて消去」より前の保存は当て直さない（止まっていたタブが消した記録を戻さないように） */S.pend=S.pend.filter(o=>now-o.t<ST_KEEP&&o.t>cl);if(raw===null)S.pend=[];if(!S.pend.length)return c;const w=stW(raw);S.pend.forEach(o=>{if(stHas(w,ST_TAB,o.n))return;const b=S.parse(o.b),a=S.parse(o.a);if(b&&a)c=S.merge(b,a,c)});return c}
+function stPut(S,raw,x,w){const w2=stBump(w),v=S.str(x,w2);localStorage.setItem(S.k,v);if(localStorage.getItem(S.k)!==v)return false;S.pend.push({n:stSeq,t:Date.now(),b:raw,a:v});while(S.pend.length>300||S.pend.length>8&&S.pend.length*v.length>2e7)S.pend.shift();S.raw=v;stLater();return true}
 function stSave(S){try{const raw=localStorage.getItem(S.k),me=S.get();let x=me;
   if(raw!==S.raw){const c=S.parse(raw),b=S.parse(S.raw);if(c&&b)x=S.merge(b,me,stRedo(S,raw,c))}
   if(!stPut(S,raw,x,stW(raw)))throw 0;S.set(x);if(x!==me)stShow();return true}catch(e){S.set(S.parse(S.raw)||S.parse(null));return false}}
@@ -3080,7 +3080,7 @@ function backupLink(){return location.origin+location.pathname+'#r5='+encBk()}
 function mlFill(){if(mlShared||mlSel||mlEdit)return false;const has=t=>t==='list'?lists.length:favTotal(t);if(has(mlTab))return false;const t=['want','been','list'].find(has);if(!t)return false;mlTab=t;mlList=null;return true}
 function mergeFavs(want,been,at){stPull();cplPrev=null;let n=0;want.forEach(i=>{if(!favs.want.has(i)){favs.want.add(i);n++}});been.forEach(i=>{if(!favs.been.has(i)){favs.been.add(i);n++}});beenAtIn(at);return{n,saved:saveFavs()}}
 /* バックアップを読み込んだ結果（復元用リンク・ファイル共通） */
-function mergeTell(n,saved,lr,how){if(!saved||!lr.ok)toastStick('<b>保存できませんでした。</b><br>このブラウザでは記録を保存できないため、ページを閉じると消えます。普段お使いのブラウザで'+how+'ください。');else toast(n||lr.add?[n?`マイリストに${n}件`:'',lr.add?`リスト${lr.add}件`:''].filter(Boolean).join('・')+'を追加しました。'+(lr.same?`（リスト${lr.same}件は保存済み）`:''):'追加する記録はありませんでした。',4000);
+function mergeTell(n,saved,lr,how){if(!saved||!lr.ok)toastStick('<b>保存できませんでした。</b><br>普段お使いのブラウザでもう一度お試しください。');else toast(n||lr.add?[n?`マイリストに${n}件`:'',lr.add?`リスト${lr.add}件`:''].filter(Boolean).join('・')+'を追加しました。'+(lr.same?`（リスト${lr.same}件は保存済み）`:''):'追加する記録はありませんでした。',4000);
  /* かっこの中は途中で折り返さない */const d=document.querySelector('.toast:not(.stk) .tt'),i=d?d.textContent.indexOf('（'):-1;if(i>0){const x=document.createElement('span');x.style.cssText='display:inline-block';x.textContent=d.textContent.slice(i);d.textContent=d.textContent.slice(0,i);d.appendChild(x)}}
 function restoreFromHash(h){const b5=h.startsWith('r5=')?decBk(h.slice(3)):null,v4=h.startsWith('r4='),v3=v4||/^r[35]=/.test(h),v2=v3||h.startsWith('r2=');const parts=h.slice(3).split('~');const clr=()=>{if(/^#r[1-5]=/.test(location.hash))history.replaceState(history.state,'',location.pathname+location.search+'#mylist')};
  const dec=v2?decIds:(s=>(s||'').split('-').filter(Boolean).map(x=>parseInt(x,36)).filter(Number.isFinite));const np=v4?5:v3?4:3;
@@ -3098,7 +3098,7 @@ function backup(){return `<details class="note" id="bkd"><summary>保存とバ�
 /* Alice 12-21：試したものを全部消して、はじめの状態に戻せるように（確認つき）。新しい保存キーを足したらここにも足す */const RESET_KEYS=['fukeiin-mylist-v1','fukeiin-shadd-v1','fukeiin-mylist-seen-v1','fukeiin-lists-v1','fukeiin-hint-v1','fukeiin-intro-v1','fukeiin-lsbub-v1','fukeiin-swipe-hint-v1','fukeiin-th-v1','fukeiin-thhint-v1','fukeiin-thm-v1','fukeiin-zoom-hint-v1','fukeiin-hist-v1','fukeiin-locbub-v1'];
 document.addEventListener('click',e=>{if(!e.target.closest('[data-rstall]'))return;const nw=favs.want.size,nb=favs.been.size,nl=lists.length;
  const d=sheet(`<h3>すべての記録を消去しますか？</h3><p class="rnote">このブラウザから次の記録を消去し、はじめて開いたときの状態に戻します。元に戻すことはできません。</p><ul class="rsl"><li>お気に入り ${nw}局・行った ${nb}局</li><li>リスト ${nl}件</li><li>閲覧履歴 ${histGet().length}局</li><li>表示の設定</li></ul><p class="rnote">残したい記録は、先にバックアップしてください。<br><button type="button" class="glk rsbk" data-bk="link">復元用リンクをコピー</button></p><div class="rbt"><button type="button" class="toggle" data-a="close" id="rstno">キャンセル</button><button type="button" class="toggle dng" id="rstok">消去する</button></div>`);setTimeout(()=>d.querySelector('#rstno')?.focus(),50);
- d.querySelector('#rstok').addEventListener('click',()=>{/* GPT ZZ104：本サイトが使うキーだけを明示して消す */try{RESET_KEYS.forEach(k=>localStorage.removeItem(k))}catch(e){}location.replace(location.pathname+location.search+'#japan');location.reload()})});
+ d.querySelector('#rstok').addEventListener('click',()=>{/* GPT ZZ104：本サイトが使うキーだけを明示して消す */try{RESET_KEYS.forEach(k=>localStorage.removeItem(k));localStorage.setItem(ST_CLR,Date.now())}catch(e){}location.replace(location.pathname+location.search+'#japan');location.reload()})});
 function syncChips(){document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===query))}
 /* ご意見・情報の誤りの報告（Alice 12-23）：サイトの中で書いて、そのまま Alice の Google スプレッドシートへ送る（外部ページは開かない）。
    FB_URL は Apps Script のウェブアプリの URL。空なら入口ごと出さない。送るのは本文・メール（任意）・局だけ */
