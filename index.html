@@ -2442,8 +2442,8 @@ function npAnch(mk){const zf=Math.floor(map.getZoom()),D=matchMedia('(max-width:
  for(let y=Math.floor(a.y/D)*D+D/2;y<=c.y;y+=D)for(let x=Math.floor(a.x/D)*D+D/2;x<=c.x;x+=D){if(Math.hypot(x-p0.x,y-p0.y)<D*.75)continue;const ll=map.unproject([x,y],zf);if(inGeoms(ll,mk.g))out.push(ll)}return out}
 function bigFs(z){return Math.round(Math.max(20,Math.min(34,20+(z-11.5)*6)))}
 function lblTx(mk){return mk.tx||mk.nm||''}
-/* 市町村のすぐ横の海で、名前（幅 2bw・高さ 2bh）を置ける所。前と同じ場所が空いていればそこ、なければ市の真ん中にいちばん近い所 */
-function seaLbl(mk,bw,bh,boxes,dots,ctl){const S=map.getSize(),a=map.latLngToContainerPoint(mk.b.getSouthWest()),c=map.latLngToContainerPoint(mk.b.getNorthEast()),mx=(a.x+c.x)/2,my=(a.y+c.y)/2,at=(x,y,g)=>inGeoms(map.containerPointToLatLng([x,y]),g);let all=null;const g=[];
+/* 市町村のすぐ横の海で、名前（幅 2bw・高さ 2bh）を置ける所。前と同じ場所が空いていればそこ、なければ市のいつもの名前の位置にいちばん近い所 */
+function seaLbl(mk,bw,bh,boxes,dots,ctl){const S=map.getSize(),a=map.latLngToContainerPoint(mk.b.getSouthWest()),c=map.latLngToContainerPoint(mk.b.getNorthEast()),{x:mx,y:my}=map.latLngToContainerPoint(mk.getLatLng()),at=(x,y,g)=>inGeoms(map.containerPointToLatLng([x,y]),g);let all=null;const g=[];
  for(let y=c.y-bh-8;y<=a.y+bh+8;y+=5)for(let x=a.x-bw-8;x<=c.x+bw+8;x+=5)g.push([x,y]);g.sort((u,v)=>Math.hypot(u[0]-mx,u[1]-my)-Math.hypot(v[0]-mx,v[1]-my));
  if(mk.sea){const q=map.latLngToContainerPoint(mk.sea);g.unshift([q.x,q.y])}
  for(const [x,y] of g){const b=[x-bw,y-bh,x+bw,y+bh];if(b[0]<4||b[1]<4||b[2]>S.x-4||b[3]>S.y-20)continue;if(boxes.some(o=>b[0]<o[2]&&o[0]<b[2]&&b[1]<o[3]&&o[1]<b[3])||dots.some(d=>!d[4]._lh&&d[0]+d[2]>b[0]&&d[0]-d[2]<b[2]&&d[1]+d[2]>b[1]&&d[1]-d[2]<b[3])||ctl().some(o=>b[0]<o[2]+4&&o[0]-4<b[2]&&b[1]<o[3]+4&&o[1]-4<b[3]))continue;
