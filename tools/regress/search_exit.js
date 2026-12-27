@@ -12,7 +12,7 @@ const one=async([w,h,hs,m,q])=>{const c=await b.newContext({viewport:{width:w,he
  await go();const s1=await S();f('検索中は出る',s1.row&&!s1.head&&s1.rh===36&&s1.crumb.endsWith('検索結果'),s1);
  await p.click('.srx');await p.waitForTimeout(900);const s2=await S();f('押すと元に戻る',!s2.row&&s2.head&&!s2.q&&s2.crumb===s0.crumb&&s2.hash===s0.hash,s2);
  if(w>800){await go();await p.click('#crumbs [data-srx]');await p.waitForTimeout(900);const s3=await S();f('道のりでも戻る',!s3.row&&s3.head&&!s3.q&&s3.crumb===s0.crumb&&s3.hash===s0.hash,s3)}
- await go();await p.click('#qclr');await p.waitForTimeout(700);const s4=await S();f('✕ でも消える',!s4.row&&s4.head&&s4.crumb===s0.crumb,s4);
+ await go();await p.click('#qclr:visible, [data-qx=w]');await p.waitForTimeout(700);const s4=await S();f('✕ でも消える',!s4.row&&s4.head&&s4.crumb===s0.crumb,s4);
  f('エラーなし',!er.length,er);console.log('済',w,hs||'全国',m?'図案':'地名');await c.close()};
 const J=[];for(const [w,h] of [[360,740],[1440,900]])for(const hs of ['','#region-kinki','#pref-26'])for(const [m,q] of [[0,'城'],[1,'船']])J.push([w,h,hs,m,q]);
 await Promise.all([1,2,3].map(async()=>{while(J.length)await one(J.shift())}));await b.close();console.log(bad?bad+' FAIL':'全部 PASS');process.exit(bad?1:0)})()
