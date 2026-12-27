@@ -27,6 +27,7 @@ const P={
  goldtx:['#8a6200','#ffd65c','お気に入りの文字'],
  paper:['#f7f4ec','#efe9da','印影の下地'],
  tab:['#faf7f0','#1f3346','選んだ「リスト｜ギャラリー」のタブと、続く地（深色は灰色の帯と分ける）'],
+ tabln:['#d9a23c','#a9c0e0','選んだタブの上の線・切り替えの縁（Alice 12-28「この線がきれい」：浅色は今の色のまま）'],
  sea:['#dfe9f3','#0b1726','地図の読み込み前']
 };
 /* 配色表の外：地図そのもの・よそのロゴ。見た目は Alice が個別に決めたので変えない */
@@ -78,7 +79,7 @@ to(D('blue'),'8ab4f8 8ab8f0 9cc3ff 8fb8ff 4fc3f7');
 to(L('red'),'c62828 c92a2a d64534 e5383b c8432b c63b2b d93a2b c8402a d9472b c8402f');
 to(D('red'),'ff9d8f ff7b72 ff8a7a f08a7a e8806f');
 to(L('purple'),'5a3f8f 7a4fb8'); to(D('purple'),'9b7ad6');
-to(L('gold'),'e0a400 f5b800 d69e2e d9a23c e6a940 f2b705'); to(D('gold'),'e6b422');
+to(L('gold'),'e0a400 f5b800 d69e2e e6a940 f2b705'); to(D('gold'),'e6b422');
 to(L('goldtx'),'b07d00 b88600 9a6a12');
 to(D('green'),'4fb97f');
 to(L('paper'),'f4f1ea f6f4ee f5efe2'); to(D('paper'),'ece8df e9e6df');
