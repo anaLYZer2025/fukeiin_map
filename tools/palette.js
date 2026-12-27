@@ -26,7 +26,7 @@ const P={
  gold:['#f0b400','#ffd65c','お気に入り'],
  goldtx:['#8a6200','#ffd65c','お気に入りの文字'],
  paper:['#f7f4ec','#efe9da','印影の下地'],
- tab:['#f7f4ec','#1f3346','選んだ「リスト｜ギャラリー」のタブと、続く地（深色は灰色の帯と分ける）'],
+ tab:['#faf7f0','#1f3346','選んだ「リスト｜ギャラリー」のタブと、続く地（深色は灰色の帯と分ける）'],
  sea:['#dfe9f3','#0b1726','地図の読み込み前']
 };
 /* 配色表の外：地図そのもの・よそのロゴ。見た目は Alice が個別に決めたので変えない */
@@ -81,7 +81,7 @@ to(L('purple'),'5a3f8f 7a4fb8'); to(D('purple'),'9b7ad6');
 to(L('gold'),'e0a400 f5b800 d69e2e d9a23c e6a940 f2b705'); to(D('gold'),'e6b422');
 to(L('goldtx'),'b07d00 b88600 9a6a12');
 to(D('green'),'4fb97f');
-to(L('paper'),'f4f1ea f6f4ee f5efe2 faf7f0'); to(D('paper'),'ece8df e9e6df');
+to(L('paper'),'f4f1ea f6f4ee f5efe2'); to(D('paper'),'ece8df e9e6df');
 to(L('bg'),'fffdf6');
 /* 淡い枠・淡い地は、もとの色を薄めて作る */
 Object.assign(M,{
