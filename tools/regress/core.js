@@ -39,7 +39,7 @@ console.log('search done');
    await p.evaluate(id=>document.querySelector(`#side button[data-id="${id}"]`).click(),id);await wait(p,2000);
    const ok=await p.evaluate(()=>{const b=[...document.querySelectorAll('.leaflet-popup button')].find(b=>/お気に入り/.test(b.textContent));if(b)b.click();return !!b});await wait(p,500);
    await p.evaluate(()=>document.querySelector('.bsheet')?.remove());picked.push(id);if(!ok)R.errors.push('お気に入りボタンなし '+k+' '+id)}
-  R.fav.picked=picked;R.fav.stored=await p.evaluate(()=>{const m=JSON.parse(localStorage.getItem('fukeiin-mylist-v1')||'{}');delete m.saved;return m});
+  R.fav.picked=picked;R.fav.stored=await p.evaluate(()=>{const m=JSON.parse(localStorage.getItem('fukeiin-mylist-v1')||'{}');delete m.saved;/* w の番号札（タブごと）は毎回ランダム。保存した回数だけ比べる */if(m.w)m.w=Object.values(m.w).sort();return m});
   await p.evaluate(()=>{location.hash='mylist'});await wait(p,2000);
   await p.evaluate(()=>document.querySelector('[data-tab=want]')?.click());await wait(p,1200);
   R.fav.listIds=await p.evaluate(()=>[...document.querySelectorAll('#list [data-id]')].map(e=>+e.dataset.id));
