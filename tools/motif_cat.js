@@ -2,6 +2,8 @@
 /* 図案の大分類（花・木・動物・鳥・魚・虫・仏教・神様・七福神）を index.html に入れる：node tools/motif_cat.js [--check]
    元は tools/motif_cat/motif_cat.json（手で直すのはこちら。規則は data/MOTIF_CAT.md）
      words : 大分類ごとに [はっきり描かれているもの, 関係するもの, 総称だけの語]
+     union : ほかの大分類をまるごと含む大分類（食べ物＝果物・野菜を含む）。index.html では u
+     only  : 語の一致を足さず、この表の局だけを出す大分類（第三回から）。index.html では o
      tree  : 種類としては木だが、絵は花や葉だけのことが多い語（「桜の木」で木の絵の後ろに出す）
      office: 局ごとの例外。語ごとの段階（0＝数えない、'*'＝語にないが絵にある）。im は確認した時の画像名
    tools/motif_cat/animal_view.json は、「動物」で はっきり描かれた局を原画像で見て分けた表（main＝絵の主役、side＝隅や背景の小さな動物。値は確認した時の画像名）。
@@ -41,7 +43,7 @@ say('動物の主役・隅をまだ見ていない局', unseen); todo += unseen.
 
 const office = {};
 for (const id in J.office) if (!changed.includes(id)) office[id] = J.office[id].c;
-const text = 'const MOTIF_CAT=' + JSON.stringify({ w: J.words, t: J.tree, x: office, s: Object.keys(AV.side).filter(id => seen(id)).join(' ') }) + ';';
+const text = 'const MOTIF_CAT=' + JSON.stringify({ w: J.words, u: J.union, o: J.only, t: J.tree, x: office, s: Object.keys(AV.side).filter(id => seen(id)).join(' ') }) + ';';
 const old = line(/^(const MOTIF_CAT=.*)$/m);
 if (CHECK) { if (old !== text) { console.log('index.html の MOTIF_CAT が古い：node tools/motif_cat.js を実行してください'); todo++; } }
 else if (old !== text) { src = src.replace(/^const MOTIF_CAT=.*$/m, () => text); fs.writeFileSync(ip, src); }
