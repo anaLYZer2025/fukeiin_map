@@ -3875,8 +3875,11 @@ function openAlbum(l){const all=l.ids.filter(i=>offById(i));if(!all.length){toas
  const say=t=>{clearTimeout(say.t);hint.textContent=t;hint.classList.add('wn');say.t=setTimeout(()=>{hint.classList.remove('wn');if(!dead)paint()},3000)};const fresh=()=>{clearTimeout(say.t);hint.classList.remove('wn');need(ids);paint();if(ed)cells();tray()},snap=()=>({ids,name,memo}),step=n=>{undo.push(snap());ids=n;fresh()};
  const edit=on=>{ed=on;if(!on)undo=[];E.hidden=!on;d.classList.toggle('aled',on);fresh()};
  /* タイトルとメモ：図の中のその場所で書く（変わるのは画像だけ）。外を押す・Enter・キーボードを閉じる＝決定。タイトルを空にしたら元のまま */
- let sw=0;const fmx=()=>fld==='t'?LN_MAX:LM_MAX,mCnt=()=>{qn.textContent=gchars(qt.value).length+'/'+fmx()},mEnd=x=>{if(Q.hidden)return;Q.hidden=true;tb.hidden=mb.hidden=false;const v=clip(qt.value.replace(/\s+/g,' ').trim(),fmx()),t=fld==='t';if(!x&&v!==(t?name:memo)&&(v||!t)){if(ed)undo.push(snap());t?name=v:memo=v}if(!dead)fresh()},
- mOpen=f=>{fld=f;const t=f==='t';qt.rows=t?2:4;qt.placeholder=t?'タイトルを入力':'メモを入力（任意）';qt.setAttribute('aria-label',t?'画像のタイトル':'画像に入れるメモ');qt.value=t?name:memo;mCnt();tb.hidden=mb.hidden=true;Q.hidden=false;clearTimeout(say.t);hint.classList.remove('wn');paint();qt.focus()};
+ /* スマホ：書いている間は、カードを画面の上端に寄せて大きさも位置も固定する。キーボードの高さは変換候補が出るたびに変わり、そのたびに図が縮んだり、入力欄を見せようと画面が動いたりして、入力欄が上下に跳ねた（Alice 12-28）。書き終えたら、キーボードが閉じるのを待って戻す */
+ const K=d.firstChild;let pt=0,pw=0;const pin=()=>{clearTimeout(pt);if(pw||!matchMedia('(max-width:820px) and (pointer:coarse)').matches)return;pw=innerWidth;const aw=box.offsetWidth;K.style.cssText+=`;--aw:${aw}px;align-self:flex-start;height:${innerHeight-8}px;margin-top:8px`},
+ unpin=()=>{clearTimeout(pt);pw=0;['--aw','align-self','height','margin-top'].forEach(k=>K.style.removeProperty(k))};
+ let sw=0;const fmx=()=>fld==='t'?LN_MAX:LM_MAX,mCnt=()=>{qn.textContent=gchars(qt.value).length+'/'+fmx()},mEnd=x=>{if(Q.hidden)return;Q.hidden=true;clearTimeout(pt);if(pw)pt=setTimeout(unpin,400);tb.hidden=mb.hidden=false;const v=clip(qt.value.replace(/\s+/g,' ').trim(),fmx()),t=fld==='t';if(!x&&v!==(t?name:memo)&&(v||!t)){if(ed)undo.push(snap());t?name=v:memo=v}if(!dead)fresh()},
+ mOpen=f=>{fld=f;const t=f==='t';qt.rows=t?2:4;qt.placeholder=t?'タイトルを入力':'メモを入力（任意）';qt.setAttribute('aria-label',t?'画像のタイトル':'画像に入れるメモ');qt.value=t?name:memo;mCnt();tb.hidden=mb.hidden=true;Q.hidden=false;clearTimeout(say.t);hint.classList.remove('wn');pin();paint();qt.focus({preventScroll:true})};
  mb.addEventListener('click',()=>mOpen('m'));tb.addEventListener('click',()=>mOpen('t'));
  qt.addEventListener('input',e=>{if(!e.isComposing){const v=clip(qt.value.replace(/\n/g,' '),fmx());if(v!==qt.value)qt.value=v}mCnt()});qt.addEventListener('blur',()=>mEnd());
  qt.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'){e.preventDefault();mEnd()}else if(e.key==='Escape'){e.stopPropagation();mEnd(1)}});
@@ -3895,7 +3898,7 @@ function openAlbum(l){const all=l.ids.filter(i=>offById(i));if(!all.length){toas
  box.addEventListener('pointerup',e=>{const tap=hp;hold();drop(e);if(tap&&!ed){albSty=albSty==='a'?'b':'a';paint()}});
  box.addEventListener('pointercancel',e=>{hold();drop(e,true)});box.addEventListener('contextmenu',e=>{if(!e.target.closest('.alq'))e.preventDefault()});
  G.addEventListener('keydown',e=>{const c=e.target.closest('.acl');if(!c||e.target!==c)return;const i=+c.dataset.ac,k=ids.indexOf(i),t=k+({ArrowLeft:-1,ArrowRight:1,ArrowUp:-L0.c,ArrowDown:L0.c}[e.key]||0);if(t===k||t<0||t>=ids.length)return;e.preventDefault();const a=ids.filter(x=>x!==i);a.splice(t,0,i);step(a)});
- const close=()=>{dead=true;hold();removeEventListener('resize',rs);removeEventListener('hashchange',close);d.remove()},rs=()=>{if(ed)place()};addEventListener('resize',rs);addEventListener('hashchange',close);
+ const close=()=>{dead=true;hold();removeEventListener('resize',rs);removeEventListener('hashchange',close);d.remove()},rs=()=>{if(pw&&innerWidth!==pw)unpin();if(ed)place()};addEventListener('resize',rs);addEventListener('hashchange',close);
  d.addEventListener('click',async e=>{if(e.target===d){if(!ed)close();return}if(e.target.closest('.alx')){close();return}
   const s=e.target.closest('[data-st]');if(s){albSty=s.dataset.st;paint();return}if(e.target.closest('.aln')){if(!ed)edit(true);return}
   const x=e.target.closest('.acx');if(x){const i=+x.closest('.acl').dataset.ac;if(ids.length>1)step(ids.filter(q=>q!==i));return}
