@@ -1,0 +1,21 @@
+// 「リストを共有」の「テキストをコピー」：局名のみ／局名＋住所（〒つき）を、並び順のままコピー（スマホ360/320・PC1440、約20秒）
+//   node tools/regress/addr_copy.js http://localhost:8765/ [画像を置くフォルダ]   → FAIL があれば終了コード1
+const {chromium}=require('playwright'),U=process.argv[2]||'http://localhost:8765/',OUT=process.argv[3];
+const IDS=[2500,2311,12534,3861,2394,121];/* 並び順はわざとばらばら。3県・番地のない局（茶志内、坪田）を含む */
+(async()=>{const b=await chromium.launch();let bad=0;const ok=(n,c,x)=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+JSON.stringify(x)));if(!c)bad++};
+await Promise.all([[360,740,0],[360,740,1],[320,568,0],[1440,900,0],[1440,900,1]].map(async([w,h,dark])=>{const T=w+(dark?'暗':'')+' ',c=await b.newContext({viewport:{width:w,height:h},locale:'ja-JP',colorScheme:dark?'dark':'light',isMobile:w<800,hasTouch:w<800,deviceScaleFactor:OUT?2:1}),p=await c.newPage();
+ p.on('pageerror',e=>ok(T+'error '+e.message,false));if(!OUT)await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
+ await p.addInitScript(IDS=>{for(const k of ['intro','hint','lsbub','locbub','zoom-hint'])localStorage.setItem(`fukeiin-${k}-v1`,'1');localStorage.setItem('fukeiin-mylist-v1',JSON.stringify({want:IDS,been:[]}));localStorage.setItem('fukeiin-lists-v1',JSON.stringify({lists:[{id:'a',name:'ひつじの風景印',memo:'',ids:IDS,v:1}]}));
+  if(screen.width<800)Object.defineProperty(navigator,'share',{configurable:true,value:async()=>{}});Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{if(window.__deny)throw 0;window.__clip=t}}})},IDS);
+ await p.goto(U+'#mylist');await p.waitForSelector('[data-tab=list]');await p.evaluate(()=>document.querySelector('[data-tab=list]').click());await p.waitForSelector('[data-lo=a]');await p.evaluate(()=>document.querySelector('[data-lo=a]').click());await p.waitForSelector('[data-ls=link]');
+ const open=()=>p.evaluate(()=>document.querySelector('[data-ls=link]').click());await open();await p.waitForSelector('#sltx');if(OUT){await p.waitForTimeout(4000);await p.screenshot({path:`${OUT}/${w}_${dark?'dark':'light'}_1.png`})}
+ const r=await p.evaluate(()=>{const a=document.getElementById('sltx'),q=a.getBoundingClientRect(),k=document.querySelector('.bcard').getBoundingClientRect();return{h:q.height,in:q.left>=k.left&&q.right<=k.right&&q.bottom<=k.bottom&&k.bottom<=innerHeight,over:document.documentElement.scrollWidth>innerWidth}});ok(T+'キャンセルなし・リンクとテキストが横に並ぶ',await p.evaluate(()=>{const g=i=>document.getElementById(i).getBoundingClientRect();return !/キャンセル/.test(document.querySelector('.bcard').textContent)&&g('slcp').top===g('sltx').top&&!!document.getElementById('slsh')===innerWidth<800}));ok(T+'ボタンが窓の中に収まる・高さ36以上',r.h>=36&&r.in&&!r.over,r);
+ await p.click('#sltx');await p.waitForFunction(()=>/〒/.test(document.querySelector('[data-tx="1"]').textContent));if(OUT)await p.screenshot({path:`${OUT}/${w}_${dark?'dark':'light'}_t.png`});ok(T+'選ぶ窓が画面に収まる',await p.evaluate(()=>{const k=document.querySelector('.bcard').getBoundingClientRect();return k.top>=0&&k.bottom<=innerHeight&&document.querySelectorAll('.bcard [data-tx]').length===2}));
+ await p.click('[data-tx="1"]');await p.waitForFunction(()=>window.__clip);const t=await p.evaluate(()=>window.__clip),g=t.split('\n\n').map(x=>x.split('\n'));
+ const nm=await p.evaluate(I=>I.map(i=>{const o=Object.values(fk.data().DATA).flat().find(o=>o.id===i);return o.n+'郵便局'}),IDS);ok(T+'並び順のまま全部',g.map(x=>x[0]).join()===nm.join(),g);
+ ok(T+'どの局も「〒000-0000 住所」、全角数字なし',g.every(x=>x.length===2&&/^〒\d{3}-\d{4} (北海道|東京都|.{2,3}[府県])/.test(x[1])&&!/[０-９]/.test(x[1])),g);
+ await p.waitForTimeout(300);ok(T+'知らせが出て窓は閉じる',await p.evaluate(n=>!document.querySelector('.bsheet')&&document.querySelector('.toast')?.textContent.includes(n+'件をコピーしました'),IDS.length));
+ if(OUT)await p.screenshot({path:`${OUT}/${w}_${dark?'dark':'light'}_2.png`});
+ await open();await p.click('#sltx');await p.click('[data-tx="0"]');await p.waitForFunction(t=>window.__clip!==t,t);ok(T+'局名のみ＝1行に1局',await p.evaluate(()=>window.__clip)===nm.join('\n'));
+ await p.evaluate(()=>{window.__deny=1;document.execCommand=()=>false});await open();await p.click('#sltx');await p.click('[data-tx="1"]');await p.waitForSelector('.bsheet textarea');ok(T+'コピーできない時は文字を出す',await p.evaluate(t=>document.querySelector('.bsheet textarea').value===t,t));
+ await c.close()}));await b.close();process.exit(bad?1:0)})();

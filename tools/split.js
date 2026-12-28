@@ -58,8 +58,8 @@ const MUNI = {};
   while ((m = re.exec(src))) { const s = m.index + m[0].length, e = endOf(src, s); MUNI[+m[1]] = JSON.parse(src.slice(s, e)); edits.push([m.index, src[e] === ';' ? e + 1 : e, '']); }
 }
 /* 局IDで引く表：県ごとに分ける。どの県の局でもないID（廃止印など）はページに残す */
-const per = {}; for (const k in DATA) per[k] = { o: offs[k].map(o => [o.id, o.a, o.s, o.au, o.d, o.im]), near: {}, own: {}, why: {}, crop: {}, ro: {}, ra: {}, muni: MUNI[k] || null };
-for (const [name, key] of [['NEAR', 'near'], ['OWN_DESC', 'own'], ['WHY', 'why'], ['IMG_CROP', 'crop'], ['READ_OFF', 'ro'], ['READ_ADR', 'ra']]) {
+const per = {}; for (const k in DATA) per[k] = { o: offs[k].map(o => [o.id, o.a, o.s, o.au, o.d, o.im]), near: {}, own: {}, why: {}, crop: {}, ro: {}, ra: {}, zip: {}, muni: MUNI[k] || null };
+for (const [name, key] of [['NEAR', 'near'], ['OWN_DESC', 'own'], ['WHY', 'why'], ['IMG_CROP', 'crop'], ['READ_OFF', 'ro'], ['READ_ADR', 'ra'], ['ZIP', 'zip']]) {
   const f = find(name), rest = {};
   for (const id in f.v) { const k = prefOf.get(+id); if (k) per[k][key][id] = f.v[id]; else rest[id] = f.v[id];
     if (PIN.has(+id) && (key === 'own' || key === 'crop')) rest[id] = f.v[id]; }
