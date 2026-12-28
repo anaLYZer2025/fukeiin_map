@@ -96,7 +96,8 @@ const PAGE=function(){
   else if(c.t==='k'){const R=S(c.k),RS=new Set(R);h=fnv(R);n=R.length;const nm=a=>a.length+'（'+a.slice(0,3).map(i=>byId[i].n).join('・')+'）';
    if(MOTIF_CAT.w[c.k]){const W=new Set(MOTIF_CAT.w[c.k].join(' ').split(' ')),x0=(MOTIF_CAT.x||{}),mem=i=>(kwOf(i)||[]).some(k=>W.has(k)&&((x0[i]||{})[c.k]||{})[k]!==0),ids=Object.keys(byId).map(Number);
     const miss=ids.filter(i=>mem(i)&&!RS.has(i));if(miss.length)iss.push('分類の語があるのに出ない局 '+nm(miss));
-    const ext=R.filter(i=>!mem(i)&&!Object.values((x0[i]||{})[c.k]||{}).some(v=>v>0)&&!kwEq((kwOf(i)||[]).concat(cpOf(i)),c.k));if(ext.length)iss.push('分類の語がない局が混ざる '+nm(ext));
+    const ext=R.filter(i=>!mem(i)&&!((MOTIF_CAT.u||{})[c.k]||[]).some(u=>catT(i,kwOf(i)||[],u)>0)&&!Object.values((x0[i]||{})[c.k]||{}).some(v=>v>0)&&!kwEq((kwOf(i)||[]).concat(cpOf(i)),c.k));if(ext.length)iss.push('分類の語がない局が混ざる '+nm(ext));
+    /* ほかの分類をまるごと含む大分類（食べ物 ⊇ 果物・野菜 など） */((MOTIF_CAT.u||{})[c.k]||[]).forEach(u=>{const m=S(u).filter(i=>catT(i,kwOf(i)||[],u)>0&&!RS.has(i));if(m.length)iss.push(u+'の局が足りない '+m.length)});
     Object.keys(CAT_Q).filter(q=>CAT_Q[q]===c.k).forEach(q=>{if(!eq(S(q),R))iss.push('「'+q+'」の結果が違う')});
     query=c.k;searchAll=false;const rk=i=>mRank(byId[i]);if(!R.some(i=>rk(i)===0)||R.some(i=>!(c.k==='動物'?[0,1,2,3]:[0,1,2]).includes(rk(i))))iss.push('並びの段階がおかしい');
     /* 動物：隅に小さく描かれた局（MOTIF_CAT.s）は、主役の局より必ず後 */if(c.k==='動物'){const sd=(MOTIF_CAT.s||'').split(' ').map(Number).filter(i=>RS.has(i)&&rk(i)===0);if(sd.length||!MOTIF_CAT.s)iss.push('隅の動物が主役と同じ段階 '+nm(sd))}
