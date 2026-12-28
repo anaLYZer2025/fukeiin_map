@@ -2,7 +2,7 @@
 /* 検索結果の「ほか」から別の県へ（Alice 12-27、GPT ZZ295）：開いている県だけ「奈良県で探す ›」、「すべて閉じる／開く」、「ほか」を開き直しても各県はそのまま、
    一覧とギャラリーの開閉が同じ、移った先で語・絞り込みが残る、戻ると同じ所・同じ開閉。県・地方ページ × 一覧・ギャラリー × スマホ・PC。
    使い方: node tools/regress/other_pref.js [名前の一部] （http://localhost:8765/ にこのフォルダを出しておく。約1分。失敗があれば終了コード1） */
-const {chromium}=require('playwright');const U=process.env.SITE||'http://localhost:8765/',LOC=/localhost/.test(U),ONLY=process.argv[2];let fail=0;
+const {chromium}=require('playwright');const A2=process.argv[2]||'',U=process.env.SITE||(/^http/.test(A2)?A2:'http://localhost:8765/'),LOC=/localhost/.test(U),ONLY=/^http/.test(A2)?'':A2;let fail=0;
 const J=[];for(const [w,o] of [['phone',{viewport:{width:360,height:740},isMobile:true,hasTouch:true}],['pc',{viewport:{width:1440,height:900}}]])for(const h of ['#pref-26','#region-kinki'])for(const g of [0,1])J.push([`${w} ${h} ${g?'ギャラリー':'一覧'}`,o,h,g]);
 (async()=>{const b=await chromium.launch(),jobs=J.filter(j=>!ONLY||j[0].includes(ONLY));
 const run=async([name,opt,hash,gal])=>{const ok=(n,v,x)=>{if(!v)fail++;console.log((v?'PASS ':'FAIL ')+name+' '+n+(v?'':' '+JSON.stringify(x)))},c=await b.newContext({...opt,locale:'ja-JP'});try{
