@@ -1247,6 +1247,7 @@ header .mlbtn{position:static!important;flex:none;order:3;padding-top:4px!import
  body.galv main{position:relative}
  body.galv main>#map{grid-column:1;grid-row:1}body.galv main>#side{grid-column:2;grid-row:1}
  body.galv main>#gview{grid-column:1;grid-row:1;z-index:1100;overflow-y:auto;min-height:0;max-height:calc(100vh - 70px)}
+ /* 地図の左上の「‹ 戻る」を、ギャラリーでも同じ場所・同じ字・同じ行き先で（地図はギャラリーの下に隠れる。Alice 12-28） */body.galv main>#gbk{z-index:1101}body:not(.galv) #gbk{display:none}/* 県の帯は上に張りつくので、字をボタンの右から始める */body.galv #gview .mkh:not(.hk,.hpg),body.galv #gview .hkb{padding-left:var(--gbw,16px)}
  body.galv #list .th{display:none!important}
  body.galv #list button.thr{padding-left:16px}
 }
@@ -1992,7 +1993,9 @@ function navBack(){if(navUp()){window._noBack=1;map.closePopup();window._noBack=
  if(cur==='mylist'){mlLeave();return}
  if(srxOn()){srxQuit();return}
  if(crParts.length>1)location.hash=crParts[crParts.length-2][1]}
-function navLbl(){if(map._loaded)setTimeout(upSee,0);/* 全国ページは上の階層が無いので、戻れる画面がある時だけ「‹」を出す */if(cur==='japan'&&map._loaded){const b=document.getElementById('mapback');if(navCan()!==!!b){if(b)b.remove();else{upBack('japan','日本全国');return}}}crumbsPh();const b=document.getElementById('mapback');if(!b||!b.dataset.up)return;const c=navUp()?false:navCan(),l=c?'戻る':b.dataset.up,x=b.querySelector('.bkt');window._backH=c?null:b.dataset.uh;if(x.textContent!==l)x.textContent=l;b.setAttribute('aria-label',c?'戻る':l+'に戻る')}
+function gbkSync(){const m=document.getElementById('mapback'),on=!!m&&innerWidth>820&&document.body.classList.contains('galv');let b=document.getElementById('gbk');if(!on){b?.parentNode.style.removeProperty('--gbw');b?.remove();return}if(!b){b=document.createElement('button');b.type='button';b.className='mapback';b.id='gbk';b.addEventListener('click',navBack);document.getElementById('gview').after(b)}if(b.innerHTML!==m.innerHTML)b.innerHTML=m.innerHTML;b.setAttribute('aria-label',m.getAttribute('aria-label'));b.parentNode.style.setProperty('--gbw',b.offsetLeft+b.offsetWidth+12+'px')}
+new MutationObserver(()=>gbkSync()).observe(document.body,{attributes:true,attributeFilter:['class']});addEventListener('resize',()=>gbkSync());
+function navLbl(){setTimeout(gbkSync,0);if(map._loaded)setTimeout(upSee,0);/* 全国ページは上の階層が無いので、戻れる画面がある時だけ「‹」を出す */if(cur==='japan'&&map._loaded){const b=document.getElementById('mapback');if(navCan()!==!!b){if(b)b.remove();else{upBack('japan','日本全国');return}}}crumbsPh();const b=document.getElementById('mapback');if(!b||!b.dataset.up)return;const c=navUp()?false:navCan(),l=c?'戻る':b.dataset.up,x=b.querySelector('.bkt');window._backH=c?null:b.dataset.uh;if(x.textContent!==l)x.textContent=l;b.setAttribute('aria-label',c?'戻る':l+'に戻る')}
 addEventListener('hashchange',()=>{sbkH=location.hash});
 
 function srxQuit(){document.getElementById('qstop')?.click();aPlace=null;const s=stkSc();if(s)s.scrollTop=0;else scrollTo(0,0);srxSync()}
