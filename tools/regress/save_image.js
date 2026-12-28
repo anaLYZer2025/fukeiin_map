@@ -8,7 +8,7 @@ let ng=0;const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n,c?'':x);if(!c)n
 const LIST=[399,11917,11966,11964,783,11980,539,11935,11936,11878];
 async function one(tag,opt,strip){const b=await chromium.launch(opt),p=await(await b.newContext({viewport:{width:900,height:800},locale:'ja-JP',acceptDownloads:true})).newPage(),er=[],r={};p.setDefaultTimeout(30000);p.on('pageerror',e=>er.push(e.message));
  if(strip)await p.addInitScript(()=>{delete CanvasRenderingContext2D.prototype.roundRect});
- await p.addInitScript(ids=>{if(location.protocol==='about:')return;localStorage.setItem('fukeiin-intro-v1','1');localStorage.setItem('fukeiin-mylist-v1',JSON.stringify({want:ids.slice(0,5),been:ids.slice(5)}));localStorage.setItem('fukeiin-lists-v1',JSON.stringify({lists:[{id:'k',name:'京都旅行10選',memo:'春の旅',ids,v:1,m:1}]}));
+ await p.addInitScript(ids=>{window._albOn=1;if(location.protocol==='about:')return;localStorage.setItem('fukeiin-intro-v1','1');localStorage.setItem('fukeiin-mylist-v1',JSON.stringify({want:ids.slice(0,5),been:ids.slice(5)}));localStorage.setItem('fukeiin-lists-v1',JSON.stringify({lists:[{id:'k',name:'京都旅行10選',memo:'春の旅',ids,v:1,m:1}]}));
   const T=HTMLCanvasElement.prototype.toBlob;window._b=null;HTMLCanvasElement.prototype.toBlob=function(...a){window._b=this.toDataURL();return T.apply(this,a)}},LIST);
  const tap=async q=>{const h=await p.waitForFunction(q=>[...document.querySelectorAll('button')].find(e=>e.offsetWidth&&!e.disabled&&new RegExp(q).test(e.textContent.trim())),q);await h.evaluate(e=>e.click());await p.waitForTimeout(700)};
  const pic=async()=>{await p.waitForFunction(()=>window._b,null,{timeout:8000}).catch(()=>{});return p.evaluate(()=>{const d=window._b;window._b=null;return d})};
