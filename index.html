@@ -1247,6 +1247,7 @@ header .mlbtn{position:static!important;flex:none;order:3;padding-top:4px!import
  body.galv main{position:relative}
  body.galv main>#map{grid-column:1;grid-row:1}body.galv main>#side{grid-column:2;grid-row:1}
  body.galv main>#gview{grid-column:1;grid-row:1;z-index:1100;overflow-y:auto;min-height:0;max-height:calc(100vh - 70px)}
+ /* 見出しの「戻る」：道のりの札（nav a）と同じ見た目 */#gbk{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:2px;color:#fff;font-size:14px;padding:6px 10px 6px 6px;border-radius:6px;background:rgba(255,255,255,.1);white-space:nowrap}#gbk .bka{width:14px;height:14px}#gbk:hover{background:rgba(255,255,255,.2)}#gbk:focus-visible{outline:2px solid var(--p-blue-d);outline-offset:-2px}/* 幅の狭い PC で道のりが長い時、マイリストが次の行へ落ちないように印だけ */@media(max-width:960px){#gbk{padding:0 8px;height:34px;margin-inline:-6px}#gbk .bkt{display:none}#gbk~#crumbs{gap:2px}#gbk~#crumbs :is(a,b){padding-inline:5px}}
  body.galv #list .th{display:none!important}
  body.galv #list button.thr{padding-left:16px}
 }
@@ -1879,8 +1880,8 @@ function crTrail(){const e=crParts[crParts.length-1];
  if(crSrch())t.push('検索結果');
  crLast={h,t};return t}
 function crumbsPh(){const k=qKeep();crumbsPh0();k()}
-function crumbsPh0(){if(!phHd.matches||!crParts.length)return;const t=crTrail(),bk=document.getElementById('mapback'),sig=t.join('|')+!!bk+navCan();if(crSig===sig)return;crSig=sig;crumbs.className='bk';
- const lb=crSrch()||navCan()?'戻る':t.length>1?t[t.length-2]+'に戻る':'',gh=crHash(t);
+function crumbsPh0(){if(!phHd.matches||!crParts.length)return;const t=crTrail(),bk=document.getElementById('mapback'),sig=t.join('|')+!!bk+navCan()+jpTop();if(crSig===sig)return;crSig=sig;crumbs.className='bk';
+ const lb=jpTop()?'':crSrch()||navCan()?'戻る':t.length>1?t[t.length-2]+'に戻る':'',gh=crHash(t);
  const put=k=>{crumbs.innerHTML=(lb?`<button type="button" aria-label="${esc(lb)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:'')+`<div class="crt" title="${esc(t.join(' › '))}">${(k?['…',...t.slice(k)]:t).map((x,i,a)=>{const g=gh[k?i-1+k:i];return i<a.length-1?(x==='…'&&k&&!i||g==null?esc(x):`<a href="#${g}"${g==='srx'?' data-srx':g==='back'?' data-nb':''}>${esc(x)}</a>`)+'<i>›</i>':`<b>${esc(x)}</b>`}).join('')}</div>`;const d=crumbs.lastElementChild;return d.scrollWidth<=d.clientWidth};
  for(let k=0;k<t.length&&!put(k);k++);}
 /* 道のりの各段の行き先：検索中の今のページ名＝検索をやめる（PC と同じ）、マイリストの前の「検索結果」＝閉じて戻る */
@@ -1994,7 +1995,11 @@ function navBack(){if(navUp()){window._noBack=1;map.closePopup();window._noBack=
  if(cur==='mylist'){mlLeave();return}
  if(srxOn()){srxQuit();return}
  if(crParts.length>1)location.hash=crParts[crParts.length-2][1]}
-function navLbl(){if(map._loaded)setTimeout(upSee,0);/* 全国ページは上の階層が無いので、戻れる画面がある時だけ「‹」を出す */if(cur==='japan'&&map._loaded){const b=document.getElementById('mapback');if(navCan()!==!!b){if(b)b.remove();else{upBack('japan','日本全国');return}}}crumbsPh();const b=document.getElementById('mapback');if(!b||!b.dataset.up)return;const c=navUp()?false:navCan(),l=c?'戻る':b.dataset.up,x=b.querySelector('.bkt');window._backH=c?null:b.dataset.uh;if(x.textContent!==l)x.textContent=l;b.setAttribute('aria-label',c?'戻る':l+'に戻る')}
+/* PC のギャラリー：地図の左上の「戻る」は下に隠れるので、見出しの道のりの前に出す（図案を隠さず、下へ送っても見える。Alice 12-28）。行き先は地図の「戻る」と同じ。戻れる画面が無い時（「‹ 近畿」）は、道のりと同じになるので出さない */
+function gbkSync(){const m=document.getElementById('mapback'),on=!!m&&innerWidth>820&&document.body.classList.contains('galv')&&m.querySelector('.bkt')?.textContent==='戻る';let b=document.getElementById('gbk');if(!on){b?.remove();return}if(b)return;b=document.createElement('button');b.type='button';b.id='gbk';b.innerHTML=m.innerHTML;b.setAttribute('aria-label','戻る');b.addEventListener('click',navBack);crumbs.before(b)}
+new MutationObserver(()=>gbkSync()).observe(document.body,{attributes:true,attributeFilter:['class']});addEventListener('resize',()=>gbkSync());
+/* 全国ページはいちばん上なので「戻る」は出さない（Alice 12-28）。検索・絞り込みは「✕ 検索をやめる」で抜ける。一覧から局を開いている間（カードの段 fkC、戻ってきたカード cOn、スマホの #lbk）だけは、開く前の一覧・地図へ戻れるように出す */function jpTop(){return cur==='japan'&&!hSt().fkC&&!cOn&&!document.getElementById('lbk')}
+function navLbl(){setTimeout(gbkSync,0);if(map._loaded)setTimeout(upSee,0);if(cur==='japan'&&map._loaded){const b=document.getElementById('mapback');if(jpTop()===!!b){if(b)b.remove();else{upBack('japan','日本全国');return}}}crumbsPh();const b=document.getElementById('mapback');if(!b||!b.dataset.up)return;const c=navUp()?false:navCan(),l=c?'戻る':b.dataset.up,x=b.querySelector('.bkt');window._backH=c?null:b.dataset.uh;if(x.textContent!==l)x.textContent=l;b.setAttribute('aria-label',c?'戻る':l+'に戻る')}
 addEventListener('hashchange',()=>{sbkH=location.hash});
 
 function srxQuit(){document.getElementById('qstop')?.click();aPlace=null;const s=stkSc();if(s)s.scrollTop=0;else scrollTo(0,0);srxSync()}
@@ -4759,7 +4764,7 @@ const LBK_AR=false;
 function lbkTxt(){const n=cur==='mylist'?(mlShared?'一覧':'マイリスト'):srxOn()?'検索結果':(cur==='pref'?prefName[curPref]:cur==='region'?REGIONS.find(x=>x.k===location.hash.slice(8))?.n:cur==='japan'?'全国':'');return (n?/一覧|リスト|結果/.test(n)?n:n+'の一覧':'一覧')+'に戻る'}
 /* カードの下に空けておく高さ（ボタンの上の端から地図の下の端まで）。ボタンが無い時は 0 */
 function lbkH(){const l=document.getElementById('lbk');return l&&l.offsetWidth?map.getContainer().getBoundingClientRect().bottom-l.getBoundingClientRect().top+6:0}
-function lbkSet(t,fn){if(innerWidth>820)setTimeout(navLbl,0);const b0=document.getElementById('lbk');if(b0){b0.remove();window.xpMark&&xpMark(null);if(!t)lbkStep(false)}if(!t)return;lbkStep(true);const b=document.createElement('button');b.type='button';b.id='lbk';b.innerHTML=(LBK_AR?'<svg viewBox="0 0 16 16" width="14" height="14" style="margin-left:-5px" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>':'')+esc(t);{const C=map.getContainer();C.insertBefore(b,C.querySelector('#fkin'))}L.DomEvent.disableClickPropagation(b);b.addEventListener('click',()=>{lbkSet();fn()})}
+function lbkSet(t,fn){setTimeout(navLbl,0);const b0=document.getElementById('lbk');if(b0){b0.remove();window.xpMark&&xpMark(null);if(!t)lbkStep(false)}if(!t)return;lbkStep(true);const b=document.createElement('button');b.type='button';b.id='lbk';b.innerHTML=(LBK_AR?'<svg viewBox="0 0 16 16" width="14" height="14" style="margin-left:-5px" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>':'')+esc(t);{const C=map.getContainer();C.insertBefore(b,C.querySelector('#fkin'))}L.DomEvent.disableClickPropagation(b);b.addEventListener('click',()=>{lbkSet();fn()})}
 addEventListener('hashchange',()=>lbkSet());
 /* PC も同じ：カードを閉じても地図のまま、戻るのは地図の下の「ギャラリーに戻る」（スマホと同じ場所。左上は上の階層。Alice 12-27。12-22 の「閉じるとギャラリーへ」をやめた） */
 /* 「ギャラリーに戻る」：id＝開いていた図案（無ければ null）、y0＝元のスクロール位置。gl＝閲覧履歴から来た（図案ではなく位置だけ戻す） */
