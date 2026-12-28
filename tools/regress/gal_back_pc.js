@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* PC のギャラリーにも、地図と同じ場所に「‹ 戻る」（Alice 12-28）。字と行き先は地図のボタンと同じ。スマホは見出しの ‹ のまま。
+/* PC のギャラリー：見出しの道のりの前に「‹ 戻る」（Alice 12-28）。行き先は地図の「戻る」と同じ。スマホは見出しの ‹ のまま。
    使い方: node tools/regress/gal_back_pc.js （SITE=http://localhost:8765/ 、SHOT=画像の置き場。約40秒） */
 const {chromium}=require('playwright');const U=process.env.SITE||'http://localhost:8765/',SH=process.env.SHOT;let bad=0;const ok=(n,c,x)=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+JSON.stringify(x)));if(!c)bad=1};
 (async()=>{const b=await chromium.launch();
@@ -8,14 +8,22 @@ try{await p.addInitScript(()=>{for(const k of ['intro','hint','lsbub','locbub','
 const S=()=>p.evaluate(()=>{const v=s=>{const e=document.querySelector(s);if(!e||!e.getClientRects().length)return null;const r=e.getBoundingClientRect();return {t:e.textContent.trim(),r:[r.left,r.top,r.right,r.bottom].map(Math.round),hit:!!document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest(s)}};return {h:location.hash,gv:document.body.classList.contains('galv'),n:document.querySelectorAll('#gbk').length,g:v('#gbk'),m:v('#mapback'),q:document.getElementById('q')?.value,srx:!!document.querySelector('#side .pane.srxp')}});
 const rows=()=>p.waitForFunction(()=>document.querySelectorAll('#list button[data-id]').length>5),to=async k=>{await p.evaluate(k=>{location.hash=k},k);await rows();await W(1500)},gal=async v=>{await p.locator(`.gseg [data-gv=${v}]`).first().evaluate(e=>e.click());await W(900)},shot=async n=>{if(SH){await W(2500);await p.screenshot({path:`${SH}/K_${n}_${w}_${cs}.png`})}};
 await F({p,W,T,S,to,gal,shot,rows})}catch(e){ok(T+'最後まで動く',false,String(e).slice(0,200))}await c.close()};
-const same=(a,g)=>g&&a&&a.t===g.t&&a.r.every((x,i)=>Math.abs(x-g.r[i])<=1);
-const A=async({p,W,T,S,to,gal,shot,rows})=>{await p.goto(U+'#pref-26');await rows();await W(1200);let m=(await S()).m;await gal('g');let s=await S();ok(T+'直接開いた時：地図と同じ「近畿」',s.gv&&same(m,s.g)&&s.g.hit&&s.g.t==='近畿',{m,s});
-await to('pref-1');s=await S();if(s.gv)await gal('l'); m=(await S()).m;await gal('g');s=await S();ok(T+'京都府→北海道：地図と同じ所に「戻る」',s.gv&&same(m,s.g)&&s.g.hit&&s.g.t==='戻る',{m,s});await shot('hok');
-await p.evaluate(()=>{document.getElementById('gview').scrollTop=900});await W(500);s=await S();ok(T+'下へ送っても同じ所',same(m,s.g)&&s.g.hit,s);
-await p.locator('#gbk').click();await W(2300);s=await S();ok(T+'押すと京都府へ',s.h==='#pref-26'&&s.n<=1,s);};
-const B=async({p,W,T,S,gal,shot,rows})=>{await p.goto(U+'#pref-26');await rows();await W(1200);await p.evaluate(()=>document.querySelector('[data-mode=motif]').click());await p.fill('#q','桜');await p.press('#q','Enter');await W(1800);await gal('g');let s=await S();ok(T+'検索中のギャラリーにも「戻る」',s.g?.t==='戻る'&&s.g.hit,s);await shot('search');
-await p.evaluate(()=>{const j=document.querySelector('#hit .ojmp');j&&j.click()});await W(1200);const cv=await p.evaluate(()=>{const g=document.getElementById('gbk').getBoundingClientRect(),out=[];for(const e of document.querySelectorAll('#gview .mkh')){const w=document.createTreeWalker(e,4);for(let n;n=w.nextNode();){if(!n.data.trim())continue;const r=document.createRange();r.selectNodeContents(n);const q=r.getBoundingClientRect();if(q.width&&q.left<g.right+4&&q.right>g.left&&q.top<g.bottom&&q.bottom>g.top)out.push(n.data)}}return {n:document.querySelectorAll('#gview .mkh').length,out}});ok(T+'ほかの県の帯の字に重ならない',cv.n>1&&!cv.out.length,cv);await shot('hoka');await p.evaluate(()=>{document.getElementById('gview').scrollTop=0});
-await p.locator('#gbk').click();await W(1500);s=await S();ok(T+'押すと検索をやめて京都府',s.h==='#pref-26'&&!s.srx,s);
-if(!s.gv)await gal('g');await gal('l');s=await S();ok(T+'地図に替えるとギャラリーのボタンは消える',!s.g&&s.m,s)};
+/* 道のりの札と高さ・上下がそろい、道のりの左、見出しが1行のまま */
+const lay=p=>p.evaluate(()=>{const R=e=>e&&e.getBoundingClientRect(),g=R(document.getElementById('gbk')),a=R(document.querySelector('#crumbs a')),l=R(document.querySelector('#crumbs').lastElementChild),h=R(document.querySelector('.hisb')),H=R(document.querySelector('header'));if(!g||!a)return null;return {dy:Math.abs(g.top-a.top)+Math.abs(g.bottom-a.bottom),gap:Math.round(a.left-g.right),end:Math.round(h.left-l.right),same:Math.abs(l.top+l.height/2-g.top-g.height/2)<8,H:Math.round(H.height),x:document.documentElement.scrollWidth-innerWidth}});
+const good=l=>l&&l.dy<=2&&l.gap>=6&&l.gap<=24&&l.end>=6&&l.same&&l.x<=0;
+const A=async({p,W,T,S,to,gal,shot,rows})=>{await p.goto(U+'#pref-26');await rows();await W(1200);await gal('g');let s=await S();ok(T+'直接開いた時：道のりと同じ行き先なので出さない',s.gv&&!s.g,s);
+await to('pref-1');s=await S();if(!s.gv)await gal('g');s=await S();let l=await lay(p);ok(T+'京都府→北海道：道のりの前に「戻る」',s.gv&&s.g?.t==='戻る'&&s.g.hit&&good(l),{s,l});await shot('hok');
+await p.evaluate(()=>{document.getElementById('gview').scrollTop=900});await W(500);s=await S();ok(T+'下へ送っても見える',s.g?.hit,s);
+await p.locator('#gbk').click();await W(2300);s=await S();ok(T+'押すと京都府へ',s.h==='#pref-26'&&!s.g,s);};
+const B=async({p,W,T,S,gal,shot,rows})=>{await p.goto(U+'#pref-46');await rows();await W(1200);await p.evaluate(()=>document.querySelector('[data-mode=motif]').click());await p.fill('#q','桜');await p.press('#q','Enter');await W(1800);/* ボタンが増えても、見出しは地図の時と同じ高さ */const H0=await p.evaluate(()=>document.querySelector('header').offsetHeight);await gal('g');let s=await S(),l=await lay(p);ok(T+'鹿児島県で検索（一番長い道のり）：「戻る」が入る',s.g?.t==='戻る'&&s.g.hit&&good(l)&&Math.abs(l.H-H0)<=1,{s,l,H0});await shot('search');
+await p.locator('#gbk').click();await W(1500);s=await S();ok(T+'押すと検索をやめて鹿児島県',s.h==='#pref-46'&&!s.srx,s);
+if(!s.gv)await gal('g');await gal('l');s=await S();ok(T+'地図に替えると見出しのボタンは消える',!s.g&&s.m,s)};
 const C=async({p,W,T,S,gal,rows})=>{await p.goto(U+'#pref-26');await rows();await W(1200);await gal('g');const s=await S();ok(T+'スマホは出さない',s.gv&&!s.g,s)};
-await Promise.all([run(1440,900,'light',A),run(1440,900,'dark',A),run(1440,900,'light',B)]);await Promise.all([run(1440,900,'dark',B),run(360,640,'light',C)]);await b.close();process.exit(bad)})();
+/* 全国ページには「戻る」を出さない。検索・絞り込み・カードはそれぞれの出口で抜けられる */
+const D=async({p,W,T,S,to,gal,shot,rows})=>{const J=()=>p.evaluate(()=>{const v=s=>[...document.querySelectorAll(s)].some(e=>e.getClientRects().length);return {h:location.hash,bk:v('#mapback,#gbk,#crumbs.bk button'),x:v('#side .srx'),pop:v('.leaflet-popup'),lbk:v('#lbk'),row:document.querySelectorAll('#list button[data-id]').length}}),top=s=>s.h===''||s.h==='#japan';
+await p.goto(U+'#pref-26');await rows();await W(1000);await p.evaluate(()=>{location.hash='japan'});await W(2300);let s=await J();ok(T+'京都府→全国：「戻る」は出ない',top(s)&&!s.bk,s);await shot('jp');
+await p.evaluate(()=>document.querySelector('[data-mode=motif]').click());await p.fill('#q','羊');await p.press('#q','Enter');await rows();await W(1200);s=await J();ok(T+'全国で検索：「戻る」は無く「検索をやめる」がある',!s.bk&&s.x&&s.row>5,s);await shot('jps');
+await p.evaluate(()=>document.querySelectorAll('#list button[data-id]')[1].click());await W(1200);await p.evaluate(()=>document.querySelector('#list li.xp .xpm')?.click());await W(2500);s=await J();ok(T+'検索から局を開く：カードがあり「戻る」は無い',s.pop&&!s.bk,s);await p.evaluate(()=>document.querySelector('.leaflet-popup-close-button').click());await W(900);s=await J();ok(T+'✕ でカードだけ閉じる',!s.pop&&!s.bk&&(p.viewportSize().width>820||s.lbk),s);if(s.lbk){await p.evaluate(()=>document.getElementById('lbk').click());await W(1200)}
+await p.evaluate(()=>document.querySelector('#side .srx').click());await W(1500);s=await J();ok(T+'「検索をやめる」で全国へ',top(s)&&!s.x&&!s.bk&&!s.row,s);
+await p.goBack();await W(2300);s=await J();ok(T+'ブラウザの戻るは京都府へ',s.h==='#pref-26'&&s.bk,s)};
+await Promise.all([run(1440,900,'light',A),run(1440,900,'dark',A),run(822,700,'light',B),run(840,700,'light',B),run(961,700,'light',B)]);await Promise.all([run(1440,900,'light',B),run(1024,768,'dark',B),run(360,640,'light',C)]);await Promise.all([run(1440,900,'light',D),run(1440,900,'dark',D),run(360,640,'light',D)]);await b.close();process.exit(bad)})();

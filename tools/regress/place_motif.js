@@ -17,7 +17,7 @@ const sta=async({tab,find})=>{await tab('place');await find('三軒茶屋駅')};
 const J=[];for(const ph of [true,false]){
 J.push([ph,'地点 → 招き猫 → 戻す',async h=>{const {p,ok,s,tab,find,clk}=h;await sta(h);const a=await s();ok('地点の近い順',/^三軒茶屋駅/.test(a.head)&&a.pin===1&&a.n>5,a);
  await tab('motif');let x=await s();ok('図案へ：箱は空・地点と印が残る',x.q===''&&x.tag[0]==='三軒茶屋駅'&&!x.head&&x.near&&x.pin===1&&x.n===a.n,x);
- await p.fill('#q','招き猫');await p.waitForTimeout(500);x=await s();ok('入力中も地点の札が残る',x.tag[0]==='三軒茶屋駅'&&/招き猫/.test(x.prev)&&x.pin===1,x);const tot=+(x.prev.match(/（(\d+)件/)||[])[1];
+ await p.fill('#q','招き猫');await p.waitForSelector('#list li.mprev').catch(()=>{});await p.waitForTimeout(300);x=await s();ok('入力中も地点の札が残る',x.tag[0]==='三軒茶屋駅'&&/招き猫/.test(x.prev)&&x.pin===1,x);const tot=+(x.prev.match(/（(\d+)件/)||[])[1];
  await p.press('#q','Enter');await p.waitForTimeout(1800);x=await s();ok('世田谷 → 豪徳寺駅前の順・距離つき',x.ids[0]==='5020'&&x.ids[1]==='5289'&&x.n===2&&x.nd===x.n&&x.asc&&!x.ho&&x.q==='招き猫'&&x.pin===1&&!x.ov,x);
  ok('件数・一括追加＝出ている局',x.hit==='近い順'+x.n+'件'&&x.add===x.n+'件をリストに追加',x);
  const inv=await p.evaluate(()=>{const r=document.getElementById('map').getBoundingClientRect(),m=[...document.querySelectorAll('.leaflet-marker-pane svg path[fill="#d23b24"]')][0].getBoundingClientRect();return m.left>r.left&&m.right<r.right&&m.top>r.top-5&&m.bottom<r.bottom+5});ok('印が地図の中',inv);

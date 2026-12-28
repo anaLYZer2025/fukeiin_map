@@ -27,6 +27,7 @@ node tools/regress/core.js --diff /tmp/before.json /tmp/after.json   # 「違い
 localStorage `fukeiin-mylist-v1` / `fukeiin-lists-v1`。改这些时请同步改测试。
 
 两个标签页・清空后复活・导入全有或全无・存不上时恢复：`multi_tab.js`（约 3 分钟，`PART=1/3` 可分开同时跑）。
+三个标签页随机连续操作，边做边核对记录：`multi_tab_random.js`（约 30 秒，参数是随机种子和次数）。
 
 其他已有的专项测试：`tools/search_regress.js`（全部关键词读音）、`tools/list_restore_test.js`（リスト复原边界情况）、
 `tools/perf_check.js`（加载时间）、`tools/map_check.js`（点不被地名遮挡）。
